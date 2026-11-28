@@ -270,9 +270,15 @@ draw(){const x=this.x,W=this.W,H=this.H;x.clearRect(0,0,W,H);x.lineCap='round';x
 }
 ['copy','cut','contextmenu','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(!t||!t.closest('textarea'))e.preventDefault()}));
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&'cxaspu'.includes(e.key.toLowerCase())&&!(e.target.closest&&e.target.closest('textarea')))e.preventDefault()});
-(()=>{if(matchMedia('(pointer:coarse)').matches)return;let t=scrollY,c=scrollY,run=0;const mx=()=>document.documentElement.scrollHeight-innerHeight,f=()=>{c+=(t-c)*(window.__smk||.085);if(Math.abs(t-c)<.4){c=t;run=0}scrollTo(0,c);if(run)requestAnimationFrame(f)};
-addEventListener('wheel',e=>{if(e.ctrlKey||e.target.closest('#panel,#npanel,#ppanel,#hpanel,#rpanel,#modal,#xp,#brSearch,#brCommentary,#brHist,#brPop,#pfm,.br-guide-scroll,select'))return;e.preventDefault();t=Math.max(0,Math.min(mx(),t+e.deltaY*(e.deltaMode?32:1)));if(!run){run=1;c=scrollY;requestAnimationFrame(f)}},{passive:false});
-addEventListener('scroll',()=>{if(!run)t=c=scrollY},{passive:true})})();
+/* Плавная прокрутка колесом на ПК: критически демпфированная пружина с учётом времени кадра (скорость одинакова на 30/60/144 Гц,
+   мягкий разгон и торможение, без рывка на первом кадре). Жёсткость: window.__smw (по умолчанию 11; больше = быстрее отклик). */
+(()=>{if(matchMedia('(pointer:coarse)').matches)return;let t=scrollY,x=scrollY,v=0,run=0,last=0;const root=document.documentElement,mx=()=>root.scrollHeight-innerHeight;
+const f=now=>{const dt=Math.min(Math.max(last?(now-last)/1000:1/60,.004),.05),w=window.__smw||11,d=x-t,k=(v+w*d)*dt,e=Math.exp(-w*dt);last=now;
+ x=t+(d+k)*e;v=(v-w*k)*e;if(Math.abs(t-x)<.3&&Math.abs(v)<4){x=t;v=0;run=0}
+ scrollTo(0,x);if(run)requestAnimationFrame(f)};
+addEventListener('wheel',e=>{if(e.ctrlKey||e.target.closest('#panel,#npanel,#ppanel,#hpanel,#rpanel,#modal,#xp,#brSearch,#brCommentary,#brHist,#brPop,#pfm,.br-guide-scroll,select'))return;e.preventDefault();
+ if(!run){x=scrollY;v=0;t=x}t=Math.max(0,Math.min(mx(),t+e.deltaY*(e.deltaMode?32:1)));if(!run){run=1;last=0;requestAnimationFrame(f)}},{passive:false});
+addEventListener('scroll',()=>{if(!run)t=x=scrollY},{passive:true})})();
 $('#bulb').onclick=e=>{e.stopPropagation();$('#fb').click()};
 {const P=ParticleEngine.prototype,L=P.loop,mob=matchMedia('(pointer:coarse)').matches||innerWidth<700,low=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;let last=0,slow=0;
 P.loop=function(t){if(this.q===undefined){this.q=(mob?.6:1)*(low?.6:1);this.seed()}if(last){const d=t-last;slow=d>30?slow+1:Math.max(0,slow-1);if(slow>40&&this.q>.25){this.q*=.6;slow=0;this.seed()}}last=t;return L.call(this,t)};
