@@ -48,18 +48,21 @@
 body.desktop-torch #wick { display: none; }
 body.desktop-torch #veil {
   --torch-shade: 9, 5, 13;
-  background: none !important;
-  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse calc(var(--torch-radius, 193px) * .60) calc(var(--torch-radius, 193px) * .81)
+      at var(--torch-x, 50%) var(--torch-flare-y, 40%),
+      rgba(248,171,96,var(--torch-tint, .05)) 0%, transparent 100%),
+    radial-gradient(
+      ellipse calc(var(--torch-radius, 193px) * 1.25) calc(var(--torch-radius, 193px) * 1.28)
+      at var(--torch-x, 50%) var(--torch-y, 35%),
+      transparent 0%,
+      rgba(var(--torch-shade), .025) 26%,
+      rgba(var(--torch-shade), .12) 48%,
+      rgba(var(--torch-shade), .32) 76%,
+      rgba(var(--torch-shade), .51) 100%);
   opacity: 1;
   animation: none;
-}
-body.desktop-torch #veil > i {
-  position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  will-change: transform;
-  transform: translate3d(-9999px, 0, 0);
 }
 body.desktop-torch[data-theme="warm-parchment"] #veil { --torch-shade: 40, 24, 13; }
 body.desktop-torch[data-theme="ice"] #veil { --torch-shade: 19, 25, 39; }
