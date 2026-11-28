@@ -5,28 +5,28 @@ if(!('serviceWorker' in navigator)||location.protocol==='file:')return;
 const R=document.documentElement,panel=document.getElementById('panel');if(!panel)return;
 const L={
  ru:{tab:'Офлайн',title:'Чтение без интернета',note:'Интерфейс сайта доступен офлайн всегда. Ниже выберите, что ещё сохранить на устройство.',core:'Интерфейс и тексты сайта',always:'всегда',
-  tr:{cass:'Кассиан',rbo:'РБО',arar:'Нор Арарат 2018',nasb:'NASB',elb:'Elberfelder 1905'},audio:'Звуки природы',fonts:'Шрифты',
+  tr:{cass:'Кассиан',rbo:'РБО',syn:'Синодальный перевод',arar:'Нор Арарат 2018',nasb:'NASB',elb:'Elberfelder 1905'},audio:'Звуки природы',fonts:'Шрифты',
   save:'Сохранить для чтения без интернета',upd:'Обновить сохранённое',retry:'Повторить',del:'Удалить сохранённое',saved:'Сохранено',notsaved:'не сохранено',saving:'Сохраняю…',
   done:'Готово. Можно читать без интернета.',upToDate:'Сохранено',update:'Есть обновление сайта: нажмите «Обновить сохранённое».',err:'Не удалось сохранить: ',offline:'Нет подключения. Скачать можно только при интернете.',
   used:'Занято на устройстве',persist:'Хранилище защищено от автоочистки',nopersist:'Браузер может очистить хранилище при нехватке места',offpill:'Офлайн',mb:'МБ',confirm:'Удалить сохранённые тексты, звуки и шрифты? Интерфейс останется.',nosw:'Офлайн-режим пока не готов: обновите страницу.'},
  en:{tab:'Offline',title:'Reading without internet',note:'The site interface always works offline. Choose below what else to keep on this device.',core:'Site interface and texts',always:'always',
-  tr:{cass:'Cassian',rbo:'RBO',arar:'Nor Ararat 2018',nasb:'NASB',elb:'Elberfelder 1905'},audio:'Nature sounds',fonts:'Fonts',
+  tr:{cass:'Cassian',rbo:'RBO',syn:'Synodal Bible',arar:'Nor Ararat 2018',nasb:'NASB',elb:'Elberfelder 1905'},audio:'Nature sounds',fonts:'Fonts',
   save:'Save for offline reading',upd:'Update saved files',retry:'Try again',del:'Delete saved files',saved:'Saved',notsaved:'not saved',saving:'Saving…',
   done:'Done. You can read without internet.',upToDate:'Saved',update:'A site update is available: tap “Update saved files”.',err:'Could not save: ',offline:'No connection. Downloading needs internet.',
   used:'Used on this device',persist:'Storage is protected from auto-cleanup',nopersist:'The browser may clear storage when space runs low',offpill:'Offline',mb:'MB',confirm:'Delete saved texts, sounds and fonts? The interface will stay.',nosw:'Offline mode is not ready yet: reload the page.'},
  hy:{tab:'Օֆլայն',title:'Ընթերցում առանց ինտերնետի',note:'Կայքի ինտերֆեյսը միշտ հասանելի է օֆլայն։ Ընտրեք, թե էլ ինչ պահել սարքում։',core:'Կայքի ինտերֆեյսը և տեքստերը',always:'միշտ',
-  tr:{cass:'Կասիան',rbo:'ՌԲՕ',arar:'Նոր Արարատ 2018',nasb:'NASB',elb:'Elberfelder 1905'},audio:'Բնության ձայներ',fonts:'Տառատեսակներ',
+  tr:{cass:'Կասիան',rbo:'ՌԲՕ',syn:'Սինոդական թարգմանություն',arar:'Նոր Արարատ 2018',nasb:'NASB',elb:'Elberfelder 1905'},audio:'Բնության ձայներ',fonts:'Տառատեսակներ',
   save:'Պահել առանց ինտերնետի ընթերցելու համար',upd:'Թարմացնել պահվածը',retry:'Կրկնել',del:'Ջնջել պահվածը',saved:'Պահված է',notsaved:'չի պահված',saving:'Պահում եմ…',
   done:'Պատրաստ է։ Կարող եք կարդալ առանց ինտերնետի։',upToDate:'Պահված է',update:'Կայքի թարմացում կա․ սեղմեք «Թարմացնել պահվածը»։',err:'Չհաջողվեց պահել․ ',offline:'Կապ չկա։ Ներբեռնելու համար ինտերնետ է պետք։',
   used:'Զբաղված է սարքում',persist:'Պահոցը պաշտպանված է ինքնաշխատ մաքրումից',nopersist:'Բրաուզերը կարող է մաքրել պահոցը տեղի պակասի դեպքում',offpill:'Օֆլայն',mb:'ՄԲ',confirm:'Ջնջե՞լ պահված տեքստերը, ձայները և տառատեսակները։ Ինտերֆեյսը կմնա։',nosw:'Օֆլայն ռեժիմը դեռ պատրաստ չէ․ թարմացրեք էջը։'},
  de:{tab:'Offline',title:'Lesen ohne Internet',note:'Die Oberfläche der Seite funktioniert immer offline. Wählen Sie unten, was noch gespeichert werden soll.',core:'Oberfläche und Texte der Seite',always:'immer',
-  tr:{cass:'Cassian',rbo:'RBO',arar:'Nor Ararat 2018',nasb:'NASB',elb:'Elberfelder 1905'},audio:'Naturklänge',fonts:'Schriften',
+  tr:{cass:'Cassian',rbo:'RBO',syn:'Russische Synodalübersetzung',arar:'Nor Ararat 2018',nasb:'NASB',elb:'Elberfelder 1905'},audio:'Naturklänge',fonts:'Schriften',
   save:'Für Offline-Lesen speichern',upd:'Gespeichertes aktualisieren',retry:'Erneut versuchen',del:'Gespeichertes löschen',saved:'Gespeichert',notsaved:'nicht gespeichert',saving:'Speichere…',
   done:'Fertig. Sie können ohne Internet lesen.',upToDate:'Gespeichert',update:'Ein Update der Seite ist verfügbar: „Gespeichertes aktualisieren“ tippen.',err:'Speichern fehlgeschlagen: ',offline:'Keine Verbindung. Zum Herunterladen ist Internet nötig.',
   used:'Belegt auf diesem Gerät',persist:'Speicher ist vor automatischer Bereinigung geschützt',nopersist:'Der Browser kann den Speicher bei Platzmangel leeren',offpill:'Offline',mb:'MB',confirm:'Gespeicherte Texte, Klänge und Schriften löschen? Die Oberfläche bleibt.',nosw:'Offline-Modus ist noch nicht bereit: Seite neu laden.'}
 };
-const GROUPS=['cass','rbo','arar','nasb','elb','audio','fonts'];
-/*GEN:sizes*/const SIZES={"arar":1562325,"cass":1468434,"elb":1150843,"nasb":1015648,"rbo":6324392};/*GEN:end*/
+const GROUPS=['cass','rbo','syn','arar','nasb','elb','audio','fonts'];
+/*GEN:sizes*/const SIZES={"arar":1562325,"cass":1468434,"comm":18904333,"elb":1150843,"nasb":1015653,"rbo":6324392,"syn":7523976};/*GEN:end*/
 const lg=()=>L[R.lang]||L.en;
 let st=null,busy=0,sizes={},msg='',err='';
 

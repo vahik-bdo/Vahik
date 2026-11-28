@@ -92,7 +92,7 @@ class LightController{
     $('#lt').onclick=()=>this.toggle();this.cd=!!st.d.candle;$('#cd').onclick=()=>{this.cd=!this.cd;this.st.set('candle',this.cd);this.apply()};this.apply();requestAnimationFrame(t=>this.loop(t))}
   loop(t){this.x+=(this.tx-this.x)*.1;this.y+=(this.ty-this.y)*.1;const f=1+Math.sin(t/230)*.03+Math.sin(t/97)*.02;this.el.style.transform=`translate3d(${this.x}px,${this.y}px,0) translate(-50%,-50%) scale(${f})`;if(this.cd){const V=this.vs;V.setProperty('--lx',this.x+'px');V.setProperty('--ly',this.y+'px');V.setProperty('--lr',(this.st.d.lsize*.8*f)+'px')}requestAnimationFrame(t=>this.loop(t))}
   toggle(){this.on=!this.on;this.st.set('light',this.on);this.apply()}
-  apply(){this.el.style.display=this.on?'block':'none';$('#lt').classList.toggle('on',this.on);$('#lt').textContent=tr('light')+': '+tr(this.on?'on':'off');document.body.classList.toggle('candle',this.cd);$('#cd').classList.toggle('on',this.cd);$('#cd').textContent=tr('candle')+': '+tr(this.cd?'on':'off')}
+  apply(){this.el.style.display=this.on?'block':'none';$('#lt').classList.toggle('on',this.on);$('#lt').textContent=tr('light')+': '+tr(this.on?'on':'off');document.body.classList.toggle('candle',this.cd);$('#cd').classList.toggle('on',this.cd);$('#cd').textContent=lightModeName()+': '+tr(this.cd?'on':'off');$('#lCandle')?.setAttribute('aria-pressed',String(this.cd))}
 }
 
 class SelectionHandler{
@@ -281,7 +281,10 @@ P.loop=function(t){if(this.q===undefined){this.q=(mob?.6:1)*(low?.6:1);this.seed
 var XT={"find": ["Поиск", "Search", "Որոնում", "Szukaj", "Suche", "Keresés"], "ph": ["Найти в книге…", "Search the book…", "Որոնել գրքում…", "Szukaj w książce…", "Im Buch suchen…", "Keresés a könyvben…"], "res": ["Продолжить чтение", "Continue reading", "Շարունակել ընթերցումը", "Wróć do czytania", "Weiterlesen", "Olvasás folytatása"], "none": ["Ничего не найдено", "Nothing found", "Ոչինչ չի գտնվել", "Nic nie znaleziono", "Nichts gefunden", "Nincs találat"], "sea": ["Море", "Sea", "Ծով", "Morze", "Meer", "Tenger"], "bell": ["Колокол", "Bell", "Զանգ", "Dzwon", "Glocke", "Harang"]},XS=null;
 function xl(k){const a=XT[k];return a?(a[LI()]||a[1]):''}
 function LI(){return ({ru:0,en:1,hy:2,de:4}[state.d.lang]??0)}
-function xLabels(){const t=(i,k)=>{const e=document.getElementById(i);if(e)e.title=e.ariaLabel=xl(k)};t('bFind','find');t('lSea','sea');t('lBell','bell');t('lCandle','candle');t('bNotes','notes');t('bPr','prayers');t('bSet','settings');t('bNew','newnote');t('bFs','fs');const q=document.getElementById('xq');if(q)q.placeholder=xl('ph');document.querySelectorAll('#xsnd .btn').forEach(b=>{b.textContent=xl(b.dataset.k)});[['lClassic','classic'],['lStorm','storm'],['lOwn','own'],['lRain','rain'],['lFire','fire'],['lChoir','choir']].forEach(([i,n])=>{const e=document.getElementById(i);if(e)try{e.title=e.ariaLabel=tr('s_'+n)}catch(x){}})}
+const torchPointer=matchMedia('(hover:hover) and (pointer:fine)');
+function lightModeName(){return torchPointer.matches?(xl('torch')||tr('candle')):tr('candle')}
+torchPointer.addEventListener('change',()=>xLabels());
+function xLabels(){const t=(i,k)=>{const e=document.getElementById(i);if(e)e.title=e.ariaLabel=xl(k)};t('bFind','find');t('lSea','sea');t('lBell','bell');t('lCandle',torchPointer.matches?'torch':'candle');if(LC){document.getElementById('lCandle')?.setAttribute('aria-pressed',String(LC.cd));document.getElementById('cd').textContent=lightModeName()+': '+tr(LC.cd?'on':'off')}t('bNotes','notes');t('bPr','prayers');t('bSet','settings');t('bNew','newnote');t('bFs','fs');const q=document.getElementById('xq');if(q)q.placeholder=xl('ph');document.querySelectorAll('#xsnd .btn').forEach(b=>{b.textContent=xl(b.dataset.k)});[['lClassic','classic'],['lStorm','storm'],['lOwn','own'],['lRain','rain'],['lFire','fire'],['lChoir','choir']].forEach(([i,n])=>{const e=document.getElementById(i);if(e)try{e.title=e.ariaLabel=tr('s_'+n)}catch(x){}})}
 function xSea(btn){const c=audio.c;if(XS){const s=XS;XS=null;s.g.gain.setTargetAtTime(0,c.currentTime,1.6);setTimeout(()=>{try{s.n.stop();s.l.stop()}catch(e){}},9000);return}
 const n=c.createBufferSource(),len=c.sampleRate*6,bf=c.createBuffer(2,len,c.sampleRate);for(let h=0;h<2;h++){const d=bf.getChannelData(h);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2}}
 n.buffer=bf;n.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const w=c.createGain(),g=c.createGain(),l=c.createOscillator(),ld=c.createGain();w.gain.value=.55;l.frequency.value=.11;ld.gain.value=.4;l.connect(ld);ld.connect(w.gain);l.start();n.connect(f);f.connect(w);w.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.6,c.currentTime+3);n.start();XS={n,l,g}}
@@ -312,7 +315,7 @@ xLabels()}
 LightController.prototype.loop=function(t){if(this.cd&&matchMedia('(pointer:coarse)').matches){this.tx=innerWidth/2;this.ty=innerHeight*.42}
 this.x+=(this.tx-this.x)*.1;this.y+=(this.ty-this.y)*.1;const f=1+Math.sin(t/230)*.03+Math.sin(t/97)*.02;
 if(this.cd)this.el.style.transform=`translate3d(${this.x}px,${this.y}px,0) translate(-50%,-50%) scale(${f})`;
-if(this.cd){if(!this.nt||t>this.nt){this.fT=.9+Math.random()*.16;this.nt=t+70+Math.random()*180}this.fl=(this.fl||1)+(this.fT-(this.fl||1))*.18;
+if(this.cd&&!document.body.classList.contains('desktop-torch')){if(!this.nt||t>this.nt){this.fT=.9+Math.random()*.16;this.nt=t+70+Math.random()*180}this.fl=(this.fl||1)+(this.fT-(this.fl||1))*.18;
 const V=this.vs;V.setProperty('--lx',this.x+'px');V.setProperty('--ly',this.y+'px');V.setProperty('--lr',(this.st.d.lsize*.8*f*this.fl)+'px');V.setProperty('--vo',(.9+(1-this.fl)*.4).toFixed(3));
 if(!this.wk)this.wk=document.getElementById('wick');if(this.wk)this.wk.style.translate=this.x+'px '+this.y+'px'}
 requestAnimationFrame(t=>this.loop(t))};
@@ -325,7 +328,7 @@ Object.defineProperty(AudioController.prototype,'c',{configurable:true,get(){con
 AudioController.prototype.busv=function(){if(this.bus)this.bus.gain.value=this.st.d.vol/.4};
 AudioController.prototype.vol=function(v){ov.call(this,v);this.busv()}})();
 function xInit2(){const $$=s=>document.querySelector(s);
-Object.assign(XT,{candle:['Свеча','Candle','Մոմ','Świeca','Kerze','Gyertya'],wind:['Ветер','Wind','Քամի','Wiatr','Wind','Szél'],birds:['Птицы','Birds','Թռչուններ','Ptaki','Vögel','Madarak'],thunder:['Удар грома','Thunderclap','Որոտ','Grzmot','Donner','Mennydörgés']});
+Object.assign(XT,{torch:['Факел','Torch','Ջահ','Pochodnia','Fackel','Fáklya'],candle:['Свеча','Candle','Մոմ','Świeca','Kerze','Gyertya'],wind:['Ветер','Wind','Քամի','Wiatr','Wind','Szél'],birds:['Птицы','Birds','Թռչուններ','Ptaki','Vögel','Madarak'],thunder:['Удар грома','Thunderclap','Որոտ','Grzmot','Donner','Mennydörgés']});
 $$('#fm').insertAdjacentHTML('beforeend','<button class="btn rnd" id="lCandle" style="--i:8">\u{1F56F}</button><button class="btn rnd" id="lClassic" style="--i:9">\u{1F3BC}</button><button class="btn rnd" id="lStorm" style="--i:10">\u26C8\uFE0F</button><button class="btn rnd" id="lOwn" style="--i:11">\u{1F4C1}</button>');
 $$('#lCandle').onclick=e=>{e.stopPropagation();try{audio.c}catch(x){}LC.cd=!LC.cd;LC.st.set('candle',LC.cd);LC.apply()};
 const TR=[['#lRain',0],['#lFire',1],['#lChoir',2],['#lClassic',3],['#lStorm',4],['#lOwn',5]],same=i=>audio.playing&&state.d.track===i&&!(i===5&&!audio.file),sy=()=>{try{ui.sync();ui.mark()}catch(x){}};

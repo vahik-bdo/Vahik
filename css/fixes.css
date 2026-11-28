@@ -195,7 +195,6 @@ html:has(#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#xp.open,#brSearch.o
 /* v10: cursor light removed; candle (cursor torch) off on touch devices */
 #lt,#light{display:none!important}
 @media(pointer:coarse){#cd{display:none!important}
- body.candle #torchDot,body.candle #torchH,body.candle #torchF{display:none!important}
  body.candle,body.candle *{cursor:auto!important}body.candle #wick{display:block!important}}
 /* v11: settings: no cursor-light section; book/chapter lists get the same flowing glow as the language chooser */
 section[data-s="atm"] h4[data-t="light"],section[data-s="atm"] #lt,section[data-s="atm"] .adv{display:none!important}

@@ -13,7 +13,7 @@ const UI={
  hy:{about:'Թարգմանության մասին',close:'Փակել'},
  de:{about:'Über diese Übersetzung',close:'Schließen'}
 };
-const NAME={cass:'Епископ Кассиан (Безобразов)',rbo:'РБО',arar:'Նոր Արարատ 2018',nasb:'NASB',elb:'Elberfelder 1905'};
+const NAME={cass:'Епископ Кассиан (Безобразов)',rbo:'РБО',syn:'Синодальный перевод',arar:'Նոր Արարատ 2018',nasb:'NASB',elb:'Elberfelder 1905'};
 const NAME_L={cass:{en:'Cassian',hy:'Կասիան',de:'Kassian'},rbo:{en:'RBS (Modern Russian)',hy:'ՌԲՕ',de:'RBO (Modernes Russisch)'}};
 
 const TR={
@@ -91,7 +91,12 @@ rbo:{ru:[
 `Фразы здесь короче, церковнославянские обороты заменены обычной речью, а в некоторых местах пунктуация подсказывает интонацию — например, Мф 5:3: «Блаженны нищие духом! Царство Небес – для них». У Кассиана то же место: «Блаженны нищие духом, ибо их есть Царство Небесное». Смысл тот же; различие — в голосе.`],
 
 ['Зачем он на сайте',
-`Это единственный на сайте перевод, где есть и Ветхий Завет — все 39 книг. Он стоит рядом с переводом Кассиана как второй русский голос: тот, кто хочет понять, как устроена греческая фраза, останется с Кассианом; тот, кому нужен простой язык, найдёт его здесь.`]
+`В этом переводе есть 39 книг Ветхого Завета и 27 книг Нового. Современный язык РБО особенно заметен при сравнении с Кассианом и Синодальным переводом.`]
+]},
+
+syn:{ru:[
+ ['Текст издания','На сайте представлен Синодальный перевод из файла «biblia-synodal.epub». В него входят 50 книг Ветхого Завета и 27 книг Нового Завета.'],
+ ['Как читать','Через меню перевода можно переключиться между Синодальным переводом, Кассианом и СРП. Для доступных в обоих переводах книг можно открыть сравнение стихов.']
 ]},
 
 /* ───────────── ENGLISH: NASB ───────────── */
@@ -208,8 +213,6 @@ function open(k){
 function current(){const b=document.querySelector('#brModes [data-mode].on')||document.querySelector('#brModes [data-mode]');return b?b.dataset.mode:'cass'}
 /* делегирование: кнопка ⓘ пересоздаётся при перерисовке тулбара */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#brInfo');if(b){e.preventDefault();open(current())}});
-const lab=()=>{const b=document.getElementById('brInfo');if(b){b.setAttribute('aria-label',UI[lang()].about);b.title=UI[lang()].about}};
-new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});document.addEventListener('DOMContentLoaded',lab);setInterval(lab,1500);
 window.TrInfo={open,close,label:()=>UI[lang()].about};
 /* TODO(автор): 1) греческая основа «Нового Арарата» (UBS / Немецкое библейское общество) указана со слов автора сайта — при желании сверить с изданием;
    2) уточнить редакцию NASB на сайте (1995 или 2020) — в тексте указаны все редакции и привязка к изданиям Нестле-Аланда;

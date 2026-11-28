@@ -57,13 +57,6 @@ html body .hero .cross::after{
 html.is-scrolling .hero .cross::before,html.is-scrolling .hero .cross::after,
 html.ov-open .hero .cross::before,html.ov-open .hero .cross::after{animation-play-state:paused}
 
-/* тап по кресту: лёгкое увеличение вместо перерисовки через filter */
-html body .hero .crossw.pulse .cross{background-position:0 0;animation:crTapT .5s ease-out!important}
-@keyframes crTapT{40%{transform:scale(1.045)}}
-
-@media (prefers-reduced-motion:reduce){
-  html body .hero .cross::before,html body .hero .cross::after,html body .hero .crossw.pulse .cross{animation:none!important}
-}
 html.lite .hero .cross::before,html.lite .hero .cross::after{display:none}
 
 /* ГЛАВНАЯ причина лагов на ПК, пока на экране что-то анимируется (крест, заголовок, лампа):
@@ -102,3 +95,168 @@ html body .hero .crossw::after{
 html.is-scrolling .hero .crossw::after,html.ov-open .hero .crossw::after{animation-play-state:paused}
 html.lite .hero .crossw::after{animation:none;opacity:.35}
 @media (prefers-reduced-motion:reduce){html body .hero .crossw::after{animation:none;opacity:.35}}
+
+/* Cross details share a single selection and one movable interpretation card. */
+html body .hero .crossw > .cross {
+  transition: opacity .36s ease;
+}
+html body .hero .crossw.has-selection > .cross { opacity: .6; }
+html body .hero .crossw.has-selection > .cross::before,
+html body .hero .crossw.has-selection > .cross::after { visibility: hidden; }
+html body .hero .crossw > .hs {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+}
+html body .hero .crossw > .hs.on { z-index: 3; }
+html body .hero .crossw .hs .hv {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1px;
+}
+@media (hover:hover) {
+  html body .hero .crossw .hs:not(.on):hover .hv {
+    stroke: color-mix(in srgb, var(--head) 55%, transparent);
+  }
+}
+html body .hero .crossw .hs:not(.on):focus-visible .hv { stroke: var(--fg); }
+html body .hero .crossw .hs .hs-lift {
+  opacity: 0;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--head) 28%, transparent));
+  transform: scale(1);
+  transform-origin: center;
+  transform-box: border-box;
+  transition: opacity .3s ease, transform .5s cubic-bezier(.2,.8,.25,1);
+}
+html body .hero .crossw .hs.on .hs-lift {
+  opacity: .88;
+  transform: scale(1.035);
+}
+html body .hero .crossw .hs-wide.on .hs-lift { transform: none; }
+.hs-lift rect { fill: color-mix(in srgb, var(--head) 82%, var(--fg)); }
+
+html body #crossTip.det {
+  --ct-ease: cubic-bezier(.2,.8,.25,1);
+  --ct-shift: -10px;
+  position: fixed;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: var(--ct-width, 354px);
+  max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 32px);
+  padding: .65rem .75rem .2rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--head) 25%, transparent);
+  border-radius: 21px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--head) 11%, var(--bg)), var(--bg) 72%);
+  box-shadow: 0 18px 45px -20px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-align: start;
+  transform-origin: 0 40%;
+  transform: translateX(var(--ct-shift)) scale(.975);
+  transition: opacity .24s ease, transform .38s var(--ct-ease), visibility 0s .38s !important;
+}
+html body #crossTip.det[data-side="left"] {
+  --ct-shift: 10px;
+  transform-origin: 100% 40%;
+}
+html body #crossTip.det.on {
+  transform: none;
+  transition: opacity .24s ease, transform .38s var(--ct-ease), visibility 0s !important;
+}
+#crossTip .ct-nav {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .35rem;
+  margin: 0 0 .35rem;
+}
+#crossTip .ct-count {
+  margin-inline: .55rem auto;
+  color: var(--fg);
+  opacity: .72;
+  font: 600 .7rem/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+#crossTip .ct-ar {
+  width: 34px;
+  height: 34px;
+  border-color: color-mix(in srgb, var(--head) 23%, transparent);
+  color: var(--fg);
+}
+#crossTip .ct-ar:focus-visible { outline: 2px solid var(--head); outline-offset: 2px; }
+#crossTip .ct-chevron {
+  width: 6px;
+  height: 6px;
+  border-left: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+#crossTip .ct-nx .ct-chevron { transform: rotate(225deg); }
+#crossTip .ct-close {
+  margin-inline-start: .2rem;
+  font: 400 1.2rem/1 var(--ui);
+}
+#crossTip .ct-body {
+  min-height: 0;
+  padding: .3rem .55rem .85rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#crossTip .ct-body h5 {
+  margin: 0 0 .65rem;
+  color: var(--fg);
+  font: 600 clamp(1.05rem, 2vw, 1.32rem)/1.25 'Literata','Noto Serif Armenian',Georgia,serif;
+  text-align: start;
+  letter-spacing: normal;
+}
+#crossTip .ct-body h5::after { content: none; }
+#crossTip .ct-body p {
+  margin: 0;
+  color: color-mix(in srgb, var(--fg) 92%, var(--bg));
+  font: 400 .85rem/1.6 var(--ui);
+  text-align: start;
+  text-wrap: pretty;
+}
+#crossTip .ct-body .ct-o {
+  margin: 0 0 .7rem;
+  padding: .45rem .65rem;
+  border-radius: 7px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--head) 60%, transparent);
+  background: color-mix(in srgb, var(--head) 8%, transparent);
+  box-shadow: none;
+  text-align: start;
+}
+#crossTip .ct-body .ct-o div { font-size: .9rem; }
+#crossTip.ctsw .ct-body > * { animation: ctReveal .32s var(--ct-ease) both; }
+@keyframes ctReveal {
+  from { opacity: .3; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width:820px) {
+  html body #crossTip.det {
+    inset: auto 0 max(12px, env(safe-area-inset-bottom)) !important;
+    margin-inline: auto;
+    width: min(390px, calc(100vw - 24px));
+    max-height: min(38dvh, 270px);
+    transform-origin: 50% 100%;
+    transform: translateY(16px) scale(.985);
+  }
+  html body #crossTip.det[data-side] { transform-origin: 50% 100%; }
+  #crossTip .ct-ar { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html body .hero .crossw > .cross,
+  html body .hero .crossw .hs .hs-lift,
+  html body .hero .crossw .hs .hv,
+  html body #crossTip.det { transition: none !important; }
+  html body .hero .crossw .hs.on .hs-lift { transform: none; }
+  #crossTip.ctsw .ct-body > * { animation: none; }
+}

@@ -10,7 +10,7 @@ const root = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
 const strip = h => h.replace(/(<(?:script|link)[^>]*(?:src|href)="(?:css|js)\/[^"?]+)\?v=[^"]*"/g, '$1"');
 const walk = d => fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), {withFileTypes: true}).flatMap(x => x.isDirectory() ? walk(d + '/' + x.name) : [d + '/' + x.name]) : [];
-const files = ['manifest.webmanifest', ...walk('css'), ...walk('js'), ...walk('icons')].sort();
+const files = ['manifest.webmanifest', ...walk('css'), ...walk('js'), ...walk('icons'), ...walk('assets/torch')].sort();
 
 /* списки файлов для service worker */
 const CORE = ['index.html', ...files];

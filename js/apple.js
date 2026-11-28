@@ -69,8 +69,8 @@ var HS=[
 {b:[15.0,236.8,18.0,19.8],p:"M15.8 237.2 15 238.5 15.5 240.7 15.5 252.8 15 254.7 15.3 255.8 15.8 256.3 17 256.7 20.2 256.2 23.7 256.7 26.2 256.2 28.3 256.5 32.2 256.3 32.8 255.5 32.8 254 32.2 252.5 32.2 240.8 33 239 33 237.8 32.3 237.2 31 236.8 28.8 236.8 27.2 237.3 24.7 237 20 237.3 18.3 236.8Z",o:["NI\u00a0\u00a0KA", "Ἰησοῦς Χριστὸς νικᾷ"],ru:["NI KA: «Побеждает»", "Греческое слово Νίκα — «побеждает» — разделено надвое: «NI» слева и «KA» справа от Распятого. Вместе: «Иисус Христос побеждает» (Ἰησοῦς Χριστὸς νικᾷ). Крест, орудие казни, стал знаком победы над смертью."],en:["NI KA: “conquers”", "The Greek word Νίκα, “conquers”, is split in two: “NI” on the left and “KA” on the right of the Crucified. Together: “Jesus Christ conquers” (Ἰησοῦς Χριστὸς νικᾷ). The Cross, an instrument of execution, has become the sign of victory over death."],hy:["NI KA՝ «հաղթում է»", "Հունարեն Νίκα՝ «հաղթում է» բառը բաժանված է երկու մասի. «NI»-ն խաչյալի ձախ կողմում է, «KA»-ն՝ աջ։ Միասին՝ «Հիսուս Քրիստոս հաղթում է» (Ἰησοῦς Χριστὸς νικᾷ)։ Խաչը՝ մահապատժի գործիքը, դարձավ մահվան դեմ հաղթանակի նշան։"],de:["NI KA: „siegt“", "Das griechische Wort Νίκα, „siegt“, ist geteilt: „NI“ links und „KA“ rechts vom Gekreuzigten. Zusammen: „Jesus Christus siegt“ (Ἰησοῦς Χριστὸς νικᾷ). Das Kreuz, ein Werkzeug der Hinrichtung, ist zum Zeichen des Sieges über den Tod geworden."]},
 {b:[348.0,237.5,19.8,19.5],p:"M348.3 238.5 348.5 253.3 348 255.7 348.7 256.7 349.7 257 356.7 257 357.7 256.7 360.3 257 366.2 257 367.8 256.2 367.8 239.5 366.8 238 366 237.7 362.5 237.5 359.5 238.7 358.7 238.7 356.7 237.7 352.3 237.8 350.2 237.5Z",o:["NI\u00a0\u00a0KA", "Ἰησοῦς Χριστὸς νικᾷ"],ru:["NI KA: «Побеждает»", "Греческое слово Νίκα — «побеждает» — разделено надвое: «NI» слева и «KA» справа от Распятого. Вместе: «Иисус Христос побеждает» (Ἰησοῦς Χριστὸς νικᾷ). Крест, орудие казни, стал знаком победы над смертью."],en:["NI KA: “conquers”", "The Greek word Νίκα, “conquers”, is split in two: “NI” on the left and “KA” on the right of the Crucified. Together: “Jesus Christ conquers” (Ἰησοῦς Χριστὸς νικᾷ). The Cross, an instrument of execution, has become the sign of victory over death."],hy:["NI KA՝ «հաղթում է»", "Հունարեն Νίκα՝ «հաղթում է» բառը բաժանված է երկու մասի. «NI»-ն խաչյալի ձախ կողմում է, «KA»-ն՝ աջ։ Միասին՝ «Հիսուս Քրիստոս հաղթում է» (Ἰησοῦς Χριστὸς νικᾷ)։ Խաչը՝ մահապատժի գործիքը, դարձավ մահվան դեմ հաղթանակի նշան։"],de:["NI KA: „siegt“", "Das griechische Wort Νίκα, „siegt“, ist geteilt: „NI“ links und „KA“ rechts vom Gekreuzigten. Zusammen: „Jesus Christus siegt“ (Ἰησοῦς Χριστὸς νικᾷ). Das Kreuz, ein Werkzeug der Hinrichtung, ist zum Zeichen des Sieges über den Tod geworden."]},
 {b:[16.5,270.5,350.8,17.7],p:"M16.5 272.8 16.5 285.7 17.5 286.7 24.2 286.7 25.2 286.3 27.7 286.5 29.2 286.2 31.5 287 34 286.3 35.5 287.2 36.7 287.3 38.3 286.3 39.7 286.2 40.8 286.7 43.7 286.5 45.3 287.2 47.3 287.3 48.8 287.2 50.3 286.5 53.2 286.7 54.8 286.3 56.8 286.7 57.7 286.3 60.8 286.5 62.7 286.2 64.3 287.2 65.5 287.3 67.3 286.5 69.8 286.7 72 286.3 74 286.7 76 285.8 78.8 286.5 80 285.8 81.3 285.7 83.3 286.7 85.5 286.5 88.7 287 94.5 286.7 99.7 287.2 101.3 286.5 108.2 286.7 109.2 286.3 114.3 286.3 116.3 286.7 118.7 285.8 120.8 287.2 122 287.3 124.7 285.7 125.5 285.7 127.7 287 130.3 287.3 132.8 286.3 134.3 286.7 142 286.7 142.7 286.3 145.3 279.7 145.3 278.3 143.5 275.3 143.3 272.7 142.3 271.7 139.8 271.8 138.8 271.5 136.3 271.7 135.2 271.3 132.2 271.7 129.8 271.3 127.3 272.3 125 273.8 123.5 273.3 121.5 271.5 118 272.3 116.2 271.5 114.2 271.8 111 271.5 109.2 271.8 108 271.3 106.8 271.3 105 272.3 104.2 272.3 102.5 271.5 92 271.5 90.8 272.3 89.3 272.8 86.8 271.5 83.2 271.5 81.7 272.2 80.8 272.2 78.5 271.3 76 272.2 73.3 271.2 70 271.2 69 271.5 67.2 273.5 66.2 273.8 60.5 271.5 56 271.5 54.2 273 52.3 273.3 48.8 271.3 45.7 272 43.3 271.2 40.8 271.2 39.5 271.7 37.7 273.8 36.7 274.2 35.5 273.8 34.3 272 33 271.2 29.2 271.5 26 271.3 24 272 22 271.5 17.7 271.5 17 271.8ZM230.3 287 230.8 287.8 232.3 288.2 234.8 286.7 235.8 286.3 239.3 286.3 241.5 285 243.8 285.5 246.2 285.5 248 286.3 254.2 285.3 256.2 286.3 259.2 285.8 262 286.8 263.5 286.8 265.7 286.2 266.7 285.2 268 284.5 269.2 284.8 271 286.3 272 286.3 273.2 285.8 275.3 286.3 286.7 286.2 288 285.3 289.5 285.2 291.5 286.2 294.8 285.7 297 286.5 299 286 302 286.2 303 285.8 305.8 286.3 308.5 285.7 310 286.3 312.8 286.2 314.3 286.7 318 286.7 320 286 322.7 286.7 325 285.8 326.3 284.7 327.5 284.2 328.7 284.5 331.2 286.5 332 286.5 333.8 285.7 334.8 285.7 337 286.5 338.8 286.2 343.2 286.2 347 286.7 349.5 286.2 366 286.5 367.2 285.8 367.3 284.5 365.3 282.3 364.7 281 365.7 274.8 366.3 273.2 366.2 272 364.7 271.2 363.3 271.5 359.7 271.2 358 271.7 356.2 271.3 351.7 271.3 350 271.7 348.2 271 346.5 271 343.7 272 340.7 271.3 339.2 272 335.2 272.5 333.2 271.2 331.5 270.7 328.5 272.3 327.2 272.2 325.7 271.2 324.2 271.2 321.8 272.3 320.5 272.5 317.8 271.2 314.5 271.5 312.8 270.8 310.8 270.8 304.3 271.7 302.3 271.2 301.2 271.2 300 271.7 296.3 271.3 294.5 272.3 291.3 271.5 288.7 273 287.2 272.5 286 271.5 282.5 271.8 280.3 271.3 277.3 271.7 275.5 271.2 274.3 271.5 270.8 271.3 269 272.7 267.5 273.2 264.2 270.8 262.5 270.7 260.8 271.5 257.2 271.3 255.3 272.8 253.8 273.3 253 273 251.2 271 249.3 270.5 243 271.2 241.7 271.7 239.5 271.3 234.3 271.5 233.7 272.5 233.7 281.7 232.7 283.2 230.5 284.2Z",o:["Кресту Твоему покланяемся, Владыко, и святое воскресение Твое славим.","Τὸν σταυρόν σου προσκυνοῦμεν, Δέσποτα, καὶ τὴν ἁγίαν σου ἀνάστασιν δοξάζομεν."],ru:["Песнь Кресту","Припев церковной песни, которую поют при поклонении Кресту (в Неделю Крестопоклонную и на Воздвижение). Греческий текст — оригинал песни."],en:["The hymn to the Cross","The refrain of the church hymn sung at the veneration of the Cross (the Sunday of the Veneration of the Cross and the Exaltation). The Greek is the original text."],hy:["Խաչի երգը", "Եկեղեցական երգի կրկներգը, որ երգվում է Խաչին երկրպագելիս (Խաչապաշտության կիրակի և Խաչվերացի տոն)։ Հունարեն տեքստը երգի բնագիրն է։"],de:["Das Lied an das Kreuz", "Der Refrain des Kirchenliedes, das bei der Verehrung des Kreuzes gesungen wird (am Sonntag der Kreuzverehrung und zum Fest der Kreuzerhöhung). Der griechische Text ist der Originaltext."]},
-{b:[147.8,437.2,9.8,15.0],p:"M157 437.2 155.5 437.2 155 437.7 154.7 439.7 154 440.2 152.2 440.5 149.7 440.3 148.5 440.8 148 441.5 147.8 450.8 148.5 451.8 149.2 452.2 153.8 452.2 154.8 451.5 155.3 450 155.2 444.5 155.7 444.2 157 444.2 157.7 443.2 157.7 438.2Z",o:["К — Копие"],ru:["«К»: Копие","Копьё воина, которым был прободён бок Господа (Ин. 19:34)."],en:["“К”: the Spear","The soldier’s spear that pierced the Lord’s side (John 19:34)."],hy:["«К»՝ Նիզակը", "Զինվորի նիզակը, որով խոցվեց Տիրոջ կողը (Հովհ. 19.34)։"],de:["„К“: die Lanze", "Die Lanze des Soldaten, die die Seite des Herrn durchbohrte (Joh 19,34)."]},
-{b:[226.2,462.5,8.3,11.8],p:"M228.5 462.5 227.2 463 226.3 463.8 226.2 465.5 228.3 467.8 228.2 472.5 228.5 473.3 229.7 474.3 231 474.3 232 473.5 232.3 472.5 232.5 467 234.3 465.5 234.5 464 233.5 462.8 232.5 462.5Z",o:["Т — Трость"],ru:["«Т»: Трость","Трость с губкой, на которой Господу подали уксус (Мф. 27:48)."],en:["“Т”: the Reed","The reed with the sponge on which vinegar was offered to the Lord (Matthew 27:48)."],hy:["«Т»՝ Եղեգը", "Սպունգով եղեգը, որով Տիրոջը քացախ մատուցեցին (Մատթ. 27.48)։"],de:["„Т“: das Rohr", "Das Rohr mit dem Schwamm, auf dem dem Herrn Essig gereicht wurde (Mt 27,48)."]},
+{b:[147.8,279.1,17.2,189.9],p:"M154.2 279.1 155.6 279.4 158 284.5 162 299.5 162.4 304 161.2 308 159.4 312 157.7 313 158.8 337 157 341 154.2 338 152.8 312 150 309 148 304 148 300 151.4 286Z M154 352 157 351 159 366 161 395 162.8 425 165 469 160.1 468 158.4 427 157 399 155.4 369Z M157 437.2 155.5 437.2 155 437.7 154.7 439.7 154 440.2 152.2 440.5 149.7 440.3 148.5 440.8 148 441.5 147.8 450.8 148.5 451.8 149.2 452.2 153.8 452.2 154.8 451.5 155.3 450 155.2 444.5 155.7 444.2 157 444.2 157.7 443.2 157.7 438.2Z",o:["К"],ru:["Копьё","Копьё воина, которым был прободён бок Господа (Ин. 19:34)."],en:["The Spear","The soldier’s spear that pierced the Lord’s side (John 19:34)."],hy:["Նիզակը", "Զինվորի նիզակը, որով խոցվեց Տիրոջ կողը (Հովհ. 19.34)։"],de:["Die Lanze", "Die Lanze des Soldaten, die die Seite des Herrn durchbohrte (Joh 19,34)."]},
+{b:[216.2,281,18.3,203.8],p:"M222 282Q225 280.2 227 281L231.1 284 234 290 234.3 296 232.8 302 229.7 306 228.5 309 223 484.8 218.2 483 222.7 308 220 306 217.6 302 216.2 296 216.3 290 218.2 285Z M228.5 462.5 227.2 463 226.3 463.8 226.2 465.5 228.3 467.8 228.2 472.5 228.5 473.3 229.7 474.3 231 474.3 232 473.5 232.3 472.5 232.5 467 234.3 465.5 234.5 464 233.5 462.8 232.5 462.5Z",o:["Т"],ru:["Трость с губкой","Трость с губкой, на которой Господу подали уксус (Мф. 27:48)."],en:["The Reed and Sponge","The reed with the sponge on which vinegar was offered to the Lord (Matthew 27:48)."],hy:["Սպունգով եղեգը", "Սպունգով եղեգը, որով Տիրոջը քացախ մատուցեցին (Մատթ. 27.48)։"],de:["Das Rohr mit dem Schwamm", "Das Rohr mit dem Schwamm, auf dem dem Herrn Essig gereicht wurde (Mt 27,48)."]},
 {b:[149.0,469.0,83.0,53.0],p:"M157.8 469.8 149.2 497.3 149 499.3 149.7 500 224 521.8 225.7 522 226.5 521.3 227 519.8 232 490.7 232 488.7 231.3 488 160.5 469.2 158.8 469Z",ru:["Подножие","Косая нижняя перекладина. Поднятый конец указывает на мудрого разбойника, который покаялся и услышал: «Ныне же будешь со Мною в раю» (Лк. 23:43), опущенный — на разбойника, который хулил Господа."],en:["The footrest","The slanted lower bar. The raised end points to the wise thief who repented and heard: “Today you will be with Me in Paradise” (Luke 23:43); the lowered end to the thief who blasphemed."],hy:["Պատվանդան", "Թեք ստորին լայնափայտը։ Բարձրացած ծայրը ցույց է տալիս զղջացած իմաստուն ավազակին, որ լսեց. «Այսօր ինձ հետ կլինես դրախտում» (Ղուկ. 23.43), իսկ իջած ծայրը՝ հայհոյած ավազակին։"],de:["Der Fußschemel", "Der schräge untere Balken. Das erhobene Ende weist auf den weisen Schächer, der bereute und hörte: „Heute wirst du mit mir im Paradies sein“ (Lk 23,43); das gesenkte Ende auf den Schächer, der lästerte."]},
 {b:[178.8,515.8,23.3,43.3],p:"M179.5 516.2 178.8 517.2 179 558.3 180.3 559.2 200.7 559.2 201.5 558.8 202.2 557.8 202 516.7 200.7 515.8 198.8 515.8 196.7 516.7 195.5 516.7 193 515.8 180.3 515.8Z",o:["МЛ  РБ","ГГ"],ru:["МЛ РБ · ГГ","«МЛ РБ» — «Место Лобное, Рай Бысть». «ГГ» — «Гора Голгофа». Голгофа — по-арамейски «лобное место» (Мф. 27:33). Слова «Рай бысть» говорят, что крестная жертва вновь открыла людям рай."],en:["МЛ РБ · ГГ","“МЛ РБ”: “the Place of the Skull, it became Paradise”. “ГГ”: “Mount Golgotha”. Golgotha means “the place of a skull” (Matthew 27:33). “It became Paradise” says that the sacrifice of the Cross opened Paradise to men again."],hy:["МЛ РБ · ГГ", "«МЛ РБ»՝ «Գանգի տեղ, դրախտ եղավ»։ «ГГ»՝ «Գողգոթա լեռ»։ Գողգոթա նշանակում է «գանգի տեղ» (Մատթ. 27.33)։ «Դրախտ եղավ» խոսքն ասում է, որ խաչի զոհաբերությունը կրկին բացեց դրախտը մարդկանց առջև։"],de:["МЛ РБ · ГГ", "„МЛ РБ“: „Schädelstätte, wurde zum Paradies“. „ГГ“: „Berg Golgota“. Golgota bedeutet „Schädelstätte“ (Mt 27,33). „Wurde zum Paradies“ sagt, dass das Opfer des Kreuzes den Menschen das Paradies wieder geöffnet hat."]},
 {b:[105.7,454.3,56.0,92.3],p:"M106.7 458.3 105.8 459.2 106 467.7 105.7 469 106 473 105.7 475.3 106 479 105.8 484.8 106.2 486 105.8 488.8 105.8 525.7 106.2 529 108.5 530.3 112.8 531.2 115.8 532.5 120.7 533.7 129.3 536.5 131.5 536.8 135.2 538.3 143.3 540.3 145.3 541.5 148.5 545.5 150.3 546.7 161 546.5 161.7 545.5 161.5 534.8 161 525 161.2 522 160.8 520.8 160.8 518.5 160.2 516 160.2 514.2 160.7 512.3 160.7 508.3 161.7 505.5 161.7 502.8 160.5 501.5 154.7 499.8 153.7 499.2 152 496.8 151.8 495 158.2 474.3 159.2 472.5 161.5 470.3 161.5 455 160.3 454.3 157.3 454.3 156.2 455.2 155.3 456.7 153.8 458 152.7 458.5 149.5 458.3 148.3 458.7 142.8 462.5 141.2 462.8 136.8 462.7 133.3 463.5 130 465.3 126.8 468.3 125.2 469.2 123.2 469.2 121.5 468.3 120.2 466.8 118 462.7 116.2 460.7 114.7 459.7 111.3 458.3Z",ru:["Град Иерусалим","Господь пострадал вне городских стен: «Иисус… вне врат пострадал» (Евр. 13:12)."],en:["The city of Jerusalem","The Lord suffered outside the city walls: “Jesus… suffered outside the gate” (Hebrews 13:12)."],hy:["Երուսաղեմ քաղաքը", "Տերը չարչարվեց քաղաքի պարսպից դուրս. «Հիսուս… քաղաքի դռնից դուրս չարչարվեց» (Եբր. 13.12)։"],de:["Die Stadt Jerusalem", "Der Herr litt außerhalb der Stadtmauern: „Jesus … hat außerhalb des Tores gelitten“ (Hebr 13,12)."]},
@@ -78,56 +78,209 @@ var HS=[
 {b:[147.5,558.7,89.2,73.0],p:"M147.7 561 147.5 620.8 148 623.5 147.5 625.3 147.5 630.5 148 631.3 151.7 631.7 153 631 155.8 628.7 157.3 628 159.8 627.5 162.3 627.5 165.2 628.5 168.7 631.3 171.3 631.7 172.7 631 176.8 626.7 178 626.2 180 626.2 181.2 626.7 182.5 627.8 183.3 629.3 183.7 631 184.7 631.7 188.2 631.7 191.3 631 195.3 631 198.7 631.7 202.8 631.7 203.7 631 202.7 628 202.8 626.5 203.7 625 204.7 624 206.5 623 212.7 621.5 215 621.5 216.2 622 217.7 623.3 220.8 628 221.7 628.5 225.3 629.2 228.7 631.5 235.5 631.7 236.3 631.2 236.5 629.8 236.2 627.8 236.7 626 236.7 607.5 236.2 605.7 236.2 604 236.7 602.3 236.7 592.3 236.3 589.8 236.7 587 234.7 579.5 234.8 577.5 236.7 574.2 236.7 569.8 235.8 568.7 230.7 566.5 227.7 565.7 226.2 564.8 221.8 564 218.5 561.7 211.2 559.3 210.2 559.3 206.8 560.3 200.2 560.2 196 559.7 193.5 560.2 191 560.2 180.3 561.3 165.2 558.7 163.3 558.7 161.5 559.7 160 560 153.8 559.5 149 560.2Z",ru:["Гора Голгофа","Холм за стенами Иерусалима, место казни. Расселина в камне напоминает: «земля потряслась, и камни расселись» (Мф. 27:51)."],en:["Mount Golgotha","The hill outside Jerusalem’s walls where executions took place. The cleft in the rock recalls: “the earth shook, and the rocks were split” (Matthew 27:51)."],hy:["Գողգոթա լեռը", "Երուսաղեմի պարսպից դուրս գտնվող բլուրը՝ մահապատժի վայրը։ Ժայռի պատռվածքը հիշեցնում է. «երկիրը շարժվեց, և ժայռերը պատռվեցին» (Մատթ. 27.51)։"],de:["Der Berg Golgota", "Der Hügel vor den Mauern Jerusalems, die Hinrichtungsstätte. Der Spalt im Fels erinnert: „Die Erde bebte, und die Felsen spalteten sich“ (Mt 27,51)."]},
 {b:[160.8,628.5,65.5,48.8],p:"M223.2 641.7 221.7 641.5 219.2 642.2 217.8 642.8 216.8 644 216.7 646 217.8 647.7 217.8 648.5 216.7 650.7 216.7 659.5 217.2 660.2 218 660.5 218.8 660.5 220 659.8 220 657.3 220.5 656.3 222.2 655.2 222.8 655.3 223.2 655.8 222.8 659.8 223.3 660.3 224.8 660.5 225.5 660.3 226.3 659.5 226.3 645 225.7 643.5ZM163.2 641.5 161.7 642.2 160.8 643.7 161.7 644.5 164 644 164.7 644.7 164.7 659.7 165.3 660.3 167 660.5 168.3 659.7 168.5 644.8 169 644.3 169.7 644.8 169.8 646.3 170.7 648.3 171.7 649.3 172.8 649.3 173.3 648.7 173.3 643.7 173 642.8 172 642.2 168.5 641.7ZM190 628.5 186.5 629.5 183.7 630.8 181.3 632.5 179.7 634.3 177.5 638 176.5 640.8 176.2 645.3 176.3 649 178.2 654.2 180 656.3 181.8 657.5 182.5 658.3 182.5 659.2 181.8 660 180.7 662.8 180.5 665 181.5 667.8 184.7 672.7 188.2 675.8 191.5 677.2 197.8 677.3 200.7 675.8 203.3 673.3 204.5 671.3 205.3 668.2 207.3 665.5 207.5 662.3 207.8 661.5 211.3 658.5 213.2 655.3 213.5 652.3 213 643.7 212.3 640 211 637.2 209.5 635.2 207 632.7 205.3 631.5 201.2 629.7 197.2 628.5Z",o:["Г  А","Глава Адамова"],ru:["Глава Адамова","«Г А» — «Глава Адамова», то есть голова Адама. По древнему преданию, Адам погребён на Голгофе, и Кровь Христа, стекая на череп, смыла грех праотца. Христос Своей смертью победил смерть и воскресил падших."],en:["The head of Adam","“Г А”: “the head of Adam”. By ancient tradition Adam was buried at Golgotha, and the Blood of Christ flowing down upon the skull washed away the sin of the forefather. By His death Christ conquered death and raised the fallen."],hy:["Ադամի գլուխը", "«Г А»՝ «Ադամի գլուխ»։ Հին ավանդության համաձայն՝ Ադամը թաղված է Գողգոթայում, և գանգի վրա հոսող Քրիստոսի արյունը լվաց նախահոր մեղքը։ Իր մահով Քրիստոսը հաղթեց մահվանը և հարություն տվեց ընկածներին։"],de:["Das Haupt Adams", "„Г А“: „das Haupt Adams“. Nach alter Überlieferung ist Adam auf Golgota begraben, und das auf den Schädel fließende Blut Christi wusch die Sünde des Stammvaters ab. Durch Seinen Tod besiegte Christus den Tod und richtete die Gefallenen auf."]}
 ];
-var cw=$('.hero .crossw'),tp=null,tpT=0,swT=0,cur=-1,sticky=false;
-function tipBuild(k){var L=(H.lang||'ru').slice(0,2);
- if(k>=0){var h=HS[k],d=h[L]||h.en;
-  tp.innerHTML='<div class="ct-body"><h5>'+d[0]+'</h5>'+(h.o?'<div class="ct-o">'+h.o.map(function(x){return'<div>'+x+'</div>'}).join('')+'</div>':'')+'<p>'+d[1]+'</p></div>';tp.classList.add('det')}
- else{var g=CT[L]||CT.en;tp.innerHTML='<div class="ct-body"><h5>'+g[0]+'</h5>'+g[1].map(function(x){return'<p>'+x+'</p>'}).join('')+'</div>';tp.classList.remove('det')}}
-function tipPos(){var r=cw.getBoundingClientRect(),w=tp.offsetWidth,h=tp.offsetHeight,vw=innerWidth,vh=innerHeight,x,y;
- if(vw>=820){x=r.right+28;y=Math.max(12,Math.min(vh-h-12,r.top+r.height/2-h/2))}
- else{x=(vw-w)/2;y=r.bottom+12;if(y+h>vh-12)y=Math.max(12,vh-h-12)}
- tp.style.left=Math.round(x)+'px';tp.style.top=Math.round(y)+'px'}
-/* листание стрелками: карточка остаётся на месте (кнопки не «убегают» из-под курсора), только не уезжает за край экрана */
-function tipClamp(){var h=tp.offsetHeight,y=parseFloat(tp.style.top)||0;y=Math.max(12,Math.min(innerHeight-h-12,y));tp.style.top=Math.round(y)+'px'}
-function tipShow(k,keep){if(!cw)return;k=(k==null)?-1:k;if(!tp){tp=D.createElement('div');tp.id='crossTip';tp.setAttribute('role','tooltip');D.body.appendChild(tp);
-  tp.addEventListener('mouseenter',function(){clearTimeout(tpT)});
-  tp.addEventListener('mouseleave',function(){if(hov)leave(170)});
-  tp.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.ct-ar');if(a){e.stopPropagation();step(+a.dataset.d||1)}})}
- clearTimeout(tpT);clearTimeout(swT);
- if(k!==cur||!tp.classList.contains('on')){var was=tp.classList.contains('on');cur=k;tipBuild(k);tp.scrollTop=0;tp.classList.remove('ctsw');if(was){void tp.offsetWidth;tp.classList.add('ctsw')}
-  if(keep&&was){tp.dataset.pin='1';tipClamp()}else{tp.dataset.pin='';tipPos()}}
- else if(!keep&&!sticky)tp.dataset.pin='';
- tp.classList.add('on');cw.setAttribute('aria-expanded','true');
- cw.querySelectorAll('.hs').forEach(function(e,i){e.classList.toggle('on',i===k||i===PR[k])})}
-function tipHide(d){clearTimeout(tpT);clearTimeout(swT);tpT=setTimeout(function(){sticky=false;tp&&tp.classList.remove('on');cur=-1;tp&&(tp.dataset.k='',tp.dataset.pin='');cw&&(cw.setAttribute('aria-expanded','false'),cw.querySelectorAll('.hs.on').forEach(function(e){e.classList.remove('on')}))},d||0)}
-/* уход курсора: если толкование «закреплено» кликом или стрелками — не прячем */
-function leave(d){if(!sticky)tipHide(d)}
-var PR={1:2,2:1,7:8,8:7,9:10,10:9,16:17,17:16},SK={2:1,8:1,10:1,17:1},ST=[];HS.forEach(function(_,i){if(!SK[i])ST.push(i)});
-function lead(i){return SK[i]?PR[i]:i}
-function pos(){return cur<0?0:ST.indexOf(lead(cur))+1}
-function step(dir){var n=ST.length,p=cur<0?(dir>0?-1:0):ST.indexOf(lead(cur)),k=ST[(p+dir+n)%n],kb=D.activeElement&&D.activeElement.closest&&D.activeElement.closest('.ct-ar');
- sticky=true;tipShow(k,true);
- if(kb)setTimeout(function(){var b=tp&&tp.querySelector('.ct-ar[data-d="'+dir+'"]');b&&b.focus({preventScroll:true})},0)}
-if(cw){cw.setAttribute('tabindex','0');cw.setAttribute('aria-expanded','false');
- var hov=matchMedia('(hover:hover)').matches,NS='http://www.w3.org/2000/svg';
- HS.forEach(function(h,i){var e=D.createElement('span');e.className='hs'+(i===6?' nb':'');e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',(h[(H.lang||'ru').slice(0,2)]||h.en)[0]);
-  e.style.cssText='left:'+(h.b[0]/3.8).toFixed(3)+'%;top:'+(h.b[1]/6.96).toFixed(3)+'%;width:'+(h.b[2]/3.8).toFixed(3)+'%;height:'+(h.b[3]/6.96).toFixed(3)+'%';
-  /* вместо прямоугольника — точный контур детали (SVG): подсветка и область наведения повторяют форму предмета */
-  var sv=D.createElementNS(NS,'svg');sv.setAttribute('viewBox',h.b.join(' '));sv.setAttribute('preserveAspectRatio','none');sv.setAttribute('aria-hidden','true');sv.setAttribute('focusable','false');
-  var hh=D.createElementNS(NS,'path'),hv=D.createElementNS(NS,'path');hh.setAttribute('class','hh');hv.setAttribute('class','hv');hh.setAttribute('d',h.p);hv.setAttribute('d',h.p);
-  hh.style.strokeWidth=(Math.min(h.b[2],h.b[3])<34?9:3)+'px';sv.appendChild(hh);sv.appendChild(hv);e.appendChild(sv);
-  if(hov){e.addEventListener('mouseenter',function(){clearTimeout(swT);
-    /* пока курсор пролетает над соседней деталью по пути к карточке, толкование не дёргается */
-    if(tp&&tp.classList.contains('on')&&cur>=0&&cur!==i)swT=setTimeout(function(){tipShow(i)},140);else swT=setTimeout(function(){tipShow(i)},140)});
-   e.addEventListener('mouseleave',function(){clearTimeout(swT);leave(150)})}
-  e.addEventListener('focus',function(){tipShow(i)});
-  e.addEventListener('click',function(ev){ev.stopPropagation();
-   if(cur===i&&tp&&tp.classList.contains('on')&&(!hov||sticky)){sticky=false;tipHide();return}
-   if(hov)sticky=true;tipShow(i)});
-  cw.appendChild(e)});
-  cw.addEventListener('keydown',function(e){if(e.target===cw&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tp&&tp.classList.contains('on')?tipHide():tipShow(0)}});
- D.addEventListener('click',function(e){if(tp&&tp.classList.contains('on')&&!e.target.closest('#crossTip'))tipHide()});
- D.addEventListener('keydown',function(e){if(e.key==='Escape')tipHide();
-  else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&tp&&tp.classList.contains('on')&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||'')&&!e.target.isContentEditable){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}});
- var sy0=0;addEventListener('scroll',function(){if(tp&&tp.classList.contains('on')&&Math.abs(scrollY-sy0)>60){sy0=scrollY;tipHide()}},{passive:true});window.__crossTip={show:tipShow,hide:tipHide,step:step,count:function(){return ST.length},pos:pos,isOn:function(){return !!(tp&&tp.classList.contains('on'))},cur:function(){return cur}}}
+const cross = $('.hero .crossw');
+if (!cross) return;
+
+const sameInterpretation = [[1,2], [7,8], [9,10], [16,17]];
+const primary = new Map(sameInterpretation.map(([first, second]) => [second, first]));
+const companion = new Map(sameInterpretation
+  .flatMap(([first, second]) => [[first, second], [second, first]]));
+const primaryDetail = index => primary.get(index) ?? index;
+const sequence = HS.map((_, index) => index).filter(index => !primary.has(index));
+const mobileCard = matchMedia('(max-width:820px)');
+const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)');
+const controls = {
+  ru:['Предыдущая деталь','Следующая деталь','Закрыть'],
+  en:['Previous detail','Next detail','Close'],
+  hy:['Նախորդ մանրամասն','Հաջորդ մանրամասն','Փակել'],
+  de:['Vorheriges Detail','Nächstes Detail','Schließen']
+};
+const locale = () => (H.lang || 'ru').slice(0, 2);
+const copyFor = detail => detail[locale()] || detail.en;
+const crossImage = new URL('icons/cross.webp', D.baseURI).href;
+const chevron = '<span class="ct-chevron" aria-hidden="true"></span>';
+
+const card = D.createElement('section');
+card.id = 'crossTip';
+card.className = 'det';
+card.setAttribute('role', 'dialog');
+card.setAttribute('aria-labelledby', 'crossTipTitle');
+card.inert = true;
+card.innerHTML = '<div class="ct-nav"><span class="ct-count" aria-hidden="true"></span>'
+  + '<button type="button" class="ct-ar ct-prev">' + chevron + '</button>'
+  + '<button type="button" class="ct-ar ct-nx">' + chevron + '</button>'
+  + '<button type="button" class="ct-ar ct-close"><span aria-hidden="true">×</span></button></div>'
+  + '<div class="ct-body"><h5 id="crossTipTitle" aria-live="polite"></h5>'
+  + '<div class="ct-o" hidden></div><p></p></div>';
+D.body.appendChild(card);
+
+const cardBody = card.querySelector('.ct-body');
+const heading = card.querySelector('h5');
+const inscription = card.querySelector('.ct-o');
+const description = card.querySelector('p');
+const counter = card.querySelector('.ct-count');
+const previous = card.querySelector('.ct-prev');
+const next = card.querySelector('.ct-nx');
+const close = card.querySelector('.ct-close');
+let selected = -1;
+let side = 1;
+let anchor;
+let paintFrame = 0;
+let positionFrame = 0;
+
+const hotspots = HS.map((detail, index) => {
+  const [x, y, width, height] = detail.b;
+  const button = D.createElement('button');
+  button.type = 'button';
+  button.className = 'hs';
+  button.classList.toggle('hs-wide', width > height * 3);
+  button.setAttribute('aria-controls', card.id);
+  button.setAttribute('aria-expanded', 'false');
+  button.style.left = (x / 380 * 100) + '%';
+  button.style.top = (y / 696 * 100) + '%';
+  button.style.width = (width / 380 * 100) + '%';
+  button.style.height = (height / 696 * 100) + '%';
+  const svg = ' viewBox="' + detail.b.join(' ') + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">';
+  button.innerHTML = '<svg class="hs-lift"' + svg
+    + '<defs><clipPath id="cross-clip-' + index + '"><path d="' + detail.p + '"/></clipPath>'
+    + '<mask id="cross-mask-' + index + '" maskUnits="userSpaceOnUse" x="0" y="0" width="380" height="696" style="mask-type:alpha">'
+    + '<image href="' + crossImage + '" width="380" height="696" /></mask></defs>'
+    + '<g clip-path="url(#cross-clip-' + index + ')">'
+    + '<rect width="380" height="696" mask="url(#cross-mask-' + index + ')" /></g></svg>'
+    + '<svg' + svg + '<path class="hv" d="' + detail.p + '" /><path class="hh" d="' + detail.p + '" /></svg>';
+  button.querySelector('.hh').style.strokeWidth = (Math.min(width, height) < 34 ? 9 : 3) + 'px';
+  button.addEventListener('click', event => {
+    if (selected === index) hideCard(true);
+    else showCard(index, false, event.detail === 0);
+  });
+  cross.appendChild(button);
+  return button;
+});
+
+function labelControls() {
+  const labels = controls[locale()] || controls.en;
+  [previous, next, close].forEach((button, index) => button.setAttribute('aria-label', labels[index]));
+  hotspots.forEach((button, index) => button.setAttribute('aria-label', copyFor(HS[index])[0]));
+}
+function readDetail(index) {
+  const detail = HS[index];
+  const [title, text] = copyFor(detail);
+  heading.textContent = title;
+  description.textContent = text;
+  inscription.replaceChildren(...(detail.o || []).map(line => {
+    const item = D.createElement('div');
+    item.textContent = line;
+    return item;
+  }));
+  inscription.hidden = !detail.o;
+  counter.textContent = (sequence.indexOf(primaryDetail(index)) + 1) + ' / ' + sequence.length;
+  cardBody.scrollTop = 0;
+}
+function positionCard(chooseSide) {
+  if (mobileCard.matches || selected < 0) return;
+  const frame = cross.getBoundingClientRect();
+  const point = hotspots[anchor].getBoundingClientRect();
+  const gap = 22;
+  const margin = 16;
+  const leftSpace = frame.left - gap - margin;
+  const rightSpace = innerWidth - frame.right - gap - margin;
+  if (chooseSide) side = point.left + point.width / 2 < frame.left + frame.width * .43 ? -1 : 1;
+  if ((side < 0 ? leftSpace : rightSpace) < 240) side = leftSpace > rightSpace ? -1 : 1;
+  const space = side < 0 ? leftSpace : rightSpace;
+  card.style.setProperty('--ct-width', Math.min(354, Math.max(180, space)) + 'px');
+  const x = side < 0 ? frame.left - gap - card.offsetWidth : frame.right + gap;
+  const y = point.top + point.height / 2 - 60;
+  card.dataset.side = side < 0 ? 'left' : 'right';
+  card.style.left = Math.max(margin, Math.min(innerWidth - card.offsetWidth - margin, x)) + 'px';
+  card.style.top = Math.max(margin, Math.min(innerHeight - card.offsetHeight - margin, y)) + 'px';
+}
+function revealSelection() {
+  if (!mobileCard.matches) return;
+  const selectedBounds = hotspots[selected].getBoundingClientRect();
+  const overlap = selectedBounds.bottom + 26 - (innerHeight - card.offsetHeight - 18);
+  const scrollDistance = Math.min(overlap, selectedBounds.top - 16);
+  if (scrollDistance > 0) scrollBy({top: scrollDistance, behavior: reduceMotion.matches ? 'instant' : 'smooth'});
+}
+function paintSelection() {
+  const linked = companion.get(selected);
+  hotspots.forEach((button, index) => {
+    button.classList.toggle('on', index === selected || index === linked);
+    button.setAttribute('aria-expanded', String(selected >= 0 && primaryDetail(index) === primaryDetail(selected)));
+  });
+}
+function showCard(index, keepPosition = false, moveFocus = false) {
+  const wasOpen = selected >= 0;
+  const sameCard = wasOpen && primaryDetail(index) === primaryDetail(selected);
+  selected = index;
+  paintSelection();
+  if (sameCard) {
+    if (moveFocus) close.focus({preventScroll:true});
+    return;
+  }
+  if (!wasOpen || !keepPosition) anchor = index;
+  readDetail(index);
+  cross.classList.add('has-selection');
+  card.classList.remove('ctsw');
+  positionCard(!wasOpen);
+  card.inert = false;
+  card.classList.add('on');
+  cancelAnimationFrame(paintFrame);
+  if (wasOpen) paintFrame = requestAnimationFrame(() => card.classList.add('ctsw'));
+  revealSelection();
+  if (moveFocus) close.focus({preventScroll:true});
+}
+function hideCard(restoreFocus = false) {
+  if (selected < 0) return;
+  const button = hotspots[selected];
+  selected = -1;
+  paintSelection();
+  cross.classList.remove('has-selection');
+  card.classList.remove('on', 'ctsw');
+  if (restoreFocus && card.contains(D.activeElement)) button.focus({preventScroll:true});
+  card.inert = true;
+  cancelAnimationFrame(paintFrame);
+}
+function step(direction) {
+  const current = sequence.indexOf(primaryDetail(selected));
+  const target = sequence[(current + direction + sequence.length) % sequence.length];
+  showCard(target, true);
+}
+
+previous.addEventListener('click', () => step(-1));
+next.addEventListener('click', () => step(1));
+close.addEventListener('click', () => hideCard(true));
+D.addEventListener('click', event => {
+  if (selected >= 0 && !card.contains(event.target) && !event.target.closest('.hs')) hideCard();
+});
+D.addEventListener('keydown', event => {
+  if (selected < 0) return;
+  if (event.key === 'Escape') hideCard(true);
+  if (!card.contains(event.target) && !cross.contains(event.target)) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    step(event.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+function queuePosition() {
+  if (selected < 0 || mobileCard.matches || positionFrame) return;
+  positionFrame = requestAnimationFrame(() => {
+    positionFrame = 0;
+    positionCard(false);
+  });
+}
+addEventListener('resize', queuePosition);
+addEventListener('scroll', queuePosition, {passive:true});
+mobileCard.addEventListener('change', () => {
+  if (selected < 0) return;
+  if (mobileCard.matches) revealSelection();
+  else positionCard(true);
+});
+labelControls();
+new MutationObserver(() => {
+  labelControls();
+  if (selected >= 0) {
+    readDetail(selected);
+    queuePosition();
+  }
+}).observe(H, {attributes:true, attributeFilter:['lang']});
 })();

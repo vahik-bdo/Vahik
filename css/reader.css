@@ -38,6 +38,8 @@ body.br-mode #end{display:none!important}
 
 @media(max-width:880px){.br-toolbar{top:6px}.br-spacer{display:none}.br-select{flex:1;min-width:0}.br-modes{flex:none}.br-modes button{padding:.52rem .8rem;font-weight:600;letter-spacing:.02em}}
 @media(max-width:560px){body.br-mode #text{padding-left:.8rem;padding-right:.8rem}.br-toolbar{padding:.48rem;border-radius:14px}.br-select{height:40px}.br-icon{width:40px;height:40px}.br-verse{padding-left:2.6rem;padding-right:.55rem}.br-vnum{left:.25rem}}
+.br-syn-extra{margin:.85em 1em .85em 3.1rem;color:var(--dim);font-style:italic}
+@media(max-width:560px){.br-syn-extra{margin-inline-start:2.6rem;margin-inline-end:.55rem}}
 
 .br-vnum.rng{font-size:.56rem;letter-spacing:-.02em;white-space:nowrap;left:.1rem;width:2.35rem}
 @media(max-width:560px){.br-vnum.rng{left:0;width:2.3rem}}
@@ -87,3 +89,4 @@ body.br-mode #end{display:none!important}
 .com-sep{display:flex;align-items:center;gap:.6rem;margin:1.15rem 0 .9rem;font:800 .62rem/1 Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 .com-sep:before,.com-sep:after{content:"";flex:1;height:1px;background:var(--line)}.com-sep:before{max-width:1.2rem}
 .com-v .com-vn{margin-bottom:.55rem}
+.com-translation{margin:-.45rem 0 .85rem;color:var(--dim);font:500 .67rem/1.4 Manrope,'Noto Sans Armenian',sans-serif}

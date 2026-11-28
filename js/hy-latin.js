@@ -10,8 +10,8 @@ const KEY='hyLatin';
 /* ---------- таблица букв ---------- */
 const MAP={'ա':'a','բ':'b','գ':'g','դ':'d','ե':'e','զ':'z','է':E_AS_A?'a':'e','ը':'@','թ':'t','ժ':'zh','ի':'i','լ':'l','խ':'x','ծ':'c','կ':'k','հ':'h','ձ':'dz','ղ':'gh','ճ':'ch','մ':'m','յ':'y','ն':'n','շ':'sh','ո':'o','չ':'ch','պ':'p','ջ':'j','ռ':'r','ս':'s','վ':'v','տ':'t','ր':'r','ց':'c','ւ':'v','փ':'p','ք':'q','օ':'o','ֆ':'f'};
 const UP='ԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃՄՅՆՇՈՉՊՋՌՍՎՏՐՑՒՓՔՕՖ',LOW='աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆ';
-const lower=ch=>{const i=UP.indexOf(ch);return i>=0?LOW[i]:ch};
-const isUp=ch=>UP.indexOf(ch)>=0;
+const lower=ch=>{const i=ch?UP.indexOf(ch):-1;return i>=0?LOW[i]:ch};
+const isUp=ch=>!!ch&&UP.includes(ch);
 const isArm=ch=>ch&&((ch>='Ա'&&ch<='Ֆ')||(ch>='ա'&&ch<='և'));
 const isLetter=ch=>!!ch&&(isArm(ch)||/\p{L}/u.test(ch));
 const MARKS='՛՜՞՟՚';
@@ -23,12 +23,37 @@ function conv(src){
  const hit=cache.get(src);if(hit!==undefined)return hit;
  let s=src;
  s=s.replace(/(աշխար)հ/gi,'$1');            /* աշխարհ → ashxar: «հ» в конце не произносят */
- let out='',q=false;
+ s=s.replace(/(?<!\p{L})([Հհ]?)([Ոո])([Գգ])([Իի]|[Ոո][ՒւՎվ])/gu,(_,h,o,g,end)=>{
+  const heading=h||(o==='Ո'?'Հ':'հ');
+  return heading+(!h&&g==='գ'?'ո':o)+(g==='Գ'?'Ք':'ք')+end;
+ });
+ let out='',mark='',markDepth=0,quotedEnd=false;
+ const delimiters=[];
+ const open={'«':'»','“':'”','(':')','[':']','{':'}'};
+ const setMark=ch=>{mark=ch==='՞'?'?':'!';markDepth=delimiters.length};
  for(let i=0;i<s.length;i++){
   const ch=s[i],lo=lower(ch),prev=i?s[i-1]:'',next=s[i+1]||'';
-  if(ch==='՞'){q=true;continue}
-  if(ch==='՛'||ch==='՜'||ch==='՟'||ch==='՚')continue;   /* знаки ударения и восклицания над словом опускаем */
-  if(ch==='։'||(ch==='.'&&!/\d/.test(prev))){out+=q?'?':'.';q=false;continue}
+  if(lo==='ե'&&(lower(next)==='վ'||lower(next)==='ւ')&&!isLetter(prev)&&!isLetter(s[i+2])){
+   out+=isUp(ch)?(isUp(next)?'EV':'Ev'):'ev';i++;continue;
+  }
+  if(ch==='՞'||ch==='՜'){setMark(ch);continue}
+  if(ch==='՛'||ch==='՟'||ch==='՚')continue;
+  if(ch===delimiters.at(-1)){
+   if(mark&&markDepth===delimiters.length&&/^[»”")\]}]*(?:[։.!?]|\s*$)/.test(s.slice(i+1))){
+    out+=mark;mark='';quotedEnd=true;
+   }
+   delimiters.pop();out+=ch;continue;
+  }
+  if(open[ch]||ch==='"'){delimiters.push(open[ch]||ch);out+=ch;quotedEnd=false;continue}
+  if(ch==='?'||ch==='!'){
+   if(!quotedEnd)out+=ch;
+   mark='';quotedEnd=false;continue;
+  }
+  if(ch==='։'||(ch==='.'&&!/\d/.test(prev))){
+   if(!quotedEnd)out+=mark||'.';
+   mark='';quotedEnd=false;continue;
+  }
+  quotedEnd=false;
   if(ch==='՝'){out+=',';continue}
   if(ch==='֊'){out+='-';continue}
   if(ch==='և'){out+='ev';continue}
@@ -38,7 +63,8 @@ function conv(src){
    let j=i+1;while(j<s.length&&MARKS.includes(s[j]))j++;
    if(s[j]==='ւ'||s[j]==='Ւ'){
     const marks=s.slice(i+1,j);
-    if(marks.includes('՞'))q=true;
+    const emphatic=[...marks].find(m=>m==='՞'||m==='՜');
+    if(emphatic)setMark(emphatic);
     out+=isUp(ch)?'U':'u';i=j;continue;
    }
   }
@@ -54,7 +80,8 @@ function conv(src){
   }
   out+=t;
  }
- if(q&&/\s/.test(src.trim()))out+='?';   /* отдельное слово с «՞» (текст разбит по словам) вопросительный знак не получает */
+ if(mark&&/\s/.test(src.trim()))out+=mark;
+ out=out.replace(/(?<![\p{L}\p{N}@])voq(?![\p{L}\p{N}@])/giu,word=>word==='VOQ'?'HOQI':word[0]==='V'?'Hoqi':'hoqi');
  if(cache.size>20000)cache.clear();
  cache.set(src,out);
  return out;
