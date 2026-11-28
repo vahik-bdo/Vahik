@@ -260,3 +260,32 @@ html body #crossTip.det.on {
   html body .hero .crossw .hs.on .hs-lift { transform: none; }
   #crossTip.ctsw .ct-body > * { animation: none; }
 }
+
+/* ===== Правка: лаги скролла рядом с крестом =====
+   Причина: у креста (элемент с маской) были бесконечные анимации с mix-blend-mode:plus-lighter,
+   а вокруг него — два огромных (до 5 ширин креста) светящихся слоя, один из них ещё и масштабировался.
+   Смешивание внутри маски и перерисовка больших слоёв не уходят на GPU и съедают кадры при прокрутке.
+   Теперь: блик без blend-режима и скрыт, пока идёт прокрутка; свечение вокруг статичное. */
+html body .hero .cross::before,
+html body .hero .cross::after{mix-blend-mode:normal}
+html.is-scrolling body .hero .cross::before,
+html.is-scrolling body .hero .cross::after,
+html.cx.is-scrolling body .hero .cross::before,
+html.cx.is-scrolling body .hero .cross::after{visibility:hidden}
+html body .hero .crossw::before{animation:none;transform:none;opacity:1}
+html body .hero .crossw::after{animation:none;opacity:.32;will-change:auto}
+
+/* ===== Правка: левая колонка (#brRb) уже и компактнее ===== */
+html body #brRb{width:46px;padding:5px 3px;gap:0;border-radius:20px}
+html body #brRb #brRpos{padding:1px 0 3px;margin-bottom:2px}
+html body #brRb #brRpos b{font-size:15px}
+html body #brRb #brRpos small{font-size:8px;margin-top:1px}
+html body #brRb .br-rb{min-height:0;padding:4px 0 3px;gap:0;border-radius:12px}
+html body #brRb .br-rb svg{width:17px;height:17px}
+html body #brRb .br-rb i{font-size:13px;line-height:17px;height:17px}
+html body #brRb .br-rb span{font-size:8px;line-height:1.15}
+html body #brRb .br-rpn{margin-top:2px;padding-top:3px}
+html body #brRb .br-rpn button{font-size:18px;width:20px;height:22px}
+@media(max-width:880px){
+  html body #brRail.open #brRt{width:46px;height:28px}
+}
