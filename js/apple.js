@@ -128,6 +128,7 @@ let anchor;
 let paintFrame = 0;
 let positionFrame = 0;
 
+const liftHtml = [];
 const hotspots = HS.map((detail, index) => {
   const [x, y, width, height] = detail.b;
   const button = D.createElement('button');
@@ -141,13 +142,15 @@ const hotspots = HS.map((detail, index) => {
   button.style.width = (width / 380 * 100) + '%';
   button.style.height = (height / 696 * 100) + '%';
   const svg = ' viewBox="' + detail.b.join(' ') + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">';
-  button.innerHTML = '<svg class="hs-lift"' + svg
+  /* подсветка выбранной буквы (SVG с маской-картинкой и drop-shadow) создаётся лениво, только при выборе:
+     20 готовых масок с картинкой всего креста и фильтров заметно тормозили прокрутку */
+  liftHtml[index] = '<svg class="hs-lift"' + svg
     + '<defs><clipPath id="cross-clip-' + index + '"><path d="' + detail.p + '"/></clipPath>'
     + '<mask id="cross-mask-' + index + '" maskUnits="userSpaceOnUse" x="0" y="0" width="380" height="696" style="mask-type:alpha">'
     + '<image href="' + crossImage + '" width="380" height="696" /></mask></defs>'
     + '<g clip-path="url(#cross-clip-' + index + ')">'
-    + '<rect width="380" height="696" mask="url(#cross-mask-' + index + ')" /></g></svg>'
-    + '<svg' + svg + '<path class="hv" d="' + detail.p + '" /><path class="hh" d="' + detail.p + '" /></svg>';
+    + '<rect width="380" height="696" mask="url(#cross-mask-' + index + ')" /></g></svg>';
+  button.innerHTML = '<svg' + svg + '<path class="hv" d="' + detail.p + '" /><path class="hh" d="' + detail.p + '" /></svg>';
   button.querySelector('.hh').style.strokeWidth = (Math.min(width, height) < 34 ? 9 : 3) + 'px';
   button.addEventListener('click', event => {
     if (selected === index) hideCard(true);
@@ -204,7 +207,9 @@ function revealSelection() {
 function paintSelection() {
   const linked = companion.get(selected);
   hotspots.forEach((button, index) => {
-    button.classList.toggle('on', index === selected || index === linked);
+    const isOn = index === selected || index === linked;
+    if (isOn && !button.querySelector('.hs-lift')) { button.insertAdjacentHTML('afterbegin', liftHtml[index]); void button.offsetWidth; }
+    button.classList.toggle('on', isOn);
     button.setAttribute('aria-expanded', String(selected >= 0 && primaryDetail(index) === primaryDetail(selected)));
   });
 }
