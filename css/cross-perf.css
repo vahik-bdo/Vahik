@@ -306,3 +306,7 @@ html body .br-guide-in>p{font-size:12px}
    (≈48 мс/кадр, ~20 к/с). Без этого transform — ровные 16,7 мс (60 к/с). Вид не меняется. */
 html body.br-mode .hero .crossw,html body .hero .crossw{transform:none}
 @media(max-width:600px){html body .br-guide table{min-width:0;table-layout:auto}html body .br-guide th,html body .br-guide td{padding:.45rem .3rem;font-size:10.5px;word-break:normal;overflow-wrap:normal;hyphens:manual}html body .br-guide-in{padding:0 .8rem .9rem}}
+
+/* подсветка буквы: пока не выбрана — не рисуется вовсе (visibility), без фильтра в слое */
+html body .hero .crossw .hs .hs-lift{visibility:hidden;transition:opacity .3s ease,transform .5s cubic-bezier(.2,.8,.25,1),visibility 0s .5s}
+html body .hero .crossw .hs.on .hs-lift{visibility:visible;transition-delay:0s}
