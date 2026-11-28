@@ -173,7 +173,7 @@
       handleLayer.rotate(tilt);
       handleLayer.scale(1, 1 + clamp(velocityY * .000035, -.031, .031));
     }
-    handleLayer.filter = 'brightness(' + (.96 + energy * .23).toFixed(3) + ')';
+    /* ctx.filter убран: фильтр на canvas каждый кадр считается на CPU и режет FPS */
     handleLayer.drawImage(handle, -handleWidth * .5, -4, handleWidth, handleHeight);
     handleLayer.restore();
     paintFire(flame, elapsed, wind, energy, still);
