@@ -109,29 +109,6 @@
     };
   }
 
-  /* два статичных слоя внутри #veil: большой градиент затемнения и маленькое тёплое пятно */
-  let vs = null, vsKey = '';
-  function ensureVeil() {
-    if (!veil) return null;
-    const R = Math.round(clamp(LC.st.d.lsize * .57, 135, 265));
-    const key = R + '/' + innerWidth + '/' + innerHeight;
-    if (vs && key === vsKey) return vs;
-    vsKey = key;
-    if (!vs) {
-      const mk = cls => { const e = document.createElement('i'); e.className = cls; e.setAttribute('aria-hidden', 'true'); veil.append(e); return e; };
-      vs = {main: mk('tv-main'), warm: mk('tv-warm'), mw: 0, mh: 0, ww: 0, wh: 0};
-    }
-    vs.mw = Math.ceil(innerWidth * 2.4); vs.mh = Math.ceil(innerHeight * 2.4);
-    vs.ww = Math.round(R * 1.2); vs.wh = Math.round(R * 1.62);
-    const m = vs.main.style, w = vs.warm.style, sh = 'rgba(var(--torch-shade),';
-    m.width = vs.mw + 'px'; m.height = vs.mh + 'px';
-    m.background = 'radial-gradient(ellipse ' + (R * 1.25).toFixed(1) + 'px ' + (R * 1.28).toFixed(1) + 'px at 50% 50%,transparent 0%,'
-      + sh + '.025) 26%,' + sh + '.12) 48%,' + sh + '.32) 76%,' + sh + '.51) 100%)';
-    w.width = vs.ww + 'px'; w.height = vs.wh + 'px';
-    w.background = 'radial-gradient(ellipse 50% 50% at 50% 50%,rgb(248,171,96) 0%,transparent 100%)';
-    return vs;
-  }
-
   function paint(now) {
     frame = 0;
     if (!active() || !sprites || !pointerInside || document.hidden) return;
@@ -171,18 +148,19 @@
     layers.style.setProperty('--torch-glow', (.44 + energy * .48).toFixed(3));
     layers.style.setProperty('--torch-bloom-size', (.9 + energy * .13).toFixed(3));
     layers.style.setProperty('--torch-bloom-drift', (wind * .35).toFixed(1) + 'px');
-    /* затемнение вокруг факела: градиенты рисуются ОДИН раз и дальше только двигаются через transform
-       (раньше их пересчитывали через CSS-переменные на каждом кадре — это полная перерисовка экрана) */
+    const radius = Math.round(clamp(LC.st.d.lsize * .57, 135, 265) * (.76 + energy * .31));
     const lightX = Math.round(originX + wind * .58 * scale);
     const lightY = Math.round(originY - 68 * scale);
     const flareY = Math.round(originY - 45 * scale);
     const tint = (.018 + energy * .048).toFixed(2);
-    const flick = clamp(.76 + energy * .31, .9, 1.1) * scale;
-    const vs = ensureVeil();
-    if (vs) {
-      vs.main.style.transform = 'translate3d(' + (lightX - vs.mw / 2) + 'px,' + (lightY - vs.mh / 2) + 'px,0) scale(' + flick.toFixed(3) + ')';
-      vs.warm.style.transform = 'translate3d(' + (lightX - vs.ww / 2) + 'px,' + (flareY - vs.wh / 2) + 'px,0) scale(' + flick.toFixed(3) + ')';
-      vs.warm.style.opacity = tint;
+    const light = [lightX, lightY, flareY, radius, tint].join('/');
+    if (light !== lastLight) {
+      lastLight = light;
+      veil.style.setProperty('--torch-x', lightX + 'px');
+      veil.style.setProperty('--torch-y', lightY + 'px');
+      veil.style.setProperty('--torch-flare-y', flareY + 'px');
+      veil.style.setProperty('--torch-radius', radius + 'px');
+      veil.style.setProperty('--torch-tint', tint);
     }
 
     const [handle, flame] = sprites;
