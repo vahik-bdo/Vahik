@@ -310,3 +310,12 @@ html body.br-mode .hero .crossw,html body .hero .crossw{transform:none}
 /* подсветка буквы: пока не выбрана — не рисуется вовсе (visibility), без фильтра в слое */
 html body .hero .crossw .hs .hs-lift{visibility:hidden;transition:opacity .3s ease,transform .5s cubic-bezier(.2,.8,.25,1),visibility 0s .5s}
 html body .hero .crossw .hs.on .hs-lift{visibility:visible;transition-delay:0s}
+
+/* ===== Плавная прокрутка на ПК: блюр краёв только в покое =====
+   8 слоёв backdrop-filter (.eb i) на краях пересчитываются каждый кадр, пока текст едет под ними: замер на кресте — 12 к/с против 60 к/с без них.
+   html.sb ставит js/scroll-blur.js на время прокрутки (+0,24 с после неё). Слои гаснут мгновенно (visibility:hidden — браузер их вообще не считает),
+   а в покое плавно возвращаются, так что вид страницы «в чтении» тот же. */
+.eb i{opacity:1;transition:opacity .3s ease-out}
+html.sb .eb i{opacity:0;visibility:hidden;transition:none}
+/* полноэкранный блюр при быстрой прокрутке — самый тяжёлый слой, выключен (см. SBL в js/scroll-blur.js) */
+#sbl{display:none!important}
