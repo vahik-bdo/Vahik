@@ -208,6 +208,20 @@
     #hlp .hf{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:18px}
     #hna-status{position:fixed;top:0;left:0;width:1px;height:1px;padding:0;overflow:hidden;
       clip-path:inset(50%);white-space:nowrap}
+    #hna .hna-bk{position:absolute;pointer-events:auto;touch-action:none}
+    #hna .hna-go{margin:.65em 0 0;color:var(--hint-label);font:600 15px/1.35 Manrope,'Noto Sans Armenian',system-ui,sans-serif;opacity:.92}
+    #hna.ok :is(p,.hna-go,.hna-directions){display:none}
+    #hna.ok :is(.hna-arrow,.hna-gesture,.hna-skip){opacity:0;transition:opacity .25s}
+    #hna.ok h2{color:#7fe3a0}
+    #hna.ok .hna-ring{box-shadow:0 0 0 200vmax rgba(8,9,14,.60),0 0 22px #7fe3a099}
+    #hna.ok .hna-ring::after{border-color:#7fe3a0}
+    #hna[data-hint=\"cross\"].ok .hna-cross-light{color:#7fe3a0}
+    #hna .hna-skip{position:absolute;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);\
+      pointer-events:auto;overflow:hidden;min-height:44px;padding:6px 18px;font-size:14px;opacity:0;visibility:hidden;transition:opacity .5s;\
+      -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+    #hna .hna-skip.show{opacity:.88;visibility:visible}
+    #hna .hna-skip::after{content:\"\";position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--hint-ink) 38%,transparent)}
+    #hna .hna-skip.hold::after{width:100%;transition:width 1.5s linear}
     @media(prefers-reduced-motion:reduce){
       #hna,#hna *,#hna *::after,#hnt,#hlp{animation:none!important;transition:none!important}
       #hna .hna-gesture{display:none}
@@ -284,8 +298,8 @@
     return element.contains(pageElementAt(hit.x, hit.y)) ? hit : null;
   }
 
-  function* candidates() {
-    const state = done();
+  function* candidates(only) {
+    const state = only ? { com: 1, swipe: 1, like: 1, rail: 1, cross: 1, [only]: 0 } : done();
     if (!state.com) {
       for (const number of D.querySelectorAll('#brReader .br-vnum')) yield { key: 'com', target: number };
     }
@@ -352,7 +366,7 @@
     const probe = D.createElementNS('http://www.w3.org/2000/svg', 'path');
     probe.setAttribute('fill', 'none');
     svg.append(probe);
-    const loopFits = length >= 100 && key !== 'com' && key !== 'rail';
+    const loopFits = length >= 100;
     const tail = { x: end.x + (horizontal ? side * length * .22 : 0), y: end.y + (!horizontal ? side * length * .22 : 0) };
     for (const segments of loopFits ? [loop, arc] : [arc]) {
       for (const bend of [preferred, -preferred]) {
@@ -425,7 +439,14 @@
       + '</g>';
   }
 
-  let scene = null, zen = null, help = null, engaged = 0, lastScroll = -Infinity, sessionShown = false;
+  const extra = {
+    ru: { go: 'Выполните это — и подсказка закроется.', ok: 'Отлично!', skip: 'Пропустить · удерживайте', tryIt: 'Попробовать подсказки' },
+    en: { go: 'Try it — the hint closes when you do.', ok: 'Well done!', skip: 'Skip · press and hold', tryIt: 'Try the hints' },
+    hy: { go: 'Կատարեք՝ հուշումը կփակվի։', ok: 'Գերազանց է։', skip: 'Բաց թողնել · պահեք', tryIt: 'Փորձել հուշումները' },
+    de: { go: 'Probieren Sie es – dann schließt sich der Hinweis.', ok: 'Sehr gut!', skip: 'Überspringen · gedrückt halten', tryIt: 'Hinweise ausprobieren' }
+  };
+  const XT = () => extra[R.lang] || extra.en;
+  let scene = null, zen = null, help = null, engaged = 0, lastScroll = -Infinity, sessionShown = false, testQ = null, testMiss = 0;
   let pending = get('sessionStorage', PENDING) || '';
   function placeCaption(svg, caption, ring, area, view, key, anchor) {
     const widths = [...new Set([344, 300, 258, 232, 210].map(width => Math.min(width, area.width)))];
@@ -440,6 +461,28 @@
     }
     return null;
   }
+  function syncBlockers(el, ring, min) {
+    el.querySelectorAll('.hna-bk').forEach(node => node.remove());
+    const w = Math.max(ring.width, min), h = Math.max(ring.height, min);
+    const left = ring.x - w / 2, top = ring.y - h / 2, W = el.clientWidth, H = el.clientHeight;
+    for (const [x, y, bw, bh] of [[0, 0, W, top], [0, top + h, W, H - top - h], [0, top, left, h], [left + w, top, W - left - w, h]]) {
+      const node = D.createElement('div');
+      node.className = 'hna-bk';
+      Object.assign(node.style, { left: x + 'px', top: y + 'px', width: Math.max(0, bw) + 'px', height: Math.max(0, bh) + 'px' });
+      node.addEventListener('click', nudge);
+      node.addEventListener('wheel', event => event.preventDefault(), { passive: false });
+      el.prepend(node);
+    }
+  }
+  function nudge() {
+    if (!scene || scene.ok || reducedMotion.matches) return;
+    scene.el.querySelector('.hna-caption')?.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }],
+      { duration: 380, easing: 'ease-out' });
+    scene.el.querySelector('.hna-ring')?.animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(.98)' }, { transform: 'scale(1)' }],
+      { duration: 420, easing: 'ease-out' });
+  }
   function positionScene(current) {
     const { el, target, key } = current;
     const view = viewport();
@@ -448,7 +491,7 @@
     const safe = getComputedStyle(el);
     const area = box(view.left + parseFloat(safe.paddingLeft) + 14, view.top + parseFloat(safe.paddingTop) + 12,
       view.width - parseFloat(safe.paddingLeft) - parseFloat(safe.paddingRight) - 28,
-      view.height - parseFloat(safe.paddingTop) - parseFloat(safe.paddingBottom) - 24);
+      view.height - parseFloat(safe.paddingTop) - parseFloat(safe.paddingBottom) - 24 - 50);
     if (area.width < 180 || area.height < 205) return false;
 
     const railTab = target.id === 'brRt';
@@ -468,6 +511,7 @@
     light.toggleAttribute('data-edge', railTab && hit.left <= view.left + 1);
     light.style.setProperty('--ring-radius', radius);
     rectStyle(light, ring);
+    syncBlockers(el, ring, key === 'com' || key === 'rail' ? 50 : 0);
     const caption = el.querySelector('.hna-caption');
     const svg = el.querySelector('.hna-arrow');
     const viewBox = '0 0 ' + el.clientWidth + ' ' + el.clientHeight;
@@ -504,15 +548,16 @@
       + (candidate.key === 'cross' ? '<svg class="hna-cross-light" aria-hidden="true" focusable="false"></svg>' : '')
       + '<svg class="hna-arrow" aria-hidden="true" focusable="false"></svg>'
       + (touch && candidate.key !== 'cross' ? '<div class="hna-gesture ' + (candidate.verse ? 'swipe' : 'tap') + '" aria-hidden="true"></div>' : '')
-      + '<div class="hna-caption"><h2></h2><p></p>'
+      + '<div class="hna-caption"><h2></h2><p></p><div class="hna-go"></div>'
       + (candidate.key === 'swipe' ? '<div class="hna-directions" role="group"><span aria-hidden="true"><b>←</b> <span></span></span><span aria-hidden="true"><span></span> <b>→</b></span></div>' : '')
-      + '</div>';
+      + '</div><button type="button" class="hna-skip"></button>';
     const locale = text();
     const row = locale[candidate.titleKey || candidate.key];
     const title = row[0];
     const message = action(row);
     el.querySelector('h2').textContent = title;
     el.querySelector('p').textContent = message;
+    el.querySelector('.hna-go').textContent = XT().go;
     const directions = el.querySelector('.hna-directions');
     if (directions) {
       directions.setAttribute('aria-label', locale.directions[2]);
@@ -524,6 +569,22 @@
     scene = current;
     current.startedAt = performance.now();
     el.classList.add('on');
+    const skip = el.querySelector('.hna-skip');
+    skip.textContent = XT().skip;
+    setTimeout(() => skip.classList.add('show'), 8000);
+    let holdTimer = 0;
+    const release = () => { clearTimeout(holdTimer); skip.classList.remove('hold'); };
+    skip.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      skip.classList.add('hold');
+      holdTimer = setTimeout(() => {
+        if (scene !== current) return;
+        if (!testQ) { mark(current.key); pending = ''; set('sessionStorage', PENDING, ''); }
+        hideScene();
+      }, 1500);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(name => skip.addEventListener(name, release));
+    skip.addEventListener('contextmenu', event => event.preventDefault());
     status.textContent = title + '. ' + (directions ? locale.directions[2] : message);
     el.querySelector('.hna-caption').addEventListener('wheel', event => event.stopPropagation(), { passive: true });
     return true;
@@ -542,20 +603,49 @@
     }
   }
   function used(key) {
-    if (!done()[key]) mark(key);
-    if (pending === key) {
-      pending = '';
-      set('sessionStorage', PENDING, '');
+    if (!testQ) {
+      if (!done()[key]) mark(key);
+      if (pending === key) {
+        pending = '';
+        set('sessionStorage', PENDING, '');
+      }
     }
-    if (scene?.key === key) hideScene();
+    if (scene?.key === key) succeed();
   }
+  function succeed() {
+    const current = scene;
+    if (!current || current.ok) return;
+    current.ok = true;
+    current.el.classList.add('ok');
+    current.el.querySelector('h2').textContent = XT().ok;
+    status.textContent = XT().ok;
+    setTimeout(() => { if (scene === current) hideScene(); }, 1000);
+  }
+  function nextTest() {
+    if (!testQ || scene) return;
+    if (!testQ.length) { testQ = null; return; }
+    if (!calm() || performance.now() - lastScroll < 650) return;
+    const key = testQ[0];
+    if (key === 'cross' && scrollY > 4) { scrollTo(0, 0); return; }
+    const view = viewport();
+    for (const candidate of candidates(key)) {
+      if (visibleTarget(candidate, view) && show(candidate)) { testQ.shift(); testMiss = 0; return; }
+    }
+    if (++testMiss > 6) { testQ.shift(); testMiss = 0; }
+  }
+  function startTest() {
+    hideScene();
+    testMiss = 0;
+    testQ = ['com', touch ? 'swipe' : 'like', 'rail', 'cross'];
+  }
+  setInterval(() => { if (testQ && !scene) nextTest(); }, 800);
 
   let positionFrame = 0, layoutRetry = 0;
   function refreshScene() {
     if (!scene || positionFrame) return;
     positionFrame = requestAnimationFrame(() => {
       positionFrame = 0;
-      if (!scene || positionScene(scene)) return;
+      if (!scene || scene.ok || positionScene(scene)) return;
       const remaining = scene.resizeUntil - performance.now();
       if (remaining > 0) {
         if (!layoutRetry) layoutRetry = setTimeout(() => { layoutRetry = 0; refreshScene(); }, remaining + 20);
@@ -583,7 +673,7 @@
   }, { passive: true });
 
   setInterval(() => {
-    if (scene || zen || (!pending && (sessionShown || get('sessionStorage', 'hintShown')))) return;
+    if (scene || zen || testQ || (!pending && (sessionShown || get('sessionStorage', 'hintShown')))) return;
     if (pending && done()[pending]) {
       pending = '';
       set('sessionStorage', PENDING, '');
@@ -614,7 +704,7 @@
       if (target.matches('#brSearch.open') && scene?.titleKey === 'find') used('rail');
       if (target.matches('#crossTip.on')) used('cross');
     }
-    if (scene && (blocked() || !scene.target.isConnected)) hideScene();
+    if (scene && !scene.ok && (blocked() || !scene.target.isConnected)) hideScene();
     if (zen && blocked()) hideZen();
     else updateZenHint();
   }).observe(R, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
@@ -683,7 +773,7 @@
     help.setAttribute('aria-modal', 'true');
     help.setAttribute('aria-labelledby', 'hlp-title');
     help.innerHTML = '<div class="hc"><h2 id="hlp-title"></h2><dl></dl><div class="hf">'
-      + '<button type="button" class="hlp-again"></button><button type="button" class="hlp-close"></button></div></div>';
+      + '<button type="button" class="hlp-try"></button><button type="button" class="hlp-again"></button><button type="button" class="hlp-close"></button></div></div>';
     help.querySelector('h2').textContent = locale.title;
     const list = help.querySelector('dl');
     for (const row of locale.rows) {
@@ -696,6 +786,9 @@
     close.textContent = locale.close;
     close.addEventListener('click', () => closeHelp());
     again.textContent = locale.again;
+    const tryButton = help.querySelector('.hlp-try');
+    tryButton.textContent = XT().tryIt;
+    tryButton.addEventListener('click', () => { closeHelp(false); startTest(); });
     again.addEventListener('click', () => {
       try {
         localStorage.removeItem('tourDone');
@@ -750,9 +843,10 @@
     if (event.key === 'Tab' && help) {
       const buttons = help.querySelectorAll('button');
       const inside = help.contains(D.activeElement);
-      if (!inside || D.activeElement === buttons[event.shiftKey ? 0 : 1]) {
+      const last = buttons.length - 1;
+      if (!inside || D.activeElement === buttons[event.shiftKey ? 0 : last]) {
         event.preventDefault();
-        buttons[event.shiftKey ? 1 : 0].focus({ preventScroll: true });
+        buttons[event.shiftKey ? last : 0].focus({ preventScroll: true });
       }
     }
   }, true);
