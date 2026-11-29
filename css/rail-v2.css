@@ -1,0 +1,37 @@
+/* ===== Левая колонка (ПК), без свечения у стрелки, подсказка режима чтения, окно поиска ===== */
+/* 1. убираем сияние вокруг кнопки-стрелки на панели (телефон и ПК) */
+html body #brRt,html body #brRail #brRt,html body #brRail.open #brRt,html body #brRail.touched #brRt{box-shadow:none!important;filter:none!important;animation:none!important}
+html body #brRail.open #brRt{border-color:var(--line)!important}
+html body #brRt::before{content:none!important;display:none!important}
+
+/* 2. левая колонка на компьютере: крупнее и читаемее */
+@media(min-width:881px) and (hover:hover){
+ html body #brRail{left:max(20px,env(safe-area-inset-left))}
+ html body #brRb{width:88px;padding:12px 7px;gap:4px;border-radius:30px;max-height:calc(100dvh - 96px);background:color-mix(in srgb,var(--panel) 92%,transparent);box-shadow:0 24px 64px -18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04)}
+ html body #brRb #brRpos{margin:0 6px 8px;padding:4px 0 10px}
+ html body #brRb #brRpos b{font-size:24px}
+ html body #brRb #brRpos small{font-size:11px;margin-top:3px}
+ html body #brRb .br-rb{min-height:64px;padding:10px 0 8px;gap:5px;border-radius:18px}
+ html body #brRb .br-rb svg{width:26px;height:26px}
+ html body #brRb .br-rb span{font-size:11.5px;font-weight:600;letter-spacing:.01em}
+ html body #brRb .br-rb:hover{background:color-mix(in srgb,var(--head) 11%,transparent);color:var(--head)}
+ html body #brRb .br-rb:hover span{color:var(--head)}
+ html body #brRb .br-rb.on{background:color-mix(in srgb,var(--head) 14%,transparent);color:var(--head)}
+ html body #brRb .br-rpn{margin:6px 6px 0;padding-top:8px}
+ html body #brRb .br-rpn button{height:42px;font-size:24px;border-radius:13px}
+ html body #brRb .br-rpn button:hover{background:color-mix(in srgb,var(--head) 12%,transparent)}
+ html body #brRail #brRt,html body #brRail.open #brRt{width:88px;height:36px;border-radius:18px;margin:0 0 8px}
+ html body #brRail #brRt svg{width:18px;height:18px}
+ html body #brPop{font-size:1.04em}
+}
+@media(min-width:881px) and (hover:hover) and (max-height:780px){
+ html body #brRb{width:78px;padding:8px 6px}
+ html body #brRb .br-rb{min-height:52px;padding:7px 0 5px}
+ html body #brRb .br-rb svg{width:22px;height:22px}
+ html body #brRb .br-rb span{font-size:10.5px}
+ html body #brRail #brRt,html body #brRail.open #brRt{width:78px;height:32px}
+}
+
+/* 3. режим чтения: подсказка про тройное касание */
+#zenHint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:2000;max-width:min(92vw,460px);padding:.7rem 1.1rem;border-radius:999px;background:rgba(14,14,16,.88);color:#e9e2d0;border:1px solid rgba(255,255,255,.12);font:500 .84rem/1.35 Manrope,system-ui,sans-serif;text-align:center;opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:opacity .5s ease,transform .5s cubic-bezier(.22,1,.36,1)}
+#zenHint.on{opacity:1;transform:translate(-50%,0)}

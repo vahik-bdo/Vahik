@@ -234,8 +234,10 @@ function updateCommentary(dir=0){const k=br.book,locale=lang(),names=BRBN[locale
  }).catch(()=>{if(seq!==comSeq)return;foot.hidden=true;body.innerHTML=`<div class="com-empty">${esc(comX('err'))}<br><button type="button" class="com-retry">${esc(comX('retry'))}</button></div>`})}
 function openCommentary(v=null){if(v!==null){br.verse=v;br.comMode='verse';focusVerse(v)}else br.comMode='chapter';ensureOverlays();q('#brCommentary').classList.add('open');q('#brCommentary').setAttribute('aria-hidden','false');q('#brScrim').classList.add('on');updateCommentary()}
 function closeCommentary(){if(q('#brCommentary')){q('#brCommentary').classList.remove('open');q('#brCommentary').setAttribute('aria-hidden','true')}if(q('#brSearch')&&!q('#brSearch').classList.contains('open'))q('#brScrim')?.classList.remove('on')}
-function openSearch(){ensureOverlays();closeCommentary();q('#brSearch').classList.add('open');q('#brScrim').classList.add('on');q('#brSearchInput').placeholder=T('searchPh');q('#brSearchResults').innerHTML='';q('#brSearchInput').value='';setTimeout(()=>q('#brSearchInput').focus(),40)}
-function closeSearch(){q('#brSearch')?.classList.remove('open');if(q('#brCommentary')&&!q('#brCommentary').classList.contains('open'))q('#brScrim')?.classList.remove('on')}
+function openSearch(){ensureOverlays();closeCommentary();q('#brSearch').classList.add('open');q('#brScrim').classList.add('on');q('#brSearchInput').placeholder=T('searchPh');q('#brSearchResults').innerHTML='';q('#brSearchInput').value='';vvFit();setTimeout(()=>{vvFit();try{q('#brSearchInput').focus({preventScroll:true})}catch(e){q('#brSearchInput').focus()}},40);if(window.visualViewport){visualViewport.addEventListener('resize',vvFit);visualViewport.addEventListener('scroll',vvFit)}}
+/* на телефоне клавиатура сужает видимую область: окно поиска всегда прижимаем к видимой части экрана, иначе оно уезжает за клавиатуру */
+function vvFit(){const el=q('#brSearch'),v=window.visualViewport;if(!el||!v)return;el.style.setProperty('top',(v.offsetTop+8)+'px','important');el.style.setProperty('max-height',Math.max(160,v.height-16)+'px','important');if(v.offsetTop||window.scrollY)try{window.scrollTo(0,0)}catch(e){}}
+function closeSearch(){const el=q('#brSearch');if(window.visualViewport){visualViewport.removeEventListener('resize',vvFit);visualViewport.removeEventListener('scroll',vvFit)}if(el){el.style.removeProperty('top');el.style.removeProperty('max-height')}q('#brSearch')?.classList.remove('open');if(q('#brCommentary')&&!q('#brCommentary').classList.contains('open'))q('#brScrim')?.classList.remove('on')}
 function closeOverlays(){closeSearch();closeCommentary()}
 /* Умный поиск: слова в любом порядке, без учёта окончаний, регистра, ё/е, диакритики (ä→a, ß→ss) */
 const SW_RE=/[\p{L}\p{N}]+/gu;
@@ -339,10 +341,13 @@ q('#brRt').onclick=e=>{e.stopPropagation();const R=q('#brRail');R.classList.togg
 q('#brHx').onclick=closeHist;q('#brHist').onclick=e=>{if(e.target.id==='brHist')closeHist()};
 document.addEventListener('click',e=>{if(e.target.closest('#brRail,#brPop'))return;closePop();q('#brRail').classList.remove('open')})}
 window.__planAPI={books:()=>BOOKS.filter(b=>!b.ot).map(b=>({k:b.k,group:b.group,n:b.chapters})),name:k=>(BRBN[lang()]||BRBN.ru)[k]||BRBN.ru[k]||k,go:(b,c)=>{br.book=b;br.chapter=+c;br.verse=null;buildBooks();buildChapters();render();try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}}};
-let zenAt=0;
-function zenOn(){document.body.classList.add('zen');zenAt=Date.now();try{const s=getSelection();s&&s.removeAllRanges()}catch(e){}}
-function zenOff(){document.body.classList.remove('zen')}
-document.addEventListener('click',e=>{if(document.body.classList.contains('zen')&&Date.now()-zenAt>600){if(e.target.closest&&e.target.closest('.br-nav'))return;zenOff();e.stopPropagation();e.preventDefault()}},true);
+/* Режим чтения: толкование, поиск и прочее работают как обычно, а выйти можно только тройным касанием в любом месте экрана (или Esc) */
+let zenTaps=[],zenHintT=0;
+const ZHINT={ru:'Чтобы выйти из режима чтения, коснитесь экрана три раза',en:'Tap the screen three times to leave reading mode',hy:'Ընթերցման ռեժիմից դուրս գալու համար երեք անգամ հպեք էկրանին',de:'Zum Beenden des Lesemodus dreimal auf den Bildschirm tippen'};
+function zenHint(){let h=document.getElementById('zenHint');if(!h){h=document.createElement('div');h.id='zenHint';h.setAttribute('role','status');document.body.appendChild(h)}h.textContent=ZHINT[lang()]||ZHINT.en;void h.offsetWidth;h.classList.add('on');clearTimeout(zenHintT);zenHintT=setTimeout(()=>h.classList.remove('on'),4200)}
+function zenOn(){document.body.classList.add('zen');zenTaps=[];try{const s=getSelection();s&&s.removeAllRanges()}catch(e){}zenHint()}
+function zenOff(){document.body.classList.remove('zen');zenTaps=[];const h=document.getElementById('zenHint');if(h)h.classList.remove('on')}
+document.addEventListener('click',e=>{if(!document.body.classList.contains('zen'))return;if(e.target.closest&&e.target.closest('.br-nav'))return;const now=Date.now();zenTaps=zenTaps.filter(t=>now-t<650);zenTaps.push(now);if(zenTaps.length>=3){zenOff();e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('zen'))zenOff()});
 function buildRail(){const b=q('#brRb');if(!b)return;{const t=q('#brRt');if(t)t.setAttribute('aria-label',tr('a_menu'))}const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['book',svg(IC.book),T('book')],['chap',svg(IC.chap),T('chapter')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en]];
