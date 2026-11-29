@@ -222,10 +222,8 @@
   B.append(status);
 
   const panels = '#brCommentary.open,#brSearch.open,#brHist.open,#modal.open,#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#xp.open,#brPop.open,#dock.open,#fold.open,#lm.open,#crossTip.on,#msBar.on,#hlp,#pfm,#lpk,#tq,#prayer:not(.off)';
-  const compactRail = () => !!q('#brRt')?.getBoundingClientRect().width;
   const panelIds = new Set(['brRail', ...[...panels.matchAll(/#([a-z]+)/gi)].map(([, id]) => id)]);
   function blocked() {
-    return B.matches('.tour-on,.msel-on') || q(panels) || (compactRail() && q('#brRail.open,#brRail.rc-closing'));
     return B.matches('.tour-on,.msel-on') || q(panels)
       || (q('#brRail.open,#brRail.rc-closing') && q('#brRt')?.getBoundingClientRect().width);
   }
@@ -495,8 +493,6 @@
       gesture.style.top = anchor.y + 'px';
       gesture.style.setProperty('--gesture-distance', Math.min(114, hit.width / 2 - 16) + 'px');
     }
-    current.viewWidth = view.width;
-    current.viewHeight = view.height;
     return true;
   }
 
@@ -557,7 +553,6 @@
   }
 
   const scrollSettle = 160;
-  let positionFrame = 0, layoutRetry = 0;
   let positionFrame = 0, layoutRetry = 0, scrollTimer = 0;
   function resumeAfterScroll() {
     scrollTimer = 0;
@@ -570,11 +565,9 @@
     return true;
   }
   function refreshScene() {
-    if (!scene || positionFrame) return;
     if (!scene || positionFrame || deferWhileScrolling()) return;
     positionFrame = requestAnimationFrame(() => {
       positionFrame = 0;
-      if (!scene || positionScene(scene)) return;
       if (!scene || deferWhileScrolling()) return;
       if (positionScene(scene)) {
         scene.el.classList.remove('scroll-paused');
@@ -601,17 +594,6 @@
   addEventListener('resize', resizeScene, { passive: true });
   D.fonts?.addEventListener('loadingdone', refreshScene);
   window.visualViewport?.addEventListener('resize', resizeScene, { passive: true });
-  window.visualViewport?.addEventListener('scroll', refreshScene, { passive: true });
-  addEventListener('scroll', () => {
-    lastScroll = performance.now();
-    if (!scene) return;
-    const view = viewport();
-    if (lastScroll < scene.resizeUntil || view.width !== scene.viewWidth || view.height !== scene.viewHeight) {
-      resizeScene();
-      return;
-    }
-    refreshScene();
-  }, { passive: true });
   window.visualViewport?.addEventListener('scroll', onScroll, { passive: true });
   addEventListener('scroll', onScroll, { passive: true });
 
@@ -642,8 +624,6 @@
     let panelsChanged = false;
     for (const { target, oldValue } of records) {
       if (target.classList.contains('br-verse')) {
-      if (target.matches('.br-verse.swfire')) used('swipe');
-      if (target.matches('.br-verse.liked') && !/(^|\s)liked(\s|$)/.test(oldValue || '')) used('like');
         if (target.classList.contains('swfire')) used('swipe');
         if (target.classList.contains('liked') && !/(^|\s)liked(\s|$)/.test(oldValue || '')) used('like');
         continue;
@@ -655,7 +635,6 @@
       if (target.matches('#brSearch.open') && scene?.titleKey === 'find') used('rail');
       if (target.matches('#crossTip.on')) used('cross');
     }
-    if (scene && (blocked() || !scene.target.isConnected)) hideScene();
     if (scene && (!scene.target.isConnected || (panelsChanged && blocked()))) hideScene();
     if (!panelsChanged) return;
     if (zen && blocked()) hideZen();
