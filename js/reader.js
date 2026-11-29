@@ -342,7 +342,20 @@ window.__planAPI={books:()=>BOOKS.filter(b=>!b.ot).map(b=>({k:b.k,group:b.group,
 let zenAt=0;
 function zenOn(){document.body.classList.add('zen');zenAt=Date.now();try{const s=getSelection();s&&s.removeAllRanges()}catch(e){}}
 function zenOff(){document.body.classList.remove('zen')}
-document.addEventListener('click',e=>{if(document.body.classList.contains('zen')&&Date.now()-zenAt>600){if(e.target.closest&&e.target.closest('.br-nav'))return;zenOff();e.stopPropagation();e.preventDefault()}},true);
+/* Режим чтения: выключается тройным касанием в любой области экрана (кроме кнопок и полей ввода).
+   Одиночные касания ничего не закрывают, поэтому толкования, номера стихов и т.д. работают как обычно. */
+(function(){let n=0,lt=0,lx=0,ly=0,dn=null,swallow=0;
+const SKIP='button,a,input,select,textarea,label,[role="button"]';
+document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('zen')){n=0;dn=null;return}dn={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId}},{capture:true,passive:true});
+document.addEventListener('pointerup',e=>{if(!document.body.classList.contains('zen')||!dn||dn.id!==e.pointerId)return;const d=dn;dn=null;
+ if(Date.now()-zenAt<400)return;
+ if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||Date.now()-d.t>500){n=0;return}
+ if(e.target.closest&&e.target.closest(SKIP)){n=0;return}
+ const now=Date.now();if(n&&now-lt<450&&Math.hypot(e.clientX-lx,e.clientY-ly)<48)n++;else n=1;
+ lt=now;lx=e.clientX;ly=e.clientY;
+ if(n>=3){n=0;swallow=now;zenOff();try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}}},{capture:true,passive:true});
+document.addEventListener('click',e=>{if(Date.now()-swallow<500&&e.isTrusted){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('scroll',()=>{n=0},{passive:true,capture:true})})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('zen'))zenOff()});
 function buildRail(){const b=q('#brRb');if(!b)return;{const t=q('#brRt');if(t)t.setAttribute('aria-label',tr('a_menu'))}const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['book',svg(IC.book),T('book')],['chap',svg(IC.chap),T('chapter')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en]];
@@ -420,10 +433,10 @@ function toggleLike(a,x,y){const v=+a.id.slice(4),b=br.book,c=+br.chapter;
   let seen=0;try{seen=localStorage.getItem('theo-likes-hint')}catch(e){}if(!seen){try{localStorage.setItem('theo-likes-hint','1')}catch(e){}const h=document.createElement('div');h.id='hts';h.textContent=lt().hint;document.body.appendChild(h);requestAnimationFrame(()=>h.classList.add('on'));setTimeout(()=>{h.classList.remove('on');setTimeout(()=>h.remove(),600)},3200)}}
  [0,60,160].forEach(d=>setTimeout(()=>{try{getSelection().removeAllRanges()}catch(e){}},d))}
 let tapT=0,tapX=0,tapY=0,touchLike=0;
-document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||e.button>0)return;const t=e.target;if(!t.closest||!t.closest('#brReader')||t.closest('button,a'))return;
+document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||e.button>0||document.body.classList.contains('zen'))return;const t=e.target;if(!t.closest||!t.closest('#brReader')||t.closest('button,a'))return;
  const now=performance.now();if(now-tapT<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<42){tapT=0;touchLike=now;likeAt(t,e.clientX,e.clientY)}else{tapT=now;tapX=e.clientX;tapY=e.clientY}},{passive:true});
 document.addEventListener('mousedown',e=>{if(e.detail>1&&e.target.closest&&e.target.closest('#brReader .br-verse')&&!e.target.closest('button,a'))e.preventDefault()});
-document.addEventListener('dblclick',e=>{if(performance.now()-touchLike<700)return;const t=e.target;if(!t.closest||!t.closest('#brReader')||t.closest('button,a'))return;likeAt(t,e.clientX,e.clientY)});
+document.addEventListener('dblclick',e=>{if(document.body.classList.contains('zen')||performance.now()-touchLike<700)return;const t=e.target;if(!t.closest||!t.closest('#brReader')||t.closest('button,a'))return;likeAt(t,e.clientX,e.clientY)});
 /* ---- compare translations: tap-to-reveal and side-by-side ---- */
 const CMPKEY='nt-cmp-v1';
 const cmp={on:false,stat:false,k:null};
