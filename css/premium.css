@@ -2,8 +2,18 @@
 :root{--sp:cubic-bezier(.22,1,.36,1)}
 @media (hover:none) and (pointer:coarse){:root{--blur-edge:6px}}
 
-/* 1) верхнее размытие есть всегда; сила растёт плавно с прокруткой (opacity ставит js/premium.js прямо на #ebT), крест в исходном положении не закрыт */
-html #ebT,html.cx #ebT{transition:none!important}
+/* Верхний край проявляется по мере прокрутки. В исходном положении крест открыт. */
+html #ebT,html.cx #ebT{opacity:0;transition:opacity .16s ease-out}
+@supports (animation-timeline:scroll(root block)) and (animation-range:30px 290px){
+  html #ebT,html.cx #ebT{
+    transition:none;
+    animation:edge-top-fade auto cubic-bezier(.333333,0,.666667,1) both;
+    animation-timeline:scroll(root block);
+    animation-range:30px 290px;
+  }
+}
+@keyframes edge-top-fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){html #ebT,html.cx #ebT{transition:none}}
 
 /* 3) вкладки: одинаковые анимации на телефоне и ПК */
 @keyframes tabIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
