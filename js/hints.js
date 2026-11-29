@@ -1,333 +1,759 @@
-/* Подсказки о функциях сайта. Принцип: не обучать всему сразу, а подсказывать по одной, один раз и вовремя.
-   · Не больше одной подсказки за заход; каждая показывается один раз и больше не возвращается.
-   · Подсказка гасится сама, если человек уже воспользовался функцией.
-   · Режим чтения: при входе показывается, как из него выйти (первые 4 раза).
-   · Кнопка «Подсказки» в меню ⋯ открывает список всех функций и позволяет заново пройти обучение. */
-(function(){
-var D=document,B=D.body,R=D.documentElement;
-function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
-function ssSet(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
-var KEY='hintsDone-v1';
-function done(){try{return JSON.parse(lsGet(KEY)||'{}')||{}}catch(e){return {}}}
-function mark(k,v){var d=done();d[k]=v===undefined?1:v;lsSet(KEY,JSON.stringify(d))}
-var coarse=false;try{coarse=matchMedia('(pointer:coarse)').matches}catch(e){}
+/* Контекстные подсказки читалки и справка в настройках. */
+(() => {
+  const D = document, B = D.body, R = D.documentElement;
+  const KEY = 'hintsDone-v1';
+  const PENDING = 'hintPending-v2';
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const isMac = /Mac/.test(navigator.platform);
+  const searchKey = isMac ? '⌘+F' : 'Ctrl+F';
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const q = selector => D.querySelector(selector);
+  const get = (store, key) => { try { return window[store].getItem(key); } catch (_) { return null; } };
+  const set = (store, key, value) => { try { window[store].setItem(key, value); } catch (_) {} };
+  const done = () => {
+    try { return JSON.parse(get('localStorage', KEY) || '{}') || {}; } catch (_) { return {}; }
+  };
+  function mark(key, value = 1) {
+    const state = done();
+    state[key] = value;
+    set('localStorage', KEY, JSON.stringify(state));
+  }
 
-var L={
- ru:{ok:'Понятно',help:'Подсказки',close:'Закрыть',again:'Показать обучение заново',
-  com:'Коснитесь номера стиха — откроется толкование.',
-  swipe:'Смахните стих вправо — поделиться, влево — заметка.',
-  rail:'Стрелка у левого края открывает поиск, режим чтения и сравнение переводов.',
-  cross:'Коснитесь деталей креста — появится пояснение.',
-  zen:'Чтобы выйти из режима чтения, коснитесь экрана три раза.',
-  h:'Что здесь есть',
-  rows:[['Толкование','Коснитесь номера стиха слева от текста.'],['Поделиться','Смахните стих вправо или коснитесь значка рядом со стихом.'],['Заметка','Смахните стих влево.'],['Избранное','Дважды коснитесь стиха — появится сердце.'],['Поиск и режим чтения','Откройте стрелку у левого края: там лупа и глаз. Из режима чтения выход — три касания экрана.'],['Крест','В начале страницы коснитесь деталей креста — появится пояснение.']]},
- en:{ok:'Got it',help:'Hints',close:'Close',again:'Show the tour again',
-  com:'Tap a verse number to open its commentary.',
-  swipe:'Swipe a verse right to share it, left to add a note.',
-  rail:'The arrow on the left edge opens search, reading mode and translation comparison.',
-  cross:'Tap parts of the cross to see an explanation.',
-  zen:'To leave reading mode, tap the screen three times.',
-  h:'What you can do here',
-  rows:[['Commentary','Tap the verse number beside the text.'],['Share','Swipe a verse right, or tap the icon next to it.'],['Note','Swipe a verse left.'],['Favorites','Double-tap a verse to give it a heart.'],['Search and reading mode','Open the arrow on the left edge: the magnifier and the eye. To leave reading mode, tap the screen three times.'],['The cross','At the top of the page, tap parts of the cross to see an explanation.']]},
- hy:{ok:'Հասկանալի է',help:'Հուշումներ',close:'Փակել',again:'Ցույց տալ ուղեցույցը նորից',
-  com:'Հպեք համարին՝ կբացվի մեկնությունը։',
-  swipe:'Սահեցրեք համարը աջ՝ կիսվելու, ձախ՝ գրառման համար։',
-  rail:'Ձախ եզրի սլաքը բացում է որոնումը, ընթերցման ռեժիմը և թարգմանությունների համեմատումը։',
-  cross:'Հպեք խաչի մասերին՝ կհայտնվի բացատրությունը։',
-  zen:'Ընթերցման ռեժիմից դուրս գալու համար երեք անգամ հպեք էկրանին։',
-  h:'Ինչ կա այստեղ',
-  rows:[['Մեկնություն','Հպեք տեքստի կողքի համարին։'],['Կիսվել','Սահեցրեք համարը աջ կամ հպեք նրա կողքի պատկերակին։'],['Գրառում','Սահեցրեք համարը ձախ։'],['Ընտրյալներ','Կրկնակի հպեք համարին՝ սիրտ կհայտնվի։'],['Որոնում և ընթերցման ռեժիմ','Բացեք ձախ եզրի սլաքը՝ այնտեղ խոշորացույցն է և աչքը։ Ռեժիմից դուրս գալու համար երեք անգամ հպեք էկրանին։'],['Խաչ','Էջի սկզբում հպեք խաչի մասերին՝ կհայտնվի բացատրությունը։']]},
- de:{ok:'Verstanden',help:'Hinweise',close:'Schließen',again:'Einführung erneut zeigen',
-  com:'Tippen Sie auf eine Versnummer – die Auslegung öffnet sich.',
-  swipe:'Vers nach rechts wischen: teilen, nach links: Notiz.',
-  rail:'Der Pfeil am linken Rand öffnet Suche, Lesemodus und Übersetzungsvergleich.',
-  cross:'Tippen Sie auf Teile des Kreuzes – eine Erklärung erscheint.',
-  zen:'Um den Lesemodus zu beenden, tippen Sie dreimal auf den Bildschirm.',
-  h:'Was Sie hier tun können',
-  rows:[['Auslegung','Tippen Sie auf die Versnummer neben dem Text.'],['Teilen','Vers nach rechts wischen oder das Symbol neben dem Vers antippen.'],['Notiz','Vers nach links wischen.'],['Favoriten','Vers doppelt antippen – ein Herz erscheint.'],['Suche und Lesemodus','Pfeil am linken Rand öffnen: Lupe und Auge. Den Lesemodus beenden Sie mit dreimaligem Tippen auf den Bildschirm.'],['Das Kreuz','Am Seitenanfang auf Teile des Kreuzes tippen – eine Erklärung erscheint.']]}
-};
-function T(){return L[R.lang]||L.en}
+  // Для каждой сцены: название цели, действие на сенсорном экране, действие с мышью.
+  const copy = {
+    ru: {
+      help: 'Подсказки', close: 'Закрыть', exit: 'Выйти', again: 'Показать обучение заново', title: 'Что здесь есть',
+      com: ['Номер стиха', 'Коснитесь выделенной цифры, чтобы открыть толкование.', 'Нажмите на выделенную цифру, чтобы открыть толкование.'],
+      swipe: ['Текст стиха', 'Проведите пальцем по тексту.'],
+      directions: ['Заметка', 'Поделиться', 'Смахните влево для заметки или вправо, чтобы поделиться стихом.'],
+      like: ['Текст стиха', '', 'Дважды щёлкните по тексту, чтобы сохранить стих в избранном.'],
+      rail: ['Левая панель', 'Коснитесь стрелки у края экрана, чтобы открыть панель.', 'Нажмите на стрелку у края экрана, чтобы открыть панель.'],
+      find: ['Лупа в левой панели', 'Коснитесь лупы, чтобы открыть поиск. Здесь же есть режим чтения и сравнение переводов.', 'Нажмите на лупу или {key}, чтобы открыть поиск. Здесь же есть режим чтения и сравнение переводов.'],
+      cross: ['Крест', 'Коснитесь любой детали креста, чтобы узнать её значение.', 'Нажмите на любую деталь креста, чтобы узнать её значение.'],
+      zen: ['Режим чтения', 'Чтобы выйти, трижды быстро коснитесь текста.', 'Чтобы выйти, нажмите Esc.'],
+      rows: [
+        ['Толкование', 'Коснитесь номера стиха рядом с текстом.', 'Нажмите на номер стиха рядом с текстом.'],
+        ['Поделиться', 'Смахните по стиху вправо или коснитесь значка «Поделиться» у стиха.', 'Нажмите на значок «Поделиться» у стиха.'],
+        ['Заметка', 'Смахните по стиху влево. Или откройте «Заметки» в меню ⋯ и выберите «Новая заметка».', 'Откройте «Заметки» в меню ⋯ и выберите «Новая заметка».'],
+        ['Избранное', 'Дважды коснитесь текста стиха. Сохранённые стихи находятся под значком сердца в меню ⋯.', 'Дважды щёлкните по тексту стиха. Сохранённые стихи находятся под значком сердца в меню ⋯.'],
+        ['Поиск и режим чтения', 'Найдите лупу и значок глаза в панели слева. Чтобы выйти из режима чтения, трижды быстро коснитесь текста.', 'Найдите лупу и значок глаза в панели слева. {key} открывает поиск. Esc выключает режим чтения.'],
+        ['Крест', 'Коснитесь детали креста в начале страницы, чтобы прочитать пояснение.', 'Нажмите на деталь креста в начале страницы, чтобы прочитать пояснение.']
+      ]
+    },
+    en: {
+      help: 'Hints', close: 'Close', exit: 'Exit', again: 'Show the tour again', title: 'What you can do here',
+      com: ['Verse number', 'Tap the number to open the commentary.', 'Click the number to open the commentary.'],
+      swipe: ['Verse text', 'Swipe across the verse text.'],
+      directions: ['Add a note', 'Share', 'Swipe left to add a note or right to share the verse.'],
+      like: ['Verse text', '', 'Double-click the text to save the verse to your favorites.'],
+      rail: ['Left panel', 'Tap the arrow at the edge of the screen to open the panel.', 'Click the arrow at the edge of the screen to open the panel.'],
+      find: ['Magnifier in the left panel', 'Tap the magnifier to search. This panel also has reading mode and translation comparison.', 'Click the magnifier or press {key} to search. This panel also has reading mode and translation comparison.'],
+      cross: ['The cross', 'Tap any detail on the cross to learn what it means.', 'Click any detail on the cross to learn what it means.'],
+      zen: ['Reading mode', 'Quickly tap the text three times to exit.', 'Press Esc to exit.'],
+      rows: [
+        ['Commentary', 'Tap the verse number next to the text.', 'Click the verse number next to the text.'],
+        ['Share', 'Swipe right across a verse or tap its share icon.', 'Click the share icon by a verse.'],
+        ['Note', 'Swipe left across a verse. You can also open Notes in the ⋯ menu and choose New note.', 'Open Notes in the ⋯ menu and choose New note.'],
+        ['Favorites', 'Double-tap the verse text. Find saved verses under the heart in the ⋯ menu.', 'Double-click the verse text. Find saved verses under the heart in the ⋯ menu.'],
+        ['Search and reading mode', 'Look for the magnifier and the eye in the left panel. To leave reading mode, quickly tap the text three times.', 'Look for the magnifier and the eye in the left panel. Press {key} to search and Esc to leave reading mode.'],
+        ['The cross', 'Tap a detail of the cross at the top of the page to learn what it means.', 'Click a detail of the cross at the top of the page to learn what it means.']
+      ]
+    },
+    hy: {
+      help: 'Հուշումներ', close: 'Փակել', exit: 'Դուրս գալ', again: 'Կրկին ցուցադրել ուղեցույցը', title: 'Ինչ կարող եք անել այստեղ',
+      com: ['Համարի թիվը', 'Հպեք թվին՝ մեկնությունը բացելու համար։', 'Սեղմեք թվի վրա՝ մեկնությունը բացելու համար։'],
+      swipe: ['Համարի տեքստը', 'Սահեցրեք համարի տեքստի վրայով։'],
+      directions: ['Նշում', 'Կիսվել', 'Սահեցրեք ձախ՝ նշում ավելացնելու, կամ աջ՝ համարով կիսվելու համար։'],
+      like: ['Համարի տեքստը', '', 'Կրկնակի սեղմեք տեքստի վրա՝ համարը ընտրյալներում պահելու համար։'],
+      rail: ['Ձախ վահանակը', 'Հպեք էկրանի ձախ եզրի սլաքին՝ վահանակը բացելու համար։', 'Սեղմեք էկրանի ձախ եզրի սլաքի վրա՝ վահանակը բացելու համար։'],
+      find: ['Խոշորացույցը ձախ վահանակում', 'Հպեք խոշորացույցին՝ որոնումը բացելու համար։ Այստեղ են նաև ընթերցման ռեժիմը և թարգմանությունների համեմատումը։', 'Սեղմեք խոշորացույցի վրա կամ օգտագործեք {key}՝ որոնումը բացելու համար։ Այստեղ են նաև ընթերցման ռեժիմը և թարգմանությունների համեմատումը։'],
+      cross: ['Խաչը', 'Հպեք խաչի որևէ հատվածի՝ դրա իմաստն իմանալու համար։', 'Սեղմեք խաչի որևէ հատվածի վրա՝ դրա իմաստն իմանալու համար։'],
+      zen: ['Ընթերցման ռեժիմ', 'Ռեժիմից դուրս գալու համար երեք անգամ արագ հպեք տեքստին։', 'Ռեժիմից դուրս գալու համար սեղմեք Esc։'],
+      rows: [
+        ['Մեկնություն', 'Հպեք տեքստի կողքի թվին։', 'Սեղմեք տեքստի կողքի թվի վրա։'],
+        ['Կիսվել', 'Սահեցրեք համարի վրայով աջ կամ հպեք կիսվելու պատկերակին։', 'Սեղմեք համարի կողքի կիսվելու պատկերակի վրա։'],
+        ['Նշում', 'Սահեցրեք համարի վրայով ձախ։ Կամ ⋯ ընտրացանկում բացեք «Նշումներ» բաժինը և ընտրեք «Նոր նշում»։', '⋯ ընտրացանկում բացեք «Նշումներ» բաժինը և ընտրեք «Նոր նշում»։'],
+        ['Ընտրյալներ', 'Երկու անգամ հպեք համարի տեքստին։ Պահած համարները կգտնեք ⋯ ընտրացանկում՝ սրտի պատկերակի տակ։', 'Կրկնակի սեղմեք համարի տեքստի վրա։ Պահած համարները կգտնեք ⋯ ընտրացանկում՝ սրտի պատկերակի տակ։'],
+        ['Որոնում և ընթերցման ռեժիմ', 'Ձախ վահանակում գտեք խոշորացույցի և աչքի պատկերակները։ Ընթերցման ռեժիմից դուրս գալու համար երեք անգամ արագ հպեք տեքստին։', 'Ձախ վահանակում գտեք խոշորացույցի և աչքի պատկերակները։ Սեղմեք {key}՝ որոնումը բացելու, Esc՝ ընթերցման ռեժիմից դուրս գալու համար։'],
+        ['Խաչ', 'Հպեք էջի սկզբում գտնվող խաչի որևէ հատվածի՝ դրա իմաստն իմանալու համար։', 'Սեղմեք էջի սկզբում գտնվող խաչի որևէ հատվածի վրա՝ դրա իմաստն իմանալու համար։']
+      ]
+    },
+    de: {
+      help: 'Hinweise', close: 'Schließen', exit: 'Beenden', again: 'Einführung erneut zeigen', title: 'Was Sie hier tun können',
+      com: ['Versnummer', 'Tippen Sie auf die Nummer, um die Auslegung zu öffnen.', 'Klicken Sie auf die Nummer, um die Auslegung zu öffnen.'],
+      swipe: ['Verszeile', 'Wischen Sie über den Verstext.'],
+      directions: ['Notiz', 'Teilen', 'Wischen Sie nach links für eine Notiz oder nach rechts zum Teilen.'],
+      like: ['Verszeile', '', 'Klicken Sie doppelt auf den Text, um den Vers als Favoriten zu speichern.'],
+      rail: ['Linke Leiste', 'Tippen Sie auf den Pfeil am Bildschirmrand, um die Leiste zu öffnen.', 'Klicken Sie auf den Pfeil am Bildschirmrand, um die Leiste zu öffnen.'],
+      find: ['Lupe in der linken Leiste', 'Tippen Sie auf die Lupe. Hier finden Sie auch den Lesemodus und den Übersetzungsvergleich.', 'Klicken Sie auf die Lupe oder drücken Sie {key}. Hier finden Sie auch den Lesemodus und den Übersetzungsvergleich.'],
+      cross: ['Das Kreuz', 'Tippen Sie auf ein beliebiges Detail des Kreuzes, um seine Bedeutung zu erfahren.', 'Klicken Sie auf ein beliebiges Detail des Kreuzes, um seine Bedeutung zu erfahren.'],
+      zen: ['Lesemodus', 'Tippen Sie dreimal schnell auf den Text, um den Lesemodus zu verlassen.', 'Drücken Sie Esc, um den Lesemodus zu verlassen.'],
+      rows: [
+        ['Auslegung', 'Tippen Sie auf die Versnummer neben dem Text.', 'Klicken Sie auf die Versnummer neben dem Text.'],
+        ['Teilen', 'Wischen Sie nach rechts über den Vers oder tippen Sie auf das Teilen-Symbol.', 'Klicken Sie auf das Teilen-Symbol neben dem Vers.'],
+        ['Notiz', 'Wischen Sie nach links über den Vers. Oder öffnen Sie die Notizen im Menü ⋯ und wählen Sie „Neue Notiz“.', 'Öffnen Sie die Notizen im Menü ⋯ und wählen Sie „Neue Notiz“.'],
+        ['Favoriten', 'Tippen Sie zweimal auf den Verstext. Gespeicherte Verse finden Sie unter dem Herz im Menü ⋯.', 'Klicken Sie doppelt auf den Verstext. Gespeicherte Verse finden Sie unter dem Herz im Menü ⋯.'],
+        ['Suche und Lesemodus', 'Lupe und Auge sind in der linken Leiste. Tippen Sie dreimal schnell auf den Text, um den Lesemodus zu verlassen.', 'Lupe und Auge sind in der linken Leiste. Mit {key} öffnen Sie die Suche. Mit Esc verlassen Sie den Lesemodus.'],
+        ['Das Kreuz', 'Tippen Sie oben auf der Seite auf ein Detail des Kreuzes, um es zu erkunden.', 'Klicken Sie oben auf der Seite auf ein Detail des Kreuzes, um es zu erkunden.']
+      ]
+    }
+  };
+  const text = () => copy[R.lang] || copy.en;
+  const action = row => (row[touch ? 1 : 2] || row[1]).replace('{key}', searchKey);
 
-/* ---------- стили ---------- */
-var st=D.createElement('style');
-st.textContent=
-'#hnt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:99990;width:min(420px,calc(100vw - 28px));box-sizing:border-box;padding:1rem 1.1rem;border:1px solid var(--line,rgba(255,255,255,.2));border-radius:20px;background:var(--panel,rgba(24,26,32,.97));color:var(--fg,#eee);box-shadow:0 18px 50px -14px rgba(0,0,0,.6);opacity:0;transform:translate(-50%,14px);transition:opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none}'+
-'#hnt.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}'+
-'#hnt p{margin:0 0 .8rem;font:500 1.12rem/1.5 var(--ff,Literata,serif)}'+
-'#hnt button{display:block;margin-left:auto;min-height:46px;padding:.55rem 1.4rem;border:0;border-radius:999px;background:var(--head,#8fd3c8);color:#10131a;font:700 1rem system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation}'+
-'#hnt.zen-h{bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}'+
-'#hnt.zen-h button{display:none}'+
-'.hn-pulse{animation:hnPulse 1.5s ease-out 3}'+
-'@keyframes hnPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--head,#8fd3c8) 70%,transparent)}100%{box-shadow:0 0 0 16px transparent}}'+
-'#hlp{position:fixed;inset:0;z-index:99995;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(6,7,10,.7);opacity:0;pointer-events:none;transition:opacity .35s ease}'+
-'#hlp.on{opacity:1;pointer-events:auto}'+
-'#hlp .hc{width:min(460px,100%);max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:1.2rem 1.2rem 1rem;border:1px solid var(--line,rgba(255,255,255,.2));border-radius:22px;background:var(--panel,rgba(24,26,32,.98));color:var(--fg,#eee)}'+
-'#hlp h3{margin:0 0 .8rem;color:var(--head,#8fd3c8);font:600 1.35rem/1.3 var(--ff,serif)}'+
-'#hlp dl{margin:0}#hlp dt{margin:.8rem 0 .15rem;color:var(--head,#8fd3c8);font:700 1.02rem/1.3 system-ui,-apple-system,sans-serif}'+
-'#hlp dd{margin:0;font:400 1.05rem/1.5 var(--ff,serif)}'+
-'#hlp .hf{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;align-items:center;margin-top:1.1rem}'+
-'#hlp .hf button{min-height:46px;padding:.5rem 1.2rem;border-radius:999px;font:700 1rem system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation}'+
-'#hlp .hx{border:0;background:var(--head,#8fd3c8);color:#10131a}'+
-'#hlp .ha{border:1px solid var(--line,rgba(255,255,255,.25));background:none;color:var(--dim,#aaa)}'+
-'@media(prefers-reduced-motion:reduce){.hn-pulse{animation:none}#hnt{transition:opacity .2s}}';
-D.head.appendChild(st);
+  const style = D.createElement('style');
+  style.textContent = `
+    :is(#hna,#hnt,#hlp){
+      --hint-text:#f1eae0;
+      --hint-paper:color-mix(in srgb,var(--bg) 88%,var(--head));
+      --hint-label:color-mix(in srgb,var(--hint-text) 80%,var(--head));
+      --hint-rule:color-mix(in srgb,var(--head) 48%,var(--bg));
+      color:var(--hint-text);
+    }
+    html:is([data-theme="ice"],[data-theme="warm-parchment"]) :is(#hna,#hnt,#hlp){--hint-text:#292522}
+    #hna{position:fixed;inset:0;z-index:99990;overflow:hidden;pointer-events:none;
+      --hint-ink:color-mix(in srgb,var(--head) 66%,#fff5de);
+      padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      transition:opacity .32s ease;isolation:isolate}
+    #hna.leaving{opacity:0}
+    #hna :is(.hna-ring,.hna-caption,.hna-gesture){position:absolute;box-sizing:border-box}
+    #hna.leaving .hna-caption{pointer-events:none}
+    #hna .hna-ring{border-radius:var(--ring-radius,14px);
+      box-shadow:0 0 0 200vmax rgba(8,9,14,.60),0 0 13px color-mix(in srgb,var(--hint-ink) 25%,transparent)}
+    #hna .hna-ring::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--hint-ink)}
+    #hna .hna-ring[data-edge]::after{border-width:1.5px 1.5px 1.5px 0}
+    #hna[data-hint="cross"] .hna-ring{box-shadow:none}
+    #hna[data-hint="cross"] .hna-ring::after{display:none}
+    #hna .hna-cross-light{position:absolute;inset:0;width:100%;height:100%;color:var(--hint-ink)}
+    #hna .hna-caption{z-index:2;width:min(344px,calc(100% - 32px));overflow:auto;overscroll-behavior:contain;
+      padding:clamp(14px,2.8vw,19px) clamp(16px,3vw,21px);
+      border:1px solid var(--hint-rule);border-radius:14px;
+      background:linear-gradient(150deg,color-mix(in srgb,var(--hint-paper) 74%,var(--bg)),var(--bg) 82%);
+      box-shadow:0 18px 56px rgba(0,0,0,.28);pointer-events:auto}
+    #hna .hna-caption::before{content:"";position:absolute;top:0;left:22px;width:44px;height:2px;
+      background:var(--hint-label);border-radius:0 0 3px 3px}
+    #hna h2,#hnt strong,#hlp h2{margin:0;color:var(--hint-label);
+      font:700 clamp(17px,.52rem + 1vw,20px)/1.28 Manrope,'Noto Sans Armenian',system-ui,sans-serif;
+      letter-spacing:0;text-wrap:wrap;
+      overflow-wrap:anywhere}
+    #hna h2,#hlp h2{opacity:1;transform:none;filter:none;padding:0;transition:none}
+    :is(#hna,#hlp) h2::before,:is(#hna,#hlp) h2::after{display:none}
+    #hna p,#hnt p{margin:.42em 0 0;
+      font:500 clamp(17px,.59rem + 1.15vw,20px)/1.5 Manrope,'Noto Sans Armenian',system-ui,sans-serif;
+      letter-spacing:0;overflow-wrap:anywhere}
+    #hna .hna-directions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;
+      font:600 15px/1.3 Manrope,'Noto Sans Armenian',system-ui,sans-serif}
+    #hna .hna-directions span{overflow-wrap:anywhere;color:var(--hint-label)}
+    #hna .hna-directions span:last-child{text-align:right}
+    #hna .hna-directions b{font:700 1.25em/1 system-ui,sans-serif}
+    @media(max-height:440px),(max-width:360px){
+      #hna .hna-caption{padding:13px 17px}
+      #hna p{font-size:17px}
+    }
+    #hna .hna-arrow{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--hint-ink);
+      filter:drop-shadow(0 1px 1px rgba(0,0,0,.75))}
+    #hna .hna-trace{stroke-dasharray:1 1;stroke-dashoffset:0}
+    #hna .hna-dash{stroke-dasharray:7 8}
+    #hna .hna-gesture{z-index:1;width:38px;height:38px;margin:-19px 0 0 -19px;opacity:0;
+      border:1px solid var(--hint-ink);border-radius:50%;
+      background:radial-gradient(circle,color-mix(in srgb,var(--hint-ink) 62%,transparent),color-mix(in srgb,var(--hint-ink) 15%,transparent) 75%);
+      box-shadow:0 1px 14px #0006}
+    #hna:is([data-hint="com"],[data-hint="rail"]) .hna-gesture{width:24px;height:24px;margin:-12px 0 0 -12px}
+    #hna .hna-gesture::after{content:"";position:absolute;inset:-1px;border:1px solid var(--hint-ink);border-radius:inherit}
+    :is(#hna,#hnt,#hlp) button{
+      cursor:pointer;touch-action:manipulation;min-height:46px;padding:8px 21px;border-radius:999px;
+      border:1px solid var(--hint-rule);background:var(--hint-paper);color:var(--hint-text);
+      font:700 16px/1.2 Manrope,'Noto Sans Armenian',system-ui,sans-serif}
+    :is(#hna,#hnt,#hlp) button:focus-visible{outline:2px solid var(--hint-text);outline-offset:3px}
+    body:not(.zen) #brReader .br-verse .br-like:focus-visible{opacity:1!important}
+    #hna.on :is(.hna-ring,.hna-cross-light){animation:hna-fade .36s ease-out both}
+    #hna.on .hna-caption{animation:hna-caption .43s .21s cubic-bezier(.22,1,.36,1) both}
+    #hna.on .hna-trace{animation:hna-write .94s calc(.48s - var(--hna-elapsed,0s)) cubic-bezier(.4,.04,.27,1) both}
+    #hna.on .hna-head-trace{animation:hna-write .23s calc(1.35s - var(--hna-elapsed,0s)) ease-out both}
+    #hna.on .hna-solid-head{animation:hna-fade .2s calc(1.39s - var(--hna-elapsed,0s)) ease-out both}
+    #hna.on .hna-gesture.tap{animation:hna-tap 1.65s 2s ease-out 2}
+    #hna.on .hna-gesture.tap::after{animation:hna-halo 1.65s 2s ease-out 2}
+    #hna.on .hna-gesture.swipe{animation:hna-swipe 3.1s 2s ease-in-out 2}
+    @keyframes hna-fade{from{opacity:0}to{opacity:1}}
+    @keyframes hna-caption{from{opacity:0;transform:translateY(8px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+    @keyframes hna-write{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+    @keyframes hna-halo{0%,100%{opacity:0;transform:scale(1)}20%{opacity:.65}85%{opacity:0;transform:scale(1.22)}}
+    @keyframes hna-tap{0%,100%{opacity:0;transform:scale(.7)}22%{opacity:.8;transform:scale(1)}46%{opacity:.54;transform:scale(.78)}74%{opacity:0;transform:scale(1.15)}}
+    @keyframes hna-swipe{
+      0%,46%,54%,100%{opacity:0;transform:translateX(0)}
+      10%,59%{opacity:.9;transform:translateX(0)}
+      34%{opacity:.86;transform:translateX(var(--gesture-distance))}
+      42%{opacity:0;transform:translateX(var(--gesture-distance))}
+      84%{opacity:.86;transform:translateX(calc(-1 * var(--gesture-distance)))}
+      94%{opacity:0;transform:translateX(calc(-1 * var(--gesture-distance)))}
+    }
+    #hnt{position:fixed;inset:auto max(14px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) auto;
+      z-index:99990;box-sizing:border-box;width:min(370px,calc(100% - 28px));
+      display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 13px 12px 16px;border-radius:18px;
+      border:1px solid var(--hint-rule);background:var(--bg);box-shadow:0 12px 36px #0005;
+      animation:hna-fade .35s ease-out both}
+    #hnt .hnt-body{flex:1 1 150px;min-width:0}
+    #hnt .hnt-actions{display:flex;align-items:center;gap:5px;margin-inline-start:auto}
+    #hnt p{font:500 16px/1.4 Manrope,'Noto Sans Armenian',system-ui,sans-serif}
+    #hnt button{padding-inline:12px}
+    #hlp{position:fixed;inset:0;z-index:99995;display:grid;place-items:center;
+      padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
+      max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+      background:rgba(6,7,10,.72);animation:hna-fade .25s ease-out}
+    #hlp .hc{width:min(510px,100%);max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;
+      box-sizing:border-box;padding:20px;border:1px solid var(--hint-rule);border-radius:22px;background:var(--bg)}
+    #hlp dl{margin:0}
+    #hlp dt{margin:14px 0 3px;color:var(--hint-label);font:700 17px/1.3 Manrope,'Noto Sans Armenian',system-ui,sans-serif}
+    #hlp dd{margin:0;font:500 17px/1.5 Manrope,'Noto Sans Armenian',system-ui,sans-serif}
+    #hlp .hf{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:18px}
+    #hna-status{position:fixed;top:0;left:0;width:1px;height:1px;padding:0;overflow:hidden;
+      clip-path:inset(50%);white-space:nowrap}
+    @media(prefers-reduced-motion:reduce){
+      #hna,#hna *,#hna *::after,#hnt,#hlp{animation:none!important;transition:none!important}
+      #hna .hna-gesture{display:none}
+    }
+  `;
+  D.head.append(style);
 
-var card=null,cur=null,hideT=0,pulseEl=null,engaged=0;
-/* ---------- сцена: «рукописная» стрелка + прожектор + призрачный палец ---------- */
-var S={
- ru:{com:['Номер стиха','Коснитесь — откроется толкование','Нажмите — откроется толкование'],
-  swipe:['Любой стих','Смахните вправо — поделиться, влево — заметка'],
-  like:['Любой стих','Дважды коснитесь — стих попадёт в избранное ♥','Дважды щёлкните — стих попадёт в избранное ♥'],
-  rail:['Левая стрелка','Здесь поиск, режим чтения и сравнение переводов','Здесь поиск (Ctrl+F), режим чтения и сравнение переводов'],
-  cross:['Крест','Коснитесь любой детали — появится пояснение','Наведите курсор или щёлкните по детали — появится пояснение']},
- en:{com:['Verse number','Tap it to open the commentary','Click it to open the commentary'],
-  swipe:['Any verse','Swipe right to share, left to add a note'],
-  like:['Any verse','Double-tap to add it to favorites ♥','Double-click to add it to favorites ♥'],
-  rail:['Left arrow','Search, reading mode and translation comparison live here','Search (Ctrl+F), reading mode and translation comparison live here'],
-  cross:['The cross','Tap any part to see an explanation','Hover or click a part to see an explanation']},
- hy:{com:['Համարը','Հպեք՝ կբացվի մեկնությունը','Սեղմեք՝ կբացվի մեկնությունը'],
-  swipe:['Ցանկացած համար','Սահեցրեք աջ՝ կիսվելու, ձախ՝ գրառման համար'],
-  like:['Ցանկացած համար','Կրկնակի հպեք՝ կհայտնվի ընտրյալներում ♥','Կրկնակի սեղմեք՝ կհայտնվի ընտրյալներում ♥'],
-  rail:['Ձախ սլաքը','Այստեղ են որոնումը, ընթերցման ռեժիմը և թարգմանությունների համեմատումը','Այստեղ են որոնումը (Ctrl+F), ընթերցման ռեժիմը և թարգմանությունների համեմատումը'],
-  cross:['Խաչը','Հպեք ցանկացած մասի՝ կհայտնվի բացատրությունը','Մոտեցրեք կուրսորը կամ սեղմեք մասի վրա՝ կհայտնվի բացատրությունը']},
- de:{com:['Versnummer','Antippen – die Auslegung öffnet sich','Anklicken – die Auslegung öffnet sich'],
-  swipe:['Jeder Vers','Nach rechts wischen: teilen, nach links: Notiz'],
-  like:['Jeder Vers','Doppelt antippen – Vers kommt in die Favoriten ♥','Doppelklick – Vers kommt in die Favoriten ♥'],
-  rail:['Pfeil links','Hier: Suche, Lesemodus und Übersetzungsvergleich','Hier: Suche (Strg+F), Lesemodus und Übersetzungsvergleich'],
-  cross:['Das Kreuz','Beliebigen Teil antippen – eine Erklärung erscheint','Mit der Maus darüberfahren oder klicken – eine Erklärung erscheint']}
-};
-function stext(k){var s=(S[R.lang]||S.en)[k];return [s[0],(coarse||!s[2])?s[1]:s[2]]}
-var X={ru:{go:'Выполните — и подсказка закроется',ok:'Отлично!',skip:'Пропустить · удерживайте',tryb:'Попробовать подсказки'},
- en:{go:'Try it — the hint closes when you do',ok:'Well done!',skip:'Skip · press and hold',tryb:'Try the hints'},
- hy:{go:'Կատարեք՝ հուշումը կփակվի',ok:'Գերազանց է։',skip:'Բաց թողնել · պահեք',tryb:'Փորձել հուշումները'},
- de:{go:'Probieren Sie es – dann schließt sich der Hinweis',ok:'Sehr gut!',skip:'Überspringen · gedrückt halten',tryb:'Hinweise ausprobieren'}};
-function XT(){return X[R.lang]||X.en}
-var testQ=null,rbT=0;
-var STYLE={com:'loop',rail:'loop',swipe:'dash',like:'dash',cross:'dash'};
+  const status = D.createElement('div');
+  status.id = 'hna-status';
+  status.setAttribute('role', 'status');
+  B.append(status);
 
-var sc=null,scKey=null,scT0=0,scY=0,scW=0,scH=0,scRing=null,scEl=null,scClick=false;
-function accent(){var e=D.createElement('i');e.style.cssText='position:absolute;visibility:hidden;color:var(--head,#8fd3c8)';B.appendChild(e);
- var c=getComputedStyle(e).color;e.remove();var m=c.match(/[\d.]+/g)||[143,211,200],r=+m[0],g=+m[1],b=+m[2],l=(.2126*r+.7152*g+.0722*b)/255;
- if(l<.6){var t=.62-l*.4;r=r+(255-r)*t;g=g+(255-g)*t;b=b+(255-b)*t}return 'rgb('+Math.round(r)+','+Math.round(g)+','+Math.round(b)+')'}
-function RO(r){return {x:r.left,y:r.top,w:r.width,h:r.height}}
-function resolve(key){var vw=innerWidth,vh=innerHeight,r,el,i;
- if(key==='com'){el=vnumInView();return el?{el:el,r:RO(el.getBoundingClientRect()),pad:9,click:true,tap:true}:null}
- if(key==='rail'){el=D.getElementById('brRt');if(el){r=RO(el.getBoundingClientRect());if(r.w>0&&r.h>0)return{el:el,r:r,pad:8,click:true,tap:true}}
-  el=D.getElementById('brRb');if(el){r=RO(el.getBoundingClientRect());if(r.w>0&&r.h>0)return{el:el,r:r,pad:6,click:false,tap:false}}return null}
- if(key==='swipe'||key==='like'){var vs=D.querySelectorAll('#brReader .br-verse'),best=null,bd=1e9;
-  for(i=0;i<vs.length;i++){r=RO(vs[i].getBoundingClientRect());if(!r.w)continue;var y0=Math.max(r.y,90),y1=Math.min(r.y+r.h,vh-84);if(y1-y0<50)continue;
-   var d=Math.abs((y0+y1)/2-vh*.45);if(d<bd){bd=d;best={y0:y0,y1:y1,r:r,el:vs[i]}}}
-  if(!best)return null;var h=Math.min(best.y1-best.y0,130),cy=(best.y0+best.y1)/2,x=Math.max(12,best.r.x),w=Math.min(best.r.w,vw-24);
-  return {el:best.el,r:{x:x,y:cy-h/2,w:w,h:h},pad:0,click:false,tap:false,swipe:key==='swipe'}}
- if(key==='cross'){var hs=D.querySelectorAll('.hero .crossw .hs');
-  for(i=0;i<hs.length;i++){r=RO(hs[i].getBoundingClientRect());if(r.w>10&&r.h>10&&r.y>70&&r.y+r.h<vh-110&&r.x>0&&r.x+r.w<vw)return{el:hs[i],r:r,pad:8,click:false,tap:true}}
-  var cw=D.querySelector('.hero .crossw');if(cw){r=RO(cw.getBoundingClientRect());if(r.w>0&&r.y>70&&r.y+r.h<vh-110)return{el:cw,r:{x:r.x+r.w/2-35,y:r.y+r.h/2-35,w:70,h:70},pad:0,click:false,tap:true}}}
- return null}
-function pick(){var d=done(),ord=coarse?['com','swipe','rail','cross']:['com','like','rail','cross'];
- for(var i=0;i<ord.length;i++){var k=ord[i];if(d[k])continue;if(k!=='com'&&!d.com)continue;
-  if(k==='cross'&&(window.scrollY||0)>=160)continue;if(resolve(k))return k}return null}
+  const panels = '#brCommentary.open,#brSearch.open,#brHist.open,#modal.open,#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#xp.open,#brPop.open,#dock.open,#fold.open,#lm.open,#crossTip.on,#msBar.on,#hlp,#pfm,#lpk,#tq,#prayer:not(.off)';
+  const compactRail = () => !!q('#brRt')?.getBoundingClientRect().width;
+  function blocked() {
+    return B.matches('.tour-on,.msel-on') || q(panels) || (compactRail() && q('#brRail.open,#brRail.rc-closing'));
+  }
 
-function layout(rr,lw,lh,vw,vh){var M=16,bl=vh-92,cx=rr.x+rr.w/2,cy=rr.y+rr.h/2,ord=[],g,i,s;
- if(cx<vw*.28)ord.push('right');if(cx>vw*.72)ord.push('left');
- ord.push(cy<vh*.5?'below':'above',cy<vh*.5?'above':'below','right','left');
- function at(s,G){var x,y;
-  if(s==='below'){x=cx-lw/2;y=rr.y+rr.h+G}else if(s==='above'){x=cx-lw/2;y=rr.y-G-lh}
-  else if(s==='right'){x=rr.x+rr.w+G;y=cy-lh/2}else{x=rr.x-G-lw;y=cy-lh/2}
-  if(s==='below'||s==='above')x=Math.max(M,Math.min(vw-M-lw,x));else y=Math.max(M,Math.min(bl-lh,y));
-  return {s:s,x:x,y:y,ok:x>=M&&x+lw<=vw-M&&y>=M&&y+lh<=bl}}
- for(g=0;g<3;g++)for(i=0;i<ord.length;i++){s=at(ord[i],[130,100,78][g]);if(s.ok)return s}
- var up=rr.y>vh-(rr.y+rr.h);s=at(up?'above':'below',70);s.y=Math.max(M,Math.min(bl-lh,s.y));return s}
+  function calm() {
+    if (D.hidden || !B.matches('.br-mode:not(.zen)') || blocked()) return false;
+    if (!get('localStorage', 'tourDone') || !get('localStorage', 'langChosen')) return false;
+    const rail = q('#brRail');
+    return !!rail && +getComputedStyle(rail).opacity >= .5;
+  }
 
-function bez(a,b,c,d,n,o){for(var i=0;i<=n;i++){var t=i/n,u=1-t;o.push([u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]])}}
-function frame(L,loop){var o=[],i;
- if(!loop){for(i=0;i<=40;i++){var t=i/40;o.push([t,.4*t*(1-t)])}return o}
- bez([0,0],[.12,.05],[.36,.038],[.49,.113],22,o);
- for(i=1;i<=60;i++){var a=(-60+300*i/60)*Math.PI/180;o.push([.44+.1*Math.cos(a),.2+.1*Math.sin(a)])}
- bez([.39,.113],[.56,.013],[.8,-.03],[1,0],30,o);return o}
-function pd(p){var s='M';for(var i=0;i<p.length;i++)s+=(i?'L':'')+p[i][0].toFixed(1)+' '+p[i][1].toFixed(1);return s}
-function cum(p){var c=[0],i;for(i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return c}
-function mk(Sx,Sy,Ex,Ey,side,L,loop){var ux=(Ex-Sx)/L,uy=(Ey-Sy)/L,px=-uy*side,py=ux*side,f=frame(L,loop),o=[];
- for(var i=0;i<f.length;i++)o.push([Sx+L*(f[i][0]*ux+f[i][1]*px),Sy+L*(f[i][0]*uy+f[i][1]*py)]);return o}
-function arrow(style,pts,vw,vh){var c=cum(pts),tot=c[c.length-1],i,h='',n,e,ang,tip=pts[pts.length-1];
- if(style==='dash'){var cut=13,k=pts.length-1;while(k>2&&tot-c[k]<cut)k--;pts=pts.slice(0,k+1);}
- n=pts.length;e=tip;var q=pts[Math.max(0,n-4)],z=pts[n-1];ang=Math.atan2(tip[1]-q[1],tip[0]-q[0]);
- c=cum(pts);tot=c[c.length-1];
- function idx(f){for(var j=0;j<c.length;j++)if(c[j]>=f*tot)return j;return c.length-1}
- if(style==='loop'){h+='<path class="hnpa" pathLength="1" d="'+pd(pts)+'" style="stroke-width:2.2;--d:1.2s"/>';
-  [[.2,5.4],[.34,4.3],[.48,3.2]].forEach(function(a){h+='<path class="hnpa" pathLength="1" d="'+pd(pts.slice(0,idx(a[0])+1))+'" style="stroke-width:'+a[1]+';--d:'+(1.2*a[0]).toFixed(2)+'s"/>'});
-  h+='<g transform="translate('+e[0].toFixed(1)+' '+e[1].toFixed(1)+') rotate('+(ang*180/Math.PI).toFixed(1)+')"><path class="hnpv" pathLength="1" d="M-14.1 -7.5L0 0L-14.1 7.5"/></g>'}
- else{var id='hm'+(Date.now()%1e6);
-  h+='<defs><mask id="'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+vw+'" height="'+vh+'"><path class="hnpm" pathLength="1" d="'+pd(pts)+'"/></mask></defs>';
-  h+='<path class="hnpdsh" d="'+pd(pts)+'" mask="url(#'+id+')"/>';
-  h+='<g transform="translate('+e[0].toFixed(1)+' '+e[1].toFixed(1)+') rotate('+(ang*180/Math.PI).toFixed(1)+')"><polygon class="hnpt" points="1,0 -17,-8.5 -17,8.5"/></g>'}
- return h}
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height,
+    x: left + width / 2, y: top + height / 2 });
+  const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  function viewport() {
+    const view = window.visualViewport;
+    return box(view?.offsetLeft || 0, view?.offsetTop || 0, view?.width || innerWidth, view?.height || innerHeight);
+  }
+  const pageElementAt = (x, y) => D.elementsFromPoint(x, y).find(element => !element.closest('#hna'));
+  let digitMetrics;
+  function numberInk(element, style, fallback) {
+    const range = D.createRange();
+    range.selectNodeContents(element);
+    const bounds = range.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return fallback;
+    digitMetrics ||= D.createElement('canvas').getContext('2d');
+    if (!digitMetrics) return bounds;
+    digitMetrics.font = [style.fontWeight, style.fontSize, style.fontFamily].join(' ');
+    const metrics = digitMetrics.measureText(element.textContent.trim());
+    if (!metrics.actualBoundingBoxAscent || !metrics.fontBoundingBoxAscent) return bounds;
+    const baseline = bounds.top + (bounds.height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
+    return box(bounds.left - metrics.actualBoundingBoxLeft, baseline - metrics.actualBoundingBoxAscent,
+      metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight,
+      metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
+  }
+  function visibleTarget(candidate, area) {
+    const { target: element, key, verse } = candidate;
+    if (!element?.isConnected) return null;
+    const style = getComputedStyle(element);
+    if (style.visibility !== 'visible') return null;
+    const r = (key === 'cross' ? element.querySelector('.cross') : element)?.getBoundingClientRect();
+    if (!r) return null;
+    if (!r.width || !r.height) return null;
+    if (verse) {
+      const line = parseFloat(style.lineHeight) || 32;
+      const top = r.top + Math.ceil(Math.max(0, area.top + 22 - r.top) / line) * line;
+      const bottom = Math.min(r.bottom, area.bottom - 84);
+      const height = Math.min(Math.min(2, Math.floor((bottom - top + 1) / line)) * line, r.bottom - top);
+      const width = Math.min(r.width, area.width - 36);
+      if (height <= 0 || width < 100) return null;
+      const left = clamp(r.left + (r.width - width) / 2, area.left + 18, area.right - 18 - width);
+      const strip = box(left, top, width, height);
+      return element.contains(pageElementAt(strip.x, strip.y)) ? strip : null;
+    }
+    if (r.top < area.top + 7 || r.bottom > area.bottom - 10 || r.right <= area.left || r.left >= area.right) return null;
+    if (key === 'cross' && getComputedStyle(element.querySelector('.cross')).visibility !== 'visible') return null;
+    const ink = key === 'com' ? numberInk(element, style, r) : r;
+    const hit = box(ink.left, ink.top, ink.width, ink.height);
+    return element.contains(pageElementAt(hit.x, hit.y)) ? hit : null;
+  }
 
-var cssS=D.createElement('style');
-cssS.textContent=[
-'#hna{position:fixed;inset:0;z-index:99990;pointer-events:none;transition:opacity .42s ease;-webkit-tap-highlight-color:transparent;color:#f3efe6}',
-'#hna.out{opacity:0;pointer-events:none}',
-'#hna .hnhr{position:absolute;box-sizing:border-box;border:2px solid var(--ha);border-radius:18px;color:var(--ha);box-shadow:0 0 0 200vmax rgba(5,6,10,.66),0 0 26px -2px var(--ha);animation:hrIn .75s cubic-bezier(.22,1,.36,1) backwards,hrPulse 2.6s ease-in-out 1.3s infinite}',
-'@keyframes hrIn{from{opacity:0;transform:scale(1.35)}}',
-'@keyframes hrPulse{0%,100%{box-shadow:0 0 0 200vmax rgba(5,6,10,.66),0 0 26px -2px currentColor,0 0 0 0 currentColor}60%{box-shadow:0 0 0 200vmax rgba(5,6,10,.66),0 0 26px -2px currentColor,0 0 0 14px transparent}}',
-'#hna .hnhl{position:absolute;pointer-events:none;animation:hlIn .85s cubic-bezier(.22,1,.36,1) .75s backwards}',
-'#hna .hnhl b{display:block;margin:0 0 .35rem;color:var(--ha);font:700 .8rem/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.2em;text-transform:uppercase}',
-'#hna .hnhl span{display:block;font:italic 500 1.4rem/1.35 var(--ff,Literata,Georgia,serif);text-shadow:0 2px 16px rgba(0,0,0,.7)}',
-'#hna .hnhl.r{text-align:right}',
-'@keyframes hlIn{from{opacity:0;filter:blur(6px);transform:translateY(8px)}}',
-'#hna .hnhsv{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;fill:none;stroke:var(--ha);stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--ha));filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ha) 45%,transparent));animation:hFloat 3.2s ease-in-out 2.6s infinite}',
-'@keyframes hFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}',
-'#hna .hnpa,#hna .hnpm,#hna .hnpv{stroke-dasharray:1 2;stroke-dashoffset:0;animation:hDraw var(--d,1.2s) linear 1.15s backwards}',
-'#hna .hnpv{stroke-width:3.4;animation:hDraw .28s ease-out 2.3s backwards}',
-'#hna .hnpm{stroke:#fff;stroke-width:12;--d:1.25s}',
-'#hna .hnpdsh{stroke-width:3.6;stroke-dasharray:7 11}',
-'@keyframes hDraw{0%{stroke-dashoffset:1;opacity:0}2%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}',
-'#hna .hnpt{fill:var(--ha);stroke:none;animation:hPop .4s cubic-bezier(.34,1.6,.5,1) 2.3s backwards}',
-'@keyframes hPop{from{transform:scale(0);opacity:0}}',
-'#hna .hnhd{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.62) 0,rgba(255,255,255,.2) 58%,rgba(255,255,255,0) 72%);box-shadow:0 0 0 1.5px rgba(255,255,255,.55);opacity:.9;animation:hTap 3.2s ease-in-out 2.7s infinite backwards}',
-'#hna .hnhd:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ha);opacity:0;animation:hRip 3.2s ease-out 2.7s infinite backwards}',
-'#hna .hnhd.sw{animation:hSw 4.6s ease-in-out 2.7s infinite backwards}#hna .hnhd.sw:after{display:none}',
-'@keyframes hTap{0%{opacity:0;transform:translateY(16px) scale(1.25)}14%{opacity:.95;transform:none}26%{transform:scale(.8)}38%{transform:none}62%{opacity:.95}78%,100%{opacity:0}}',
-'@keyframes hRip{0%,24%{opacity:0;transform:scale(.7)}27%{opacity:.85}58%{opacity:0;transform:scale(2.3)}100%{opacity:0}}',
-'@keyframes hSw{0%{opacity:0;transform:scale(1.2)}7%{opacity:.95;transform:none}11%{transform:scale(.82)}30%{transform:translateX(var(--dx)) scale(.82)}34%{opacity:.95;transform:translateX(var(--dx))}38%,44%{opacity:0;transform:translateX(0)}50%{opacity:.95;transform:scale(.82)}70%{transform:translateX(calc(var(--dx) * -1)) scale(.82)}74%{opacity:.95}80%,100%{opacity:0}}',
-'#hna .hnhb{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);transform:translateX(-50%);min-height:52px;padding:.6rem 2.2rem;border:0;border-radius:999px;background:var(--ha);color:#10131a;font:700 1.1rem system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation;box-shadow:0 10px 30px -10px rgba(0,0,0,.7);animation:hBtn .7s ease 2.6s backwards}',
-'@keyframes hBtn{from{opacity:0;transform:translate(-50%,12px)}}',
-'#hna .hnbk{position:absolute;pointer-events:auto;touch-action:none}',
-'#hna .hnhl em{display:block;margin-top:.75rem;color:var(--ha);font:600 .98rem/1.35 system-ui,-apple-system,sans-serif;opacity:.92}',
-'#hna.nudge .hnhr{animation:hNudge .5s ease}',
-'@keyframes hNudge{0%,100%{transform:none}20%{transform:scale(1.07)}45%{transform:scale(.98)}70%{transform:scale(1.04)}}',
-'#hna.ok .hnhr{border-color:#7fe3a0;color:#7fe3a0;animation:none;box-shadow:0 0 0 200vmax rgba(5,6,10,.66),0 0 34px 2px #7fe3a0}',
-'#hna.ok .hnhsv,#hna.ok .hnhd{opacity:0;transition:opacity .25s}',
-'#hna.ok .hnhl b{color:#7fe3a0}',
-'#hna.q *{animation:none!important}',
-'#hna .hnhb{pointer-events:auto;overflow:hidden;min-height:44px;padding:.5rem 1.4rem;background:rgba(255,255,255,.1);color:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.28);font:600 .92rem system-ui,-apple-system,sans-serif;animation:hBtn .7s ease 8s backwards;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:none}',
-'#hna .hnhb:after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.28)}',
-'#hna .hnhb.hold:after{width:100%;transition:width 1.5s linear}',
-'#hlp .hz{border:1px solid var(--head,#8fd3c8);background:none;color:var(--head,#8fd3c8)}',
-'@media(prefers-reduced-motion:reduce){#hna *,#hna{animation:none!important}#hna .hnhd{display:none}}'
-].join('');
-D.head.appendChild(cssS);
+  function* candidates() {
+    const state = done();
+    if (!state.com) {
+      for (const number of D.querySelectorAll('#brReader .br-vnum')) yield { key: 'com', target: number };
+    }
+    const verseKey = touch ? 'swipe' : 'like';
+    if (!state[verseKey] && state.com) {
+      for (const verse of D.querySelectorAll('#brReader .br-verse .br-vtext')) {
+        if (touch || !verse.closest('.liked')) yield { key: verseKey, target: verse, verse: true };
+      }
+    }
+    if (!state.rail && state.com) {
+      yield { key: 'rail', target: q('#brRt') };
+      yield { key: 'rail', titleKey: 'find', target: q('#brRb [data-a="find"]') };
+    }
+    if (!state.cross && state.com && scrollY < 160) {
+      const cross = q('.hero .crossw');
+      if (cross?.querySelector('.hs')) yield { key: 'cross', target: cross };
+    }
+  }
 
-function scene(key){var tg=resolve(key);if(!tg)return false;
- var vw=innerWidth,vh=innerHeight,r=tg.r,p=tg.pad,rr={x:r.x-p,y:r.y-p,w:r.w+2*p,h:r.h+2*p},t=stext(key),loop=STYLE[key]==='loop';
- if(rr.w<54){rr.x-=(54-rr.w)/2;rr.w=54}if(rr.h<54){rr.y-=(54-rr.h)/2;rr.h=54}
- sc=D.createElement('div');sc.id='hna';sc.setAttribute('role','dialog');sc.setAttribute('aria-label',t[0]+'. '+t[1]);sc.style.setProperty('--ha',accent());
- sc.innerHTML='<div class="hnhr"></div><div class="hnhl"><b></b><span></span><em></em></div><svg class="hnhsv" width="'+vw+'" height="'+vh+'" viewBox="0 0 '+vw+' '+vh+'" aria-hidden="true"></svg><button class="hnhb" type="button"></button>';
- var ring=sc.querySelector('.hnhr'),lab=sc.querySelector('.hnhl'),svg=sc.querySelector('svg'),btn=sc.querySelector('button');
- ring.style.cssText='left:'+rr.x+'px;top:'+rr.y+'px;width:'+rr.w+'px;height:'+rr.h+'px';
- lab.querySelector('b').textContent=t[0];lab.querySelector('span').textContent=t[1];btn.textContent=XT().skip;lab.querySelector('em').textContent=XT().go;
- var lw=Math.min(300,vw-40);lab.style.width=lw+'px';lab.style.left='-9999px';lab.style.top='0';B.appendChild(sc);
- var lh=lab.offsetHeight,Ls=layout(rr,lw,lh,vw,vh);lab.style.left=Ls.x+'px';lab.style.top=Ls.y+'px';if(Ls.s==='left')lab.classList.add('r');
- var cx=rr.x+rr.w/2,cy=rr.y+rr.h/2,Sx,Sy;
- if(Ls.s==='below'){Sx=Math.max(Ls.x+26,Math.min(Ls.x+lw-26,cx));Sy=Ls.y-6}
- else if(Ls.s==='above'){Sx=Math.max(Ls.x+26,Math.min(Ls.x+lw-26,cx));Sy=Ls.y+lh+6}
- else if(Ls.s==='right'){Sx=Ls.x-8;Sy=Math.max(Ls.y+16,Math.min(Ls.y+lh-16,cy))}
- else{Sx=Ls.x+lw+8;Sy=Math.max(Ls.y+16,Math.min(Ls.y+lh-16,cy))}
- var dx=Sx-cx,dy=Sy-cy,tt=Math.min(rr.w/2/Math.max(Math.abs(dx),.001),rr.h/2/Math.max(Math.abs(dy),.001)),dl=Math.hypot(dx,dy)||1,
-  Ex=cx+dx*tt+dx/dl*9,Ey=cy+dy*tt+dy/dl*9,L=Math.hypot(Ex-Sx,Ey-Sy),useLoop=loop&&L>=90,best=null,bs=-1e9;
- [1,-1].forEach(function(sd){var ux=(Ex-Sx)/L,uy=(Ey-Sy)/L,lx=Sx+L*(.44*ux+.2*-uy*sd),ly=Sy+L*(.44*uy+.2*ux*sd),
-  s=Math.min(lx,vw-lx,ly,vh-ly);if(lx>rr.x-30&&lx<rr.x+rr.w+30&&ly>rr.y-30&&ly<rr.y+rr.h+30)s-=400;
-  if(lx>Ls.x-20&&lx<Ls.x+lw+20&&ly>Ls.y-20&&ly<Ls.y+lh+20)s-=400;if(s>bs){bs=s;best=sd}});
- svg.innerHTML=arrow(useLoop?'loop':(loop?'loop':'dash'),mk(Sx,Sy,Ex,Ey,best,L,useLoop),vw,vh);
- if(tg.tap||tg.swipe){var f=D.createElement('div'),fx=cx,fy=cy;f.className='hnhd'+(tg.swipe?' sw':'');f.style.left=fx+'px';f.style.top=fy+'px';
-  if(tg.swipe)f.style.setProperty('--dx',Math.min(110,vw/2-50)+'px');if(coarse)sc.insertBefore(f,btn)}
- cur=key;scKey=key;scT0=Date.now();scY=window.scrollY||0;scW=vw;scH=vh;scRing=rr;scEl=tg.el;scClick=!!tg.click;
- var hy=Math.max(0,rr.y-2),hx=Math.max(0,rr.x-2),hw=rr.w+4,hh=rr.h+4,bx=[[0,0,vw,hy],[0,hy+hh,vw,vh-hy-hh],[0,hy,hx,hh],[hx+hw,hy,vw-hx-hw,hh]];
- bx.forEach(function(q){var d=D.createElement('div');d.className='hnbk';d.style.cssText='left:'+q[0]+'px;top:'+q[1]+'px;width:'+Math.max(0,q[2])+'px;height:'+Math.max(0,q[3])+'px';
-  d.addEventListener('click',nudge);d.addEventListener('wheel',function(e){e.preventDefault()},{passive:false});sc.insertBefore(d,svg)});
- var hT=0;function hs(){clearTimeout(hT);btn.classList.add('hold');hT=setTimeout(function(){hide(!testQ);nextTest()},1500)}function he(){clearTimeout(hT);btn.classList.remove('hold')}
- btn.addEventListener('pointerdown',function(e){e.stopPropagation();hs()});['pointerup','pointercancel','pointerleave'].forEach(function(n){btn.addEventListener(n,he)});
- btn.addEventListener('contextmenu',function(e){e.preventDefault()});btn.addEventListener('click',function(e){e.stopPropagation()});
- return true}
-function nudge(){if(!sc||sc.classList.contains('ok'))return;sc.classList.remove('nudge');void sc.offsetWidth;sc.classList.add('nudge')}
-function success(){if(!sc||sc.classList.contains('ok'))return;sc.classList.add('ok');var b=sc.querySelector('.hnhl b');if(b)b.textContent=XT().ok;
- var em=sc.querySelector('.hnhl em');if(em)em.style.visibility='hidden';var btn=sc.querySelector('.hnhb');if(btn)btn.style.display='none';
- setTimeout(function(){hide(!testQ);nextTest()},1000)}
-function rebuild(){if(!sc||sc.classList.contains('ok'))return;var k=scKey;if(!resolve(k)){hide(false);return}
- sc.remove();sc=null;if(scene(k))sc.classList.add('q');else hide(false)}
-addEventListener('scroll',function(){if(!sc)return;clearTimeout(rbT);rbT=setTimeout(rebuild,260)},{passive:true});
-function geo(){if(!sc)return;clearTimeout(rbT);rbT=setTimeout(rebuild,300)}
-addEventListener('resize',geo);addEventListener('orientationchange',geo);
-D.addEventListener('keydown',function(e){if(e.key==='Escape'&&sc){e.preventDefault();e.stopImmediatePropagation()}},true);
-function nextTest(){if(!testQ||sc)return;if(!testQ.length){testQ=null;return}
- if(!calm()){setTimeout(nextTest,700);return}
- var k=testQ[0];if(k==='cross'&&(window.scrollY||0)>4){scrollTo(0,0);setTimeout(nextTest,1000);return}
- if(!resolve(k)){testQ.shift();nextTest();return}
- testQ.shift();if(!scene(k))nextTest()}
-function startTest(){hide(false);testQ=coarse?['com','swipe','rail','cross']:['com','like','rail','cross'];setTimeout(nextTest,450)}
+  const rectStyle = (element, rect) => Object.assign(element.style, {
+    left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px'
+  });
+  function* captionPositions(caption, ring, area, beside) {
+    const horizontal = ring.x < area.x ? ['right', 'left'] : ['left', 'right'];
+    const vertical = ring.y > area.y ? ['above', 'below'] : ['below', 'above'];
+    const sideFirst = beside || ring.x < area.left + area.width * .2;
+    const directions = sideFirst ? [horizontal[0], ...vertical, horizontal[1]] : [...vertical, ...horizontal];
+    const w = caption.offsetWidth, h = caption.offsetHeight;
+    for (const gap of [124, 96, 70, 46, 24]) {
+      for (const direction of directions) {
+        let left = clamp(ring.x - w / 2, area.left, area.right - w);
+        let top = clamp(ring.y - h / 2, area.top, area.bottom - h);
+        if (direction === 'right') left = ring.right + gap;
+        if (direction === 'left') left = ring.left - gap - w;
+        if (direction === 'below') top = ring.bottom + gap;
+        if (direction === 'above') top = ring.top - gap - h;
+        if (left >= area.left && left + w <= area.right + .5 && top >= area.top && top + h <= area.bottom + .5) {
+          yield { ...box(left, top, w, h), direction };
+        }
+      }
+    }
+  }
 
-/* ---------- карточка подсказки (режим чтения) ---------- */
-function ensure(){if(card)return card;card=D.createElement('div');card.id='hnt';card.setAttribute('role','status');card.setAttribute('aria-live','polite');
- card.innerHTML='<p></p><button type="button"></button>';B.appendChild(card);
- card.querySelector('button').onclick=function(){hide(true)};return card}
-function unpulse(){if(pulseEl){pulseEl.classList.remove('hn-pulse');pulseEl=null}}
-function show(key,zen){if(zen){var c=ensure();cur=key;clearTimeout(hideT);c.classList.toggle('zen-h',true);c.querySelector('p').textContent=T()[key];c.querySelector('button').textContent=T().ok;void c.offsetWidth;c.classList.add('on');hideT=setTimeout(function(){hide(false)},8000);return true}return scene(key)}
-function hide(markDone){var k=cur;cur=null;clearTimeout(hideT);if(card)card.classList.remove('on');unpulse();
- if(sc){var el=sc;sc=null;el.classList.add('out');setTimeout(function(){el.remove()},480)}
- if(markDone&&k&&k!=='zen')mark(k)}
+  function arrowShape(svg, caption, ring, area, key, anchor) {
+    const { direction } = caption;
+    const horizontal = direction === 'left' || direction === 'right';
+    const side = direction === 'right' || direction === 'below' ? 1 : -1;
+    const anchorY = horizontal && key === 'cross' ? ring.top + ring.height * (244 / 696) : anchor.y;
+    const start = horizontal
+      ? {x: side === 1 ? caption.left - 5 : caption.right + 5, y: clamp(anchorY, caption.top + 16, caption.bottom - 16)}
+      : {x: clamp(anchor.x, caption.left + 16, caption.right - 16), y: side === 1 ? caption.top - 5 : caption.bottom + 5};
+    const gap = 3;
+    const end = horizontal
+      ? {x: (side === 1 ? ring.right : ring.left) + side * gap, y: anchorY}
+      : {x: anchor.x, y: (side === 1 ? ring.bottom : ring.top) + side * gap};
+    const length = Math.hypot(end.x - start.x, end.y - start.y);
+    if (length < 14) return null;
+    const x = (end.x - start.x) / length, y = (end.y - start.y) / length;
+    const point = (u, v, side) => ({ x: start.x + x * u - y * v * side, y: start.y + y * u + x * v * side });
+    const format = p => p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+    const preferred = (area.x - start.x) * -y + (area.y - start.y) * x >= 0 ? 1 : -1;
+    const loop = [[.16,.05,.32,.55,.52,.43],[.76,.29,.58,-.28,.43,-.04],[.31,.17,.67,.39,.82,.18],[.9,.11,.93,.05,1,0]];
+    const arc = [[.28,.28,.72,0,1,0]];
+    const probe = D.createElementNS('http://www.w3.org/2000/svg', 'path');
+    probe.setAttribute('fill', 'none');
+    svg.append(probe);
+    const loopFits = length >= 100 && key !== 'com' && key !== 'rail';
+    const tail = { x: end.x + (horizontal ? side * length * .22 : 0), y: end.y + (!horizontal ? side * length * .22 : 0) };
+    for (const segments of loopFits ? [loop, arc] : [arc]) {
+      for (const bend of [preferred, -preferred]) {
+        const path = 'M' + format(start) + segments.map(([a,b,c,d,e,f], index) => {
+          const scale = Math.min(length, 156);
+          const p = point(a * length, b * scale, bend);
+          const cp = index === segments.length - 1 ? tail : point(c * length, d * scale, bend);
+          const to = point(e * length, f * scale, bend);
+          return ' C' + [p, cp, to].map(format).join(' ');
+        }).join('');
+        // Проверяем дугу и виток, а не только начало и наконечник.
+        probe.setAttribute('d', path);
+        const pathLength = probe.getTotalLength();
+        const samples = Array.from({ length: 25 }, (_, i) => probe.getPointAtLength(pathLength * i / 24));
+        if (samples.some(p => p.x < area.left + 5 || p.x > area.right - 5 || p.y < area.top + 5 || p.y > area.bottom - 5)) continue;
+        if (samples.slice(1, -1).some(p => overlaps(box(p.x - 2, p.y - 2, 4, 4), caption) ||
+          overlaps(box(p.x - 2, p.y - 2, 4, 4), ring))) continue;
+        const angle = Math.atan2(end.y - tail.y, end.x - tail.x);
+        const size = Math.min(12, length * .42);
+        const wing = sign => format({
+          x: end.x - size * Math.cos(angle + sign * .52),
+          y: end.y - size * Math.sin(angle + sign * .52)
+        });
+        return { path, probe, pathLength, head: 'M' + wing(-1) + ' L' + format(end) + ' L' + wing(1) };
+      }
+    }
+    probe.remove();
+    return null;
+  }
 
-/* ---------- когда можно показывать ---------- */
-function calm(){
- if(!B.classList.contains('br-mode')||B.classList.contains('tour-on')||B.classList.contains('zen')||B.classList.contains('msel-on'))return false;
- if(D.hidden||D.getElementById('lpk')||D.getElementById('pfm'))return false;
- if(!lsGet('tourDone')||!lsGet('langChosen'))return false;
- var rail=D.getElementById('brRail');if(!rail||+getComputedStyle(rail).opacity<.5)return false;
- if(D.querySelector('#brCommentary.open,#brSearch.open,#brHist.open,#modal.open,#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#xp.open,#brPop.open,#hlp.on'))return false;
- var rt=D.getElementById('brRt');if(rail.classList.contains('open')&&rt&&rt.getBoundingClientRect().width>0)return false;
- return true}
-function vnumInView(){var a=D.querySelectorAll('#brReader .br-vnum');for(var i=0;i<a.length;i++){var r=a[i].getBoundingClientRect();if(r.top>90&&r.bottom<innerHeight-120&&r.width)return a[i]}return null}
-setInterval(function(){
- if(ssGet('hintShown')||cur||testQ)return;
- if(!calm()){return}
- engaged++;if(engaged<14)return;
- var k=pick();if(!k)return;
- if(show(k,false))ssSet('hintShown','1')
-},1000);
+  let sceneNumber = 0;
+  // Внешний силуэт icons/cross.webp в координатах исходного изображения 380 × 696.
+  const crossContour = 'M135 0H247V61H309V166H247V188H380V299H246V469L288 483V593L247 579V696H136V551L95 537V427L136 441V299H0V188H135V166H71V61H135Z';
+  function drawCrossSpotlight(svg, hit, mask) {
+    const id = mask + '-cross';
+    const shape = 'd="' + crossContour + '" transform="translate(' + hit.left + ' ' + hit.top + ') scale(' + hit.width / 380 + ' ' + hit.height / 696 + ')"';
+    svg.innerHTML = '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">'
+      + '<rect width="100%" height="100%" fill="white"/>'
+      + '<path ' + shape + ' fill="black" stroke="black" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+      + '</mask></defs><rect width="100%" height="100%" fill="rgba(8,9,14,.60)" mask="url(#' + id + ')"/>'
+      + '<path ' + shape + ' fill="none" stroke="currentColor" stroke-opacity=".72" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+  }
+  function drawArrow(svg, shape, dashed, id) {
+    const { path, probe, pathLength, head } = shape;
+    let line;
+    if (dashed) {
+      line = '<path class="hna-dash" d="' + path + '" stroke="currentColor" stroke-width="3.5" fill="none"/>';
+    } else {
+      // Меняем толщину по длине, как у сплошной стрелки из референса.
+      const left = [], right = [];
+      for (let i = 0; i <= 68; i++) {
+        const position = pathLength * i / 68;
+        const p = probe.getPointAtLength(position);
+        const before = probe.getPointAtLength(Math.max(0, position - .8));
+        const after = probe.getPointAtLength(Math.min(pathLength, position + .8));
+        const angle = Math.atan2(after.y - before.y, after.x - before.x);
+        const radius = 1.35 + 1.15 * Math.pow(1 - i / 68, 1.8);
+        const nx = Math.sin(angle) * radius, ny = -Math.cos(angle) * radius;
+        left.push((p.x + nx).toFixed(1) + ' ' + (p.y + ny).toFixed(1));
+        right.push((p.x - nx).toFixed(1) + ' ' + (p.y - ny).toFixed(1));
+      }
+      const outline = 'M' + left.join(' L') + ' L' + right.reverse().join(' L') + ' Z';
+      line = '<path d="' + outline + '" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/>';
+    }
+    svg.innerHTML = '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">'
+      + '<path d="' + path + '" class="hna-trace" pathLength="1" stroke="white" stroke-width="11" fill="none" stroke-linecap="round"/>'
+      + '</mask></defs><g stroke-linecap="round" stroke-linejoin="round"><g mask="url(#' + id + ')">' + line + '</g>'
+      + (dashed ? '<path class="hna-solid-head" d="' + head + ' Z" fill="currentColor"/>'
+        : '<path class="hna-trace hna-head-trace" pathLength="1" d="' + head + '" stroke="currentColor" stroke-width="3.2" fill="none"/>')
+      + '</g>';
+  }
 
-/* ---------- отметки «человек уже сам этим пользуется» ---------- */
-function used(k){var d=done();if(!testQ&&!d[k])mark(k);if(cur===k){if(sc)success();else hide(false)}}
-D.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
- if(t.closest('.br-vnum'))used('com');
- if(t.closest('#brRt'))used('rail');
- if(t.closest('.hero .crossw'))used('cross')},true);
-D.addEventListener('dblclick',function(e){var t=e.target;if(t&&t.closest&&t.closest('#brReader'))used('like')},true);
-D.addEventListener('pointerup',function(e){var t=e.target;if(t&&t.closest&&t.closest('.hero .crossw'))used('cross')},true);
-new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;
- if(t.classList&&t.classList.contains('swfire'))used('swipe');
- if(t.id==='brCommentary'&&t.classList.contains('open'))used('com');
- if(t.id==='brRail'&&t.classList.contains('open')&&!sc)used('rail');
- if(cur&&!sc&&cur!=='zen'&&t.id&&/^(brCommentary|brSearch|brHist|brRail|panel|npanel|ppanel|hpanel|modal)$/.test(t.id)&&t.classList.contains('open'))hide(true)})
-}).observe(D.documentElement,{subtree:true,attributes:true,attributeFilter:['class']});
+  let scene = null, zen = null, help = null, engaged = 0, lastScroll = -Infinity, sessionShown = false;
+  let pending = get('sessionStorage', PENDING) || '';
+  function placeCaption(svg, caption, ring, area, view, key, anchor) {
+    const widths = [...new Set([344, 300, 258, 232, 210].map(width => Math.min(width, area.width)))];
+    caption.style.maxHeight = area.height + 'px';
+    // Подбираем место, не перекрывая выделенный элемент.
+    for (const width of widths) {
+      caption.style.width = width + 'px';
+      for (const position of captionPositions(caption, ring, area, key === 'cross')) {
+        const arrow = arrowShape(svg, position, ring, view, key, anchor);
+        if (arrow) return { position, arrow };
+      }
+    }
+    return null;
+  }
+  function positionScene(current) {
+    const { el, target, key } = current;
+    const view = viewport();
+    const hit = visibleTarget(current, view);
+    if (!hit) return false;
+    const safe = getComputedStyle(el);
+    const area = box(view.left + parseFloat(safe.paddingLeft) + 14, view.top + parseFloat(safe.paddingTop) + 12,
+      view.width - parseFloat(safe.paddingLeft) - parseFloat(safe.paddingRight) - 28,
+      view.height - parseFloat(safe.paddingTop) - parseFloat(safe.paddingBottom) - 24);
+    if (area.width < 180 || area.height < 205) return false;
 
-/* ---------- режим чтения: как выйти ---------- */
-var zenWas=false;
-new MutationObserver(function(){var z=B.classList.contains('zen');
- if(z&&!zenWas){var n=+(done().zen||0);if(n<4){mark('zen',n+1);setTimeout(function(){if(B.classList.contains('zen'))show('zen',true)},500)}}
- if(!z&&zenWas&&cur==='zen')hide(false);
- zenWas=z}).observe(B,{attributes:true,attributeFilter:['class']});
+    const railTab = target.id === 'brRt';
+    const railIcon = railTab ? target.querySelector('svg')?.getBoundingClientRect() : null;
+    const anchor = railIcon ? box(railIcon.left, railIcon.top, railIcon.width, railIcon.height) : hit;
+    let ring = hit, radius = '14px';
+    if (key === 'com') {
+      const width = Math.max(hit.width + 13, 24), height = Math.max(hit.height + 12, 24);
+      ring = box(hit.x - width / 2, hit.y - height / 2, width, height);
+      radius = '999px';
+    } else if (key === 'rail') {
+      radius = getComputedStyle(target).borderRadius;
+    } else if (key !== 'cross') {
+      ring = box(hit.left - 6, hit.top - 6, hit.width + 12, hit.height + 12);
+    }
+    const light = el.querySelector('.hna-ring');
+    light.toggleAttribute('data-edge', railTab && hit.left <= view.left + 1);
+    light.style.setProperty('--ring-radius', radius);
+    rectStyle(light, ring);
+    const caption = el.querySelector('.hna-caption');
+    const svg = el.querySelector('.hna-arrow');
+    const viewBox = '0 0 ' + el.clientWidth + ' ' + el.clientHeight;
+    svg.setAttribute('viewBox', viewBox);
+    const placement = placeCaption(svg, caption, ring, area, view, key, anchor);
+    if (!placement) return false;
+    if (key === 'cross') {
+      const spotlight = el.querySelector('.hna-cross-light');
+      spotlight.setAttribute('viewBox', viewBox);
+      drawCrossSpotlight(spotlight, hit, current.mask);
+    }
+    const { position, arrow } = placement;
+    caption.style.left = position.left + 'px';
+    caption.style.top = position.top + 'px';
+    const elapsed = current.startedAt ? Math.round(performance.now() - current.startedAt) : 0;
+    svg.style.setProperty('--hna-elapsed', elapsed + 'ms');
+    drawArrow(svg, arrow, key !== 'com' && key !== 'rail', current.mask);
+    const gesture = el.querySelector('.hna-gesture');
+    if (gesture) {
+      gesture.style.left = anchor.x + 'px';
+      gesture.style.top = anchor.y + 'px';
+      gesture.style.setProperty('--gesture-distance', Math.min(114, hit.width / 2 - 16) + 'px');
+    }
+    current.viewWidth = view.width;
+    current.viewHeight = view.height;
+    return true;
+  }
 
-/* ---------- экран «Что здесь есть» ---------- */
-var hlp=null;
-function build(){if(hlp)hlp.remove();var t=T();hlp=D.createElement('div');hlp.id='hlp';hlp.setAttribute('role','dialog');hlp.setAttribute('aria-modal','true');
- var rows=t.rows.map(function(r){return '<dt></dt><dd></dd>'}).join('');
- hlp.innerHTML='<div class="hc"><h3></h3><dl>'+rows+'</dl><div class="hf"><button type="button" class="hz"></button><button type="button" class="ha"></button><button type="button" class="hx"></button></div></div>';
- hlp.querySelector('h3').textContent=t.h;
- var dts=hlp.querySelectorAll('dt'),dds=hlp.querySelectorAll('dd');t.rows.forEach(function(r,i){dts[i].textContent=r[0];dds[i].textContent=r[1]});
- hlp.querySelector('.hz').textContent=XT().tryb;hlp.querySelector('.hz').onclick=function(){closeHelp();startTest()};hlp.querySelector('.hx').textContent=t.close;hlp.querySelector('.ha').textContent=t.again;
- hlp.querySelector('.hx').onclick=closeHelp;
- hlp.querySelector('.ha').onclick=function(){try{localStorage.removeItem('tourDone');localStorage.removeItem(KEY);sessionStorage.removeItem('hintShown')}catch(e){}location.reload()};
- hlp.addEventListener('click',function(e){if(e.target===hlp)closeHelp()});
- hlp.addEventListener('touchmove',function(e){if(!e.target.closest('.hc'))e.preventDefault()},{passive:false});
- B.appendChild(hlp)}
-function openHelp(){hide(false);build();void hlp.offsetWidth;hlp.classList.add('on')}
-function closeHelp(){if(hlp)hlp.classList.remove('on')}
-D.addEventListener('keydown',function(e){if(e.key==='Escape'&&hlp&&hlp.classList.contains('on')){closeHelp();e.stopImmediatePropagation()}},true);
+  function show(candidate) {
+    const el = D.createElement('div');
+    el.id = 'hna';
+    el.dataset.hint = candidate.key;
+    el.innerHTML = '<div class="hna-ring" aria-hidden="true"></div>'
+      + (candidate.key === 'cross' ? '<svg class="hna-cross-light" aria-hidden="true" focusable="false"></svg>' : '')
+      + '<svg class="hna-arrow" aria-hidden="true" focusable="false"></svg>'
+      + (touch && candidate.key !== 'cross' ? '<div class="hna-gesture ' + (candidate.verse ? 'swipe' : 'tap') + '" aria-hidden="true"></div>' : '')
+      + '<div class="hna-caption"><h2></h2><p></p>'
+      + (candidate.key === 'swipe' ? '<div class="hna-directions" role="group"><span aria-hidden="true"><b>←</b> <span></span></span><span aria-hidden="true"><span></span> <b>→</b></span></div>' : '')
+      + '</div>';
+    const locale = text();
+    const row = locale[candidate.titleKey || candidate.key];
+    const title = row[0];
+    const message = action(row);
+    el.querySelector('h2').textContent = title;
+    el.querySelector('p').textContent = message;
+    const directions = el.querySelector('.hna-directions');
+    if (directions) {
+      directions.setAttribute('aria-label', locale.directions[2]);
+      directions.querySelectorAll('span > span').forEach((label, index) => { label.textContent = locale.directions[index]; });
+    }
+    const current = { ...candidate, el, mask: 'hna-reveal-' + ++sceneNumber };
+    B.append(el);
+    if (!positionScene(current)) { el.remove(); return false; }
+    scene = current;
+    current.startedAt = performance.now();
+    el.classList.add('on');
+    status.textContent = title + '. ' + (directions ? locale.directions[2] : message);
+    el.querySelector('.hna-caption').addEventListener('wheel', event => event.stopPropagation(), { passive: true });
+    return true;
+  }
 
-function addBtn(){var sec=D.querySelector('#panel section[data-s="view"]');if(!sec)return;var b=D.getElementById('bHelp');
- if(!b){b=D.createElement('button');b.type='button';b.className='btn';b.id='bHelp';b.style.cssText='width:100%;margin:0 0 1rem;min-height:46px';
-  b.onclick=function(e){e.stopPropagation();var pn=D.getElementById('panel');if(pn)pn.classList.remove('open');openHelp()};sec.insertBefore(b,sec.firstChild)}
- b.textContent='? '+T().help}
-addBtn();
-new MutationObserver(addBtn).observe(R,{attributes:true,attributeFilter:['lang']});
+  function hideScene() {
+    if (!scene) return;
+    const { el } = scene;
+    scene = null;
+    status.textContent = '';
+    el.inert = true;
+    if (reducedMotion.matches) el.remove();
+    else {
+      el.classList.add('leaving');
+      setTimeout(() => el.remove(), 340);
+    }
+  }
+  function used(key) {
+    if (!done()[key]) mark(key);
+    if (pending === key) {
+      pending = '';
+      set('sessionStorage', PENDING, '');
+    }
+    if (scene?.key === key) hideScene();
+  }
+
+  let positionFrame = 0, layoutRetry = 0;
+  function refreshScene() {
+    if (!scene || positionFrame) return;
+    positionFrame = requestAnimationFrame(() => {
+      positionFrame = 0;
+      if (!scene || positionScene(scene)) return;
+      const remaining = scene.resizeUntil - performance.now();
+      if (remaining > 0) {
+        if (!layoutRetry) layoutRetry = setTimeout(() => { layoutRetry = 0; refreshScene(); }, remaining + 20);
+      } else hideScene();
+    });
+  }
+  function resizeScene() {
+    if (!scene) return;
+    scene.resizeUntil = performance.now() + 220;
+    refreshScene();
+  }
+  addEventListener('resize', resizeScene, { passive: true });
+  D.fonts?.addEventListener('loadingdone', refreshScene);
+  window.visualViewport?.addEventListener('resize', resizeScene, { passive: true });
+  window.visualViewport?.addEventListener('scroll', refreshScene, { passive: true });
+  addEventListener('scroll', () => {
+    lastScroll = performance.now();
+    if (!scene) return;
+    const view = viewport();
+    if (lastScroll < scene.resizeUntil || view.width !== scene.viewWidth || view.height !== scene.viewHeight) {
+      resizeScene();
+      return;
+    }
+    refreshScene();
+  }, { passive: true });
+
+  setInterval(() => {
+    if (scene || zen || (!pending && (sessionShown || get('sessionStorage', 'hintShown')))) return;
+    if (pending && done()[pending]) {
+      pending = '';
+      set('sessionStorage', PENDING, '');
+      return;
+    }
+    if (!calm() || performance.now() - lastScroll < 650) return;
+    if (!pending && ++engaged < 14) return;
+    if (D.getElementById('hna')) return;
+    const view = viewport();
+    for (const candidate of candidates()) {
+      if (pending && candidate.key !== pending) continue;
+      if (!visibleTarget(candidate, view) || !show(candidate)) continue;
+      pending = candidate.key;
+      set('sessionStorage', PENDING, pending);
+      sessionShown = true;
+      set('sessionStorage', 'hintShown', '1');
+      break;
+    }
+  }, 1000);
+
+  // Засчитываем результат действия, когда читалка действительно изменила состояние.
+  new MutationObserver(records => {
+    for (const { target, oldValue } of records) {
+      if (target.matches('.br-verse.swfire')) used('swipe');
+      if (target.matches('.br-verse.liked') && !/(^|\s)liked(\s|$)/.test(oldValue || '')) used('like');
+      if (target.matches('#brCommentary.open') && q('#brComVerse.on')) used('com');
+      if (target.matches('#brRail.open:not(.rc-closing)')) used('rail');
+      if (target.matches('#brSearch.open') && scene?.titleKey === 'find') used('rail');
+      if (target.matches('#crossTip.on')) used('cross');
+    }
+    if (scene && (blocked() || !scene.target.isConnected)) hideScene();
+    if (zen && blocked()) hideZen();
+    else updateZenHint();
+  }).observe(R, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+
+  function showZen() {
+    const locale = text();
+    const row = locale.zen;
+    zen = D.createElement('aside');
+    zen.id = 'hnt';
+    zen.innerHTML = '<div class="hnt-body"><strong></strong><p></p></div>'
+      + '<div class="hnt-actions"><button class="hnt-exit" type="button"></button></div>';
+    zen.querySelector('strong').textContent = row[0];
+    zen.querySelector('p').textContent = action(row);
+    const exit = zen.querySelector('.hnt-exit');
+    exit.textContent = locale.exit;
+    exit.addEventListener('click', () => {
+      B.classList.remove('zen');
+      q('#brRt')?.focus({ preventScroll: true });
+    });
+    B.append(zen);
+    status.textContent = row[0] + '. ' + action(row);
+  }
+  function hideZen() {
+    if (!zen) return;
+    zen.remove();
+    zen = null;
+    status.textContent = '';
+  }
+  let wasZen = false, zenReady = false, zenEntry = 0;
+  function updateZenHint() {
+    if (zenReady && B.classList.contains('zen') && !zen && !blocked()) showZen();
+  }
+  new MutationObserver(() => {
+    const reading = B.classList.contains('zen');
+    if (reading === wasZen) return;
+    wasZen = reading;
+    clearTimeout(zenEntry);
+    if (!reading) {
+      if (zenReady) mark('zen', (+done().zen || 0) + 1);
+      zenReady = false;
+      hideZen();
+      return;
+    }
+    hideScene();
+    if (+done().zen >= 4) return;
+    zenEntry = setTimeout(() => {
+      if (!B.classList.contains('zen')) return;
+      zenReady = true;
+      updateZenHint();
+    }, 650);
+  }).observe(B, { attributes: true, attributeFilter: ['class'] });
+
+  function closeHelp(restoreFocus = true) {
+    if (!help) return;
+    help.remove();
+    help = null;
+    if (restoreFocus) q('#bSet')?.focus({ preventScroll: true });
+  }
+  function openHelp() {
+    hideScene();
+    closeHelp(false);
+    const locale = text();
+    help = D.createElement('div');
+    help.id = 'hlp';
+    help.setAttribute('role', 'dialog');
+    help.setAttribute('aria-modal', 'true');
+    help.setAttribute('aria-labelledby', 'hlp-title');
+    help.innerHTML = '<div class="hc"><h2 id="hlp-title"></h2><dl></dl><div class="hf">'
+      + '<button type="button" class="hlp-again"></button><button type="button" class="hlp-close"></button></div></div>';
+    help.querySelector('h2').textContent = locale.title;
+    const list = help.querySelector('dl');
+    for (const row of locale.rows) {
+      const term = D.createElement('dt'), description = D.createElement('dd');
+      term.textContent = row[0];
+      description.textContent = action(row);
+      list.append(term, description);
+    }
+    const close = help.querySelector('.hlp-close'), again = help.querySelector('.hlp-again');
+    close.textContent = locale.close;
+    close.addEventListener('click', () => closeHelp());
+    again.textContent = locale.again;
+    again.addEventListener('click', () => {
+      try {
+        localStorage.removeItem('tourDone');
+        localStorage.removeItem(KEY);
+        sessionStorage.removeItem('hintShown');
+        sessionStorage.removeItem(PENDING);
+      } catch (_) {}
+      location.reload();
+    });
+    help.addEventListener('click', event => { if (event.target === help) closeHelp(); });
+    help.addEventListener('wheel', event => event.stopPropagation(), { passive: true });
+    help.addEventListener('touchmove', event => {
+      if (!event.target.closest('.hc')) event.preventDefault();
+    }, { passive: false });
+    B.append(help);
+    close.focus({ preventScroll: true });
+  }
+
+  function addHelpButton() {
+    const section = q('#panel section[data-s="view"]');
+    if (!section) return;
+    let button = q('#bHelp');
+    if (!button) {
+      button = D.createElement('button');
+      button.type = 'button';
+      button.className = 'btn';
+      button.id = 'bHelp';
+      button.style.cssText = 'width:100%;margin:0 0 1rem;min-height:46px';
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        q('#panel')?.classList.remove('open');
+        openHelp();
+      });
+      section.prepend(button);
+    }
+    button.textContent = '? ' + text().help;
+  }
+  addHelpButton();
+  new MutationObserver(() => {
+    addHelpButton();
+    hideScene();
+    if (help) openHelp();
+    if (zen) { hideZen(); showZen(); }
+  }).observe(R, { attributes: true, attributeFilter: ['lang'] });
+
+  D.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && help) {
+      closeHelp();
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    if (event.key === 'Tab' && help) {
+      const buttons = help.querySelectorAll('button');
+      const inside = help.contains(D.activeElement);
+      if (!inside || D.activeElement === buttons[event.shiftKey ? 0 : 1]) {
+        event.preventDefault();
+        buttons[event.shiftKey ? 1 : 0].focus({ preventScroll: true });
+      }
+    }
+  }, true);
 })();
