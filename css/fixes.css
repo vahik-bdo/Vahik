@@ -26,7 +26,7 @@ body.idle #panel.open,body.idle #npanel.open,body.idle #ppanel.open,body.idle #x
 .br-rpn{display:flex;gap:2px;margin-top:4px;padding-top:6px;border-top:1px solid var(--line);width:100%;justify-content:center}
 .br-rpn button{border:0;background:none;color:var(--head);font:700 20px/1 Georgia,serif;cursor:pointer;border-radius:10px;transition:background .3s}
 @media (hover:hover){.br-rpn button:hover{background:var(--line)}}
-#brRt{display:none;width:26px;height:64px;border:1px solid var(--line);border-left:0;border-radius:0 16px 16px 0;background:var(--panel);color:var(--head);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));cursor:pointer;place-items:center;align-self:flex-start;margin-left:-8px;padding:0 0 0 4px}
+#brRt{display:none;width:26px;height:64px;border:1px solid var(--line);border-left:0 solid var(--line);border-radius:0 16px 16px 0;background:var(--panel);color:var(--head);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));cursor:pointer;place-items:center;align-self:flex-start;margin-left:-8px;padding:0 0 0 4px}
 #brRt svg{width:16px;height:16px}
 #brPop{position:fixed;left:calc(max(8px,env(safe-area-inset-left)) + 68px);top:50%;z-index:47;width:min(300px,calc(100vw - 96px));max-height:72dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:.9rem;backdrop-filter:blur(var(--blur)) saturate(1.15);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.15);box-shadow:0 18px 50px rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:translate(-14px,-50%) scale(.97);font-family:Manrope,'Noto Sans Armenian',sans-serif}
 #brPop.open{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
@@ -259,7 +259,7 @@ body.msel-on .br-share,body.msel-on .br-like{opacity:0!important;pointer-events:
 #brRail.open #brRt svg{transform:rotate(180deg)!important}
 #brRt svg{transition:transform .7s cubic-bezier(.22,1,.36,1)!important}
 #brRt{transition:background .5s ease,border-color .5s ease,box-shadow .6s ease}
-#brRail.open #brRt{border-color:color-mix(in srgb,var(--head) 45%,var(--line));box-shadow:0 0 14px -6px var(--head)}
+#brRail.open #brRt{box-shadow:none}
 /* favourites panel: original layout, verse rows with only a slight (~20% of before) rounding */
 #hpanel .hv-go{border-radius:3px}
 #hpanel .hv-del{border-radius:3px}
