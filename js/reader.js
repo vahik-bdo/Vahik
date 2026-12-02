@@ -358,7 +358,7 @@ document.addEventListener('click',e=>{if(Date.now()-swallow<500&&e.isTrusted){e.
 document.addEventListener('scroll',()=>{n=0},{passive:true,capture:true})})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('zen'))zenOff()});
 function buildRail(){const b=q('#brRb');if(!b)return;{const t=q('#brRt');if(t)t.setAttribute('aria-label',tr('a_menu'))}const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['book',svg(IC.book),T('book')],['chap',svg(IC.chap),T('chapter')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en]];
+const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['nav',svg(IC.book),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en]];
 b.innerHTML='<div id="brRpos"></div>'+it.map(([a,i,l])=>`<button type="button" class="br-rb" data-a="${a}">${i}<span>${esc(l)}</span></button>`).join('')+`<div class="br-rpn"><button type="button" data-a="prev" aria-label="${esc(T('prev'))}">‹</button><button type="button" data-a="next" aria-label="${esc(T('next'))}">›</button></div>`;
 b.onclick=e=>{const x=e.target.closest('[data-a]');if(!x)return;e.stopPropagation();rail(x.dataset.a)};railSync();cmpRail()}
 function rail(a){const R=q('#brRail');
@@ -367,8 +367,38 @@ if(a==='prev'){q('#brPrev').click();return}if(a==='next'){q('#brNext').click();r
 if(a==='notes'){closePop();R.classList.remove('open');const d=document.getElementById('dock');if(d&&!d.classList.contains('open'))document.getElementById('dt').click();document.getElementById('bNotes').click();return}
 if(a==='find'||a==='hist'){closePop();R.classList.remove('open');a==='find'?q('#brSearchBtn').click():openHist();return}
 popToggle(a)}
+/* Единая вкладка «Перейти»: книга → глава → стих одним потоком (как в мобильных читалках) */
+const NVL={go:{ru:'Перейти',en:'Go to',hy:'Անցնել',de:'Gehe zu'},verse:{ru:'Стих',en:'Verse',hy:'Համար',de:'Vers'},all:{ru:'Вся глава',en:'Whole chapter',hy:'Ամբողջ գլուխը',de:'Ganzes Kapitel'}};
+const NV=k=>NVL[k][lang()]||NVL[k].en;
+let nav={step:'book',book:'mt',ch:1,vs:[]};
+const navLive=()=>{const p=q('#brPop');return p&&p.dataset.k==='nav'&&p.classList.contains('open')};
+function navVerses(book,ch){const d=dataOf(br.mode)[book],c=d&&d[ch];return c?Object.keys(c).map(Number).filter(Number.isFinite).sort((a,b)=>a-b):[]}
+function navGo(book,ch,v){br.book=book;br.chapter=ch;br.verse=v||null;closePop();q('#brRail').classList.remove('open');render();if(!v)toTop()}
+function navPickCh(c){const p=q('#brPop');nav.ch=c;
+ if(!bookReady(br.mode,nav.book)){p.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';loadBible(br.mode,nav.book).then(()=>{if(navLive())navPickCh(c)});return}
+ nav.vs=navVerses(nav.book,c);if(!nav.vs.length){navGo(nav.book,c,0);return}
+ nav.step='v';navDraw(1)}
+function navOpen(){const p=q('#brPop');nav={step:'book',book:br.book,ch:br.chapter,vs:[]};
+ p.onclick=e=>{const x=e.target.closest('button');if(!x)return;e.stopPropagation();const d=x.dataset;
+  if(d.nvs){nav.step=d.nvs;navDraw(-1)}
+  else if(d.nb){nav.book=d.nb;if(chapterCount(BOOKS.find(b=>b.k===d.nb)||B())===1)navPickCh(1);else{nav.step='ch';navDraw(1)}}
+  else if(d.nc)navPickCh(+d.nc);
+  else if(d.nv)navGo(nav.book,nav.ch,+d.nv);
+  else if(d.all)navGo(nav.book,nav.ch,0)};
+ navDraw(0);p.classList.add('open')}
+function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>names[k]||BRBN.ru[k]||k,bo=BOOKS.find(b=>b.k===nav.book)||B(),single=chapterCount(bo)===1;
+ const crumb=(s,t)=>`<button type="button" class="nv-c" data-nvs="${s}">${esc(t)}</button><i>›</i>`,here=t=>`<span class="nv-c on">${esc(t)}</span>`;
+ let cr='',body='';
+ if(nav.step==='book'){cr=here(T('book'));
+  for(const g of GROUPS){const arr=BOOKS.filter(b=>b.group===g&&bookOk(b));if(!arr.length)continue;body+=`<h5>${esc(T(g))}</h5><div class="nv-books">`+arr.map(b=>`<button type="button" class="bp-i${b.k===br.book?' on':''}" data-nb="${b.k}">${esc(nm(b.k))}</button>`).join('')+'</div>'}}
+ else if(nav.step==='ch'){cr=crumb('book',nm(nav.book))+here(T('chapter'));
+  body='<div class="bp-grid">'+Array.from({length:chapterCount(bo)},(_,i)=>`<button type="button" class="bp-n${nav.book===br.book&&i+1===br.chapter?' on':''}" data-nc="${i+1}">${i+1}</button>`).join('')+'</div>'}
+ else{cr=crumb('book',nm(nav.book))+(single?'':crumb('ch',nm(nav.book).length>14?nav.ch:T('chapter')+' '+nav.ch))+here(NV('verse'));
+  body=`<button type="button" class="nv-all" data-all="1">${esc(NV('all'))}${single?'':' '+nav.ch}</button><div class="bp-grid nv-v">`+nav.vs.map(v=>`<button type="button" class="bp-n${nav.book===br.book&&nav.ch===br.chapter&&v===br.verse?' on':''}" data-nv="${v}">${v}</button>`).join('')+'</div>'}
+ p.innerHTML=`<div class="nv-top">${cr}</div><div class="nv-step" style="--dx:${dir*22}px">${body}</div>`;p.scrollTop=0;
+ const on=p.querySelector('.nv-step .on');if(on&&nav.step!=='v')setTimeout(()=>{p.scrollTop=Math.max(0,on.offsetTop-p.clientHeight/2)},60)}
 function popToggle(k){const p=q('#brPop');if(p.classList.contains('open')&&p.dataset.k===k){closePop();return}
-p.dataset.k=k;const names=BRBN[lang()]||BRBN.ru;let h='';
+p.dataset.k=k;if(k==='nav'){navOpen();return}const names=BRBN[lang()]||BRBN.ru;let h='';
 if(k==='book'){for(const g of GROUPS)if(BOOKS.some(b=>b.group===g&&bookOk(b)))h+=`<h5>${esc(T(g))}</h5><div class="bp-list">`+BOOKS.filter(b=>b.group===g&&bookOk(b)).map(b=>`<button type="button" class="bp-i${b.k===br.book?' on':''}" data-b="${b.k}">${esc(names[b.k]||BRBN.ru[b.k])}</button>`).join('')+'</div>'}
 else if(k==='chap'){h=`<h5>${esc(names[br.book]||BRBN.ru[br.book])}</h5><div class="bp-grid">`+Array.from({length:chapterCount(B())},(_,i)=>`<button type="button" class="bp-n${i+1===br.chapter?' on':''}" data-c="${i+1}">${i+1}</button>`).join('')+'</div>'}
 else if(k==='cmp')h=cmpPop();
