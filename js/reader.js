@@ -390,7 +390,7 @@ function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>name
  const crumb=(s,t)=>`<button type="button" class="nv-c" data-nvs="${s}">${esc(t)}</button><i>›</i>`,here=t=>`<span class="nv-c on">${esc(t)}</span>`;
  let cr='',body='';
  if(nav.step==='book'){cr=here(T('book'));
-  for(const g of GROUPS){const arr=BOOKS.filter(b=>b.group===g&&bookOk(b));if(!arr.length)continue;body+=`<h5>${esc(T(g))}</h5><div class="nv-books">`+arr.map(b=>`<button type="button" class="bp-i${b.k===br.book?' on':''}" data-nb="${b.k}">${esc(nm(b.k))}</button>`).join('')+'</div>'}}
+  for(const g of GROUPS){const arr=BOOKS.filter(b=>b.group===g&&bookOk(b));if(!arr.length)continue;body+=`<h5>${esc(T(g))}</h5><div class="bp-list">`+arr.map(b=>`<button type="button" class="bp-i${b.k===br.book?' on':''}" data-nb="${b.k}">${esc(nm(b.k))}</button>`).join('')+'</div>'}}
  else if(nav.step==='ch'){cr=crumb('book',nm(nav.book))+here(T('chapter'));
   body='<div class="bp-grid">'+Array.from({length:chapterCount(bo)},(_,i)=>`<button type="button" class="bp-n${nav.book===br.book&&i+1===br.chapter?' on':''}" data-nc="${i+1}">${i+1}</button>`).join('')+'</div>'}
  else{cr=crumb('book',nm(nav.book))+(single?'':crumb('ch',nm(nav.book).length>14?nav.ch:T('chapter')+' '+nav.ch))+here(NV('verse'));

@@ -556,8 +556,7 @@ html #brPop span.nv-c{cursor:default}
 html #brPop .nv-c.on{background:none;color:var(--fg);padding-left:.3em}
 .nv-step{animation:nvIn .4s cubic-bezier(.22,1,.36,1) both}
 @keyframes nvIn{from{opacity:0;transform:translateX(var(--dx,0))}to{opacity:1;transform:none}}
-.nv-books{display:grid;grid-template-columns:1fr 1fr;gap:2px}
-.nv-books .bp-i{padding:.45em .7em;font-size:13px;line-height:1.2}
+.nv-step .bp-i{text-align:center}
 .nv-v{grid-template-columns:repeat(6,1fr)}
 html #brPop .nv-v .bp-n{height:38px;font-size:13px}
 .nv-all{width:100%;height:40px;margin:0 0 .55rem;border:1px solid var(--head);border-radius:12px;background:none;color:var(--head);font:700 13px Manrope,'Noto Sans Armenian',sans-serif;cursor:pointer;transition:background .3s}
