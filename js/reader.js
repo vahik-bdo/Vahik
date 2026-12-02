@@ -512,3 +512,6 @@ document.addEventListener('click',e=>{if(!cmp.on||cmp.stat)return;const t=e.targ
 markLikes();
 mount(false);
 })();
+
+/* при прокрутке списка книг временно отключаем подсветку кнопок под курсором */
+(()=>{let t;document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='brPop')return;p.classList.add('scrolling');clearTimeout(t);t=setTimeout(()=>p.classList.remove('scrolling'),180)},true)})();

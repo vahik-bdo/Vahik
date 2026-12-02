@@ -573,4 +573,10 @@ html #brPop .nv-step h5::after{background:linear-gradient(270deg,transparent,var
 html #brPop .nv-step h5{font-family:'Robout','Playfair Display','Noto Serif Armenian',Georgia,serif;font-weight:700;font-size:18px;line-height:1.2;letter-spacing:-.025em;text-transform:none;color:var(--head)}
 html #brPop .nv-top .nv-c{font-family:'Robout','Playfair Display','Noto Serif Armenian',Georgia,serif;font-weight:700;font-size:15px;letter-spacing:-.02em}
 /* почти нет пустоты над первым заголовком */
-html #brPop .nv-step>h5:first-child{margin-top:-.25rem}
+html #brPop .nv-step>h5:first-child{margin-top:.1rem}
+/* заголовки групп: вместо боковых линий — короткая тонкая черта снизу */
+html #brPop .nv-step h5{display:block;text-align:center}
+html #brPop .nv-step h5::before{display:none}
+html #brPop .nv-step h5::after{content:"";display:block;flex:none;width:30px;height:1px;margin:.5rem auto 0;background:var(--head);opacity:.5}
+/* во время прокрутки списка кнопки не подсвечиваются */
+#brPop.scrolling .bp-i,#brPop.scrolling .bp-n{pointer-events:none}
