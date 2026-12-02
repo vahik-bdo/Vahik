@@ -564,3 +564,6 @@ html #brPop .nv-v .bp-n{height:38px;font-size:13px}
 @media (prefers-reduced-motion:reduce){.nv-step{animation:none}}
 html #brPop .nv-step .bp-list{gap:7px}
 html #brPop .nv-step .bp-i{min-height:40px}
+html #brPop .nv-step h5{display:flex;align-items:center;gap:.7rem;margin:1.1rem .2rem .6rem}
+html #brPop .nv-step h5::before,html #brPop .nv-step h5::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--head));opacity:.45}
+html #brPop .nv-step h5::after{background:linear-gradient(270deg,transparent,var(--head))}
