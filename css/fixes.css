@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Prata&display=swap');
 #fm .btn:disabled{opacity:0}
 #fold.open #fm .btn:disabled{opacity:1}
 #fold:not(.open) #fm .btn::after{display:none}
@@ -569,8 +568,9 @@ html #brPop .nv-step h5{display:flex;align-items:center;gap:.7rem;margin:1.1rem 
 html #brPop .nv-step h5::before,html #brPop .nv-step h5::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--head));opacity:.45}
 html #brPop .nv-step h5::after{background:linear-gradient(270deg,transparent,var(--head))}
 
-/* Заголовки левой панели: контрастная антиква в духе референса Sage (Prata, с кириллицей) */
-html #brPop .nv-step h5{font-family:'Prata','Playfair Display',Georgia,serif;font-weight:400;font-size:19px;line-height:1.15;letter-spacing:.01em;text-transform:none;color:var(--head)}
-html #brPop .nv-top .nv-c{font-family:'Prata','Playfair Display',Georgia,serif;font-weight:400}
+/* Заголовки левой панели: Saga (латиница), для кириллицы и армянского — Playfair Display, близкая контрастная антиква */
+@font-face{font-family:'Saga';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/saga.ttf) format('truetype')}
+html #brPop .nv-step h5{font-family:'Saga','Playfair Display','Noto Serif Armenian',Georgia,serif;font-weight:400;font-size:18px;line-height:1.2;letter-spacing:.02em;text-transform:none;color:var(--head)}
+html #brPop .nv-top .nv-c{font-family:'Saga','Playfair Display','Noto Serif Armenian',Georgia,serif;font-weight:400;font-size:15px}
 /* меньше пустоты над первым заголовком */
 html #brPop .nv-step>h5:first-child{margin-top:.3rem}
