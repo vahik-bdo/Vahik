@@ -577,6 +577,6 @@ html #brPop .nv-step>h5:first-child{margin-top:.1rem}
 /* заголовки групп: вместо боковых линий — короткая тонкая черта снизу */
 html #brPop .nv-step h5{display:table;margin:1.1rem auto .6rem;text-align:center}
 html #brPop .nv-step h5::before{display:none}
-html #brPop .nv-step h5::after{content:"";display:block;flex:none;width:calc(100% + 22px);height:1px;margin:.5rem -11px 0;background:var(--head);opacity:.5}
+html #brPop .nv-step h5::after{content:"";display:block;flex:none;width:calc(100% + 56px);height:1px;margin:.5rem -28px 0;background:var(--head);opacity:.5}
 /* во время прокрутки списка кнопки не подсвечиваются */
 #brPop.scrolling .bp-i,#brPop.scrolling .bp-n{pointer-events:none}
