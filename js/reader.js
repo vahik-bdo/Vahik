@@ -368,7 +368,7 @@ if(a==='notes'){closePop();R.classList.remove('open');const d=document.getElemen
 if(a==='find'||a==='hist'){closePop();R.classList.remove('open');a==='find'?q('#brSearchBtn').click():openHist();return}
 popToggle(a)}
 /* Единая вкладка «Перейти»: книга → глава → стих одним потоком (как в мобильных читалках) */
-const NVL={go:{ru:'Книга',en:'Go to',hy:'Անցնել',de:'Gehe zu'},verse:{ru:'Стих',en:'Verse',hy:'Համար',de:'Vers'},all:{ru:'Вся глава',en:'Whole chapter',hy:'Ամբողջ գլուխը',de:'Ganzes Kapitel'}};
+const NVL={go:{ru:'Книги',en:'Go to',hy:'Անցնել',de:'Gehe zu'},verse:{ru:'Стих',en:'Verse',hy:'Համար',de:'Vers'},all:{ru:'Вся глава',en:'Whole chapter',hy:'Ամբողջ գլուխը',de:'Ganzes Kapitel'}};
 const NV=k=>NVL[k][lang()]||NVL[k].en;
 let nav={step:'book',book:'mt',ch:1,vs:[]};
 const navLive=()=>{const p=q('#brPop');return p&&p.dataset.k==='nav'&&p.classList.contains('open')};
@@ -395,7 +395,7 @@ function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>name
   body='<div class="bp-grid">'+Array.from({length:chapterCount(bo)},(_,i)=>`<button type="button" class="bp-n${nav.book===br.book&&i+1===br.chapter?' on':''}" data-nc="${i+1}">${i+1}</button>`).join('')+'</div>'}
  else{cr=crumb('book',nm(nav.book))+(single?'':crumb('ch',nm(nav.book).length>14?nav.ch:T('chapter')+' '+nav.ch))+here(NV('verse'));
   body=`<button type="button" class="nv-all" data-all="1">${esc(NV('all'))}${single?'':' '+nav.ch}</button><div class="bp-grid nv-v">`+nav.vs.map(v=>`<button type="button" class="bp-n${nav.book===br.book&&nav.ch===br.chapter&&v===br.verse?' on':''}" data-nv="${v}">${v}</button>`).join('')+'</div>'}
- p.innerHTML=(nav.step==='book'?'':`<div class="nv-top">${cr}</div>`)+`<div class="nv-step" style="--dx:${dir*22}px">${body}</div>`;p.scrollTop=0;
+ p.innerHTML=(nav.step==='book'?'':`<div class="nv-top">${cr}</div>`)+`<div class="nv-step" style="--dx:${dir*22}px">${body}</div>`;p.scrollTop=0;requestAnimationFrame(()=>window.__fadePop&&window.__fadePop(p));
  const on=p.querySelector('.nv-step .on');if(on&&nav.step!=='v')setTimeout(()=>{p.scrollTop=Math.max(0,on.offsetTop-p.clientHeight/2)},60)}
 function popToggle(k){const p=q('#brPop');if(p.classList.contains('open')&&p.dataset.k===k){closePop();return}
 p.dataset.k=k;if(k==='nav'){navOpen();return}const names=BRBN[lang()]||BRBN.ru;let h='';
@@ -513,5 +513,6 @@ markLikes();
 mount(false);
 })();
 
-/* при прокрутке списка книг временно отключаем подсветку кнопок под курсором */
-(()=>{let t;document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='brPop')return;p.classList.add('scrolling');clearTimeout(t);t=setTimeout(()=>p.classList.remove('scrolling'),180)},true)})();
+/* список книг: отключаем подсветку под курсором при прокрутке и показываем затухание сверху/снизу */
+(()=>{let t;const fade=window.__fadePop=p=>{p.classList.toggle('sb-t',p.scrollTop>6);p.classList.toggle('sb-b',p.scrollTop+p.clientHeight<p.scrollHeight-6)};
+document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='brPop')return;p.classList.add('scrolling');fade(p);clearTimeout(t);t=setTimeout(()=>p.classList.remove('scrolling'),180)},true)})();
