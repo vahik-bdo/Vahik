@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Prata&display=swap');
 #fm .btn:disabled{opacity:0}
 #fold.open #fm .btn:disabled{opacity:1}
 #fold:not(.open) #fm .btn::after{display:none}
@@ -567,3 +568,9 @@ html #brPop .nv-step .bp-i{min-height:40px}
 html #brPop .nv-step h5{display:flex;align-items:center;gap:.7rem;margin:1.1rem .2rem .6rem}
 html #brPop .nv-step h5::before,html #brPop .nv-step h5::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--head));opacity:.45}
 html #brPop .nv-step h5::after{background:linear-gradient(270deg,transparent,var(--head))}
+
+/* Заголовки левой панели: контрастная антиква в духе референса Sage (Prata, с кириллицей) */
+html #brPop .nv-step h5{font-family:'Prata','Playfair Display',Georgia,serif;font-weight:400;font-size:19px;line-height:1.15;letter-spacing:.01em;text-transform:none;color:var(--head)}
+html #brPop .nv-top .nv-c{font-family:'Prata','Playfair Display',Georgia,serif;font-weight:400}
+/* меньше пустоты над первым заголовком */
+html #brPop .nv-step>h5:first-child{margin-top:.3rem}
