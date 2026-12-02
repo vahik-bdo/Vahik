@@ -568,9 +568,9 @@ html #brPop .nv-step h5{display:flex;align-items:center;gap:.7rem;margin:1.1rem 
 html #brPop .nv-step h5::before,html #brPop .nv-step h5::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--head));opacity:.45}
 html #brPop .nv-step h5::after{background:linear-gradient(270deg,transparent,var(--head))}
 
-/* Заголовки левой панели: Saga (латиница), для кириллицы и армянского — Playfair Display, близкая контрастная антиква */
-@font-face{font-family:'Saga';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/saga.ttf) format('truetype')}
-html #brPop .nv-step h5{font-family:'Saga','Playfair Display','Noto Serif Armenian',Georgia,serif;font-weight:400;font-size:18px;line-height:1.2;letter-spacing:.02em;text-transform:none;color:var(--head)}
-html #brPop .nv-top .nv-c{font-family:'Saga','Playfair Display','Noto Serif Armenian',Georgia,serif;font-weight:400;font-size:15px}
-/* меньше пустоты над первым заголовком */
-html #brPop .nv-step>h5:first-child{margin-top:.3rem}
+/* Заголовки левой панели: Robout (латиница); кириллица и армянский — Playfair Display. Плотный разряд букв */
+@font-face{font-family:'Robout';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/robout-bold.otf) format('opentype')}
+html #brPop .nv-step h5{font-family:'Robout','Playfair Display','Noto Serif Armenian',Georgia,serif;font-weight:700;font-size:18px;line-height:1.2;letter-spacing:-.025em;text-transform:none;color:var(--head)}
+html #brPop .nv-top .nv-c{font-family:'Robout','Playfair Display','Noto Serif Armenian',Georgia,serif;font-weight:700;font-size:15px;letter-spacing:-.02em}
+/* почти нет пустоты над первым заголовком */
+html #brPop .nv-step>h5:first-child{margin-top:-.25rem}
