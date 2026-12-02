@@ -581,3 +581,163 @@ html #brPop::after{bottom:-.85rem;margin:-30px -.8rem -.85rem;background:linear-
 html #brPop.sb-t::before,html #brPop.sb-b::after{opacity:1}
 /* во время прокрутки кнопки не подсвечиваются */
 #brPop.scrolling .bp-i,#brPop.scrolling .bp-n{pointer-events:none}
+
+/* Вкладка выбора книги в навигации. Этапы выбора главы и стиха используют общие стили выше. */
+html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb]) {
+  --books-surface: color-mix(in srgb, var(--bg) 79%, #101115);
+  --books-ink: var(--fg);
+  --books-accent: color-mix(in srgb, var(--head) 62%, var(--books-ink));
+  --books-line: color-mix(in srgb, var(--books-ink) 13%, transparent);
+  box-sizing: border-box;
+  width: min(306px, calc(100vw - max(8px, env(safe-area-inset-left)) - 76px - env(safe-area-inset-right)));
+  max-height: min(67dvh, 660px, calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  padding: 16px 13px 14px;
+  overflow-x: hidden;
+  border: 1px solid color-mix(in srgb, var(--books-accent) 26%, transparent);
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--books-accent) 8%, transparent), transparent 72%), var(--books-surface);
+  box-shadow: 0 16px 44px #0005, 0 2px 8px #0002, inset 0 1px color-mix(in srgb, var(--books-ink) 8%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--books-accent) 34%, transparent) transparent;
+  scroll-padding-block: 14px;
+}
+
+html:is([data-theme="warm-parchment"], [data-theme="ice"]) #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb]) {
+  --books-surface: color-mix(in srgb, var(--bg) 84%, white);
+  --books-accent: color-mix(in srgb, var(--accent) 82%, var(--books-ink));
+  box-shadow: 0 14px 36px #21212a26, 0 2px 8px #21212a16, inset 0 1px #fffc;
+}
+
+html #brPop[data-k="nav"] .nv-step:has(> .bp-list > [data-nb]) > h5 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 19px 5px 7px;
+  color: var(--books-accent);
+  font: 570 17px/1.25 'Literata Local', 'Noto Serif Armenian', Georgia, serif;
+  letter-spacing: 0;
+  text-align: start;
+}
+
+html #brPop[data-k="nav"] .nv-step:has(> .bp-list > [data-nb]) > h5:first-child {
+  margin-top: 0;
+}
+
+html #brPop[data-k="nav"] .nv-step:has(> .bp-list > [data-nb]) > h5::after {
+  flex: 1 0 14px;
+  min-width: 14px;
+  width: auto;
+  margin: 1px 0 0;
+  background: linear-gradient(to right, var(--books-line), transparent);
+  opacity: 1;
+}
+
+html #brPop[data-k="nav"] .nv-step > .bp-list:has(> [data-nb]) {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 5px;
+}
+
+html #brPop[data-k="nav"] .nv-step > .bp-list > .bp-i[data-nb] {
+  display: flex;
+  flex: 1 1 calc((100% - 5px) / 2);
+  align-items: center;
+  min-inline-size: min-content;
+  min-height: 41px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--books-ink) 6%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--books-ink) 3.5%, transparent);
+  color: var(--books-ink);
+  font: 590 13.5px/1.34 Manrope, 'Noto Sans Armenian', sans-serif;
+  letter-spacing: 0;
+  text-align: start;
+  animation: none;
+  transform: none;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+html #brPop[data-k="nav"] .nv-step > .bp-list > .bp-i[data-nb].on {
+  border-color: color-mix(in srgb, var(--books-accent) 34%, transparent);
+  background: color-mix(in srgb, var(--books-accent) 11%, transparent);
+  box-shadow: inset 2px 0 var(--books-accent);
+  color: var(--books-ink);
+}
+
+html #brPop[data-k="nav"] .nv-step > .bp-list > .bp-i[data-nb]:is(.hold, :active, :focus-visible) {
+  border-color: color-mix(in srgb, var(--books-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--books-accent) 16%, transparent);
+}
+
+html #brPop[data-k="nav"] .nv-step > .bp-list > .bp-i[data-nb]:focus-visible {
+  outline: 2px solid var(--books-accent);
+  outline-offset: -2px;
+}
+
+html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::before,
+html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::after {
+  height: 12px;
+  margin-inline: -13px;
+}
+
+html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::before {
+  top: -16px;
+  margin-block: -16px 4px;
+  background: linear-gradient(var(--books-surface), transparent);
+}
+
+html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::after {
+  bottom: -14px;
+  margin-block: 2px -14px;
+  background: linear-gradient(transparent, var(--books-surface));
+}
+
+@supports selector(::-webkit-scrollbar) {
+  html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb]) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::-webkit-scrollbar {
+    display: block;
+    width: 7px;
+  }
+
+  html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::-webkit-scrollbar-track {
+    margin-block: 10px;
+  }
+
+  html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--books-accent) 35%, transparent) padding-box;
+  }
+}
+
+@media (hover: hover) {
+  html #brPop[data-k="nav"] .nv-step > .bp-list > .bp-i[data-nb]:hover {
+    border-color: color-mix(in srgb, var(--books-accent) 31%, transparent);
+    background: color-mix(in srgb, var(--books-accent) 12%, transparent);
+  }
+}
+
+@media (pointer: coarse) {
+  html #brPop[data-k="nav"] .nv-step > .bp-list > .bp-i[data-nb] {
+    min-height: 44px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  html #brPop[data-k="nav"] .nv-step > .bp-list > .bp-i[data-nb] {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html #brPop[data-k="nav"] .nv-step > .bp-list > .bp-i[data-nb] {
+    transition: none;
+  }
+}
