@@ -26,6 +26,8 @@ document.addEventListener('pointerup',up,{passive:true});
 document.addEventListener('pointercancel',function(){if(cur){off(cur);cur=null}end()},{passive:true});
 document.addEventListener('click',function(e){if(Date.now()-swallow<500&&e.isTrusted){e.stopPropagation();e.preventDefault()}},true);
 })()</script><script>try{if(matchMedia('(pointer:coarse)').matches){var k3='theo-reader-v1',d3=JSON.parse(localStorage.getItem(k3)||'null');if(d3&&d3.candle){d3.candle=false;localStorage.setItem(k3,JSON.stringify(d3))}}}catch(e){}</script><script>(function(){function so(){var s=document.getElementById('brSearch');return s&&s.classList.contains('open')}
+document.addEventListener('keydown',function(e){if(so()&&e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault()}},true);
+['click','pointerdown','pointerup'].forEach(function(t){document.addEventListener(t,function(e){if(so()&&e.target&&e.target.id==='brScrim'){e.stopImmediatePropagation();e.preventDefault()}},true)});
 document.addEventListener('touchmove',function(e){if(so()&&!e.target.closest('.br-search-results'))e.preventDefault()},{passive:false})})()</script><script>(function(){var SEL='#brRt,#brRb button,.br-rpn button,.br-share,.br-like,#panel .tabs button,#panel .sw,#panel button,#panel label,#dock button,#dock .btn',d=null,sw=0,swEl=null;
 document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest(SEL);d=b?{b:b,x:e.clientX,y:e.clientY,t:Date.now()}:null},{capture:true,passive:true});
 document.addEventListener('pointerup',function(e){if(!d)return;var s=d;d=null;if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>(s.b.classList.contains('sw')?16:10)||Date.now()-s.t>(s.b.classList.contains('sw')?1500:600))return;
@@ -133,7 +135,7 @@ R.setAttribute('data-pf',P.get()===V?'0':'1')})()</script><script>try{if(!localS
 <script src="js/install.js?v=acfb5d1dd4"></script>
 <script src="js/ui-polish.js?v=acfb5d1dd4"></script>
 <script src="js/apple.js?v=acfb5d1dd4"></script>
-<script src="js/ready.js?v=acfb5d1dd4"></script><script src="js/refine.js?v=acfb5d1dd4"></script>
+<script src="js/ready.js?v=acfb5d1dd4"></script>
 <script>
 /* Обновления сайта: проверка при открытии и при возвращении в приложение; тост «Обновить» после смены версии */
 (function(){
