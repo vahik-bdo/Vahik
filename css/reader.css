@@ -96,3 +96,85 @@ body.br-mode #end{display:none!important}
 .com-sep:before,.com-sep:after{content:"";flex:1;height:1px;background:var(--line)}.com-sep:before{max-width:1.2rem}
 .com-v .com-vn{margin-bottom:.55rem}
 .com-translation{margin:-.45rem 0 .85rem;color:var(--dim);font:500 .67rem/1.4 Manrope,'Noto Sans Armenian',sans-serif}
+
+#brComAuthors[hidden]{display:none}
+#brComAuthors button{min-height:44px;white-space:normal}
+
+#brCommentary .br-com-tabs[hidden]{display:none}
+.com-homily-picker{display:grid;gap:.4rem;margin:.9rem 0;color:var(--fg);font:600 .85rem Manrope,sans-serif}
+.com-homily-picker select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:.45rem .65rem;border:1px solid var(--line);border-radius:10px;color:var(--fg);background:var(--bg);font:inherit}
+
+#brComSearch{display:flex;gap:6px;padding:0 1rem .65rem;flex:none}
+#brComSearch[hidden],#brCommentary .br-com-foot[hidden]{display:none}
+#brComSearch input,#brComSearch button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+#brComSearch input{min-width:0;flex:1;padding:.45rem .65rem;font:600 16px Manrope,sans-serif}
+#brComSearch button{width:44px;cursor:pointer;font:700 1.2rem/1 Manrope,sans-serif}
+#brComSearch input::-webkit-search-cancel-button{display:none}
+.com-search-status {
+  margin: .15rem 0 .8rem;
+  color: var(--fg);
+  font: 650 .82rem/1.4 Manrope, sans-serif;
+}
+.com-search-group {
+  margin: 0 0 .75rem;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--bg);
+}
+.com-search-group > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: .65rem .8rem;
+  background: color-mix(in srgb, var(--head) 10%, transparent);
+  border-radius: 12px 12px 0 0;
+}
+.com-search-group h4 { margin: 0; color: var(--fg); font: 750 .85rem/1.4 Manrope, sans-serif; }
+.com-search-group header span { color: var(--dim); font: 650 .75rem/1.4 Manrope, sans-serif; }
+.com-search-hit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .55rem;
+  width: 100%;
+  min-height: 44px;
+  padding: .7rem .8rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  font: 500 .88rem/1.55 Manrope, sans-serif;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.com-search-hit:last-child { border-radius: 0 0 12px 12px; }
+.com-hit-arrow { color: var(--head); font-size: 1.1rem; }
+.com-search-hit:hover { background: color-mix(in srgb, var(--head) 8%, transparent); }
+.com-search-hit:focus-visible, #brComSearch :focus-visible,
+#brComMore:focus-visible, .com-go-default:focus-visible { outline: 2px solid var(--head); outline-offset: -2px; }
+.com-coverage, .com-unavailable {
+  box-sizing: border-box;
+  margin: .75rem 0;
+  padding: .8rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--head) 8%, var(--bg));
+  color: var(--fg);
+  font: 550 .88rem/1.55 Manrope, sans-serif;
+}
+.com-unavailable { display: grid; justify-items: start; gap: .7rem; }
+#brComMore, .com-go-default {
+  min-height: 44px;
+  padding: .5rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 700 .82rem/1.35 Manrope, sans-serif;
+  cursor: pointer;
+}
+#brComMore { width: 100%; }
+#brComBody mark{border-radius:.2em;background:var(--head);color:var(--bg);box-decoration-break:clone;-webkit-box-decoration-break:clone}

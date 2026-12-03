@@ -40,3 +40,15 @@ html body[style*="Montserrat"] #brReader .br-vtext,
 html body[style*="Montserrat"] #brReader .br-cassv{
   -webkit-text-stroke:.25px currentColor;
 }
+
+/* ===== поиск: симметрично, без пустой полосы ===== */
+html body #brSearch{width:min(720px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));border-radius:20px;overflow:hidden}
+html body #brSearch .br-search-head{display:flex;align-items:center;gap:10px;padding:12px}
+html body #brSearch #brSearchInput{flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 16px;border-radius:14px;font-weight:600}
+html body #brSearch .br-search-close{flex:none;width:48px;height:48px;padding:0;border-radius:14px;font-size:22px;line-height:1;display:grid;place-items:center}
+html body #brSearch .br-search-results{padding:4px 14px 14px}
+html body #brSearch .br-search-results:empty{display:none}
+html body #brSearch:has(.br-search-results:empty) .br-search-head{border-bottom:0}
+
+/* Блокировка прокрутки сохраняет позицию главы под поиском. */
+html:has(#brSearch.open),html:has(#brSearch.open) body{position:static;inset:auto}
