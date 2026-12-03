@@ -1,0 +1,42 @@
+/* refine.css: (1) левая колонка (рейка и всплывающее меню) окрашена от цветов темы, как в redesign;
+   (2) текст стихов чуть плотнее, как в Apple Books. Подключается последним, чтобы перебить остальные css. */
+
+:root{
+  --ed-ink:var(--fg);
+  --ed-line:color-mix(in srgb,var(--ed-ink) 15%,transparent);
+  --ed-sheet:color-mix(in srgb,var(--bg) 93%,var(--fg));
+  --ed-field:color-mix(in srgb,var(--ed-sheet) 94%,var(--ed-ink));
+  --ed-accent:color-mix(in srgb,var(--head) 75%,var(--fg));
+  --ed-active:color-mix(in srgb,var(--ed-accent) 13%,var(--ed-sheet));
+  --ed-radius:18px;
+  --ed-shadow:0 14px 38px rgb(0 0 0 / .22);
+}
+:root:is([data-theme=warm-parchment],[data-theme=ice]){
+  --ed-sheet:color-mix(in srgb,var(--bg) 80%,#fff);
+  --ed-accent:color-mix(in srgb,var(--accent) 84%,var(--fg));
+  --ed-shadow:0 14px 36px rgb(35 28 18 / .14);
+}
+
+/* левая колонка: фон из цвета темы вместо фиксированного тёмного --panel */
+html body :is(#brRb,#brRt,#brPop){
+  border-color:var(--ed-line);
+  background-color:var(--ed-sheet);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+html body #brRb,html body #brPop{box-shadow:var(--ed-shadow)}
+html body #brRb .br-rb:hover,html body #brRb .br-rb:focus-visible,
+html body #brRt:hover{background:var(--ed-field)}
+html body #brPop .nv-top{background:var(--ed-sheet)}
+
+/* чтение: чуть плотнее, мягче к глазу (как Apple Books) */
+html body #brReader .br-vtext,html body #brReader .br-cassv{
+  font-weight:460;               /* Literata/Lora/PT Serif: переменные веса, 460 ≈ «чуть жирнее обычного» */
+  letter-spacing:.006em;
+  text-rendering:optimizeLegibility;
+  font-kerning:normal;
+}
+/* Montserrat подключён только в начертаниях 400 и 600, промежуточного нет: добавляем едва заметный штрих */
+html body[style*="Montserrat"] #brReader .br-vtext,
+html body[style*="Montserrat"] #brReader .br-cassv{
+  -webkit-text-stroke:.25px currentColor;
+}
