@@ -741,3 +741,9 @@ html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::after {
     transition: none;
   }
 }
+
+/* Левая колонка: вкладки «Перевод» и «Сравнение» — короткие списки, без прокрутки */
+html #brPop[data-k="mode"],html #brPop[data-k="cmp"]{overflow:visible;max-height:none}
+
+/* Вступительное окно: внутри него можно листать пальцем */
+#pfm .pfb{touch-action:pan-y}
