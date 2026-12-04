@@ -743,7 +743,8 @@ html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::after {
 }
 
 /* Левая колонка: вкладки «Перевод» и «Сравнение» — короткие списки, без прокрутки */
-html #brPop[data-k="mode"],html #brPop[data-k="cmp"]{overflow:visible;max-height:none}
+html #brPop[data-k="mode"],html #brPop[data-k="cmp"]{overflow-y:auto;max-height:calc(100dvh - 24px);scrollbar-width:none;-ms-overflow-style:none}
+html #brPop[data-k="mode"]::-webkit-scrollbar,html #brPop[data-k="cmp"]::-webkit-scrollbar{display:none}
 
 /* Вступительное окно: внутри него можно листать пальцем */
 #pfm .pfb{touch-action:pan-y}

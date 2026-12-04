@@ -45,11 +45,14 @@ function run(){
   setTimeout(()=>nodes.forEach(n=>n.remove()),600);
  }
  function place(el){
-  const r=el.getBoundingClientRect(),pd=8,w=Math.min(300,innerWidth-24);
-  ring.style.left=(r.left-pd)+'px';ring.style.top=(r.top-pd)+'px';ring.style.width=(r.width+pd*2)+'px';ring.style.height=(r.height+pd*2)+'px';
+  const r=el.getBoundingClientRect(),pd=8,w=Math.min(300,innerWidth-24),M=6;
+  const rl=Math.max(M,r.left-pd),rt=Math.max(M,r.top-pd),rr=Math.min(innerWidth-M,r.right+pd),rb=Math.min(innerHeight-M,r.bottom+pd);
+  ring.style.left=rl+'px';ring.style.top=rt+'px';ring.style.width=(rr-rl)+'px';ring.style.height=(rb-rt)+'px';
   bub.style.width=w+'px';const bh=bub.offsetHeight;
-  let t=r.bottom+pd+14;if(t+bh>innerHeight-12)t=r.top-pd-14-bh;if(t<12)t=12;
-  bub.style.top=t+'px';bub.style.left=Math.min(innerWidth-w-12,Math.max(12,r.left+r.width/2-w/2))+'px';
+  if(r.left<innerWidth*.2&&innerWidth-r.right>w+40){/* левая колонка: подсказка справа от кнопки, ничего не перекрывает */
+   bub.style.left=(rr+14)+'px';bub.style.top=Math.min(innerHeight-bh-12,Math.max(12,r.top+r.height/2-bh/2))+'px'}
+  else{let t=rb+14;if(t+bh>innerHeight-12)t=rt-14-bh;if(t<12)t=12;
+   bub.style.top=t+'px';bub.style.left=Math.min(innerWidth-w-12,Math.max(12,r.left+r.width/2-w/2))+'px'}
  }
  function re(){const el=document.querySelector(SELS[cur]);if(el&&el.getBoundingClientRect().width)place(el)}
  window.addEventListener('resize',re);
