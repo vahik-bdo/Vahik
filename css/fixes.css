@@ -742,13 +742,9 @@ html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::after {
   }
 }
 
-/* Левая колонка: вкладки «Перевод» и «Сравнение» — обычные аккуратные карточки: без прокрутки, без затухания, симметрично */
-html #brPop[data-k="mode"],html #brPop[data-k="cmp"]{overflow:visible;max-height:none;padding:1rem .8rem;display:flex;flex-direction:column;gap:.15rem}
+/* Левая колонка: вкладки «Перевод» и «Сравнение» — прежний вид, только без прокрутки и без затухания по краям */
+html #brPop[data-k="mode"],html #brPop[data-k="cmp"]{overflow:visible;max-height:none}
 html #brPop[data-k="mode"]::before,html #brPop[data-k="mode"]::after,html #brPop[data-k="cmp"]::before,html #brPop[data-k="cmp"]::after{display:none}
-html #brPop[data-k="mode"] h5,html #brPop[data-k="cmp"] h5{margin:.1rem .4rem .5rem;text-align:center}
-html #brPop[data-k="mode"] h5:not(:first-child),html #brPop[data-k="cmp"] h5:not(:first-child){margin-top:.9rem}
-html #brPop[data-k="mode"] .bp-i,html #brPop[data-k="cmp"] .bp-i{text-align:center;justify-content:center}
-html #brPop[data-k="mode"] .bp-h,html #brPop[data-k="cmp"] .bp-h{margin:.8rem .5rem 0;text-align:center}
 
 /* Вступительное окно: внутри него можно листать пальцем */
 #pfm .pfb{touch-action:pan-y}
