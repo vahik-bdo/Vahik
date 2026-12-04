@@ -748,3 +748,17 @@ html #brPop[data-k="mode"]::before,html #brPop[data-k="mode"]::after,html #brPop
 
 /* Вступительное окно: внутри него можно листать пальцем */
 #pfm .pfb{touch-action:pan-y}
+
+/* Полоска прогресса — «вода»: объёмная глубина, блик на поверхности и мелкая рябь, бегущая по течению */
+html body #bf,html body #pfm .pfp i{
+ height:3px;opacity:1;
+ background:
+  repeating-linear-gradient(100deg,transparent 0 9px,rgba(255,255,255,.75) 12px,transparent 16px,transparent 27px) 0 0/54px 100%,
+  repeating-linear-gradient(80deg,transparent 0 13px,rgba(190,235,255,.55) 16px,transparent 21px,transparent 38px) 0 0/76px 100%,
+  linear-gradient(to bottom,rgba(255,255,255,.9) 0,rgba(190,235,255,.55) 22%,#52bdf0 45%,#1e7fc2 75%,#0a3f78 100%);
+ box-shadow:0 0 7px rgba(90,190,255,.7),0 1px 3px rgba(10,60,120,.55);
+ animation:wtrA 2.6s linear infinite;
+}
+html body #bf{animation-name:wtrA}
+@keyframes wtrA{to{background-position:54px 0,-76px 0,0 0}}
+@media (prefers-reduced-motion:reduce){html body #bf,html body #pfm .pfp i{animation:none}}
