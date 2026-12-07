@@ -178,3 +178,6 @@ body.br-mode #end{display:none!important}
 }
 #brComMore { width: 100%; }
 #brComBody mark{border-radius:.2em;background:var(--head);color:var(--bg);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+/* Беседы Златоуста на Матфея: стихи, на которые приходится беседа */
+.com-hom-ref{font:700 .72rem/1.4 var(--ui,Manrope,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--head);opacity:.85;margin:-.15rem 0 .7rem}
