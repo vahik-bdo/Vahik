@@ -25,8 +25,4 @@ else setTimeout(()=>show(0),900);
 
 /* «Показать вступление снова»: кнопка в настройках (вкладка «Вид»), подтверждение при этом не сбрасывается */
 function replay(n){if(document.getElementById('pfm'))return;const src=document.querySelector('.br-preface');if(!src){if(n<20)setTimeout(()=>replay(n+1),300);return}build(src,true)}
-const view=document.querySelector('#panel [data-s="view"]');
-if(view){const row=document.createElement('div');row.className='row';row.style.marginTop='.9rem';const b=document.createElement('button');b.type='button';b.className='btn';b.id='pfAgain';row.appendChild(b);view.appendChild(row);
- const lab=()=>{b.textContent=(T[R.lang]||T.en)[2]};lab();new MutationObserver(lab).observe(R,{attributes:true,attributeFilter:['lang']});
- b.onclick=()=>{const pn=document.getElementById('panel');if(pn)pn.classList.remove('open');replay(0)}}
 })();
