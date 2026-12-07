@@ -27,13 +27,11 @@ html body .hero .crossw .hs .hv{transition:fill .2s ease .08s,stroke .2s ease .0
 html body .hero .crossw .hs:hover .hv,html body .hero .crossw .hs:focus-visible .hv,html body .hero .crossw .hs.on .hv{filter:none!important}
 @media (hover:hover){html body #crossTip{transition:opacity .2s ease,transform .26s cubic-bezier(.22,1,.36,1),visibility 0s!important}}
 
-/* ПК: кнопку «поделиться» не показываем; сердце — как на телефоне (видно у каждого стиха) */
-@media (hover:hover) and (pointer:fine){
- html body .br-share{display:none!important}
- html body .br-like{opacity:.45}
- html body .br-verse:hover .br-like{opacity:.9}
- html body .br-verse.liked .br-like{opacity:1}
-}
+/* Кнопка «поделиться» на ПК скрыта; сердце видно только у стиха, которому его поставили */
+html body .br-share{display:none!important}
+html body .br-like{opacity:0!important;pointer-events:none!important;outline:none!important;box-shadow:none!important;background:transparent!important;-webkit-tap-highlight-color:transparent}
+html body .br-verse.liked .br-like{opacity:.9!important;pointer-events:auto!important}
+html body .br-like:focus,html body .br-like:focus-visible,html body .br-like:hover,html body .br-like:active{outline:none!important;box-shadow:none!important;background:transparent!important}
 
 /* Толкования: кнопки размера шрифта убраны */
 html body #brCommentary .br-com-fs{display:none!important}

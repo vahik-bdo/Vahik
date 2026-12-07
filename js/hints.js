@@ -230,7 +230,7 @@
 
   function calm() {
     if (D.hidden || !B.matches('.br-mode:not(.zen)') || blocked()) return false;
-    if (!get('localStorage', 'tourDone') || !get('localStorage', 'langChosen')) return false;
+    if (!get('localStorage', 'langChosen')) return false;
     const rail = q('#brRail');
     return !!rail && +getComputedStyle(rail).opacity >= .5;
   }
@@ -755,9 +755,7 @@
     }
     button.textContent = '? ' + text().help;
   }
-  addHelpButton();
   new MutationObserver(() => {
-    addHelpButton();
     hideScene();
     if (help) openHelp();
     if (zen) { hideZen(); showZen(); }
