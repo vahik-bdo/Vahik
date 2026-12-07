@@ -55,7 +55,7 @@ function ensureOverlays(){
  q('#brScrim').onclick=closeOverlays;q('#brComClose').onclick=closeCommentary;comInit();q('#brSearchClose').onclick=closeSearch;
  q('#brComChapter').onclick=()=>{clearComSearch();br.comMode='chapter';updateCommentary()};q('#brComVerse').onclick=()=>{clearComSearch();if(!br.verse)br.verse=1;br.comMode='verse';updateCommentary()};
  q('#brComBody').insertAdjacentHTML('beforebegin',`<div id="brComAuthors" class="br-com-tabs" role="group" aria-label="Автор толкования" hidden>
-  <button type="button" data-com-author="default">Феофилакт</button>
+  <button type="button" data-com-author="default">Феофилакт Болгарский</button>
   <button type="button" data-com-author="chrysostom">Иоанн Златоуст</button>
  </div>`);
  q('#brComAuthors').onclick=e=>{
@@ -408,7 +408,7 @@ function updateCommentary(dir=0){const k=br.book,locale=lang(),names=BRBN[locale
  const phrase=searchBook?q('#brComSearchInput').value.trim():'';
  q('#brComVerse').parentElement.hidden=catalog||missing;
  authors.hidden=!canChooseComAuthor(k,locale);
- q('#brComAuthors [data-com-author="default"]').textContent=k==='rev'?'Андрей Кесарийский':'Феофилакт';
+ q('#brComAuthors [data-com-author="default"]').textContent=k==='rev'?'Андрей Кесарийский':'Феофилакт Болгарский';
  qa('#brComAuthors button').forEach(button=>{
   const selected=button.dataset.comAuthor===authorKey;
   button.classList.toggle('on',selected);
