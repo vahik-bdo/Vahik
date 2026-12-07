@@ -760,3 +760,4 @@ html.pv-open #msBar{opacity:0;pointer-events:none}
 #pvSheet .pv-story:first-child{margin-top:.2rem}
 #pvSheet .pv-item:first-of-type{border-top:0}
 #msBar .ms-ic:disabled{opacity:.35;box-shadow:none;pointer-events:none}
+#pvSheet .pv-item{padding:.6rem 0}#pvSheet .pv-top{margin:0}
