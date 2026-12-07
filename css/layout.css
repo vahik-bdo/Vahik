@@ -57,7 +57,7 @@ body.br-mode main{padding-bottom:6vh}
 #panel #autoTh.on{background:color-mix(in srgb,var(--accent) 11%,var(--panel));color:var(--fg);border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 #autoTh .at-l{display:flex;align-items:center;gap:.6rem;min-width:0}
 #autoTh .at-t{min-width:0;white-space:normal;line-height:1.2;overflow-wrap:anywhere}
-#autoTh .at-ico{flex:none;width:34px;height:34px;color:var(--accent);transition:color .4s,opacity .4s;opacity:.55}
+#autoTh .at-ico{flex:none;width:34px;height:34px;color:var(--warm);transition:color .4s,opacity .4s;opacity:.55}
 #autoTh.on .at-ico{opacity:1}
 #autoTh .at-hand{transform-box:view-box;transform-origin:16px 16px;transform:rotate(var(--h,0deg));transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
 #autoTh .at-sw{flex:none;position:relative;width:42px;height:24px;border-radius:99px;background:color-mix(in srgb,var(--dim) 35%,transparent);transition:background .35s}
