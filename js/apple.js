@@ -18,20 +18,20 @@ function comWatch(){var b=$('#brComBody');if(!b)return false;var mo=new Mutation
 if(!comWatch()){var m=0,iv2=setInterval(function(){if(comWatch()||++m>40)clearInterval(iv2)},400)}
 
 /* общий помощник: закрыть после паузы бездействия */
-function idleClose(isOpen,close,ms,zone){
+function idleClose(isOpen,close,ms,zone,ignoreHover){
  var t=0;function stop(){clearTimeout(t);t=0}
  function arm(){stop();if(isOpen())t=setTimeout(fire,ms)}
- function fire(){t=0;if(!isOpen())return;var z=zone();if(z&&z.matches&&z.matches(':hover')&&matchMedia('(hover:hover)').matches){arm();return}
+ function fire(){t=0;if(!isOpen())return;var z=zone();if(!ignoreHover&&z&&z.matches&&z.matches(':hover')&&matchMedia('(hover:hover)').matches){arm();return}
   var a=D.activeElement;if(a&&z&&z.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){arm();return}
   close()}
- ['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(function(e){D.addEventListener(e,function(ev){var z=zone();if(z&&ev.target&&z.contains&&z.contains(ev.target))arm()},{passive:true,capture:true})});
+ var lx=-1,ly=-1;['pointerdown','pointerover','pointermove','keydown','wheel','touchstart'].forEach(function(e){D.addEventListener(e,function(ev){var z=zone();if(!(z&&ev.target&&z.contains&&z.contains(ev.target)))return;if(ev.type==='pointermove'&&ignoreHover){var dx=ev.clientX-lx,dy=ev.clientY-ly;if(lx>=0&&dx*dx+dy*dy<36)return;lx=ev.clientX;ly=ev.clientY}arm()},{passive:true,capture:true})});
  return arm}
 
 /* 4. меню «···» справа снизу: 8 с без касаний */
 var dock=$('#dock');
 if(dock){
  var anyPanel=function(){return !!$('#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#modal.open')};
- var armD=idleClose(function(){return dock.classList.contains('open')},function(){if(anyPanel())return;var b=$('#dt');b&&b.click()},8000,function(){return dock});
+ var armD=idleClose(function(){return dock.classList.contains('open')},function(){if(anyPanel())return;var b=$('#dt');b&&b.click()},8000,function(){return dock},true);
  new MutationObserver(armD).observe(dock,{attributes:true,attributeFilter:['class']});
  /* панель настроек: 25 с без активности внутри неё */
  var pn=$('#panel');
