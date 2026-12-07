@@ -64,8 +64,8 @@ function ensureOverlays(){
   selectedComAuthor=button.dataset.comAuthor;
   updateCommentary();
  };
- q('#brComBody').insertAdjacentHTML('beforebegin',`<form id="brComSearch" role="search" aria-label="Поиск по толкованиям Златоуста" hidden>
-  <input type="search" id="brComSearchInput" aria-label="Искать в толкованиях этой книги" placeholder="Поиск по толкованиям книги" maxlength="120" autocomplete="off">
+ q('#brComBody').insertAdjacentHTML('beforebegin',`<form id="brComSearch" role="search" aria-label="Поиск по беседам Златоуста" hidden>
+  <input type="search" id="brComSearchInput" aria-label="Искать в беседах этой книги" placeholder="Поиск по беседам" maxlength="120" autocomplete="off">
   <button type="reset" aria-label="Очистить поиск" title="Очистить поиск">×</button>
  </form>`);
  const comSearchForm=q('#brComSearch'),comSearchInput=q('#brComSearchInput');
@@ -348,23 +348,22 @@ function chrysHighlight(text,pattern){
 }
 function showChrysSearch(data,book,phrase){
  const body=q('#brComBody');
- const pattern=chrysPattern(phrase);
+ const qs=queryStems(phrase);
  let count=0;
  comSearchHits=[];
  const groups=[];
  for(const entry of chrysEntries(data)){
   let hits='';
   for(const text of entry.paragraphs){
-   pattern.lastIndex=0;
-   const match=pattern.exec(text);
+   const match=smartMatch(text,qs,phrase);
    if(!match)continue;
    count++;
    if(comSearchHits.length>=comSearchLimit)continue;
-   const start=Math.max(0,match.index-54),end=Math.min(text.length,match.index+match[0].length+110);
+   const start=Math.max(0,match.pos-54),end=Math.min(text.length,match.pos+170);
    const snippet=(start?'…':'')+text.slice(start,end)+(end<text.length?'…':'');
    const index=comSearchHits.length;
    comSearchHits.push({entry,book,phrase,text});
-   hits+=`<button type="button" class="com-search-hit" data-chrys-hit="${index}"><span>${chrysHighlight(snippet,pattern)}</span><span class="com-hit-arrow" aria-hidden="true">›</span></button>`;
+   hits+=`<button type="button" class="com-search-hit" data-chrys-hit="${index}"><span>${hlHtml(snippet,qs)}</span><span class="com-hit-arrow" aria-hidden="true">›</span></button>`;
   }
   if(hits)groups.push(`<section class="com-search-group"><header><h4>${esc(entry.label)}</h4>${entry.reference?`<span>${esc(entry.reference)}</span>`:''}</header>${hits}</section>`);
  }
@@ -397,7 +396,7 @@ function revealChrysHit(book){
  const targets=[...scope.querySelectorAll('p,h4')].filter(node=>!node.closest('details')||hit.entry.preface);
  const target=targets.find(node=>node.textContent===hit.text);
  if(!target)return;
- target.innerHTML=chrysHighlight(hit.text,chrysPattern(hit.phrase));
+ target.innerHTML=hlHtml(hit.text,queryStems(hit.phrase));
  target.tabIndex=-1;
  target.focus({preventScroll:true});
  body.scrollTop+=target.getBoundingClientRect().top-body.getBoundingClientRect().top-20;
