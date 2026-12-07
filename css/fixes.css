@@ -253,7 +253,8 @@ body.msel-on .br-share,body.msel-on .br-like{opacity:0!important;pointer-events:
 #msBar button{height:46px;border:1px solid var(--head);border-radius:999px;background:var(--panel);color:var(--head);font:700 14px Manrope,'Noto Sans Armenian',system-ui,sans-serif;touch-action:manipulation;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #msShare{padding:0 20px;box-shadow:0 0 18px -6px var(--head)}
 #msShare:disabled{opacity:.5}
-#msX{width:46px;font-size:22px;line-height:1;padding:0}
+#msBar .ms-ic{width:46px;padding:0;display:grid;place-items:center}
+#msBar .ms-ic svg{width:21px;height:21px;display:block}
 #msBar button:active{transform:scale(.95)}
 /* v21: calmer arrow turn, bigger symmetric favourites panel with square (not rounded) verse rows */
 #brRail.open #brRt svg{transform:rotate(180deg)!important}
@@ -733,3 +734,25 @@ html #brPop[data-k="mode"]::before,html #brPop[data-k="mode"]::after,html #brPop
 
 /* Вступительное окно: внутри него можно листать пальцем */
 #pfm .pfb{touch-action:pan-y}
+
+/* параллельные места: окно снизу (на широком экране — по центру), закрывается касанием вне окна и Esc */
+#pvScrim{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s ease}
+#pvScrim.on{opacity:1;pointer-events:auto}
+#pvSheet{position:fixed;z-index:1101;left:50%;bottom:0;width:min(640px,100vw);max-height:82dvh;display:flex;flex-direction:column;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -24px 60px rgba(0,0,0,.45);transform:translate3d(-50%,105%,0);transition:transform .5s cubic-bezier(.22,1,.36,1);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden}
+#pvSheet.open{transform:translate3d(-50%,0,0);visibility:visible}
+#pvSheet .pv-grab{flex:none;width:42px;height:4px;border-radius:4px;background:var(--line);margin:10px auto 2px}
+#pvSheet .pv-head{flex:none;padding:.7rem 1.25rem .6rem}
+#pvSheet .pv-title{margin:0;font:italic 600 1.2rem/1.3 var(--f-elegant,Georgia,serif);color:var(--head)}
+#pvSheet .pv-sub{margin:.2rem 0 0;font:600 .8rem/1.4 Manrope,sans-serif;color:var(--dim,inherit);opacity:.85}
+#pvSheet .pv-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:.2rem 1.25rem 1.4rem}
+#pvSheet .pv-item{padding:.95rem 0;border-top:1px solid var(--line)}
+#pvSheet .pv-item:first-child{border-top:0}
+#pvSheet .pv-top{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.4rem}
+#pvSheet .pv-ref{font:700 .9rem/1.3 Manrope,sans-serif;color:var(--head)}
+#pvSheet .pv-go{flex:none;height:34px;padding:0 14px;border:1px solid var(--head);border-radius:999px;background:transparent;color:var(--head);font:700 .78rem Manrope,sans-serif;cursor:pointer;touch-action:manipulation}
+#pvSheet .pv-go:active{transform:scale(.95)}
+#pvSheet .pv-text{margin:0;font:400 .95rem/1.65 'Literata','Noto Serif Armenian',Georgia,serif;color:color-mix(in srgb,var(--fg) 90%,transparent);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;line-clamp:6;overflow:hidden}
+#pvSheet .pv-none,#pvSheet .pv-note{margin:.6rem 0 0;font:500 .85rem/1.55 Manrope,sans-serif;opacity:.7}
+html.pv-open #msBar{opacity:0;pointer-events:none}
+@media(min-width:700px){#pvSheet{bottom:50%;max-height:78dvh;border-bottom:1px solid var(--line);border-radius:22px;transform:translate3d(-50%,50%,0) scale(.97);opacity:0;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .3s}#pvSheet.open{transform:translate3d(-50%,50%,0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#pvSheet,#pvScrim{transition:none}}

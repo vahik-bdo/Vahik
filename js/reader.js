@@ -690,6 +690,10 @@ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.s
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 window.__shareVerse=shareVerse;
 window.__verseInfo=a=>{const v=a.id.slice(4),n=a.querySelector('.br-vnum'),t=a.querySelector('.br-vtext'),nm=(BRBN[lang()]||BRBN.ru)[br.book]||'';return{k:br.book+'.'+br.chapter+'.'+v,ref:`${nm} ${br.chapter}:${n?n.textContent.trim():v}`,text:(t||a).textContent.trim()}};
+window.__bookNames=()=>BRBN[lang()]||BRBN.ru;
+/* текст места (в выбранном переводе; если книги в нём нет — синодальный) для окна «Параллельные места» */
+window.__verseText=async(b,c1,v1,c2,v2)=>{let k=br.mode;if(!NTDATA[k]||!bookAvailable(BOOKS.find(x=>x.k===b)||{},k))k='syn';await loadBook(k,b);let d=(NTDATA[k]||{})[b];if(!d||!d[c1]){k='syn';await loadBook(k,b);d=(NTDATA.syn||{})[b]}if(!d)return'';const out=[];for(let c=c1;c<=c2;c++){const ch=d[c]||{};const nums=Object.keys(ch).map(Number).sort((x,y)=>x-y);for(const n of nums){if(c===c1&&n<v1)continue;if(c===c2&&n>v2)continue;out.push(ch[n])}}return out.join(' ')};
+window.__readerNav=(b,c,v)=>{br.book=b;br.chapter=c;br.verse=v||null;closePop();const rl=q('#brRail');rl&&rl.classList.remove('open');render();if(v)setTimeout(()=>focusVerse(v,true),260);else toTop()};
 window.__markNotes=()=>{let m={};try{m=window.__noteKeys?window.__noteKeys():{}}catch(e){}qa('#brReader .br-verse').forEach(a=>a.classList.toggle('has-note',!!m[br.book+'.'+br.chapter+'.'+a.id.slice(4)]))};
 // Replace the original content after the original interface has initialized.
 const originalI18n=ui.i18n.bind(ui);ui.i18n=function(){originalI18n();mount(false)};

@@ -100,3 +100,11 @@ html body #brCommentary .com-homily-picker+.com-v{padding-top:0}
 html body #brCommentary .com-homily-picker+.com-v>.com-lem:first-child{margin-top:0}
 /* поиск по беседам: той же высоты и скругления, что и основной поиск, текст с равными полями */
 html body #brCommentary #brComSearch input{height:48px;box-sizing:border-box;padding:0 1rem;border-radius:14px;font-weight:500}
+
+/* толкования Златоуста: подпись, «Беседы по книге» и текст в полях — на одной вертикали (раньше метки стояли у края рамки, а текст в рамках — с разными отступами) */
+#brCommentary{--cx:1rem}
+html body #brCommentary .com-auth{padding-inline:var(--cx);margin-inline:0}
+html body #brCommentary .com-homily-picker>span{padding-inline:var(--cx)}
+html body #brCommentary .com-homily-picker select{padding-left:var(--cx)}
+html body #brCommentary #brComSearch input{padding-left:var(--cx)}
+html body #brCommentary .com-coverage{padding-inline:var(--cx)}
