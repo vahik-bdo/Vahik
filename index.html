@@ -39,7 +39,7 @@ function mk(){if(bar)return;bar=document.createElement('div');bar.id='msBar';bar
 '<button type="button" id="msNote" class="ms-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 6l4 4"/></svg></button>'+
 '<button type="button" id="msPar" class="ms-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H6a4 4 0 0 0 0 8h3"/><path d="M15 7h3a4 4 0 0 1 0 8h-3"/><path d="M8.5 11h7"/></svg></button>';document.body.appendChild(bar);
 bar.querySelector('#msShare').onclick=go;bar.querySelector('#msNote').onclick=note;bar.querySelector('#msPar').onclick=par}
-function upd(){mk();var n=Object.keys(sel).length;bar.querySelector('#msShare').textContent=lg()[0]+(n?' ('+n+')':'');bar.querySelector('#msShare').disabled=!n;var t=bar.querySelector('#msNote'),q=bar.querySelector('#msPar');t.title=t.ariaLabel=lg()[1];q.title=q.ariaLabel=lg()[2];var has=false;try{var i0=window.__verseInfo&&n&&window.__verseInfo(sel[Object.keys(sel)[0]]);if(i0){var kk=i0.k.split('.');has=!!(window.__parallelsFor&&window.__parallelsFor(kk[0],+kk[1],Object.keys(sel).map(Number)))}}catch(x){}q.disabled=!has;if(!n)exit()}
+function upd(){mk();var n=Object.keys(sel).length;bar.querySelector('#msShare').textContent=lg()[0]+(n?' ('+n+')':'');bar.querySelector('#msShare').disabled=!n;var t=bar.querySelector('#msNote'),q=bar.querySelector('#msPar');t.title=t.ariaLabel=lg()[1];q.title=q.ariaLabel=lg()[2];var has=false;try{var i0=window.__verseInfo&&n&&window.__verseInfo(sel[Object.keys(sel)[0]]);if(i0){var kk=i0.k.split('.');has=!!window.__parallelsFor&&Object.keys(sel).every(function(v){return window.__parallelsFor(kk[0],+kk[1],[+v])})}}catch(x){}q.disabled=!has;if(!n)exit()}
 function enter(a){on=true;skip=1;setTimeout(function(){skip=0},1500);document.body.classList.add('msel-on');tog(a,true);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}requestAnimationFrame(function(){bar&&bar.classList.add('on')})}
 function tog(a,force){var k=num(a),v=force!==undefined?force:!sel[k];if(v){sel[k]=a;a.classList.add('msel')}else{delete sel[k];a.classList.remove('msel')}upd()}
 function exit(){on=false;sel={};document.body.classList.remove('msel-on');document.querySelectorAll('.br-verse.msel').forEach(function(a){a.classList.remove('msel')});if(bar){bar.classList.remove('on')}}
@@ -72,17 +72,17 @@ function ck(){try{var m=document.cookie.match(/(?:^|; )pfAck=([^;]*)/);return m?
 var P=window.__pf={v:V,get:function(){try{var x=localStorage.getItem(K);if(x!==null)return x}catch(e){}return ck()},
  set:function(){try{localStorage.setItem(K,V)}catch(e){}try{document.cookie=K+'='+V+';max-age=63072000;path=/;SameSite=Lax'}catch(e){}}};
 try{if((+localStorage.getItem('pfVisits')||0)>3&&P.get()===null)P.set()}catch(e){} /* кто уже видел текст 3 раза по старой схеме, тому больше не показываем */
-R.setAttribute('data-pf',P.get()===V?'0':'1')})()</script><script>try{if(!localStorage.getItem('fontMig2')){var k='theo-reader-v1',d=JSON.parse(localStorage.getItem(k)||'null');if(d){d.font='Literata';localStorage.setItem(k,JSON.stringify(d))}localStorage.setItem('fontMig2','1')}}catch(e){}</script><script>try{if(!localStorage.getItem('defMig3')){var k3='theo-reader-v1',d3=JSON.parse(localStorage.getItem(k3)||'null');if(d3){d3.font='Montserrat';d3.particles='off';localStorage.setItem(k3,JSON.stringify(d3))}localStorage.setItem('defMig3','1')}}catch(e){}</script><script>try{var k2='theo-reader-v1',raw=localStorage.getItem(k2),d2=JSON.parse(raw||'null')||{},R2=document.documentElement,S2=R2.style;if(!localStorage.getItem('lightMig1')){if(raw){d2.light=false;d2.candle=false;localStorage.setItem(k2,JSON.stringify(d2))}localStorage.setItem('lightMig1','1')}if(d2.theme)R2.setAttribute('data-theme',d2.theme);if(d2.bg)R2.setAttribute('data-bg',d2.bg);if(d2.head===undefined||d2.head)S2.setProperty('--head',d2.head||'#8fd3c8');if(d2.color)S2.setProperty('--fg',d2.color);if(d2.lcolor)S2.setProperty('--lc',d2.lcolor);if(d2.lsize)S2.setProperty('--ls',d2.lsize+'px');if(d2.size)S2.setProperty('--base-font-size',d2.size+'px')}catch(e){document.documentElement.style.setProperty('--head','#8fd3c8')}</script><link rel="preload" as="font" type="font/woff2" href="/css/fonts/literata-cyrillic.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/css/fonts/manrope-cyrillic.woff2" crossorigin><link rel="stylesheet" href="css/fonts.css?v=7a10c51de7"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f4f1ea'/%3E%3Cg fill='%23000'%3E%3Crect x='29' y='7' width='6' height='50' rx='1'/%3E%3Crect x='23' y='12' width='18' height='4' rx='1'/%3E%3Crect x='15' y='22' width='34' height='5' rx='1'/%3E%3Cpath d='M23 44l18 6-1.4 4.2L21.6 48.2z'/%3E%3C/g%3E%3C/svg%3E"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+R.setAttribute('data-pf',P.get()===V?'0':'1')})()</script><script>try{if(!localStorage.getItem('fontMig2')){var k='theo-reader-v1',d=JSON.parse(localStorage.getItem(k)||'null');if(d){d.font='Literata';localStorage.setItem(k,JSON.stringify(d))}localStorage.setItem('fontMig2','1')}}catch(e){}</script><script>try{if(!localStorage.getItem('defMig3')){var k3='theo-reader-v1',d3=JSON.parse(localStorage.getItem(k3)||'null');if(d3){d3.font='Montserrat';d3.particles='off';localStorage.setItem(k3,JSON.stringify(d3))}localStorage.setItem('defMig3','1')}}catch(e){}</script><script>try{var k2='theo-reader-v1',raw=localStorage.getItem(k2),d2=JSON.parse(raw||'null')||{},R2=document.documentElement,S2=R2.style;if(!localStorage.getItem('lightMig1')){if(raw){d2.light=false;d2.candle=false;localStorage.setItem(k2,JSON.stringify(d2))}localStorage.setItem('lightMig1','1')}if(d2.theme)R2.setAttribute('data-theme',d2.theme);if(d2.bg)R2.setAttribute('data-bg',d2.bg);if(d2.head===undefined||d2.head)S2.setProperty('--head',d2.head||'#8fd3c8');if(d2.color)S2.setProperty('--fg',d2.color);if(d2.lcolor)S2.setProperty('--lc',d2.lcolor);if(d2.lsize)S2.setProperty('--ls',d2.lsize+'px');if(d2.size)S2.setProperty('--base-font-size',d2.size+'px')}catch(e){document.documentElement.style.setProperty('--head','#8fd3c8')}</script><link rel="preload" as="font" type="font/woff2" href="/css/fonts/literata-cyrillic.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/css/fonts/manrope-cyrillic.woff2" crossorigin><link rel="stylesheet" href="css/fonts.css?v=509aaf38c2"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f4f1ea'/%3E%3Cg fill='%23000'%3E%3Crect x='29' y='7' width='6' height='50' rx='1'/%3E%3Crect x='23' y='12' width='18' height='4' rx='1'/%3E%3Crect x='15' y='22' width='34' height='5' rx='1'/%3E%3Cpath d='M23 44l18 6-1.4 4.2L21.6 48.2z'/%3E%3C/g%3E%3C/svg%3E"><link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap"></noscript><link rel="preload" as="image" href="icons/cross.webp" crossorigin><script>(function(){var d=document.documentElement,f=function(){d.classList.add("xm")},i=new Image();i.crossOrigin="anonymous";i.onload=i.onerror=f;i.src="icons/cross.webp";setTimeout(f,3000)})()</script><link rel="stylesheet" href="css/cross.css?v=7a10c51de7"><link rel="stylesheet" href="css/base.css?v=7a10c51de7">
-<link rel="stylesheet" href="css/reader.css?v=7a10c51de7">
-<link rel="stylesheet" href="css/fixes.css?v=7a10c51de7">
-<link rel="stylesheet" href="css/armenian.css?v=7a10c51de7">
-<link rel="stylesheet" href="css/translation-guide.css?v=7a10c51de7">
-<link rel="stylesheet" href="css/likes.css?v=7a10c51de7"><link rel="stylesheet" href="css/compare.css?v=7a10c51de7">
-<link rel="stylesheet" href="css/torch.css?v=7a10c51de7"><link rel="stylesheet" href="css/effects.css?v=7a10c51de7"><link rel="stylesheet" href="css/layout.css?v=7a10c51de7"><link rel="stylesheet" href="css/preface-modal.css?v=7a10c51de7"><link rel="stylesheet" href="css/tour.css?v=7a10c51de7"><link rel="stylesheet" href="css/contact.css?v=7a10c51de7"><link rel="stylesheet" href="css/hy-latin.css?v=7a10c51de7"><link rel="stylesheet" href="css/plan.css?v=7a10c51de7"><link rel="stylesheet" href="css/perf.css?v=7a10c51de7">
-<link rel="stylesheet" href="css/polish.css?v=7a10c51de7">
-<link rel="stylesheet" href="css/apple.css?v=7a10c51de7"><link rel="stylesheet" href="css/final.css?v=7a10c51de7"><link rel="stylesheet" href="css/premium.css?v=7a10c51de7"><link rel="stylesheet" href="css/cross-perf.css?v=7a10c51de7"><link rel="stylesheet" href="css/refine.css?v=7a10c51de7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap"></noscript><link rel="preload" as="image" href="icons/cross.webp" crossorigin><script>(function(){var d=document.documentElement,f=function(){d.classList.add("xm")},i=new Image();i.crossOrigin="anonymous";i.onload=i.onerror=f;i.src="icons/cross.webp";setTimeout(f,3000)})()</script><link rel="stylesheet" href="css/cross.css?v=509aaf38c2"><link rel="stylesheet" href="css/base.css?v=509aaf38c2">
+<link rel="stylesheet" href="css/reader.css?v=509aaf38c2">
+<link rel="stylesheet" href="css/fixes.css?v=509aaf38c2">
+<link rel="stylesheet" href="css/armenian.css?v=509aaf38c2">
+<link rel="stylesheet" href="css/translation-guide.css?v=509aaf38c2">
+<link rel="stylesheet" href="css/likes.css?v=509aaf38c2"><link rel="stylesheet" href="css/compare.css?v=509aaf38c2">
+<link rel="stylesheet" href="css/torch.css?v=509aaf38c2"><link rel="stylesheet" href="css/effects.css?v=509aaf38c2"><link rel="stylesheet" href="css/layout.css?v=509aaf38c2"><link rel="stylesheet" href="css/preface-modal.css?v=509aaf38c2"><link rel="stylesheet" href="css/tour.css?v=509aaf38c2"><link rel="stylesheet" href="css/contact.css?v=509aaf38c2"><link rel="stylesheet" href="css/hy-latin.css?v=509aaf38c2"><link rel="stylesheet" href="css/plan.css?v=509aaf38c2"><link rel="stylesheet" href="css/perf.css?v=509aaf38c2">
+<link rel="stylesheet" href="css/polish.css?v=509aaf38c2">
+<link rel="stylesheet" href="css/apple.css?v=509aaf38c2"><link rel="stylesheet" href="css/final.css?v=509aaf38c2"><link rel="stylesheet" href="css/premium.css?v=509aaf38c2"><link rel="stylesheet" href="css/cross-perf.css?v=509aaf38c2"><link rel="stylesheet" href="css/refine.css?v=509aaf38c2">
 </head>
 <body>
 <div id="bg"></div><canvas id="fx"></canvas><canvas id="fx2"></canvas>
@@ -120,32 +120,32 @@ R.setAttribute('data-pf',P.get()===V?'0':'1')})()</script><script>try{if(!localS
 <button class="btn" id="sel" data-t="addn">Добавить размышление</button>
 <div id="modal"><div class="nm-card" role="dialog" aria-modal="true" aria-labelledby="mh"><div class="nm-head"><span class="nm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/></svg></span><h3 id="mh"></h3><button class="nm-x" id="mx" type="button" aria-label="×">×</button></div><q id="mq"></q><textarea id="mt" placeholder="Ваше размышление…" maxlength="5000"></textarea><div class="nm-meta"><span id="mcnt"></span></div><div class="nm-btns"><button class="btn" id="mc" type="button" data-t="cancel">Отмена</button><button class="btn on" id="ms" type="button" data-t="save">Сохранить</button></div></div></div>
 <div id="prayer"><div class="crossw sm"><div class="cross"></div></div><p id="pt">Господи Иисусе Христе, помилуй меня, грешного.</p><button class="btn" id="pb" data-t="amen">Аминь</button></div>
-<script src="js/hy-latin.js?v=7a10c51de7"></script>
-<script src="js/app.js?v=7a10c51de7"></script>
-<script src="js/perf.js?v=7a10c51de7"></script>
-<script src="js/soundscape.js?v=7a10c51de7"></script>
+<script src="js/hy-latin.js?v=509aaf38c2"></script>
+<script src="js/app.js?v=509aaf38c2"></script>
+<script src="js/perf.js?v=509aaf38c2"></script>
+<script src="js/soundscape.js?v=509aaf38c2"></script>
 <!-- TORCH MODE (candle) -->
-<script src="js/torch-flame.js?v=7a10c51de7"></script>
-<script src="js/torch.js?v=7a10c51de7"></script>
+<script src="js/torch-flame.js?v=509aaf38c2"></script>
+<script src="js/torch.js?v=509aaf38c2"></script>
 <!-- /TORCH MODE -->
-<script src="js/plan.js?v=7a10c51de7"></script>
-<script src="js/rail-close.js?v=7a10c51de7"></script>
-<script src="js/translation-info.js?v=7a10c51de7"></script>
-<script src="js/reader.js?v=7a10c51de7"></script>
-<script src="js/parallels.js?v=7a10c51de7"></script>
-<script src="js/scroll-reveal.js?v=7a10c51de7"></script>
-<script src="js/scroll-blur.js?v=7a10c51de7"></script>
-<script src="js/preface-gate.js?v=7a10c51de7"></script>
-<script src="js/tour.js?v=7a10c51de7"></script>
+<script src="js/plan.js?v=509aaf38c2"></script>
+<script src="js/rail-close.js?v=509aaf38c2"></script>
+<script src="js/translation-info.js?v=509aaf38c2"></script>
+<script src="js/reader.js?v=509aaf38c2"></script>
+<script src="js/parallels.js?v=509aaf38c2"></script>
+<script src="js/scroll-reveal.js?v=509aaf38c2"></script>
+<script src="js/scroll-blur.js?v=509aaf38c2"></script>
+<script src="js/preface-gate.js?v=509aaf38c2"></script>
+<script src="js/tour.js?v=509aaf38c2"></script>
 <!-- SMOOTH INNER SCROLL + KEYS + iPhone fullscreen hint -->
-<script src="js/smooth-scroll.js?v=7a10c51de7"></script>
-<script src="js/scroll-lock.js?v=7a10c51de7"></script>
-<script src="js/contact.js?v=7a10c51de7"></script>
+<script src="js/smooth-scroll.js?v=509aaf38c2"></script>
+<script src="js/scroll-lock.js?v=509aaf38c2"></script>
+<script src="js/contact.js?v=509aaf38c2"></script>
 
-<script src="js/install.js?v=7a10c51de7"></script>
-<script src="js/ui-polish.js?v=7a10c51de7"></script>
-<script src="js/apple.js?v=7a10c51de7"></script>
-<script src="js/ready.js?v=7a10c51de7"></script>
+<script src="js/install.js?v=509aaf38c2"></script>
+<script src="js/ui-polish.js?v=509aaf38c2"></script>
+<script src="js/apple.js?v=509aaf38c2"></script>
+<script src="js/ready.js?v=509aaf38c2"></script>
 <script>
 /* Обновления сайта: проверка при открытии и при возвращении в приложение; тост «Обновить» после смены версии */
 (function(){
@@ -198,7 +198,7 @@ if(!fire)return;a.classList.remove('swfire');void a.offsetWidth;a.classList.add(
 if(o.dir>0){var b=a.querySelector('.br-share');if(b)setTimeout(function(){b.click()},200)}
 else setTimeout(function(){try{var i=window.__verseInfo&&window.__verseInfo(a);if(i&&window.__noteVerse)window.__noteVerse(i.text,i.ref,i.k)}catch(x){}},240)}
 document.addEventListener('pointerup',end,{capture:true,passive:true});document.addEventListener('pointercancel',end,{capture:true,passive:true})})()</script>
-<script src="js/premium.js?v=7a10c51de7" defer></script>
-<script src="js/hints.js?v=7a10c51de7" defer></script>
+<script src="js/premium.js?v=509aaf38c2" defer></script>
+<script src="js/hints.js?v=509aaf38c2" defer></script>
 </body>
 </html>
