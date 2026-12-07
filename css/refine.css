@@ -95,7 +95,7 @@ html body #brCommentary .com-homily-picker select{
  background-repeat:no-repeat;background-position:right 1rem center;background-size:14px 14px}
 
 /* выбор беседы: равные отступы сверху и снизу */
-html body #brCommentary .com-homily-picker{margin:0 0 1rem}
+html body #brCommentary .com-homily-picker{margin:0 0 1rem;grid-template-columns:minmax(0,1fr)}
 html body #brCommentary .com-homily-picker+.com-v{padding-top:0}
 html body #brCommentary .com-homily-picker+.com-v>.com-lem:first-child{margin-top:0}
 /* поиск по беседам: той же высоты и скругления, что и основной поиск, текст с равными полями */
