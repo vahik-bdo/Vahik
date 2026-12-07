@@ -25,7 +25,7 @@ class ParticleEngine{
     return{x:r()*W,y:init?r()*H:H+10,s:.8+r()*2.2,v:.25+r()*.6,ph:r()*6.28,f:.5+r()*2}}
   loop(t){const x=this.x,W=this.W,H=this.H,dark=!['warm-parchment','ice'].includes(document.documentElement.dataset.theme);
     x.clearRect(0,0,W,H);if(this.mode==='off'&&!this.s.length){this.idle=1;return}this.t=t/1000;
-    this.fr=(this.fr||0)+1;if(this.fr%60===1)this.gold=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();const gold=this.gold;
+    this.fr=(this.fr||0)+1;if(this.fr%60===1)this.gold=getComputedStyle(document.documentElement).getPropertyValue('--lamp').trim();const gold=this.gold;
     const RP=this.mode==='rain'?[new Path2D(),new Path2D(),new Path2D()]:null;
     for(const q of this.p){
       if(this.mode==='snow'){const wd=(Math.sin(this.t*.13)*.7+Math.sin(this.t*.41)*.35+.15)*(.5+q.L*.5);q.y+=q.v;q.x+=wd+Math.sin(this.t*q.d+q.ph)*q.sw*(q.L+1)*.5;x.globalAlpha=q.a;const R=q.s*2.4;x.drawImage(this.sprite(dark),q.x-R,q.y-R,R*2,R*2);x.globalAlpha=1;if(q.y>H+20||q.x>W+120||q.x<-120)Object.assign(q,this.make())}
@@ -135,7 +135,7 @@ class UIManager{
     $('#tracks').onclick=e=>{const i=e.target.dataset.i;if(+i===5&&!this.au.file){$('#af').click();return}if(i!==undefined){this.au.load(+i);this.sync();this.mark()}};
     const mk=(id,key,list)=>{const el=$(id);el.innerHTML=list.map(v=>v?`<div class="sw" role="button" tabindex="0" aria-label="${v}" data-c="${v}" style="background:${v}"></div>`:'<button class="btn" data-c="" data-t="auto">Авто</button>').join('')+'<input type="color" value="#e0c27a" data-ta="a_cc">';const um=()=>{if(key==='head'&&this.st.d.autoTheme){this.st.set('autoTheme',false);this.mark()}};el.onclick=e=>{if(e.target.dataset.c!==undefined){um();this.color(key,e.target.dataset.c)}};el.querySelector('input').oninput=e=>{um();this.color(key,e.target.value)}};
     mk('#colors','color',['','#f1e9d2','#e0c27a','#bcd4f5','#b9cdb0','#e3b9b3','#2e2518']);
-    mk('#heads','head',['','#f0cf7a','#c9a0dc','#8fd3c8','#e8836b','#9fb8ff','#8c5a1c']);
+    mk('#heads','head',['','#b6b9c4','#c9a0dc','#8fd3c8','#e8836b','#9fb8ff','#8c5a1c']);
     mk('#lcolors','lcolor',['','#ffd27a','#ffffff','#8fb8ff','#ff9a76','#b08cff']);
     $('#bgs').onclick=e=>{const b=e.target.dataset.b;if(b)this.bg(b)};$('#ls').oninput=e=>this.lsize(+e.target.value);
     document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>this.tab(b.dataset.tab));
@@ -190,7 +190,7 @@ class UIManager{
   calm(v){document.body.classList.toggle('calm',v);this.st.set('calm',v);$('#cm').classList.toggle('on',!v);$('#cm').textContent=tr('anim')+': '+tr(v?'off':'on')}
   static DAY=['dark-black','blue-dark','forest','dark-sky','nardo-grey','bordeaux','dusk'];/* 0=Вс … 6=Сб, локальное время устройства */
   static BAR={'blue-dark':'#070b14','dark-black':'#000000','nardo-grey':'#4a4c50','warm-parchment':'#f4ebd8','forest':'#08130e','bordeaux':'#16080d','dusk':'#120d1f','ice':'#e3ecf3','dark-sky':'#08182a'};
-  static HEAD={'blue-dark':'#8fd3c8','dark-black':'#e8c872','nardo-grey':'#f2c4a8','warm-parchment':'#8c5a1c','forest':'#a8d98f','bordeaux':'#e8836b','dusk':'#c9a0dc','ice':'#2d5f8b','dark-sky':'#7fd0ff'};/* цвет заголовков и креста в авто-режиме, контраст ≥4.5:1 */
+  static HEAD={'blue-dark':'#8fd3c8','dark-black':'#b6b9c4','nardo-grey':'#f2c4a8','warm-parchment':'#8c5a1c','forest':'#a8d98f','bordeaux':'#e8836b','dusk':'#c9a0dc','ice':'#2d5f8b','dark-sky':'#7fd0ff'};/* цвет заголовков и креста в авто-режиме, контраст ≥4.5:1 */
   headSync(){const R=document.documentElement.style,d=this.st.d;if(d.autoTheme)R.setProperty('--head',UIManager.HEAD[document.documentElement.dataset.theme]||'#8fd3c8');else if(d.head)R.setProperty('--head',d.head);else R.removeProperty('--head');document.querySelectorAll('#heads [data-c]').forEach(e=>e.classList.toggle('on',!d.autoTheme&&e.dataset.c===(d.head||'')))}
   theme(t){document.documentElement.dataset.theme=t;this.st.set('theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=UIManager.BAR[t]||'#000000';this.mark()}
   atHand(){const a=$('#autoTh');if(!a)return;const n=new Date();a.style.setProperty('--h',((n.getHours()+n.getMinutes()/60)-12)*15+'deg')}

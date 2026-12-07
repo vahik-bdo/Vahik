@@ -43,7 +43,7 @@ html[data-pf="0"] .br-preface{display:none!important}
 @supports not (background:color-mix(in srgb,red,blue)){
  .br-preface{border-color:var(--line);background:var(--panel)}
  .br-toolbar{background:var(--panel)}
- .br-vtext::selection,.br-cassv::selection{background:rgba(240,207,122,.3)}
+ .br-vtext::selection,.br-cassv::selection{background:rgba(150,152,160,.3)}
 }
 @media (prefers-reduced-motion:reduce){html .sv{opacity:1;transform:none;filter:none;transition:none}}
 

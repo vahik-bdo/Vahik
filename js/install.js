@@ -19,7 +19,7 @@ const lab=()=>{b.title=b.ariaLabel=lg()[0]};lab();new MutationObserver(lab).obse
 dm.prepend(b);
 b.onclick=()=>{const x=lg(),o=document.createElement('div');o.id='instBox';
  o.style.cssText='position:fixed;inset:0;z-index:100010;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,9,12,.72);-webkit-backdrop-filter:blur(var(--blur,12px));backdrop-filter:blur(var(--blur,12px))';
- o.innerHTML='<div style="max-width:360px;padding:1.3rem 1.2rem 1.1rem;border:1px solid var(--line,rgba(255,255,255,.2));border-radius:20px;background:var(--panel,#222);color:var(--fg,#eee);text-align:center;font:400 .95rem/1.55 var(--ff,serif)"><h4 style="margin:0 0 .5rem;color:var(--head,#f0cf7a);font:600 1.15rem var(--ff,serif)"></h4><p style="margin:0 0 1rem"></p><div class="row" style="justify-content:center;gap:.5rem;flex-wrap:wrap"></div></div>';
+ o.innerHTML='<div style="max-width:360px;padding:1.3rem 1.2rem 1.1rem;border:1px solid var(--line,rgba(255,255,255,.2));border-radius:20px;background:var(--panel,#222);color:var(--fg,#eee);text-align:center;font:400 .95rem/1.55 var(--ff,serif)"><h4 style="margin:0 0 .5rem;color:var(--head,#8fd3c8);font:600 1.15rem var(--ff,serif)"></h4><p style="margin:0 0 1rem"></p><div class="row" style="justify-content:center;gap:.5rem;flex-wrap:wrap"></div></div>';
  o.querySelector('h4').textContent=x[0];const p=o.querySelector('p'),row=o.querySelector('.row');
  p.textContent=dp?x[1]:(android?x[1]:x[4]);
  const add=(t,fn,on)=>{const k=document.createElement('button');k.type='button';k.className='btn'+(on?' on':'');k.textContent=t;k.onclick=fn;row.appendChild(k)};

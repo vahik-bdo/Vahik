@@ -83,7 +83,7 @@ body.idle #brRail.open,body.idle #brPop.open{opacity:1!important;pointer-events:
 @media(max-width:700px),(pointer:coarse){#panel,#npanel,#ppanel,#xp,#brRb,#brPop,#brHist,#hpanel{backdrop-filter:blur(calc(var(--blur)*.7));-webkit-backdrop-filter:blur(calc(var(--blur)*.7))}}
 #smr{margin-bottom:.15rem}
 #bulb{position:relative}
-#bulb::after{content:"";position:absolute;left:50%;top:46%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:conic-gradient(var(--accent) var(--prog,0deg),color-mix(in srgb,var(--line) 70%,transparent) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 0);opacity:0;pointer-events:none;transition:opacity .7s ease;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 40%,transparent))}
+#bulb::after{content:"";position:absolute;left:50%;top:46%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:conic-gradient(var(--lamp) var(--prog,0deg),color-mix(in srgb,var(--lamp-line) 70%,transparent) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 0);opacity:0;pointer-events:none;transition:opacity .7s ease;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 40%,transparent))}
 #fold.atmo-active:not(.open)~#lamp #bulb::after{opacity:1}
 .br-share{position:absolute;right:.55rem;width:30px;height:30px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--dim);cursor:pointer;opacity:0;transition:opacity .4s,background .3s,color .3s}
 .br-share:focus-visible{opacity:.85}

@@ -19,5 +19,5 @@ html.pf-lock,html.pf-lock body{overflow:hidden!important}
 #pfok{min-width:58%;padding:.8rem 1.6rem;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--dim);font:700 1rem Manrope,'Noto Sans Armenian',system-ui,sans-serif;letter-spacing:.04em;opacity:.5;transition:background .5s,color .5s,opacity .5s,transform .3s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #pfm.rd #pfok{opacity:1;background:var(--head);color:#1b1c1f;border-color:transparent;cursor:pointer;animation:pfp 2s ease-in-out infinite}
 #pfm.rd #pfok:active{transform:scale(.97)}
-@keyframes pfp{50%{box-shadow:0 0 0 7px rgba(240,207,122,.18)}}
+@keyframes pfp{50%{box-shadow:0 0 0 7px rgba(150,152,160,.2)}}
 @media (prefers-reduced-motion:reduce){#pfm .pfh::after,#pfm.rd #pfok{animation:none}}
