@@ -100,3 +100,7 @@ html body #brCommentary .com-homily-picker+.com-v{padding-top:0}
 html body #brCommentary .com-homily-picker+.com-v>.com-lem:first-child{margin-top:0}
 /* поиск по беседам: той же высоты и скругления, что и основной поиск, текст с равными полями */
 html body #brCommentary #brComSearch input{height:48px;box-sizing:border-box;padding:0 1rem;border-radius:14px;font-weight:500}
+
+/* «Беседы по книге»: подпись вплотную к списку и по левому краю его текста, буквы чуть теснее */
+html body #brCommentary .com-homily-picker{gap:.28rem}
+html body #brCommentary .com-homily-picker>span{padding-left:calc(.65rem + 1px);letter-spacing:-.012em;line-height:1.2}
