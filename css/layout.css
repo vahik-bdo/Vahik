@@ -54,7 +54,7 @@ body.br-mode main{padding-bottom:6vh}
 /* ===== панель «Вид»: автосмена тем и ровные ряды кнопок ===== */
 #panel .row:has(>#autoTh){display:block;margin:.85rem 0 1.15rem}
 #panel #autoTh{display:flex;align-items:center;justify-content:space-between;gap:.7rem;width:100%;min-height:48px;margin:0;padding:.3rem .55rem .3rem 1rem;border-radius:99px;text-align:left;background:color-mix(in srgb,var(--panel) 70%,transparent)}
-#panel #autoTh.on{background:color-mix(in srgb,var(--accent) 11%,var(--panel));color:var(--fg);border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+#panel #autoTh.on{background:color-mix(in srgb,var(--fg) 7%,var(--panel));color:var(--fg);border-color:var(--line)}
 #autoTh .at-l{display:flex;align-items:center;gap:.6rem;min-width:0}
 #autoTh .at-t{min-width:0;white-space:normal;line-height:1.2;overflow-wrap:anywhere}
 #autoTh .at-ico{flex:none;width:34px;height:34px;color:var(--warm);transition:color .4s,opacity .4s;opacity:.55}

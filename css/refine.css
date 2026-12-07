@@ -55,9 +55,9 @@ html:has(#brSearch.open),html:has(#brSearch.open) body{position:static;inset:aut
 
 /* Единое нейтральное выделение выбранной строки (язык, результаты поиска, списки): серое вместо золотистого.
    Цвет — в переменных --sel-bg / --sel-line, меняется в одном месте для всех подобных строк. */
-:root{--sel-bg:rgba(150,152,160,.20);--sel-line:rgba(150,152,160,.34)}
-[data-theme=dark-black]{--sel-bg:rgba(120,120,126,.22);--sel-line:rgba(120,120,126,.36)}
-[data-theme=warm-parchment],[data-theme=ice]{--sel-bg:rgba(60,60,66,.10);--sel-line:rgba(60,60,66,.24)}
+:root{--sel-bg:rgba(255,255,255,.08);--sel-line:rgba(255,255,255,.11)}
+[data-theme=dark-black]{--sel-bg:rgba(255,255,255,.08);--sel-line:rgba(255,255,255,.1)}
+[data-theme=warm-parchment],[data-theme=ice]{--sel-bg:rgba(46,37,24,.07);--sel-line:rgba(46,37,24,.16)}
 html #lm{border-color:var(--line);display:flex;flex-direction:column;gap:2px;padding:.25rem;min-width:0;width:max-content}
 html #lm button{display:block;width:100%;margin:0;flex:none;padding:.42em .7em}
 html #lm button.on,html .xi.on{background:var(--sel-bg)}
