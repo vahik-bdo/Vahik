@@ -103,4 +103,4 @@ html body #brCommentary #brComSearch input{height:48px;box-sizing:border-box;pad
 
 /* «Беседы по книге»: подпись вплотную к списку и по левому краю его текста, буквы чуть теснее */
 html body #brCommentary .com-homily-picker{gap:.28rem}
-html body #brCommentary .com-homily-picker>span{padding-left:calc(.65rem + 1px);letter-spacing:-.012em;line-height:1.2}
+html body #brCommentary .com-homily-picker>span{padding-left:calc(.65rem + 1px)}
