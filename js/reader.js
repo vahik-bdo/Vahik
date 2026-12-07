@@ -149,11 +149,11 @@ function render(){normalizeMode();if(!bookOk(B())){br.book='mt';br.chapter=1;br.
 q('#brBook').value=br.book;q('#brChapter').value=br.chapter;
 q('#brChapterTitle').textContent=nm+' '+br.chapter;
 fitTitle();
-q('#brMeta').innerHTML=`<span class="br-src-l">${esc(sourceLabel(m))}</span>
+q('#brMeta').innerHTML=`<span class="br-src-l">${esc(sourceLabel(m))}</span>`+(m==='cass'?`
   <button class="br-info" id="brInfo" type="button" aria-haspopup="dialog">
     <span class="br-info-book" aria-hidden="true"></span>
     <span class="br-info-t">${esc(window.TrInfo.label())}</span>
-  </button>`;
+  </button>`:'');
 q('#brReader').innerHTML=body;applyCmp();
 qa('#brModes [data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===m);b.textContent=modeLabel(b.dataset.mode);b.title=modeLabelLong(b.dataset.mode)});
 q('#brPrev').textContent='‹ '+T('prev');q('#brNext').textContent=T('next')+' ›';

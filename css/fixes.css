@@ -599,8 +599,8 @@ html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb]) {
   box-shadow: 0 16px 44px #0005, 0 2px 8px #0002, inset 0 1px color-mix(in srgb, var(--books-ink) 8%, transparent);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--books-accent) 34%, transparent) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   scroll-padding-block: 14px;
 }
 
@@ -694,26 +694,11 @@ html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::after {
   background: linear-gradient(transparent, var(--books-surface));
 }
 
-@supports selector(::-webkit-scrollbar) {
-  html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb]) {
-    scrollbar-width: auto;
-    scrollbar-color: auto;
-  }
-
-  html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::-webkit-scrollbar {
-    display: block;
-    width: 7px;
-  }
-
-  html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::-webkit-scrollbar-track {
-    margin-block: 10px;
-  }
-
-  html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::-webkit-scrollbar-thumb {
-    border: 2px solid transparent;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--books-accent) 35%, transparent) padding-box;
-  }
+/* Полоса прокрутки в выборе книг скрыта: список прокручивается, но без видимого ползунка */
+html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 @media (hover: hover) {
