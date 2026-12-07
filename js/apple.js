@@ -31,7 +31,7 @@ function idleClose(isOpen,close,ms,zone,ignoreHover){
 var dock=$('#dock');
 if(dock){
  var anyPanel=function(){return !!$('#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#modal.open')};
- var armD=idleClose(function(){return dock.classList.contains('open')},function(){if(anyPanel())return;var b=$('#dt');b&&b.click()},8000,function(){return dock},true);
+ var armD=idleClose(function(){return dock.classList.contains('open')},function(){if(anyPanel())return;dock.classList.remove('open')},8000,function(){return dock},true);
  new MutationObserver(armD).observe(dock,{attributes:true,attributeFilter:['class']});
  /* панель настроек: 25 с без активности внутри неё */
  var pn=$('#panel');
