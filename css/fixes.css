@@ -756,3 +756,7 @@ html #brPop[data-k="mode"]::before,html #brPop[data-k="mode"]::after,html #brPop
 html.pv-open #msBar{opacity:0;pointer-events:none}
 @media(min-width:700px){#pvSheet{bottom:50%;max-height:78dvh;border-bottom:1px solid var(--line);border-radius:22px;transform:translate3d(-50%,50%,0) scale(.97);opacity:0;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .3s}#pvSheet.open{transform:translate3d(-50%,50%,0);opacity:1}}
 @media(prefers-reduced-motion:reduce){#pvSheet,#pvScrim{transition:none}}
+#pvSheet .pv-story{margin:1rem 0 .1rem;font:italic 600 1.05rem/1.35 var(--f-elegant,Georgia,serif);color:var(--fg)}
+#pvSheet .pv-story:first-child{margin-top:.2rem}
+#pvSheet .pv-item:first-of-type{border-top:0}
+#msBar .ms-ic:disabled{opacity:.35;box-shadow:none;pointer-events:none}
