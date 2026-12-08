@@ -54,3 +54,98 @@
   html[lang=hy] body #brRb,html[lang=hy] body #brRail.open #brRt{width:62px!important}
   html[lang=hy] body #brRb .br-rb span{font-size:8px}
 }
+
+/* ============================================================================
+   Панели левой колонки: «Перевод», «Сравнение», выбор главы / стиха.
+   Единый вид с окном «Книги»: компактная ширина, тонкие линии-разделители,
+   курсивные заголовки с линией-подчёркиванием, ровные отступы сверху и снизу.
+   ============================================================================ */
+html body #brPop:is([data-k="mode"],[data-k="cmp"],[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))){
+  --pp-ink:var(--fg);
+  --pp-acc:color-mix(in srgb,var(--head) 70%,var(--pp-ink));
+  --pp-line:color-mix(in srgb,var(--pp-ink) 13%,transparent);
+  box-sizing:border-box;
+  border:1px solid color-mix(in srgb,var(--pp-acc) 28%,transparent);
+  border-radius:20px;
+  background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--pp-acc) 9%,transparent),transparent 70%),var(--ed-sheet,color-mix(in srgb,var(--bg) 92%,#101115));
+  box-shadow:0 16px 44px #0005,0 2px 8px #0002,inset 0 1px color-mix(in srgb,var(--pp-ink) 8%,transparent);
+  scrollbar-width:none;
+}
+html body #brPop:is([data-k="mode"],[data-k="cmp"])::-webkit-scrollbar,
+html body #brPop[data-k="nav"]::-webkit-scrollbar{display:none}
+
+/* ---- «Перевод» и «Сравнение»: компактнее и с разметкой ---- */
+html body #brPop:is([data-k="mode"],[data-k="cmp"]){
+  width:min(232px,calc(100vw - max(8px,env(safe-area-inset-left)) - 76px - 10px));
+  padding:14px 12px 13px;
+}
+html body #brPop:is([data-k="mode"],[data-k="cmp"]) h5{
+  display:flex;align-items:center;gap:10px;
+  margin:0 2px 9px;
+  font:700 10.5px/1.2 Manrope,'Noto Sans Armenian',sans-serif;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--pp-acc);
+}
+html body #brPop:is([data-k="mode"],[data-k="cmp"]) h5::after{
+  content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--pp-acc) 55%,transparent),transparent);
+}
+html body #brPop:is([data-k="mode"],[data-k="cmp"]) h5:not(:first-child){
+  margin-top:13px;padding-top:13px;border-top:1px solid var(--pp-line);
+}
+html body #brPop:is([data-k="mode"],[data-k="cmp"]) .bp-list{gap:4px}
+html body #brPop:is([data-k="mode"],[data-k="cmp"]) .bp-i{
+  min-height:40px;padding:8px 12px;border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--pp-ink) 7%,transparent);
+  background:color-mix(in srgb,var(--pp-ink) 3.5%,transparent);
+  font:560 13.5px/1.3 Manrope,'Noto Sans Armenian',sans-serif;
+  display:flex;align-items:center;
+}
+html body #brPop:is([data-k="mode"],[data-k="cmp"]) .bp-i.on{
+  border-color:color-mix(in srgb,var(--pp-acc) 45%,transparent);
+  background:color-mix(in srgb,var(--pp-acc) 12%,transparent);
+  box-shadow:inset 2px 0 var(--pp-acc);
+  color:var(--pp-acc);
+}
+html body #brPop[data-k="mode"] .bp-h{
+  margin:12px 2px 0;padding-top:11px;border-top:1px solid var(--pp-line);
+  font-size:11px;line-height:1.5;color:var(--dim);
+}
+
+/* ---- Выбор главы / стиха ---- */
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])){
+  width:min(296px,calc(100vw - max(8px,env(safe-area-inset-left)) - 76px - 10px));
+  padding:0 14px 16px;          /* низ = верх: шапка сама даёт верхний отступ */
+  max-height:min(66dvh,640px,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+}
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-top{
+  top:0;margin:0 -14px 0;padding:14px 14px 12px;border-radius:20px 20px 0 0;
+  border-bottom:1px solid color-mix(in srgb,var(--pp-acc) 30%,transparent);
+  background:var(--ed-sheet,color-mix(in srgb,var(--bg) 92%,#101115));
+}
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-step{padding-top:14px}
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-step > h5{margin:0 4px 12px}
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-grid{
+  gap:7px;padding:0 0 2px;
+}
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n{
+  height:42px;border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--pp-ink) 9%,transparent);
+  background:color-mix(in srgb,var(--pp-ink) 3.5%,transparent);
+  font:600 14px/1 Manrope,sans-serif;font-variant-numeric:tabular-nums;
+}
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n.on{
+  border-color:color-mix(in srgb,var(--pp-acc) 55%,transparent);
+  background:color-mix(in srgb,var(--pp-acc) 14%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pp-acc) 40%,transparent);
+  color:var(--pp-acc);outline:0;
+}
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-all{
+  height:42px;margin:0 0 9px;border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--pp-acc) 55%,transparent);
+  background:color-mix(in srgb,var(--pp-acc) 8%,transparent);
+}
+/* сетка стихов: 6 колонок × 6px зазор по ширине помещаются */
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-v{grid-template-columns:repeat(5,1fr)}
+/* нижняя тень прокрутки не должна заходить на последний ряд */
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))::after{bottom:-16px;margin:-30px -14px 0}
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))::before{display:none}
