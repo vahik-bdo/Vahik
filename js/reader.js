@@ -634,11 +634,17 @@ popToggle(a)}
 const NVL={go:{ru:'Книги',en:'Go to',hy:'Անցնել',de:'Gehe zu'},verse:{ru:'Стих',en:'Verse',hy:'Համար',de:'Vers'},all:{ru:'Вся глава',en:'Whole chapter',hy:'Ամբողջ գլուխը',de:'Ganzes Kapitel'}};
 const NV=k=>NVL[k][lang()]||NVL[k].en;
 let nav={step:'book',book:'mt',ch:1,vs:[]};
+const mobileNav=matchMedia('(max-width:880px),(pointer:coarse)');
 const navLive=()=>{const p=q('#brPop');return p&&p.dataset.k==='nav'&&p.classList.contains('open')};
 function navVerses(book,ch){const d=dataOf(br.mode)[book],c=d&&d[ch];return c?Object.keys(c).map(Number).filter(Number.isFinite).sort((a,b)=>a-b):[]}
 function navGo(book,ch,v){br.book=book;br.chapter=ch;br.verse=v||null;closePop();q('#brRail').classList.remove('open');render();if(!v)toTop()}
 function navPickCh(c){const p=q('#brPop');nav.ch=c;
- if(!bookReady(br.mode,nav.book)){p.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';loadBible(br.mode,nav.book).then(()=>{if(navLive())navPickCh(c)});return}
+ if(!bookReady(br.mode,nav.book)){
+  const pending=nav;
+  p.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';
+  loadBible(br.mode,nav.book).then(()=>{if(navLive()&&(!mobileNav.matches||nav===pending))navPickCh(c)});
+  return
+ }
  nav.vs=navVerses(nav.book,c);if(!nav.vs.length){navGo(nav.book,c,0);return}
  nav.step='v';navDraw(1)}
 function navOpen(){const p=q('#brPop');nav={step:'book',book:br.book,ch:br.chapter,vs:[]};
