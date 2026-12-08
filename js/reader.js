@@ -641,8 +641,9 @@ function navGo(book,ch,v){br.book=book;br.chapter=ch;br.verse=v||null;closePop()
 function navPickCh(c){const p=q('#brPop');nav.ch=c;
  if(!bookReady(br.mode,nav.book)){
   const pending=nav;
-  p.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';
-  loadBible(br.mode,nav.book).then(()=>{if(navLive()&&(!mobileNav.matches||nav===pending))navPickCh(c)});
+  /* окно не перерисовываем: сетка глав остаётся, надпись — только если грузится дольше 1,2 с */
+  const wt=setTimeout(()=>{if(navLive()&&nav===pending&&!bookReady(br.mode,pending.book))p.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>'},1200);
+  loadBible(br.mode,nav.book).then(()=>{clearTimeout(wt);if(navLive()&&(!mobileNav.matches||nav===pending))navPickCh(c)});
   return
  }
  nav.vs=navVerses(nav.book,c);if(!nav.vs.length){navGo(nav.book,c,0);return}
@@ -655,7 +656,7 @@ function navOpen(){const p=q('#brPop');nav={step:'book',book:br.book,ch:br.chapt
   else if(d.nv)navGo(nav.book,nav.ch,+d.nv);
   else if(d.all)navGo(nav.book,nav.ch,0)};
  navDraw(0);p.classList.add('open')}
-function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>names[k]||BRBN.ru[k]||k,bo=BOOKS.find(b=>b.k===nav.book)||B(),single=chapterCount(bo)===1;
+function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>names[k]||BRBN.ru[k]||k,bo=BOOKS.find(b=>b.k===nav.book)||B(),single=chapterCount(bo)===1;if(nav.step!=='book'&&!bookReady(br.mode,nav.book))loadBible(br.mode,nav.book);
  const crumb=(s,t)=>`<button type="button" class="nv-c" data-nvs="${s}">${esc(t)}</button><i>›</i>`,here=t=>`<span class="nv-c on">${esc(t)}</span>`;
  let cr='',body='';
  if(nav.step==='book'){cr=here(T('book'));
