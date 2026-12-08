@@ -173,3 +173,45 @@ html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))::bef
     transform:none;box-shadow:none;border-color:transparent;transition-duration:.16s;
   }
 }
+
+/* ============================================================================
+   Левая колонка: кнопка раздела горит, пока его окно открыто, + лёгкая анимация тапа.
+   Подсветка работает без JS (по состоянию окон) и гаснет, когда окно закрыто.
+   ============================================================================ */
+html body #brRb .br-rb{
+  position:relative;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),background-color .25s ease,color .25s ease,box-shadow .25s ease;
+}
+html body:has(#brPop.open[data-k="nav"]) #brRb .br-rb[data-a="nav"],
+html body:has(#brPop.open[data-k="mode"]) #brRb .br-rb[data-a="mode"],
+html body:has(#brPop.open[data-k="cmp"]) #brRb .br-rb[data-a="cmp"],
+html body:has(#brSearch.open) #brRb .br-rb[data-a="find"],
+html body:has(#brHist.open) #brRb .br-rb[data-a="hist"],
+html body #brRb .br-rb.on{
+  color:var(--head);
+  background-color:color-mix(in srgb,var(--head) 13%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--head) 30%,transparent);
+}
+html body:has(#brPop.open[data-k="nav"]) #brRb .br-rb[data-a="nav"] span,
+html body:has(#brPop.open[data-k="mode"]) #brRb .br-rb[data-a="mode"] span,
+html body:has(#brPop.open[data-k="cmp"]) #brRb .br-rb[data-a="cmp"] span,
+html body #brRb .br-rb.on span{color:var(--head)}
+/* лёгкая «пружинка» значка в момент, когда раздел загорается */
+@keyframes railTap{0%{transform:scale(1)}40%{transform:scale(.84)}75%{transform:scale(1.08)}100%{transform:scale(1)}}
+html body:has(#brPop.open[data-k="nav"]) #brRb .br-rb[data-a="nav"] svg,
+html body:has(#brPop.open[data-k="mode"]) #brRb .br-rb[data-a="mode"] svg,
+html body:has(#brPop.open[data-k="cmp"]) #brRb .br-rb[data-a="cmp"] svg{animation:railTap .38s cubic-bezier(.22,1,.36,1)}
+/* сам тап: мягкое сжатие и подсветка, плавный возврат */
+@media (hover:none),(pointer:coarse){
+  html body #brRb .br-rb:active,html body #brRb .br-rpn button:active,html body #brRt:active{
+    transform:scale(.96);
+    background-color:color-mix(in srgb,var(--head) 10%,transparent);
+    transition-duration:.06s;
+  }
+  html body #brRb .br-rb,html body #brRb .br-rpn button,html body #brRt{
+    transition:transform .28s cubic-bezier(.22,1,.36,1),background-color .3s ease,color .25s ease,box-shadow .25s ease;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html body #brRb .br-rb svg{animation:none!important}
+}
