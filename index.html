@@ -31,7 +31,7 @@ document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.ta
 document.addEventListener('pointerup',function(e){if(!d)return;var s=d;d=null;if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>(s.b.classList.contains('sw')?16:10)||Date.now()-s.t>(s.b.classList.contains('sw')?1500:600))return;
 var b=s.b;if(!document.contains(b))return;sw=Date.now();swEl=b;b.click()},{capture:true,passive:true});
 var mobile=matchMedia('(max-width:880px),(pointer:coarse)');
-document.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-sw<450&&(!mobile.matches||swEl&&swEl.contains(e.target))){e.stopImmediatePropagation();e.preventDefault()}},true);
+document.addEventListener('click',function(e){if(e.isTrusted&&Date.now()-sw<450&&(!mobile.matches||swEl&&(swEl.contains(e.target)||(swEl.closest('#brRail')&&e.target.closest&&e.target.closest('#brRail'))))){e.stopImmediatePropagation();e.preventDefault()}},true);
 document.addEventListener('pointercancel',function(){d=null},{passive:true})})()</script><script>(function(){var HOLD=1500,skip=0,tm=0,st=null,on=false,sel={},bar=null,L={ru:['Поделиться','Размышления над стихом','Параллельные места'],en:['Share','Reflections on the verse','Parallel passages'],hy:['Կիսվել','Մտորումներ համարի շուրջ','Զուգահեռ հատվածներ'],de:['Teilen','Gedanken zum Vers','Parallelstellen']};
 function lg(){return L[document.documentElement.lang]||L.en}
 function vOf(t){return t&&t.closest?t.closest('#brReader .br-verse'):null}
