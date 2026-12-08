@@ -61,13 +61,14 @@
    курсивные заголовки с линией-подчёркиванием, ровные отступы сверху и снизу.
    ============================================================================ */
 html body #brPop:is([data-k="mode"],[data-k="cmp"],[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))){
+  --books-surface:color-mix(in srgb,var(--bg) 79%,#101115);
   --pp-ink:var(--fg);
   --pp-acc:color-mix(in srgb,var(--head) 70%,var(--pp-ink));
   --pp-line:color-mix(in srgb,var(--pp-ink) 13%,transparent);
   box-sizing:border-box;
   border:1px solid color-mix(in srgb,var(--pp-acc) 28%,transparent);
   border-radius:20px;
-  background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--pp-acc) 9%,transparent),transparent 70%),var(--ed-sheet,color-mix(in srgb,var(--bg) 92%,#101115));
+  background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--pp-acc) 8%,transparent),transparent 72%),var(--books-surface,color-mix(in srgb,var(--bg) 79%,#101115));
   box-shadow:0 16px 44px #0005,0 2px 8px #0002,inset 0 1px color-mix(in srgb,var(--pp-ink) 8%,transparent);
   scrollbar-width:none;
 }
@@ -120,24 +121,22 @@ html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])){
 html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-top{
   top:0;margin:0 -14px 0;padding:14px 14px 12px;border-radius:20px 20px 0 0;
   border-bottom:1px solid color-mix(in srgb,var(--pp-acc) 30%,transparent);
-  background:var(--ed-sheet,color-mix(in srgb,var(--bg) 92%,#101115));
+  background:var(--books-surface);
 }
 html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-step{padding-top:14px}
 html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-step > h5{margin:0 4px 12px}
-html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-grid{
-  gap:7px;padding:0 0 2px;
-}
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-grid{gap:0;padding:0}
 html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n{
-  height:42px;border-radius:10px;
-  border:1px solid color-mix(in srgb,var(--pp-ink) 9%,transparent);
-  background:color-mix(in srgb,var(--pp-ink) 3.5%,transparent);
+  height:46px;border-radius:0;border:0;background:none;box-shadow:none;
   font:600 14px/1 Manrope,sans-serif;font-variant-numeric:tabular-nums;
 }
+/* линии сетки только между цифрами */
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n:not(:nth-child(5n)){border-right:1px solid var(--pp-line)}
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n:nth-child(n+6){border-top:1px solid var(--pp-line)}
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n:last-child{border-right:0}
 html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n.on{
-  border-color:color-mix(in srgb,var(--pp-acc) 55%,transparent);
-  background:color-mix(in srgb,var(--pp-acc) 14%,transparent);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pp-acc) 40%,transparent);
-  color:var(--pp-acc);outline:0;
+  background:color-mix(in srgb,var(--pp-acc) 16%,transparent);
+  box-shadow:none;color:var(--pp-acc);outline:0;
 }
 html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-all{
   height:42px;margin:0 0 9px;border-radius:10px;
