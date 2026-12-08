@@ -145,7 +145,7 @@ function renderSynodal(){
  return renderVerseMap(SYNODAL,'syn',notes)+legend
 }
 
-function render(){normalizeMode();if(!bookOk(B())){br.book='mt';br.chapter=1;br.verse=null}buildChapters();buildBooks();if(!bookReady(br.mode,br.book)){const rr=q('#brReader');if(rr)rr.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';return loadBible(br.mode,br.book).then(render)}const names=BRBN[lang()]||BRBN.ru,nm=names[br.book]||BRBN.ru[br.book]||br.book,m=br.mode,body=m==='arar'?renderArar():m==='nasb'?renderNasb():m==='elb'?renderElb():m==='rbo'?renderRbo():m==='syn'?renderSynodal():renderCass();
+function render(){normalizeMode();if(!bookOk(B())){br.book='mt';br.chapter=1;br.verse=null}buildChapters();buildBooks();if(!bookReady(br.mode,br.book)){const wm=br.mode,wb=br.book,wt=setTimeout(()=>{if(!bookReady(wm,wb)&&br.mode===wm&&br.book===wb){const rr=q('#brReader');if(rr)rr.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>'}},900);return loadBible(br.mode,br.book).then(r=>{clearTimeout(wt);return render(r)})}const names=BRBN[lang()]||BRBN.ru,nm=names[br.book]||BRBN.ru[br.book]||br.book,m=br.mode,body=m==='arar'?renderArar():m==='nasb'?renderNasb():m==='elb'?renderElb():m==='rbo'?renderRbo():m==='syn'?renderSynodal():renderCass();
 q('#brBook').value=br.book;q('#brChapter').value=br.chapter;
 q('#brChapterTitle').textContent=nm+' '+br.chapter;
 fitTitle();
@@ -671,7 +671,7 @@ p.dataset.k=k;if(k==='nav'){navOpen();return}const names=BRBN[lang()]||BRBN.ru;l
 if(k==='book'){for(const g of GROUPS)if(BOOKS.some(b=>b.group===g&&bookOk(b)))h+=`<h5>${esc(T(g))}</h5><div class="bp-list">`+BOOKS.filter(b=>b.group===g&&bookOk(b)).map(b=>`<button type="button" class="bp-i${b.k===br.book?' on':''}" data-b="${b.k}">${esc(names[b.k]||BRBN.ru[b.k])}</button>`).join('')+'</div>'}
 else if(k==='chap'){h=`<h5>${esc(names[br.book]||BRBN.ru[br.book])}</h5><div class="bp-grid">`+Array.from({length:chapterCount(B())},(_,i)=>`<button type="button" class="bp-n${i+1===br.chapter?' on':''}" data-c="${i+1}">${i+1}</button>`).join('')+'</div>'}
 else if(k==='cmp')h=cmpPop();
-else h=`<h5>${esc(T('translation'))}</h5><div class="bp-list">`+modeOptions().map(([m])=>`<button type="button" class="bp-i${br.mode===m?' on':''}" data-m="${m}">${esc(modeLabel(m))}</button>`).join('')+`</div><p class="bp-h">${esc(T('modeHelp'))}</p>`;
+else h=`<h5>${esc(T('translation'))}</h5><div class="bp-list">`+modeOptions().map(([m])=>`<button type="button" class="bp-i${br.mode===m?' on':''}" data-m="${m}">${esc(modeLabel(m))}</button>`).join('')+`</div>`;
 p.innerHTML=h;p.classList.add('open');
 p.onclick=e=>{const x=e.target.closest('button');if(!x)return;e.stopPropagation();if(x.dataset.x){cmpAct(x.dataset.x,x.dataset.v);p.innerHTML=cmpPop();return}
 if(x.dataset.b)fire('#brBook',x.dataset.b);else if(x.dataset.c)fire('#brChapter',x.dataset.c);else if(x.dataset.m)q('#brModes [data-mode="'+x.dataset.m+'"]').click();
