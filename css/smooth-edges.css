@@ -148,3 +148,28 @@ html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-
 /* нижняя тень прокрутки не должна заходить на последний ряд */
 html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))::after{bottom:-16px;margin:-30px -14px 0}
 html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))::before{display:none}
+
+/* ============================================================================
+   Тач-экраны: обычный тап вместо «зажатия».
+   Мгновенный отклик при касании (короткое сжатие + подсветка), быстрый возврат,
+   никакого остаточного выделения после отпускания пальца.
+   ============================================================================ */
+@media (hover:none),(pointer:coarse){
+  #brRb .br-rb,#brRb .br-rpn button,#brRt,
+  #brPop .bp-i,#brPop .bp-n,#brPop .nv-all,#brPop .nv-c{
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .16s ease,color .16s ease,box-shadow .16s ease;
+  }
+  #brRb .br-rb:active,#brRb .br-rpn button:active,#brRt:active,
+  #brPop .bp-i:active,#brPop .bp-n:active,#brPop .nv-all:active{
+    transform:scale(.94);
+    background-color:color-mix(in srgb,var(--head) 16%,transparent);
+    color:var(--head);
+    transition-duration:.05s;
+  }
+  html body #brPop[data-k="nav"] .bp-n:active{transform:scale(.9)}
+  /* остатки режима удержания на тач-экране не показываем */
+  #brPop .bp-i.hold,#brPop .bp-n.hold,#brPop .bp-i.fade,#brPop .bp-n.fade{
+    transform:none;box-shadow:none;border-color:transparent;transition-duration:.16s;
+  }
+}

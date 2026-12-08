@@ -24,8 +24,8 @@ html body :is(#brRb,#brRt,#brPop){
   -webkit-backdrop-filter:none;backdrop-filter:none;
 }
 html body #brRb,html body #brPop{box-shadow:var(--ed-shadow)}
-html body #brRb .br-rb:hover,html body #brRb .br-rb:focus-visible,
-html body #brRt:hover{background:var(--ed-field)}
+html body #brRb .br-rb:focus-visible{background:var(--ed-field)}
+@media (hover:hover){html body #brRb .br-rb:hover,html body #brRt:hover{background:var(--ed-field)}}
 html body #brPop .nv-top{background:var(--ed-sheet)}
 
 /* чтение: чуть плотнее, мягче к глазу (как Apple Books) */
