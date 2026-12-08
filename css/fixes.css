@@ -761,3 +761,10 @@ html.pv-open #msBar{opacity:0;pointer-events:none}
 #pvSheet .pv-item:first-of-type{border-top:0}
 #msBar .ms-ic:disabled{opacity:.35;box-shadow:none;pointer-events:none}
 #pvSheet .pv-item{padding:.6rem 0}#pvSheet .pv-top{margin:0}
+
+/* чёткость кнопок: без размытия фона под панелью выбора стихов (оно мылит текст и рамку), плотный фон, ровное сглаживание шрифта */
+#msBar button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important;border-color:var(--head)!important}
+#msBar .ms-ic svg{shape-rendering:geometricPrecision}
+button,.btn{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+button svg{shape-rendering:geometricPrecision}
+#pvSheet .pv-qref{margin:.5rem 0 .15rem;font:700 .75rem Manrope,sans-serif;color:var(--head);opacity:.85}#pvSheet .pv-item{padding:.7rem 0}
