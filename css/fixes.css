@@ -768,3 +768,9 @@ html.pv-open #msBar{opacity:0;pointer-events:none}
 button,.btn{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 button svg{shape-rendering:geometricPrecision}
 #pvSheet .pv-qref{margin:.5rem 0 .15rem;font:700 .75rem Manrope,sans-serif;color:var(--head);opacity:.85}#pvSheet .pv-item{padding:.7rem 0}
+
+/* параллели: подпись места + пометка «возможная параллель» + пояснение */
+#pvSheet .pv-lbl{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .55rem;min-width:0}
+#pvSheet .pv-maybe{font:700 .62rem/1 Manrope,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:.28rem .55rem;border-radius:999px;color:var(--head);background:color-mix(in srgb,var(--head) 13%,transparent)}
+#pvSheet .pv-nt{margin:.5rem 0 0;font:italic 500 .8rem/1.5 Manrope,sans-serif;color:var(--dim,inherit);opacity:.9}
+#pvSheet .pv-top{margin-bottom:.35rem}
