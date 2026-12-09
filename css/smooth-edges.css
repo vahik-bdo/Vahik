@@ -224,3 +224,16 @@ html body #brRail{transition-duration:calc(1.08s*var(--smd,1)),calc(.63s*var(--s
 /* смена главы: без полного исчезновения текста (раньше экран на миг пустел) */
 @keyframes brSwapSoft{from{opacity:.55;transform:translateY(4px)}}
 html body .br-reader.swap{animation:brSwapSoft .4s cubic-bezier(.22,1,.36,1)}
+
+/* Выбор главы/стиха: окно закрывается быстро, без «хвоста» анимаций */
+html body #brPop:not(.open){transition-duration:.14s,.18s!important;transition-delay:0s!important}
+html body .br-reader.swap{animation-duration:.22s}
+html body #brRail{transition-duration:calc(.5s*var(--smd,1)),calc(.4s*var(--smd,1))}
+/* лёгкий тап по цифре главы/стиха */
+html body #brPop[data-k="nav"] .bp-n{transition:background-color .25s ease,color .2s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+html body #brPop[data-k="nav"] .bp-n:active,html body #brPop[data-k="nav"] .nv-all:active{
+  transform:scale(.88);
+  background-color:color-mix(in srgb,var(--head) 22%,transparent);
+  color:var(--head);
+  transition-duration:.05s;
+}
