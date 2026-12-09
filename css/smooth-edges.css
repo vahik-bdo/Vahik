@@ -248,3 +248,19 @@ html body #brPop[data-k="nav"] .bp-n:active,html body #brPop[data-k="nav"] .nv-a
 }
 /* после выбора стиха окно и колонка исчезают почти мгновенно, текст не «просвечивает» сквозь них */
 html body #brPop:not(.open){transition-duration:.08s,.1s!important}
+
+/* Окно «Книги» на тач-экране: без пошаговой анимации десятков кнопок (давала вспышку — текст пропадал на кадр) */
+@media (pointer:coarse){
+  #brPop.open .bp-i,#brPop.open .bp-n,#brPop.open h5,#brPop.open .nv-step{animation:none!important}
+}
+/* окно выбора и левая колонка закрываются синхронно */
+html body #brPop:not(.open){transition-duration:.18s,.18s!important}
+
+/* выбранный стих: без заливки, тонкая обводка; при появлении слегка «выпрыгивает» и садится на место */
+html body .br-verse.target{
+  background:transparent!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--head) 45%,transparent)!important;
+  animation:verseHop .5s cubic-bezier(.22,1,.36,1);
+}
+@keyframes verseHop{0%{transform:scale(1)}35%{transform:scale(1.025)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){html body .br-verse.target{animation:none}}

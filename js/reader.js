@@ -791,3 +791,5 @@ mount(false);
 /* список книг: отключаем подсветку под курсором при прокрутке и показываем затухание сверху/снизу */
 (()=>{let t;const fade=window.__fadePop=p=>{p.classList.toggle('sb-t',p.scrollTop>6);p.classList.toggle('sb-b',p.scrollTop+p.clientHeight<p.scrollHeight-6)};
 document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='brPop')return;p.classList.add('scrolling');fade(p);clearTimeout(t);t=setTimeout(()=>p.classList.remove('scrolling'),180)},true)})();
+
+;document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target.closest('#brPop .bp-n,#brPop .bp-i,#brPop .nv-all')&&window.__tap)window.__tap()},true);

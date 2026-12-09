@@ -79,6 +79,7 @@ class AudioController{
   vol(v){this.st.set('vol',v);if(this.master)this.master.gain.value=v}
   click(){ // очень мягкая капля: низкий синус, плавная атака, быстрое затухание
     if(!this.st.d.click)return;
+    const now=performance.now();if(now-(this._lt||0)<350)return;this._lt=now; // один звук на одно касание
     const c=this.c,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),f=this.filt('lowpass',650,.3),b=360+Math.random()*60;
     o.type='sine';o.frequency.setValueAtTime(b,t);o.frequency.exponentialRampToValueAtTime(b*.6,t+.25);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.4);
@@ -158,7 +159,7 @@ class UIManager{
     this.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');this.io.unobserve(e.target);if(e.target.id==='end')setTimeout(()=>$('#bl').classList.add('in'),3200)}}),{threshold:.12});
     document.querySelectorAll('.hero,.end').forEach(n=>this.io.observe(n));
     // Ripple + клик
-    addEventListener('pointerdown',e=>{if(e.target.closest('#modal textarea'))return;this.au.click()});
+    addEventListener('pointerdown',e=>{if(e.target.closest('#modal textarea'))return;this.au.click()});window.__tap=()=>this.au.click();
     // Zen
     const wake=()=>{document.body.classList.remove('idle');clearTimeout(this.idleT);this.idleT=null};
     ['mousemove','touchstart','scroll','keydown'].forEach(ev=>addEventListener(ev,wake,{passive:true}));wake();
