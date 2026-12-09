@@ -55,6 +55,8 @@
   html[lang=hy] body #brRb .br-rb span{font-size:8px}
 }
 
+/* ===== Всё ниже действует ТОЛЬКО на тач-экранах (телефоны); ПК остаётся как был ===== */
+@media (pointer:coarse){
 /* ============================================================================
    Панели левой колонки: «Перевод», «Сравнение», выбор главы / стиха.
    Единый вид с окном «Книги»: компактная ширина, тонкие линии-разделители,
@@ -264,3 +266,25 @@ html body .br-verse.target{
 }
 @keyframes verseHop{0%{transform:scale(1)}35%{transform:scale(1.025)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){html body .br-verse.target{animation:none}}
+
+/* ============================================================================
+   Телефон: единая простая схема для левой колонки и её окон.
+   Раньше прозрачность колонки и окна менялась из пяти мест (idle-затемнение, rail-close,
+   hover/active, fade, вход окна) — отсюда мерцание. Теперь:
+   · пока колонка открыта, она всегда полностью видна (без idle-затемнения);
+   · окно появляется и исчезает ТОЛЬКО через прозрачность (без сдвига и масштаба);
+   · ни у колонки, ни у окна нет постоянных слоёв will-change.
+   ============================================================================ */
+@media (pointer:coarse){
+  html body.idle #brRail.open:not(.rc-closing),
+  html body.idle #brRail.open:not(.rc-closing) #brRb,
+  html body.idle #brRail.open:not(.rc-closing) #brRt{opacity:1!important}
+  html body #brRail,html body #brRb,html body #brPop{will-change:auto!important}
+  html body #brPop,html body #brPop.open{
+    transform:translate(0,-50%)!important;
+    transition:opacity .16s ease!important;
+  }
+  html body #brPop:not(.open){transition:opacity .12s ease!important}
+}
+
+}

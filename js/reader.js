@@ -145,7 +145,7 @@ function renderSynodal(){
  return renderVerseMap(SYNODAL,'syn',notes)+legend
 }
 
-function render(){normalizeMode();if(!bookOk(B())){br.book='mt';br.chapter=1;br.verse=null}buildChapters();buildBooks();if(!bookReady(br.mode,br.book)){const wm=br.mode,wb=br.book,wt=setTimeout(()=>{if(!bookReady(wm,wb)&&br.mode===wm&&br.book===wb){const rr=q('#brReader');if(rr)rr.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>'}},900);return loadBible(br.mode,br.book).then(r=>{clearTimeout(wt);return render(r)})}const names=BRBN[lang()]||BRBN.ru,nm=names[br.book]||BRBN.ru[br.book]||br.book,m=br.mode,body=m==='arar'?renderArar():m==='nasb'?renderNasb():m==='elb'?renderElb():m==='rbo'?renderRbo():m==='syn'?renderSynodal():renderCass();
+function render(){normalizeMode();if(!bookOk(B())){br.book='mt';br.chapter=1;br.verse=null}buildChapters();buildBooks();if(!bookReady(br.mode,br.book)&&!matchMedia('(pointer:coarse)').matches){const rr=q('#brReader');if(rr)rr.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';return loadBible(br.mode,br.book).then(render)}if(!bookReady(br.mode,br.book)){const wm=br.mode,wb=br.book,wt=setTimeout(()=>{if(!bookReady(wm,wb)&&br.mode===wm&&br.book===wb){const rr=q('#brReader');if(rr)rr.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>'}},900);return loadBible(br.mode,br.book).then(r=>{clearTimeout(wt);return render(r)})}const names=BRBN[lang()]||BRBN.ru,nm=names[br.book]||BRBN.ru[br.book]||br.book,m=br.mode,body=m==='arar'?renderArar():m==='nasb'?renderNasb():m==='elb'?renderElb():m==='rbo'?renderRbo():m==='syn'?renderSynodal():renderCass();
 q('#brBook').value=br.book;q('#brChapter').value=br.chapter;
 q('#brChapterTitle').textContent=nm+' '+br.chapter;
 fitTitle();
@@ -642,6 +642,7 @@ function navGo(book,ch,v){br.book=book;br.chapter=ch;br.verse=v||null;closePop()
 function navPickCh(c){const p=q('#brPop');nav.ch=c;
  if(!bookReady(br.mode,nav.book)){
   const pending=nav;
+  if(!matchMedia('(pointer:coarse)').matches){p.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';loadBible(br.mode,nav.book).then(()=>{if(navLive()&&(!mobileNav.matches||nav===pending))navPickCh(c)});return}
   /* окно не перерисовываем: сетка глав остаётся, надпись — только если грузится дольше 1,2 с */
   const wt=setTimeout(()=>{if(navLive()&&nav===pending&&!bookReady(br.mode,pending.book))p.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>'},1200);
   loadBible(br.mode,nav.book).then(()=>{clearTimeout(wt);if(navLive()&&(!mobileNav.matches||nav===pending))navPickCh(c)});
@@ -657,7 +658,7 @@ function navOpen(){const p=q('#brPop');nav={step:'book',book:br.book,ch:br.chapt
   else if(d.nv)navGo(nav.book,nav.ch,+d.nv);
   else if(d.all)navGo(nav.book,nav.ch,0)};
  navDraw(0);p.classList.add('open')}
-function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>names[k]||BRBN.ru[k]||k,bo=BOOKS.find(b=>b.k===nav.book)||B(),single=chapterCount(bo)===1;if(nav.step!=='book'&&!bookReady(br.mode,nav.book))loadBible(br.mode,nav.book);
+function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>names[k]||BRBN.ru[k]||k,bo=BOOKS.find(b=>b.k===nav.book)||B(),single=chapterCount(bo)===1;if(matchMedia('(pointer:coarse)').matches&&nav.step!=='book'&&!bookReady(br.mode,nav.book))loadBible(br.mode,nav.book);
  const crumb=(s,t)=>`<button type="button" class="nv-c" data-nvs="${s}">${esc(t)}</button><i>›</i>`,here=t=>`<span class="nv-c on">${esc(t)}</span>`;
  let cr='',body='';
  if(nav.step==='book'){cr=here(T('book'));
@@ -792,4 +793,4 @@ mount(false);
 (()=>{let t;const fade=window.__fadePop=p=>{p.classList.toggle('sb-t',p.scrollTop>6);p.classList.toggle('sb-b',p.scrollTop+p.clientHeight<p.scrollHeight-6)};
 document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='brPop')return;p.classList.add('scrolling');fade(p);clearTimeout(t);t=setTimeout(()=>p.classList.remove('scrolling'),180)},true)})();
 
-;document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&e.target.closest('#brPop .bp-n,#brPop .bp-i,#brPop .nv-all')&&window.__tap)window.__tap()},true);
+;document.addEventListener('click',e=>{if(matchMedia('(pointer:coarse)').matches&&e.isTrusted&&e.target.closest&&e.target.closest('#brPop .bp-n,#brPop .bp-i,#brPop .nv-all')&&window.__tap)window.__tap()},true);
