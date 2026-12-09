@@ -344,9 +344,12 @@ html body .br-verse.target{
 
 /* После выбора стиха: колонка и окно пропадают мгновенно, без анимаций (нет «моргания» значка книги).
    Остаётся только итоговая анимация выбранного стиха. */
-html body #brRail:not(.open),html body #brRail.rc-closing,
 html body #brPop:not(.open){
   transition:none!important;animation:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
 }
-html body #brRail:not(.open) *,html body #brRail.rc-closing *{transition:none!important;animation:none!important}
+/* стрелка-ручка #brRt остаётся на месте; мгновенно уходит только панель кнопок */
+html body #brRail:not(.open) #brRb,html body #brRail.rc-closing #brRb{
+  transition:none!important;animation:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+html body #brRail,html body #brRail *{animation:none!important}
 html body .br-verse.target{animation-duration:1s}
