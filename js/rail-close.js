@@ -3,7 +3,7 @@
    затем так же плавно появляется свёрнутый язычок. */
 (function(){
   var D=document,Y=window.scrollY||0;
-  var OUT=360,IN=450;
+  var OUT=324,IN=405;
   function $(s){return D.querySelector(s)}
   function inUI(t){return !!(t&&t.closest&&t.closest('#brRail,#brPop,#lm,#lb'))}
   var st=D.createElement('style');
