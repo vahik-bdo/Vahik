@@ -288,3 +288,29 @@ html body .br-verse.target{
 }
 
 }
+
+/* ===== Телефон: аккуратное закрытие окна и мягкие кнопки глав/стихов ===== */
+@media (pointer:coarse){
+  /* всё содержимое окна гаснет вместе с оболочкой, а не раньше неё */
+  html body #brPop:not(.open),html body #brPop:not(.open) *{transition:none!important;animation:none!important}
+  html body #brPop:not(.open){opacity:0!important;visibility:hidden}
+  /* цифры: скруглённые, нажатие «вдавливает», отпускание — мягкий пружинистый возврат */
+  html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n{
+    border-radius:12px;
+    transition:transform .38s cubic-bezier(.34,1.56,.64,1),background-color .3s ease,color .25s ease;
+  }
+  html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n:active{
+    transform:scale(.86);
+    background-color:color-mix(in srgb,var(--head) 20%,transparent);
+    color:var(--head);
+    transition-duration:.07s,.07s,.07s;
+  }
+  html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n.on{border-radius:12px}
+  html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-all{
+    border-radius:14px;
+    transition:transform .38s cubic-bezier(.34,1.56,.64,1),background-color .3s ease;
+  }
+  html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-all:active{transform:scale(.96);transition-duration:.07s}
+  html body #brPop:is([data-k="mode"],[data-k="cmp"]) .bp-i{transition:transform .38s cubic-bezier(.34,1.56,.64,1),background-color .3s ease}
+  html body #brPop:is([data-k="mode"],[data-k="cmp"]) .bp-i:active{transform:scale(.96);transition-duration:.07s}
+}

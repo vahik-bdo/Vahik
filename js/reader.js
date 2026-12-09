@@ -794,3 +794,4 @@ mount(false);
 document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='brPop')return;p.classList.add('scrolling');fade(p);clearTimeout(t);t=setTimeout(()=>p.classList.remove('scrolling'),180)},true)})();
 
 ;document.addEventListener('click',e=>{if(matchMedia('(pointer:coarse)').matches&&e.isTrusted&&e.target.closest&&e.target.closest('#brPop .bp-n,#brPop .bp-i,#brPop .nv-all')&&window.__tap)window.__tap()},true);
+;document.addEventListener('click',e=>{if(!matchMedia('(pointer:coarse)').matches||!e.isTrusted)return;const b=e.target.closest&&e.target.closest('#brPop .bp-n,#brPop .bp-i,#brPop .nv-all');if(!b)return;e.stopImmediatePropagation();e.preventDefault();setTimeout(()=>{if(document.contains(b))b.click()},80)},true);
