@@ -79,7 +79,7 @@ class AudioController{
   vol(v){this.st.set('vol',v);if(this.master)this.master.gain.value=v}
   click(){ // очень мягкая капля: низкий синус, плавная атака, быстрое затухание
     if(!this.st.d.click)return;
-    const now=performance.now();if(matchMedia('(pointer:coarse)').matches){if(now-(this._lt||0)<350)return;this._lt=now} // один звук на одно касание
+    const now=performance.now();if(true){if(now-(this._lt||0)<350)return;this._lt=now} // один звук на одно касание
     const c=this.c,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),f=this.filt('lowpass',650,.3),b=360+Math.random()*60;
     o.type='sine';o.frequency.setValueAtTime(b,t);o.frequency.exponentialRampToValueAtTime(b*.6,t+.25);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.4);
