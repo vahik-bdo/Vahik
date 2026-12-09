@@ -237,3 +237,14 @@ html body #brPop[data-k="nav"] .bp-n:active,html body #brPop[data-k="nav"] .nv-a
   color:var(--head);
   transition-duration:.05s;
 }
+
+/* Открытие окон левой колонки: страница не блокируется через overflow (на Android это давало
+   одиночную вспышку — текст исчезал на кадр). Прокрутка под окном по-прежнему гасится в scroll-lock.js */
+@media (pointer:coarse){
+  html:has(#brPop.open):not(:has(#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#xp.open,#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#pfm,#lpk)),
+  html:has(#brPop.open):not(:has(#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#xp.open,#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#pfm,#lpk)) body{
+    overflow:visible!important;touch-action:auto!important;
+  }
+}
+/* после выбора стиха окно и колонка исчезают почти мгновенно, текст не «просвечивает» сквозь них */
+html body #brPop:not(.open){transition-duration:.08s,.1s!important}
