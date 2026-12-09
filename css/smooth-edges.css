@@ -55,8 +55,8 @@
   html[lang=hy] body #brRb .br-rb span{font-size:8px}
 }
 
-/* ===== Всё ниже действует ТОЛЬКО на тач-экранах (телефоны); ПК остаётся как был ===== */
-@media (pointer:coarse){
+/* ===== Всё ниже действует и на телефонах, и на ПК ===== */
+@media all{
 /* ============================================================================
    Панели левой колонки: «Перевод», «Сравнение», выбор главы / стиха.
    Единый вид с окном «Книги»: компактная ширина, тонкие линии-разделители,
@@ -156,7 +156,7 @@ html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))::bef
    Мгновенный отклик при касании (короткое сжатие + подсветка), быстрый возврат,
    никакого остаточного выделения после отпускания пальца.
    ============================================================================ */
-@media (hover:none),(pointer:coarse){
+@media all{
   #brRb .br-rb,#brRb .br-rpn button,#brRt,
   #brPop .bp-i,#brPop .bp-n,#brPop .nv-all,#brPop .nv-c{
     -webkit-tap-highlight-color:transparent;
@@ -204,7 +204,7 @@ html body:has(#brPop.open[data-k="nav"]) #brRb .br-rb[data-a="nav"] svg,
 html body:has(#brPop.open[data-k="mode"]) #brRb .br-rb[data-a="mode"] svg,
 html body:has(#brPop.open[data-k="cmp"]) #brRb .br-rb[data-a="cmp"] svg{animation:railTap .38s cubic-bezier(.22,1,.36,1)}
 /* сам тап: мягкое сжатие и подсветка, плавный возврат */
-@media (hover:none),(pointer:coarse){
+@media all{
   html body #brRb .br-rb:active,html body #brRb .br-rpn button:active,html body #brRt:active{
     transform:scale(.96);
     background-color:color-mix(in srgb,var(--head) 10%,transparent);
@@ -242,7 +242,7 @@ html body #brPop[data-k="nav"] .bp-n:active,html body #brPop[data-k="nav"] .nv-a
 
 /* Открытие окон левой колонки: страница не блокируется через overflow (на Android это давало
    одиночную вспышку — текст исчезал на кадр). Прокрутка под окном по-прежнему гасится в scroll-lock.js */
-@media (pointer:coarse){
+@media all{
   html:has(#brPop.open):not(:has(#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#xp.open,#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#pfm,#lpk)),
   html:has(#brPop.open):not(:has(#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#xp.open,#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#pfm,#lpk)) body{
     overflow:visible!important;touch-action:auto!important;
@@ -252,7 +252,7 @@ html body #brPop[data-k="nav"] .bp-n:active,html body #brPop[data-k="nav"] .nv-a
 html body #brPop:not(.open){transition-duration:.08s,.1s!important}
 
 /* Окно «Книги» на тач-экране: без пошаговой анимации десятков кнопок (давала вспышку — текст пропадал на кадр) */
-@media (pointer:coarse){
+@media all{
   #brPop.open .bp-i,#brPop.open .bp-n,#brPop.open h5,#brPop.open .nv-step{animation:none!important}
 }
 /* окно выбора и левая колонка закрываются синхронно */
@@ -275,7 +275,7 @@ html body .br-verse.target{
    · окно появляется и исчезает ТОЛЬКО через прозрачность (без сдвига и масштаба);
    · ни у колонки, ни у окна нет постоянных слоёв will-change.
    ============================================================================ */
-@media (pointer:coarse){
+@media all{
   html body.idle #brRail.open:not(.rc-closing),
   html body.idle #brRail.open:not(.rc-closing) #brRb,
   html body.idle #brRail.open:not(.rc-closing) #brRt{opacity:1!important}
@@ -290,7 +290,7 @@ html body .br-verse.target{
 }
 
 /* ===== Телефон: аккуратное закрытие окна и мягкие кнопки глав/стихов ===== */
-@media (pointer:coarse){
+@media all{
   /* всё содержимое окна гаснет вместе с оболочкой, а не раньше неё */
   html body #brPop:not(.open),html body #brPop:not(.open) *{transition:none!important;animation:none!important}
   html body #brPop:not(.open){opacity:0!important;visibility:hidden}
@@ -316,7 +316,7 @@ html body .br-verse.target{
 }
 
 /* ===== Телефон: выбор главы/стиха — объёмные скруглённые кнопки на тонкой сетке линий ===== */
-@media (pointer:coarse){
+@media all{
   html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-grid{
     --gp:8px;--gl:color-mix(in srgb,var(--fg) 14%,transparent);
     gap:var(--gp);padding:0;position:relative;
@@ -341,3 +341,12 @@ html body .br-verse.target{
     transform:scale(.93);transition-duration:.08s;
   }
 }
+
+/* После выбора стиха: колонка и окно пропадают мгновенно, без анимаций (нет «моргания» значка книги).
+   Остаётся только итоговая анимация выбранного стиха. */
+html body #brRail:not(.open),html body #brRail.rc-closing,
+html body #brPop:not(.open){
+  transition:none!important;animation:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+html body #brRail:not(.open) *,html body #brRail.rc-closing *{transition:none!important;animation:none!important}
+html body .br-verse.target{animation-duration:1s}
