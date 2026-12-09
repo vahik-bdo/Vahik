@@ -314,3 +314,30 @@ html body .br-verse.target{
   html body #brPop:is([data-k="mode"],[data-k="cmp"]) .bp-i{transition:transform .38s cubic-bezier(.34,1.56,.64,1),background-color .3s ease}
   html body #brPop:is([data-k="mode"],[data-k="cmp"]) .bp-i:active{transform:scale(.96);transition-duration:.07s}
 }
+
+/* ===== Телефон: выбор главы/стиха — объёмные скруглённые кнопки на тонкой сетке линий ===== */
+@media (pointer:coarse){
+  html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-grid{
+    --gp:8px;--gl:color-mix(in srgb,var(--fg) 14%,transparent);
+    gap:var(--gp);padding:0;position:relative;
+    background:
+      repeating-linear-gradient(to right,transparent 0,transparent calc((100% + var(--gp))/5 - 4.5px),var(--gl) calc((100% + var(--gp))/5 - 4.5px),var(--gl) calc((100% + var(--gp))/5 - 3.5px),transparent calc((100% + var(--gp))/5 - 3.5px),transparent calc((100% + var(--gp))/5)),
+      repeating-linear-gradient(to bottom,transparent 0,transparent 49px,var(--gl) 49px,var(--gl) 50px,transparent 50px,transparent 54px);
+  }
+  html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n{
+    height:46px;border-radius:13px;
+    border:1px solid color-mix(in srgb,var(--fg) 11%,transparent)!important;
+    background:linear-gradient(150deg,color-mix(in srgb,var(--fg) 10%,transparent),color-mix(in srgb,var(--fg) 3%,transparent))!important;
+    box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 14%,transparent),0 3px 6px -2px rgba(0,0,0,.45)!important;
+    transition:transform .22s ease,background-color .2s ease,color .2s ease;
+  }
+  html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n.on{
+    border-color:color-mix(in srgb,var(--pp-acc) 55%,transparent)!important;
+    background:linear-gradient(150deg,color-mix(in srgb,var(--pp-acc) 26%,transparent),color-mix(in srgb,var(--pp-acc) 10%,transparent))!important;
+    color:var(--pp-acc);
+  }
+  /* базовое нажатие: лёгкое сжатие и возврат */
+  html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n:active{
+    transform:scale(.93);transition-duration:.08s;
+  }
+}
