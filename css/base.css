@@ -103,7 +103,14 @@ body.candle #veil{display:block}
 .tabs button.on{color:var(--head)}.tabs button.on::after{transform:scaleX(1)}
 [data-s]{display:none}[data-s].on{display:block;animation:fade .4s}
 #lang{position:fixed;top:.9rem;right:1rem;z-index:45}
-#lb{width:42px;height:42px;padding:0;display:grid;place-items:center}#lb svg{width:22px;height:22px;transition:transform .9s}#lang:has(#lm.open) #lb svg{transform:rotate(180deg)}
+#lb{width:42px;height:42px;padding:0;display:grid;place-items:center}
+#lb svg{width:22px;height:22px;overflow:visible}
+#lb :is(svg,.lang-lid){transition:transform .32s cubic-bezier(.25,.8,.3,1)}
+#lb .lang-lid{transform-origin:21px 12px;transform-box:view-box}
+#lang:has(#lm.open) #lb svg{transform:rotate(12deg) scale(.8) translate(-3.25px,4px)}
+#lang:has(#lm.open) .lang-lid{transform:rotate(77.5deg)}
+body.calm #lb :is(svg,.lang-lid){transition:none}
+@media (prefers-reduced-motion:reduce){#lb :is(svg,.lang-lid){transition:none}}
 #lm{position:absolute;right:0;top:calc(100% + .5rem);min-width:9rem;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.3rem;backdrop-filter:blur(var(--blur));opacity:0;transform:translateY(-8px) scale(.96);transform-origin:top right;pointer-events:none;transition:opacity .3s,transform .3s}
 #lm.open{opacity:1;transform:none;pointer-events:auto}
 #lm button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--fg);font:500 14px 'Manrope','Noto Sans Armenian',sans-serif;padding:.6em .8em;border-radius:10px;cursor:pointer}

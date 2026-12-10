@@ -122,3 +122,67 @@ html body #brCommentary #brComSearch input{height:48px;box-sizing:border-box;pad
 /* «Беседы по книге»: подпись вплотную к списку и по левому краю его текста, буквы чуть теснее */
 html body #brCommentary .com-homily-picker{gap:.28rem}
 html body #brCommentary .com-homily-picker>span{padding-left:calc(.65rem + 1px)}
+
+.br-reflections{
+ --reflection-gap:clamp(.825rem,3.3vw,2.2rem);
+ --reflection-spacing:clamp(2rem,5vw,4rem);
+ position:relative;display:grid;
+ width:100%;max-width:1115.4px;margin:var(--reflection-spacing) auto 1rem;
+ padding-block-start:var(--reflection-spacing);border-top:1px solid color-mix(in srgb,var(--fg) 24%,transparent);
+ grid-template-columns:repeat(2,minmax(0,calc((650px - var(--reflection-gap)) / 2)));
+ justify-content:center;gap:var(--reflection-gap);
+}
+.br-reflections figure{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-width:0;margin:0;
+ border:1px solid var(--line);border-radius:clamp(.65rem,2vw,1.05rem);
+ background:color-mix(in srgb,var(--panel) 88%,var(--fg));
+}
+.br-reflection-cover,.br-reflection-art{
+ display:block;aspect-ratio:735 / 915;overflow:hidden;
+ border:1px solid var(--line);border-radius:clamp(.5rem,2vw,.95rem);background:#101010;
+}
+.br-reflection-cover{
+ width:100%;padding:0;cursor:pointer;border:0;border-bottom:1px solid var(--line);
+ border-radius:clamp(.65rem,2vw,1.05rem) clamp(.65rem,2vw,1.05rem) 0 0;
+}
+.br-reflection-cover img,.br-reflection-art img{
+ display:block;width:100%;height:100%;object-fit:cover;transform:scale(var(--cover-crop,1.025));
+}
+.br-reflections [data-cover="dttw"] img{--cover-crop:1.059;transform-origin:54% 39%}
+.br-reflections [data-cover="dttw"]{position:relative}
+.br-reflections [data-cover="dttw"]::after{
+ content:"";position:absolute;inset:auto 0 0;height:6.6%;pointer-events:none;
+ background:linear-gradient(to bottom,transparent,#171717 15%,#151515);
+}
+.br-reflections figcaption{padding:clamp(.65rem,2.4vw,1.2rem);text-align:center}
+.br-reflections figcaption p{
+ max-inline-size:35ch;margin-inline:auto;
+ font:400 clamp(.825rem,1.7vw,.95rem)/1.55 var(--ui,Manrope,sans-serif);
+}
+.br-reflections h3{
+ margin:0 0 .55em;color:var(--fg);text-wrap:balance;overflow-wrap:break-word;
+ font:560 clamp(.95rem,2.4vw,1.4rem)/1.25 'Literata Local','Noto Serif Armenian',Georgia,serif;
+}
+.br-reflections h3 span{font-size:.8em;font-weight:400;white-space:nowrap}
+.br-reflections p{
+ margin:0;color:var(--fg);hyphens:auto;overflow-wrap:break-word;
+ font:400 clamp(.875rem,1.9vw,1rem)/1.6 'Literata Local','Noto Serif Armenian',Georgia,serif;
+}
+html:has(.br-reflection-detail[open]){overflow:hidden}
+.br-reflection-detail{
+ box-sizing:border-box;width:min(34rem,calc(100% - 2rem));max-height:85dvh;
+ overscroll-behavior:contain;padding:1.25rem;border:1px solid var(--line);
+ border-radius:1rem;background:var(--bg);color:var(--fg);
+}
+.br-reflection-detail::backdrop{background:rgba(0,0,0,.68)}
+.br-reflection-detail form{float:inline-end;margin:0 0 .5rem .65rem}
+.br-reflection-detail button{
+ width:44px;height:44px;border:1px solid var(--line);border-radius:50%;
+ background:var(--panel);color:var(--fg);font-size:1.3rem;
+}
+.br-reflection-art{width:min(100%,36dvh);margin:.85rem auto 1.15rem}
+.br-reflection-detail p+p{margin-block-start:.9em}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .br-reflections figure{transition:border-color .2s ease}
+ .br-reflections figure:has(.br-reflection-cover:hover){border-color:var(--dim)}
+}

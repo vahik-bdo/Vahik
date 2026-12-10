@@ -171,7 +171,6 @@
     #hna.on .hna-caption{animation:hna-caption .43s .21s cubic-bezier(.22,1,.36,1) both}
     #hna.on .hna-trace{animation:hna-write .94s calc(.48s - var(--hna-elapsed,0s)) cubic-bezier(.4,.04,.27,1) both}
     #hna.on .hna-head-trace{animation:hna-write .23s calc(1.35s - var(--hna-elapsed,0s)) ease-out both}
-    #hna.on .hna-solid-head{animation:hna-fade .2s calc(1.39s - var(--hna-elapsed,0s)) ease-out both}
     #hna.on .hna-gesture.tap{animation:hna-tap 1.65s 2s ease-out 2}
     #hna.on .hna-gesture.tap::after{animation:hna-halo 1.65s 2s ease-out 2}
     #hna.on .hna-gesture.swipe{animation:hna-swipe 3.1s 2s ease-in-out 2}
@@ -339,12 +338,14 @@
     const start = horizontal
       ? {x: side === 1 ? caption.left - 5 : caption.right + 5, y: clamp(anchorY, caption.top + 16, caption.bottom - 16)}
       : {x: clamp(anchor.x, caption.left + 16, caption.right - 16), y: side === 1 ? caption.top - 5 : caption.bottom + 5};
-    const gap = 3;
+    const edge = horizontal ? (side === 1 ? ring.right : ring.left) : (side === 1 ? ring.bottom : ring.top);
+    const available = side * ((horizontal ? start.x : start.y) - edge);
+    const gap = clamp(available - 10, 14, 22);
     const end = horizontal
       ? {x: (side === 1 ? ring.right : ring.left) + side * gap, y: anchorY}
       : {x: anchor.x, y: (side === 1 ? ring.bottom : ring.top) + side * gap};
     const length = Math.hypot(end.x - start.x, end.y - start.y);
-    if (length < 14) return null;
+    if (available <= gap || length < 10) return null;
     const x = (end.x - start.x) / length, y = (end.y - start.y) / length;
     const point = (u, v, side) => ({ x: start.x + x * u - y * v * side, y: start.y + y * u + x * v * side });
     const format = p => p.x.toFixed(1) + ' ' + p.y.toFixed(1);
@@ -373,12 +374,14 @@
         if (samples.slice(1, -1).some(p => overlaps(box(p.x - 2, p.y - 2, 4, 4), caption) ||
           overlaps(box(p.x - 2, p.y - 2, 4, 4), ring))) continue;
         const angle = Math.atan2(end.y - tail.y, end.x - tail.x);
-        const size = Math.min(12, length * .42);
+        const size = 10;
+        const advance = Math.min(9, gap - 9);
+        const tip = { x: end.x + advance * Math.cos(angle), y: end.y + advance * Math.sin(angle) };
         const wing = sign => format({
-          x: end.x - size * Math.cos(angle + sign * .52),
-          y: end.y - size * Math.sin(angle + sign * .52)
+          x: tip.x - size * Math.cos(angle + sign * .52),
+          y: tip.y - size * Math.sin(angle + sign * .52)
         });
-        return { path, probe, pathLength, head: 'M' + wing(-1) + ' L' + format(end) + ' L' + wing(1) };
+        return { path, probe, pathLength, head: 'M' + wing(-1) + ' L' + format(tip) + ' L' + wing(1) };
       }
     }
     probe.remove();
@@ -422,8 +425,7 @@
     svg.innerHTML = '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">'
       + '<path d="' + path + '" class="hna-trace" pathLength="1" stroke="white" stroke-width="11" fill="none" stroke-linecap="round"/>'
       + '</mask></defs><g stroke-linecap="round" stroke-linejoin="round"><g mask="url(#' + id + ')">' + line + '</g>'
-      + (dashed ? '<path class="hna-solid-head" d="' + head + ' Z" fill="currentColor"/>'
-        : '<path class="hna-trace hna-head-trace" pathLength="1" d="' + head + '" stroke="currentColor" stroke-width="3.2" fill="none"/>')
+      + '<path class="hna-trace hna-head-trace" pathLength="1" d="' + head + '" stroke="currentColor" stroke-width="3.2" fill="none"/>'
       + '</g>';
   }
 

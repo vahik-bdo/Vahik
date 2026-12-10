@@ -140,7 +140,10 @@ class UIManager{
     mk('#lcolors','lcolor',['','#ffd27a','#ffffff','#8fb8ff','#ff9a76','#b08cff']);
     $('#bgs').onclick=e=>{const b=e.target.dataset.b;if(b)this.bg(b)};$('#ls').oninput=e=>this.lsize(+e.target.value);
     document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>this.tab(b.dataset.tab));
-    $('#lb').onclick=e=>{e.stopPropagation();$('#lm').classList.toggle('open')};document.addEventListener('click',()=>$('#lm').classList.remove('open'));
+    const languageButton=$('#lb'),languageMenu=$('#lm');
+    const syncLanguageMenu=()=>{const open=languageMenu.classList.contains('open');languageMenu.inert=!open;languageButton.setAttribute('aria-expanded',String(open))};
+    new MutationObserver(syncLanguageMenu).observe(languageMenu,{attributes:true,attributeFilter:['class']});
+    languageButton.onclick=e=>{e.stopPropagation();languageMenu.classList.toggle('open')};document.addEventListener('click',()=>languageMenu.classList.remove('open'));
     $('#lm').onclick=e=>{const l=e.target.dataset.l;if(l){this.st.set('lang',l);this.i18n()}};
     $('#cm').onclick=()=>this.calm(!this.st.d.calm);
     $('#af').onchange=e=>{const f=e.target.files[0];if(f){this.au.file=f;this.au.load(5);this.sync();this.mark()}};
