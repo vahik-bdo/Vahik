@@ -405,7 +405,34 @@ function homilyIndex(book){
  const chosen=selectedHomilies.get(book);
  if(chosen!==undefined)return chosen;
  if(book==='mt'){const data=COMDB[comKey('mt',lang(),'chrysostom')];return data?homilyAtVerse(data,br.chapter,br.verse||1):0}
+ const data=COMDB[comKey(book,lang(),'chrysostom')];
+ if(data&&data.unit!=='chapter'){const hit=homilyForVerse(data,br.chapter,br.verse||1);if(hit>=0)return hit}
  return book==='gal'?br.chapter-1:0;
+}
+/* «Ин 4:22», «4:28, 29», «6:1-4», «1:1-2:3» → диапазоны [гл,ст,гл,ст]; беседы без ссылки не учитываются */
+function parseHomilyRef(r){
+ const out=[];let ch=0;
+ for(const part of String(r||'').replace(/^[^\d]*/,'').split(',')){
+  const m=/^\s*(?:(\d+):)?(\d+)(?:\s*[-–]\s*(?:(\d+):)?(\d+))?\s*$/.exec(part);
+  if(!m)continue;
+  if(m[1])ch=+m[1];
+  if(!ch)continue;
+  const v1=+m[2],c2=m[3]?+m[3]:ch,v2=m[4]?+m[4]:v1;
+  out.push([ch,v1,c2,v2]);
+  ch=c2;
+ }
+ return out;
+}
+function homilyForVerse(data,ch,v){
+ if(!data||!data.h)return -1;
+ for(let i=0;i<data.h.length;i++){
+  const e=data.h[i];
+  if(!e.r)continue;
+  const ranges=e._rg||(e._rg=parseHomilyRef(e.r));
+  for(const [c1,a,c2,b] of ranges)
+   if((ch>c1||(ch===c1&&v>=a))&&(ch<c2||(ch===c2&&v<=b)))return i;
+ }
+ return -1;
 }
 /* перед стихами беседы — сокращённое название книги (как у Матфея: «Мф 2:1–3»); если оно уже есть в данных, не дублируем */
 const HOM_AB={jn:'Ин',acts:'Деян',rom:'Рим','1cor':'1 Кор','2cor':'2 Кор',gal:'Гал',eph:'Еф',phil:'Флп',col:'Кол','1th':'1 Фес','2th':'2 Фес','1tim':'1 Тим','2tim':'2 Тим',tit:'Тит',phlm:'Флм',heb:'Евр'};
@@ -420,7 +447,7 @@ function showHomilyCatalog(data,book,verseView){
  const preface=data.p.length?'<details class="com-pre"><summary>Предисловие</summary>'+comParas([0,...data.p])+'</details>':'';
  const sources=data.sources.map(source=>[source.edition,...source.credits].map(text=>'<p>'+esc(text)+'</p>').join('')).join('');
  body.innerHTML='<div class="com-auth">'+esc(data.a)+'</div>'+
-  (verseView&&data.unit!=='chapter'&&!data.derived?'<p class="com-coverage">Для стиха '+br.chapter+':'+(br.verse||1)+' подходящая беседа пока не указана. Ниже доступны все беседы на книгу.</p>':'')+
+  (verseView&&data.unit!=='chapter'&&!data.derived&&homilyForVerse(data,br.chapter,br.verse||1)<0?'<p class="com-coverage">Для стиха '+br.chapter+':'+(br.verse||1)+' подходящая беседа пока не указана. Ниже доступны все беседы на книгу.</p>':'')+
   (data.unit==='chapter'?'<p class="com-coverage">Толкование по главам послания.</p>':'')+
   '<label class="com-homily-picker" for="brHomilyPicker"><span>'+(data.unit==='chapter'?'Главы послания':'Беседы по книге')+'</span><select id="brHomilyPicker">'+options+'</select></label>'+
   preface+'<section class="com-v"><h4 class="com-lem">'+esc(entry.t)+'</h4>'+(data.derived&&entry.r?'<div class="com-hom-ref">'+esc(entry.r)+'</div>':'')+comParas([0,...entry.p])+'</section>'+
@@ -471,7 +498,7 @@ function updateCommentary(dir=0){const k=br.book,locale=lang(),names=BRBN[locale
   if(!vm&&br.verse){const t=[...body.querySelectorAll('.com-v')].filter(s=>+s.dataset.v<=br.verse).pop();if(t){t.classList.add('cur');body.scrollTop=Math.max(0,t.offsetTop-12)}}
   if(searchBook)revealChrysHit(k);
  }).catch(()=>{if(seq!==comSeq)return;foot.hidden=true;body.innerHTML=`<div class="com-empty">${esc(comX('err'))}<br><button type="button" class="com-retry">${esc(comX('retry'))}</button></div>`})}
-function openCommentary(v=null){if(!q('#brCommentary')?.classList.contains('open'))selectedComAuthor='default';if(br.book==='gal'||br.book==='mt')selectedHomilies.delete(br.book);if(v!==null){br.verse=v;br.comMode='verse';focusVerse(v)}else br.comMode='chapter';ensureOverlays();q('#brCommentary').classList.add('open');q('#brCommentary').setAttribute('aria-hidden','false');q('#brScrim').classList.add('on');updateCommentary()}
+function openCommentary(v=null){if(!q('#brCommentary')?.classList.contains('open'))selectedComAuthor='default';selectedHomilies.delete(br.book);if(v!==null){br.verse=v;br.comMode='verse';focusVerse(v)}else br.comMode='chapter';ensureOverlays();q('#brCommentary').classList.add('open');q('#brCommentary').setAttribute('aria-hidden','false');q('#brScrim').classList.add('on');updateCommentary()}
 function closeCommentary(){if(q('#brCommentary')){clearComSearch();q('#brCommentary').classList.remove('open');q('#brCommentary').setAttribute('aria-hidden','true')}if(q('#brSearch')&&!q('#brSearch').classList.contains('open'))q('#brScrim')?.classList.remove('on')}
 const SEARCH_CLOSE_LABEL={ru:'Закрыть',en:'Close',hy:'Փակել',de:'Schließen'};
 function openSearch(){
