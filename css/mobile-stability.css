@@ -1,0 +1,40 @@
+@media (pointer:coarse), (hover:none) {
+  html body .br-reader.swap { animation:none }
+  html body :is(#ebT,#ebB) { display:none!important }
+  html body :is(#panel,#npanel,#ppanel,#hpanel,#rpanel,#xp,#brPop) {
+    transition:none!important;
+    will-change:auto!important;
+  }
+  html body #brPop.open,html body #brPop:not(.open) { transition:none!important }
+  html body :is(#panel,#npanel,#ppanel,#hpanel,#rpanel,#xp,#brPop).open {
+    background:var(--bg)!important;
+    opacity:1!important;
+    visibility:visible;
+  }
+  html body :is(#panel,#npanel,#ppanel,#hpanel,#rpanel,#xp,#brPop):not(.open) {
+    visibility:hidden;
+  }
+  html:has(:is(#panel,#npanel,#ppanel,#hpanel,#rpanel,#xp,#brPop).open):not(:has(#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#pfm,#lpk,#hna,.br-reflection-detail[open])),
+  html:has(:is(#panel,#npanel,#ppanel,#hpanel,#rpanel,#xp,#brPop).open):not(:has(#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#pfm,#lpk,#hna,.br-reflection-detail[open])) body {
+    overflow:visible!important;
+    touch-action:auto!important;
+  }
+}
+
+#back-exit-message {
+  position:fixed;
+  z-index:100020;
+  left:50%;
+  bottom:calc(4.5rem + env(safe-area-inset-bottom,0px));
+  translate:-50% 0;
+  width:max-content;
+  max-width:calc(100vw - 2rem);
+  padding:.55rem .9rem;
+  border:1px solid var(--line);
+  border-radius:1rem;
+  background:var(--bg);
+  color:var(--fg);
+  font:500 .9rem/1.4 var(--ui,system-ui);
+  text-align:center;
+  pointer-events:none;
+}

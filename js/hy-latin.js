@@ -1,4 +1,4 @@
-/* Армянский латиницей: переключатель AM / ENG и транскрипция всего, что показано на сайте.
+/* Армянский латиницей: переключатель AM / LAT и транскрипция всего, что показано на сайте.
    В данных остаётся оригинальный армянский текст, латиница строится на лету, поэтому AM всегда возвращает армянские буквы.
    Стиль: как армяне пишут латиницей в чатах (ը = @, ք = q, խ = x). Все правила в таблице ниже. */
 (()=>{
@@ -156,8 +156,8 @@ function label(){
 }
 function buildUI(){
  if(ui||!document.body)return;
- ui=document.createElement('div');ui.id='hyx';ui.className='ui';ui.setAttribute('role','group');ui.setAttribute('data-no-translit','');ui.setAttribute('aria-label','Armenian script / Latin letters');
- ui.innerHTML='<button type="button" data-m="arm" title="Հայերեն տառերով">AM</button><button type="button" data-m="lat" title="Latin letters">ENG</button>';
+ ui=document.createElement('div');ui.id='hyx';ui.className='ui';ui.setAttribute('role','group');ui.setAttribute('data-no-translit','');ui.setAttribute('aria-label','Հայերենի գրությունը');
+ ui.innerHTML='<button type="button" data-m="arm" title="Հայերեն տառերով" aria-label="Հայերեն տառերով">AM</button><button type="button" data-m="lat" title="Լատինատառ հայերեն" aria-label="Լատինատառ հայերեն">LAT</button>';
  ui.addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(b.dataset.m)});
  document.body.appendChild(ui);label();
 }

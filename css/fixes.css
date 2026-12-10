@@ -368,12 +368,9 @@ html body .br-verse.swp.swr{transition:transform .58s cubic-bezier(.3,1.35,.5,1)
 .swp-l .sw-ic{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);transform:scale(calc(.5 + var(--sp,0)*.5)) rotate(calc((1 - var(--sp,0))*40deg))}
 .sw-ic svg{width:17px;height:17px}
 .sw-ic::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid currentColor;opacity:0}
-.sw-lb{font:700 9.5px/1 Manrope,'Noto Sans Armenian',sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;color:var(--dim);opacity:calc((var(--sp,0) - .5)*2);transition:color .2s}
 .br-verse.armed .sw-ic{color:var(--bg,#000);background:var(--head);border-color:var(--head);transform:scale(1.16) rotate(0);box-shadow:0 0 0 6px color-mix(in srgb,var(--head) 20%,transparent),0 0 22px color-mix(in srgb,var(--head) 50%,transparent);transition:transform .32s cubic-bezier(.34,1.7,.64,1),background .2s,box-shadow .3s}
 .br-verse.armed.swp-l .sw-ic{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 20%,transparent),0 0 22px color-mix(in srgb,var(--accent) 50%,transparent)}
 .br-verse.armed .sw-ic::after{animation:swRing .6s ease-out}
-.br-verse.armed .sw-lb{color:var(--head)}
-.br-verse.armed.swp-l .sw-lb{color:var(--accent)}
 .br-verse.swfire{animation:swFire 1s ease-out}
 @keyframes swRing{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(2.1)}}
 @keyframes swFire{0%{background:color-mix(in srgb,var(--head) 16%,transparent)}100%{background:transparent}}

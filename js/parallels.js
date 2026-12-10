@@ -22,16 +22,17 @@ function find(book,ch,vs){if(!PAR)parse();var out=[];
  return out}
 var T={ru:{t:'Параллельные места',none:'Для выбранных стихов параллельных мест не найдено.',open:'Открыть',load:'Загрузка…',hint:'Параллели Евангелий (синоптическая таблица и места из Иоанна).',maybe:'Возможная параллель'},
  en:{t:'Parallel passages',none:'No parallel passages found for the selected verses.',open:'Open',load:'Loading…',hint:'Gospel parallels (synoptic table and passages in John).',maybe:'Possible parallel'},
- hy:{t:'Զուգահեռ հատվածներ',none:'Ընտրված համարների համար զուգահեռ հատվածներ չեն գտնվել։',open:'Բացել',load:'Բեռնվում է…',hint:'Ավետարանների զուգահեռները։',maybe:'Հնարավոր զուգահեռ'},
+ hy:{t:'Զուգահեռ հատվածներ',none:'Ընտրված համարների համար զուգահեռ հատվածներ չեն գտնվել։',open:'Բացել',load:'Բեռնվում է…',hint:'Ավետարանների զուգահեռներ (համատես աղյուսակ և հատվածներ Հովհաննեսի Ավետարանից)։',maybe:'Հնարավոր զուգահեռ'},
  de:{t:'Parallelstellen',none:'Für die gewählten Verse wurden keine Parallelstellen gefunden.',open:'Öffnen',load:'Wird geladen…',hint:'Evangelien-Parallelen (Synopse und Stellen bei Johannes).',maybe:'Mögliche Parallele'}};
 function L(){var l=document.documentElement.lang;return T[l]||T.ru}
+function localText(kind,source){return window.__PV_COPY?.[kind]?.[source]?.[document.documentElement.lang]||source}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function plain(s){return String(s==null?'':s).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}
 function names(b){var n=window.__bookNames&&window.__bookNames();return(n&&n[b])||b}
 function label(s){var r=names(s.b)+' '+s.c1+':'+s.v1;if(s.c2!==s.c1)r+='–'+s.c2+':'+s.v2;else if(s.v2!==s.v1)r+='–'+s.v2;return r}
 var sh=null,sc=null,tok=0;
-function mk(){if(sh)return;sc=document.createElement('div');sc.id='pvScrim';sh=document.createElement('section');sh.id='pvSheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
- sh.innerHTML='<div class="pv-grab" aria-hidden="true"></div><header class="pv-head"><h3 class="pv-title"></h3><p class="pv-sub"></p></header><div class="pv-list"></div>';
+function mk(){if(sh)return;sc=document.createElement('div');sc.id='pvScrim';sh=document.createElement('section');sh.id='pvSheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-labelledby','pvTitle');
+ sh.innerHTML='<div class="pv-grab" aria-hidden="true"></div><header class="pv-head"><h3 class="pv-title" id="pvTitle"></h3><p class="pv-sub"></p></header><div class="pv-list"></div>';
  document.body.appendChild(sc);document.body.appendChild(sh);sc.onclick=close;
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sh.classList.contains('open'))close()});
  sh.querySelector('.pv-list').addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(!b)return;var s=cur[+b.dataset.i];close();if(s&&window.__readerNav)window.__readerNav(s.b,s.c1,s.v1)})}
@@ -53,11 +54,11 @@ window.__showParallels=function(book,ch,vs,refLabel){mk();var l=L(),groups=find(
  sh.querySelector('.pv-title').textContent=l.t;sh.querySelector('.pv-sub').textContent=refLabel||'';
  var box=sh.querySelector('.pv-list');
  function go(n){return'<button type="button" class="pv-go" data-i="'+n+'">'+esc(l.open)+'</button>'}
- box.innerHTML=groups.map(function(g){var h='<h4 class="pv-story">'+esc(g.t)+'</h4>';
+ box.innerHTML=groups.map(function(g){var h='<h4 class="pv-story">'+esc(localText('titles',g.t))+'</h4>';
   /* есть соответствия стих к стиху — показываем именно эти стихи с текстом; иначе — места истории целиком */
   if(g.q.length)return h+g.q.map(function(e){var n=cur.push(e)-1,id=qs.push(e)-1;
-   return'<article class="pv-item"><div class="pv-top"><div class="pv-lbl"><b class="pv-ref">'+esc(label(e))+'</b>'+(e.maybe?'<span class="pv-maybe">'+esc(l.maybe)+'</span>':'')+'</div>'+go(n)+'</div><p class="pv-text" data-q="'+id+'">'+esc(l.load)+'</p>'+(e.note?'<p class="pv-nt">'+esc(e.note)+'</p>':'')+'</article>'}).join('');
-  return h+g.items.map(function(s){var n=cur.push(s)-1;return'<article class="pv-item"><div class="pv-top"><div class="pv-lbl"><b class="pv-ref">'+esc(label(s))+'</b></div>'+go(n)+'</div></article>'}).join('')}).join('');
+   return'<article class="pv-item"><div class="pv-top"><div class="pv-lbl"><b class="pv-ref">'+esc(label(e))+'</b>'+(e.maybe?'<span class="pv-maybe">'+esc(l.maybe)+'</span>':'')+'</div>'+go(n)+'</div><p class="pv-text" data-q="'+id+'">'+esc(l.load)+'</p>'+(e.note?'<p class="pv-nt">'+esc(localText('notes',e.note))+'</p>':'')+'</article>'}).join('');
+  return h+g.items.map(function(s){var n=cur.push(s)-1;return'<article class="pv-item"><div class="pv-top"><div class="pv-lbl"><b class="pv-ref">'+esc(label(s))+'</b></div>'+go(n)+'</div></article>'}).join('')}).join('')||'<p class="pv-nt">'+esc(l.none)+'</p>';
  box.scrollTop=0;sc.classList.add('on');document.documentElement.classList.add('pv-open');requestAnimationFrame(function(){sh.classList.add('open')});
  qs.forEach(function(e,k){text(e).then(function(t){if(my!==tok)return;var p=box.querySelector('[data-q="'+k+'"]');if(p)p.textContent=plain(t)||'—'}).catch(function(){})})}
 })();

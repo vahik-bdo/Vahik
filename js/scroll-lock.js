@@ -1,8 +1,8 @@
 /* Фон не двигается, пока открыт список книг/глав/настроек и т.п.
    Жест прокрутки внутри окна не «протекает» на текст под ним (в т.ч. на краях списка и при скольжении пальцем по списку). */
 (function(){
-var OPEN='#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#xp.open,#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#brPop.open,#pfm,#lpk';
-var BOX='#brPop,#panel,#npanel,#ppanel,#hpanel,#xp,#brSearch,#brHist,#brCommentary,.br-com-body,#modal,#pfm .pfb,.br-search-results,.bh-card,.br-guide-scroll';
+var OPEN='#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#xp.open,#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#brPop.open,#pfm,#lpk';
+var BOX='#brPop,#panel,#npanel,#ppanel,#hpanel,#rpanel,#xp,#brSearch,#brHist,#brCommentary,.br-com-body,#modal,#pfm .pfb,.br-search-results,.bh-card,.br-guide-scroll';
 var MOBILE=matchMedia('(max-width:880px),(pointer:coarse)');
 var y0=0,lastY=0;
 function locked(){try{return !!document.querySelector(OPEN)}catch(e){return false}}

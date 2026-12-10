@@ -7,9 +7,9 @@ const dm=document.getElementById('dm');
 if(standalone||ios||!dm||document.getElementById('bInst'))return;
 const L={
  ru:['Установить приложение','Установите «Новый Завет» как приложение: оно откроется без адресной строки и будет работать без интернета.','Установить','Скачать .apk для Android','Чтобы установить на компьютер, нажмите значок установки в правой части адресной строки браузера (Chrome или Edge).','Закрыть'],
- en:['Install app','Install “New Testament” as an app: it opens without the browser bar and works offline.','Install','Download .apk for Android','To install on a computer, click the install icon at the right end of the browser address bar (Chrome or Edge).','Close'],
+ en:['Install app','Install “New Testament” as an app: it opens without the address bar and works offline.','Install','Download .apk for Android','To install on a computer, click the install icon at the right end of the browser address bar (Chrome or Edge).','Close'],
  hy:['Տեղադրել հավելվածը','Տեղադրեք «Նոր Կտակարանը» որպես հավելված․ այն կբացվի առանց հասցեագոտու և կաշխատի առանց համացանցի։','Տեղադրել','Ներբեռնել .apk Android-ի համար','Համակարգչում տեղադրելու համար սեղմեք զննարկչի հասցեագոտու աջ մասի տեղադրման պատկերակը (Chrome կամ Edge)։','Փակել'],
- de:['App installieren','Installiere das „Neue Testament“ als App: Es öffnet sich ohne Adressleiste und funktioniert offline.','Installieren','.apk für Android herunterladen','Am Computer klicke auf das Installationssymbol am rechten Rand der Adressleiste (Chrome oder Edge).','Schließen']};
+ de:['App installieren','Installieren Sie das „Neue Testament“ als App: Es öffnet sich ohne Adressleiste und funktioniert offline.','Installieren','.apk für Android herunterladen','Klicken Sie am Computer auf das Installationssymbol rechts in der Adressleiste (Chrome oder Edge).','Schließen']};
 const de=document.documentElement,lg=()=>L[de.lang]||L.en;
 let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
 addEventListener('appinstalled',()=>{const b=document.getElementById('bInst');b&&b.remove()});

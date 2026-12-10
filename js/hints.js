@@ -2,10 +2,9 @@
 (() => {
   const D = document, B = D.body, R = D.documentElement;
   const KEY = 'hintsDone-v1';
-  const PENDING = 'hintPending-v2';
+  const VISIT = 'hintCount-v3';
+  const preview = window.__hintsPreview === true;
   const touch = matchMedia('(pointer: coarse)').matches;
-  const isMac = /Mac/.test(navigator.platform);
-  const searchKey = isMac ? '⌘+F' : 'Ctrl+F';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const q = selector => D.querySelector(selector);
   const get = (store, key) => { try { return window[store].getItem(key); } catch (_) { return null; } };
@@ -28,78 +27,80 @@
       directions: ['Заметка', 'Поделиться', 'Смахните влево для заметки или вправо, чтобы поделиться стихом.'],
       like: ['Текст стиха', '', 'Дважды щёлкните по тексту, чтобы сохранить стих в избранном.'],
       rail: ['Левая панель', 'Коснитесь стрелки у края экрана, чтобы открыть панель.', 'Нажмите на стрелку у края экрана, чтобы открыть панель.'],
-      find: ['Лупа в левой панели', 'Коснитесь лупы, чтобы открыть поиск. Здесь же есть режим чтения и сравнение переводов.', 'Нажмите на лупу или {key}, чтобы открыть поиск. Здесь же есть режим чтения и сравнение переводов.'],
       cross: ['Крест', 'Коснитесь любой детали креста, чтобы узнать её значение.', 'Нажмите на любую деталь креста, чтобы узнать её значение.'],
       zen: ['Режим чтения', 'Чтобы выйти, трижды быстро коснитесь текста.', 'Чтобы выйти, нажмите Esc.'],
       rows: [
         ['Толкование', 'Коснитесь номера стиха рядом с текстом.', 'Нажмите на номер стиха рядом с текстом.'],
         ['Поделиться', 'Смахните по стиху вправо или коснитесь значка «Поделиться» у стиха.', 'Нажмите на значок «Поделиться» у стиха.'],
-        ['Заметка', 'Смахните по стиху влево. Или откройте «Заметки» в меню ⋯ и выберите «Новая заметка».', 'Откройте «Заметки» в меню ⋯ и выберите «Новая заметка».'],
-        ['Избранное', 'Дважды коснитесь текста стиха. Сохранённые стихи находятся под значком сердца в меню ⋯.', 'Дважды щёлкните по тексту стиха. Сохранённые стихи находятся под значком сердца в меню ⋯.'],
-        ['Поиск и режим чтения', 'Найдите лупу и значок глаза в панели слева. Чтобы выйти из режима чтения, трижды быстро коснитесь текста.', 'Найдите лупу и значок глаза в панели слева. {key} открывает поиск. Esc выключает режим чтения.'],
+        ['Заметка', 'Смахните по стиху влево. Или откройте «Заметки» в меню «Дополнительно» и выберите «Новая заметка».', 'Откройте «Заметки» в меню «Дополнительно» и выберите «Новая заметка».'],
+        ['Избранное', 'Дважды коснитесь текста стиха', 'Дважды щёлкните по тексту стиха'],
+        ['Режим чтения', 'Чтобы выйти, трижды быстро коснитесь текста.', 'Чтобы выйти, нажмите Esc.'],
         ['Крест', 'Коснитесь детали креста в начале страницы, чтобы прочитать пояснение.', 'Нажмите на деталь креста в начале страницы, чтобы прочитать пояснение.']
       ]
     },
     en: {
       help: 'Hints', close: 'Close', exit: 'Exit', again: 'Show the tour again', title: 'What you can do here',
-      com: ['Verse number', 'Tap the number to open the commentary.', 'Click the number to open the commentary.'],
+      com: ['Verse number', 'Tap the highlighted number to open the commentary.', 'Click the highlighted number to open the commentary.'],
       swipe: ['Verse text', 'Swipe across the verse text.'],
       directions: ['Add a note', 'Share', 'Swipe left to add a note or right to share the verse.'],
       like: ['Verse text', '', 'Double-click the text to save the verse to your favorites.'],
       rail: ['Left panel', 'Tap the arrow at the edge of the screen to open the panel.', 'Click the arrow at the edge of the screen to open the panel.'],
-      find: ['Magnifier in the left panel', 'Tap the magnifier to search. This panel also has reading mode and translation comparison.', 'Click the magnifier or press {key} to search. This panel also has reading mode and translation comparison.'],
       cross: ['The cross', 'Tap any detail on the cross to learn what it means.', 'Click any detail on the cross to learn what it means.'],
       zen: ['Reading mode', 'Quickly tap the text three times to exit.', 'Press Esc to exit.'],
       rows: [
         ['Commentary', 'Tap the verse number next to the text.', 'Click the verse number next to the text.'],
         ['Share', 'Swipe right across a verse or tap its share icon.', 'Click the share icon by a verse.'],
-        ['Note', 'Swipe left across a verse. You can also open Notes in the ⋯ menu and choose New note.', 'Open Notes in the ⋯ menu and choose New note.'],
-        ['Favorites', 'Double-tap the verse text. Find saved verses under the heart in the ⋯ menu.', 'Double-click the verse text. Find saved verses under the heart in the ⋯ menu.'],
-        ['Search and reading mode', 'Look for the magnifier and the eye in the left panel. To leave reading mode, quickly tap the text three times.', 'Look for the magnifier and the eye in the left panel. Press {key} to search and Esc to leave reading mode.'],
+        ['Note', 'Swipe left across a verse. You can also open Notes under More options and choose New note.', 'Open Notes under More options and choose New note.'],
+        ['Favorites', 'Double-tap the verse text', 'Double-click the verse text'],
+        ['Reading mode', 'Quickly tap the text three times to exit.', 'Press Esc to exit.'],
         ['The cross', 'Tap a detail of the cross at the top of the page to learn what it means.', 'Click a detail of the cross at the top of the page to learn what it means.']
       ]
     },
     hy: {
       help: 'Հուշումներ', close: 'Փակել', exit: 'Դուրս գալ', again: 'Կրկին ցուցադրել ուղեցույցը', title: 'Ինչ կարող եք անել այստեղ',
-      com: ['Համարի թիվը', 'Հպեք թվին՝ մեկնությունը բացելու համար։', 'Սեղմեք թվի վրա՝ մեկնությունը բացելու համար։'],
+      com: ['Համարի թիվը', 'Հպեք ընդգծված թվին՝ մեկնությունը բացելու համար։', 'Սեղմեք ընդգծված թվի վրա՝ մեկնությունը բացելու համար։'],
       swipe: ['Համարի տեքստը', 'Սահեցրեք համարի տեքստի վրայով։'],
       directions: ['Նշում', 'Կիսվել', 'Սահեցրեք ձախ՝ նշում ավելացնելու, կամ աջ՝ համարով կիսվելու համար։'],
       like: ['Համարի տեքստը', '', 'Կրկնակի սեղմեք տեքստի վրա՝ համարը ընտրյալներում պահելու համար։'],
-      rail: ['Ձախ վահանակը', 'Հպեք էկրանի ձախ եզրի սլաքին՝ վահանակը բացելու համար։', 'Սեղմեք էկրանի ձախ եզրի սլաքի վրա՝ վահանակը բացելու համար։'],
-      find: ['Խոշորացույցը ձախ վահանակում', 'Հպեք խոշորացույցին՝ որոնումը բացելու համար։ Այստեղ են նաև ընթերցման ռեժիմը և թարգմանությունների համեմատումը։', 'Սեղմեք խոշորացույցի վրա կամ օգտագործեք {key}՝ որոնումը բացելու համար։ Այստեղ են նաև ընթերցման ռեժիմը և թարգմանությունների համեմատումը։'],
+      rail: ['Ձախ վահանակը', 'Հպեք էկրանի եզրի սլաքին՝ վահանակը բացելու համար։', 'Սեղմեք էկրանի եզրի սլաքի վրա՝ վահանակը բացելու համար։'],
       cross: ['Խաչը', 'Հպեք խաչի որևէ հատվածի՝ դրա իմաստն իմանալու համար։', 'Սեղմեք խաչի որևէ հատվածի վրա՝ դրա իմաստն իմանալու համար։'],
       zen: ['Ընթերցման ռեժիմ', 'Ռեժիմից դուրս գալու համար երեք անգամ արագ հպեք տեքստին։', 'Ռեժիմից դուրս գալու համար սեղմեք Esc։'],
       rows: [
         ['Մեկնություն', 'Հպեք տեքստի կողքի թվին։', 'Սեղմեք տեքստի կողքի թվի վրա։'],
         ['Կիսվել', 'Սահեցրեք համարի վրայով աջ կամ հպեք կիսվելու պատկերակին։', 'Սեղմեք համարի կողքի կիսվելու պատկերակի վրա։'],
-        ['Նշում', 'Սահեցրեք համարի վրայով ձախ։ Կամ ⋯ ընտրացանկում բացեք «Նշումներ» բաժինը և ընտրեք «Նոր նշում»։', '⋯ ընտրացանկում բացեք «Նշումներ» բաժինը և ընտրեք «Նոր նշում»։'],
-        ['Ընտրյալներ', 'Երկու անգամ հպեք համարի տեքստին։ Պահած համարները կգտնեք ⋯ ընտրացանկում՝ սրտի պատկերակի տակ։', 'Կրկնակի սեղմեք համարի տեքստի վրա։ Պահած համարները կգտնեք ⋯ ընտրացանկում՝ սրտի պատկերակի տակ։'],
-        ['Որոնում և ընթերցման ռեժիմ', 'Ձախ վահանակում գտեք խոշորացույցի և աչքի պատկերակները։ Ընթերցման ռեժիմից դուրս գալու համար երեք անգամ արագ հպեք տեքստին։', 'Ձախ վահանակում գտեք խոշորացույցի և աչքի պատկերակները։ Սեղմեք {key}՝ որոնումը բացելու, Esc՝ ընթերցման ռեժիմից դուրս գալու համար։'],
+        ['Նշում', 'Սահեցրեք համարի վրայով ձախ։ Կամ «Հավելյալ ընտրանքներ» ընտրացանկում բացեք «Նշումներ» բաժինը և ընտրեք «Նոր նշում»։', '«Հավելյալ ընտրանքներ» ընտրացանկում բացեք «Նշումներ» բաժինը և ընտրեք «Նոր նշում»։'],
+        ['Ընտրյալներ', 'Երկու անգամ հպեք համարի տեքստին', 'Երկու անգամ սեղմեք համարի տեքստի վրա'],
+        ['Ընթերցման ռեժիմ', 'Դուրս գալու համար երեք անգամ արագ հպեք տեքստին։', 'Դուրս գալու համար սեղմեք Esc։'],
         ['Խաչ', 'Հպեք էջի սկզբում գտնվող խաչի որևէ հատվածի՝ դրա իմաստն իմանալու համար։', 'Սեղմեք էջի սկզբում գտնվող խաչի որևէ հատվածի վրա՝ դրա իմաստն իմանալու համար։']
       ]
     },
     de: {
       help: 'Hinweise', close: 'Schließen', exit: 'Beenden', again: 'Einführung erneut zeigen', title: 'Was Sie hier tun können',
-      com: ['Versnummer', 'Tippen Sie auf die Nummer, um die Auslegung zu öffnen.', 'Klicken Sie auf die Nummer, um die Auslegung zu öffnen.'],
+      com: ['Versnummer', 'Tippen Sie auf die markierte Zahl, um die Auslegung zu öffnen.', 'Klicken Sie auf die markierte Zahl, um die Auslegung zu öffnen.'],
       swipe: ['Verszeile', 'Wischen Sie über den Verstext.'],
       directions: ['Notiz', 'Teilen', 'Wischen Sie nach links für eine Notiz oder nach rechts zum Teilen.'],
       like: ['Verszeile', '', 'Klicken Sie doppelt auf den Text, um den Vers als Favoriten zu speichern.'],
       rail: ['Linke Leiste', 'Tippen Sie auf den Pfeil am Bildschirmrand, um die Leiste zu öffnen.', 'Klicken Sie auf den Pfeil am Bildschirmrand, um die Leiste zu öffnen.'],
-      find: ['Lupe in der linken Leiste', 'Tippen Sie auf die Lupe. Hier finden Sie auch den Lesemodus und den Übersetzungsvergleich.', 'Klicken Sie auf die Lupe oder drücken Sie {key}. Hier finden Sie auch den Lesemodus und den Übersetzungsvergleich.'],
       cross: ['Das Kreuz', 'Tippen Sie auf ein beliebiges Detail des Kreuzes, um seine Bedeutung zu erfahren.', 'Klicken Sie auf ein beliebiges Detail des Kreuzes, um seine Bedeutung zu erfahren.'],
       zen: ['Lesemodus', 'Tippen Sie dreimal schnell auf den Text, um den Lesemodus zu verlassen.', 'Drücken Sie Esc, um den Lesemodus zu verlassen.'],
       rows: [
         ['Auslegung', 'Tippen Sie auf die Versnummer neben dem Text.', 'Klicken Sie auf die Versnummer neben dem Text.'],
         ['Teilen', 'Wischen Sie nach rechts über den Vers oder tippen Sie auf das Teilen-Symbol.', 'Klicken Sie auf das Teilen-Symbol neben dem Vers.'],
-        ['Notiz', 'Wischen Sie nach links über den Vers. Oder öffnen Sie die Notizen im Menü ⋯ und wählen Sie „Neue Notiz“.', 'Öffnen Sie die Notizen im Menü ⋯ und wählen Sie „Neue Notiz“.'],
-        ['Favoriten', 'Tippen Sie zweimal auf den Verstext. Gespeicherte Verse finden Sie unter dem Herz im Menü ⋯.', 'Klicken Sie doppelt auf den Verstext. Gespeicherte Verse finden Sie unter dem Herz im Menü ⋯.'],
-        ['Suche und Lesemodus', 'Lupe und Auge sind in der linken Leiste. Tippen Sie dreimal schnell auf den Text, um den Lesemodus zu verlassen.', 'Lupe und Auge sind in der linken Leiste. Mit {key} öffnen Sie die Suche. Mit Esc verlassen Sie den Lesemodus.'],
+        ['Notiz', 'Wischen Sie nach links über den Vers. Oder öffnen Sie die Notizen unter „Weitere Optionen“ und wählen Sie „Neue Notiz“.', 'Öffnen Sie die Notizen unter „Weitere Optionen“ und wählen Sie „Neue Notiz“.'],
+        ['Favoriten', 'Tippen Sie zweimal auf den Verstext', 'Klicken Sie doppelt auf den Verstext'],
+        ['Lesemodus', 'Tippen Sie zum Verlassen dreimal schnell auf den Text.', 'Drücken Sie zum Verlassen Esc.'],
         ['Das Kreuz', 'Tippen Sie oben auf der Seite auf ein Detail des Kreuzes, um es zu erkunden.', 'Klicken Sie oben auf der Seite auf ein Detail des Kreuzes, um es zu erkunden.']
       ]
     }
   };
   const text = () => copy[R.lang] || copy.en;
-  const action = row => (row[touch ? 1 : 2] || row[1]).replace('{key}', searchKey);
+  const action = row => row[touch ? 1 : 2] || row[1];
+  const extraCopy = {
+    ru:{like:['Текст стиха','Дважды коснитесь выделенного стиха, чтобы сохранить его в избранном.'],dock:['Дополнительно','Откройте меню «Дополнительно» в углу экрана.']},
+    en:{like:['Verse text','Double-tap the highlighted verse to save it to your favorites.'],dock:['More options','Open the More options menu in the corner of the screen.']},
+    hy:{like:['Համարի տեքստը','Երկու անգամ հպվեք ընդգծված համարին՝ այն ընտրյալներում պահելու համար։'],dock:['Հավելյալ ընտրանքներ','Բացեք էկրանի անկյունում գտնվող «Հավելյալ ընտրանքներ» ընտրացանկը։']},
+    de:{like:['Verstext','Tippen Sie zweimal auf den markierten Vers, um ihn als Favoriten zu speichern.'],dock:['Weitere Optionen','Öffnen Sie „Weitere Optionen“ in der Bildschirmecke.']}
+  };
 
   const style = D.createElement('style');
   style.textContent = `
@@ -170,7 +171,7 @@
     #hna.on :is(.hna-ring,.hna-cross-light){animation:hna-fade .36s ease-out both}
     #hna.on .hna-caption{animation:hna-caption .43s .21s cubic-bezier(.22,1,.36,1) both}
     #hna.on .hna-trace{animation:hna-write .94s calc(.48s - var(--hna-elapsed,0s)) cubic-bezier(.4,.04,.27,1) both}
-    #hna.on .hna-head-trace{animation:hna-write .23s calc(1.35s - var(--hna-elapsed,0s)) ease-out both}
+    #hna.on .hna-head-trace{animation:hna-fade .16s calc(1.42s - var(--hna-elapsed,0s)) ease-out both}
     #hna.on .hna-gesture.tap{animation:hna-tap 1.65s 2s ease-out 2}
     #hna.on .hna-gesture.tap::after{animation:hna-halo 1.65s 2s ease-out 2}
     #hna.on .hna-gesture.swipe{animation:hna-swipe 3.1s 2s ease-in-out 2}
@@ -208,6 +209,8 @@
     #hlp .hf{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:18px}
     #hna-status{position:fixed;top:0;left:0;width:1px;height:1px;padding:0;overflow:hidden;
       clip-path:inset(50%);white-space:nowrap}
+    html.hint-locked,html.hint-locked body{overflow:hidden!important;overscroll-behavior:none;touch-action:none!important}
+    html.hint-locked .hna-caption{touch-action:pan-y}
     @media(prefers-reduced-motion:reduce){
       #hna,#hna *,#hna *::after,#hnt,#hlp{animation:none!important;transition:none!important}
       #hna .hna-gesture{display:none}
@@ -255,8 +258,8 @@
     const metrics = digitMetrics.measureText(element.textContent.trim());
     if (!metrics.actualBoundingBoxAscent || !metrics.fontBoundingBoxAscent) return bounds;
     const baseline = bounds.top + (bounds.height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
-    return box(bounds.left - metrics.actualBoundingBoxLeft, baseline - metrics.actualBoundingBoxAscent,
-      metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight,
+    const inkWidth=metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
+    return box(bounds.left+(bounds.width-inkWidth)/2, baseline - metrics.actualBoundingBoxAscent, inkWidth,
       metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent);
   }
   function visibleTarget(candidate, area) {
@@ -267,22 +270,14 @@
     const r = (key === 'cross' ? element.querySelector('.cross') : element)?.getBoundingClientRect();
     if (!r) return null;
     if (!r.width || !r.height) return null;
-    if (verse) {
-      const line = parseFloat(style.lineHeight) || 32;
-      const top = r.top + Math.ceil(Math.max(0, area.top + 22 - r.top) / line) * line;
-      const bottom = Math.min(r.bottom, area.bottom - 84);
-      const height = Math.min(Math.min(2, Math.floor((bottom - top + 1) / line)) * line, r.bottom - top);
-      const width = Math.min(r.width, area.width - 36);
-      if (height <= 0 || width < 100) return null;
-      const left = clamp(r.left + (r.width - width) / 2, area.left + 18, area.right - 18 - width);
-      const strip = box(left, top, width, height);
-      return element.contains(pageElementAt(strip.x, strip.y)) ? strip : null;
-    }
-    if (r.top < area.top + 7 || r.bottom > area.bottom - 10 || r.right <= area.left || r.left >= area.right) return null;
+    if (verse && (r.top < area.top + 8 || r.bottom > area.bottom - 12 || r.left < area.left || r.right > area.right)) return null;
+    const bottomInset = key === 'dock' ? 2 : 10;
+    if (r.top < area.top + 7 || r.bottom > area.bottom - bottomInset || r.right <= area.left || r.left >= area.right) return null;
     if (key === 'cross' && getComputedStyle(element.querySelector('.cross')).visibility !== 'visible') return null;
     const ink = key === 'com' ? numberInk(element, style, r) : r;
     const hit = box(ink.left, ink.top, ink.width, ink.height);
-    return element.contains(pageElementAt(hit.x, hit.y)) ? hit : null;
+    const center = pageElementAt(hit.x, hit.y);
+    return element.contains(center) ? hit : null;
   }
 
   function* candidates() {
@@ -290,17 +285,14 @@
     if (!state.com) {
       for (const number of D.querySelectorAll('#brReader .br-vnum')) yield { key: 'com', target: number };
     }
-    const verseKey = touch ? 'swipe' : 'like';
-    if (!state[verseKey] && state.com) {
-      for (const verse of D.querySelectorAll('#brReader .br-verse .br-vtext')) {
-        if (touch || !verse.closest('.liked')) yield { key: verseKey, target: verse, verse: true };
+    for (const key of touch ? ['like','swipe'] : ['like']) {
+      if (!state[key]) for (const verse of D.querySelectorAll('#brReader .br-verse')) {
+        if (key !== 'like' || !verse.classList.contains('liked')) yield { key, target: verse, verse: true };
       }
     }
-    if (!state.rail && state.com) {
-      yield { key: 'rail', target: q('#brRt') };
-      yield { key: 'rail', titleKey: 'find', target: q('#brRb [data-a="find"]') };
-    }
-    if (!state.cross && state.com && scrollY < 160) {
+    if (!state.rail) yield { key: 'rail', target: q('#brRt') };
+    if (!state.dock) yield { key: 'dock', target: q('#dt') };
+    if (!state.cross && scrollY < 160) {
       const cross = q('.hero .crossw');
       if (cross?.querySelector('.hs')) yield { key: 'cross', target: cross };
     }
@@ -423,14 +415,16 @@
       line = '<path d="' + outline + '" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/>';
     }
     svg.innerHTML = '<defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">'
-      + '<path d="' + path + '" class="hna-trace" pathLength="1" stroke="white" stroke-width="11" fill="none" stroke-linecap="round"/>'
+      + '<path d="' + path + '" class="hna-trace" pathLength="1" stroke="white" stroke-width="11" fill="none" stroke-linecap="butt"/>'
       + '</mask></defs><g stroke-linecap="round" stroke-linejoin="round"><g mask="url(#' + id + ')">' + line + '</g>'
-      + '<path class="hna-trace hna-head-trace" pathLength="1" d="' + head + '" stroke="currentColor" stroke-width="3.2" fill="none"/>'
+      + '<path class="hna-head-trace" d="' + head + '" stroke="currentColor" stroke-width="3.2" fill="none"/>'
       + '</g>';
   }
 
-  let scene = null, zen = null, help = null, engaged = 0, lastScroll = -Infinity, sessionShown = false;
-  let pending = get('sessionStorage', PENDING) || '';
+  let scene = null, zen = null, help = null, lastScroll = -Infinity;
+  let shownThisVisit = Number(get('sessionStorage',VISIT)) || 0;
+  let nextHintAt = performance.now() + 9000 + Math.random() * 5000;
+  let hintTimeout = 0;
   function placeCaption(svg, caption, ring, area, view, key, anchor) {
     const widths = [...new Set([344, 300, 258, 232, 210].map(width => Math.min(width, area.width)))];
     caption.style.maxHeight = area.height + 'px';
@@ -460,10 +454,10 @@
     const anchor = railIcon ? box(railIcon.left, railIcon.top, railIcon.width, railIcon.height) : hit;
     let ring = hit, radius = '14px';
     if (key === 'com') {
-      const width = Math.max(hit.width + 13, 24), height = Math.max(hit.height + 12, 24);
-      ring = box(hit.x - width / 2, hit.y - height / 2, width, height);
+      const diameter = Math.max(hit.width, hit.height, 12) + 14;
+      ring = box(hit.x - diameter / 2, hit.y - diameter / 2, diameter, diameter);
       radius = '999px';
-    } else if (key === 'rail') {
+    } else if (key === 'rail' || key === 'dock' || current.verse) {
       radius = getComputedStyle(target).borderRadius;
     } else if (key !== 'cross') {
       ring = box(hit.left - 6, hit.top - 6, hit.width + 12, hit.height + 12);
@@ -499,18 +493,21 @@
   }
 
   function show(candidate) {
+    if (candidate.key === 'swipe' && !touch) return false;
     const el = D.createElement('div');
     el.id = 'hna';
     el.dataset.hint = candidate.key;
     el.innerHTML = '<div class="hna-ring" aria-hidden="true"></div>'
       + (candidate.key === 'cross' ? '<svg class="hna-cross-light" aria-hidden="true" focusable="false"></svg>' : '')
       + '<svg class="hna-arrow" aria-hidden="true" focusable="false"></svg>'
-      + (touch && candidate.key !== 'cross' ? '<div class="hna-gesture ' + (candidate.verse ? 'swipe' : 'tap') + '" aria-hidden="true"></div>' : '')
+      + (touch && ['com','rail','dock','like','swipe'].includes(candidate.key) ? '<div class="hna-gesture ' + (candidate.key === 'swipe' ? 'swipe' : 'tap') + '" aria-hidden="true"></div>' : '')
       + '<div class="hna-caption"><h2></h2><p></p>'
       + (candidate.key === 'swipe' ? '<div class="hna-directions" role="group"><span aria-hidden="true"><b>←</b> <span></span></span><span aria-hidden="true"><span></span> <b>→</b></span></div>' : '')
       + '</div>';
     const locale = text();
-    const row = locale[candidate.titleKey || candidate.key];
+    const key = candidate.key;
+    const extra = extraCopy[R.lang] || extraCopy.en;
+    const row = (key !== 'like' || touch ? extra[key] : null) || locale[key];
     const title = row[0];
     const message = action(row);
     el.querySelector('h2').textContent = title;
@@ -520,10 +517,14 @@
       directions.setAttribute('aria-label', locale.directions[2]);
       directions.querySelectorAll('span > span').forEach((label, index) => { label.textContent = locale.directions[index]; });
     }
-    const current = { ...candidate, el, mask: 'hna-reveal-' + ++sceneNumber };
+    const current = { ...candidate, el, mask: 'hna-reveal-' + ++sceneNumber, locked: true };
     B.append(el);
     if (!positionScene(current)) { el.remove(); return false; }
     scene = current;
+    if (!preview) rememberShown(key);
+    R.classList.add('hint-locked');
+    current.scrollTop = scrollY;
+    positionScene(current);
     current.startedAt = performance.now();
     el.classList.add('on');
     status.textContent = title + '. ' + (directions ? locale.directions[2] : message);
@@ -531,28 +532,90 @@
     return true;
   }
 
-  function hideScene() {
+  function hideScene(immediate = false) {
     if (!scene) return;
     const { el } = scene;
     scene = null;
+    if (!zen) R.classList.remove('hint-locked');
+    clearTimeout(hintTimeout);
+    hintTimeout=0;
     clearTimeout(scrollTimer);
     scrollTimer = 0;
     status.textContent = '';
     el.inert = true;
-    if (reducedMotion.matches) el.remove();
+    if (immediate || reducedMotion.matches) el.remove();
     else {
       el.classList.add('leaving');
       setTimeout(() => el.remove(), 340);
     }
   }
-  function used(key) {
-    if (!done()[key]) mark(key);
-    if (pending === key) {
-      pending = '';
-      set('sessionStorage', PENDING, '');
-    }
-    if (scene?.key === key) hideScene();
+  function rememberShown(key) {
+    mark(key);
+    set('sessionStorage', VISIT, ++shownThisVisit);
+    nextHintAt = performance.now() + 7000 + Math.random() * 6000;
   }
+  function allowedButtons(current) {
+    const {key,target}=current;
+    if (key==='cross') return [...target.querySelectorAll('.hs')];
+    if (key==='like') return [...target.querySelectorAll('.br-like')];
+    if (key==='swipe') return [];
+    return [target];
+  }
+  function cancelInput(event) {
+    if (event.cancelable) event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+  function startHintTimer() {
+    if (hintTimeout) return;
+    hintTimeout=setTimeout(()=>{
+      if (scene) hideScene();
+      else if (zen) {hideZen();B.classList.remove('zen');}
+    },20000);
+  }
+  function lockedPointer(event) {
+    if (!scene?.locked && !zen || preview && event.target.closest?.('#hintPreviewControls')) return;
+    if (event.type==='pointerdown'||event.type==='touchstart'||event.type==='mousedown'||event.type==='click') startHintTimer();
+    if (event.type==='contextmenu') { cancelInput(event); return; }
+    const target = event.target;
+    if (zen) {
+      if (!zen.contains(target) && !(touch && target.closest?.('#brReader'))) cancelInput(event);
+      return;
+    }
+    if (scene.el.contains(target)) return;
+    const buttons = allowedButtons(scene);
+    const allowed = buttons.some(button=>button.contains(target)) ||
+      (scene.verse && scene.target.contains(target) && !target.closest?.('button,a'));
+    if (scene.key==='swipe' && event.type==='pointerdown' && allowed) scene.pointerId=event.pointerId;
+    if (!allowed && !(scene.key==='swipe' && event.type==='pointerup' && scene.pointerId===event.pointerId)) {
+      cancelInput(event);
+      return;
+    }
+    if (event.type==='click' && scene.key==='com') hideScene(true);
+  }
+  for (const type of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','dblclick','contextmenu'])
+    addEventListener(type,lockedPointer,{capture:true,passive:false});
+  for (const type of ['wheel','touchmove']) addEventListener(type,event=>{
+    if (!scene?.locked && !zen || event.target.closest?.('.hna-caption')) return;
+    if (event.cancelable) event.preventDefault();
+    if (type==='wheel') event.stopImmediatePropagation();
+  },{capture:true,passive:false});
+  addEventListener('keydown',event=>{
+    if (!scene?.locked && !zen || preview && (event.key==='Escape'||event.target.closest?.('#hintPreviewControls'))) return;
+    const {key}=event;
+    if (key==='Tab') {
+      const buttons=zen?[zen.querySelector('button')]:allowedButtons(scene);
+      const index=buttons.indexOf(D.activeElement), direction=event.shiftKey?-1:1;
+      const next=index<0?(event.shiftKey?buttons.length-1:0):(index+direction+buttons.length)%buttons.length;
+      buttons[next]?.focus({preventScroll:true});
+      cancelInput(event);
+      return;
+    }
+    if (zen && !touch && key==='Escape') return;
+    if (key==='Enter'||key===' ') {
+      if (zen?.contains(D.activeElement) || scene && allowedButtons(scene).includes(D.activeElement)) {startHintTimer();return;}
+      cancelInput(event);
+    } else if (['Escape','PageUp','PageDown','Home','End','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)) cancelInput(event);
+  },true);
 
   const scrollSettle = 160;
   let positionFrame = 0, layoutRetry = 0, scrollTimer = 0;
@@ -588,6 +651,10 @@
   }
   function onScroll() {
     lastScroll = performance.now();
+    if (scene?.locked) {
+      if (Math.abs(scrollY-scene.scrollTop)>1) scrollTo({top:scene.scrollTop,behavior:'instant'});
+      return;
+    }
     if (!scene || scrollTimer) return;
     // Пока цель движется, не измеряем DOM и не перестраиваем стрелку.
     scene.el.classList.add('scroll-paused');
@@ -600,48 +667,34 @@
   addEventListener('scroll', onScroll, { passive: true });
 
   setInterval(() => {
-    if (scene || zen || (!pending && (sessionShown || get('sessionStorage', 'hintShown')))) return;
-    if (pending && done()[pending]) {
-      pending = '';
-      set('sessionStorage', PENDING, '');
-      return;
-    }
-    if (!calm() || performance.now() - lastScroll < 650) return;
-    if (!pending && ++engaged < 14) return;
-    if (D.getElementById('hna')) return;
+    if (preview || scene || zen || shownThisVisit>=2 || q('#hna')) return;
+    const now=performance.now();
+    if (!calm() || now-lastScroll<650 || now<nextHintAt) return;
     const view = viewport();
     for (const candidate of candidates()) {
-      if (pending && candidate.key !== pending) continue;
       if (!visibleTarget(candidate, view) || !show(candidate)) continue;
-      pending = candidate.key;
-      set('sessionStorage', PENDING, pending);
-      sessionShown = true;
-      set('sessionStorage', 'hintShown', '1');
       break;
     }
-  }, 1000);
+  }, 500);
 
   // Засчитываем результат действия, когда читалка действительно изменила состояние.
   new MutationObserver(records => {
     let panelsChanged = false;
-    for (const { target, oldValue } of records) {
-      if (target.classList.contains('br-verse')) {
-        if (target.classList.contains('swfire')) used('swipe');
-        if (target.classList.contains('liked') && !/(^|\s)liked(\s|$)/.test(oldValue || '')) used('like');
-        continue;
-      }
-      if (target !== B && !panelIds.has(target.id)) continue;
-      panelsChanged = true;
-      if (target.matches('#brCommentary.open') && q('#brComVerse.on')) used('com');
-      if (target.matches('#brRail.open:not(.rc-closing)')) used('rail');
-      if (target.matches('#brSearch.open') && scene?.titleKey === 'find') used('rail');
-      if (target.matches('#crossTip.on')) used('cross');
+    for (const { target } of records) {
+      if (target===B || panelIds.has(target.id)) panelsChanged=true;
+      if (!scene) continue;
+      const key=scene.key;
+      if ((key==='swipe' && target===scene.target && target.classList.contains('swfire')) ||
+          (key==='like' && target===scene.target && target.classList.contains('liked')) ||
+          (key==='com' && target.matches('#brCommentary.open') && q('#brComVerse.on')) ||
+          (key==='rail' && target.matches('#brRail.open:not(.rc-closing)')) ||
+          (key==='dock' && target.matches('#dock.open')) ||
+          (key==='cross' && target.matches('#crossTip.on'))) hideScene(key==='com');
     }
-    if (scene && (!scene.target.isConnected || (panelsChanged && blocked()))) hideScene();
+    if (scene && !scene.target.isConnected) hideScene();
     if (!panelsChanged) return;
-    if (zen && blocked()) hideZen();
-    else updateZenHint();
-  }).observe(R, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+    updateZenHint();
+  }).observe(R, { subtree: true, attributes: true, attributeFilter: ['class'] });
 
   function showZen() {
     const locale = text();
@@ -659,17 +712,22 @@
       q('#brRt')?.focus({ preventScroll: true });
     });
     B.append(zen);
+    if (!preview) rememberShown('zen');
+    R.classList.add('hint-locked');
     status.textContent = row[0] + '. ' + action(row);
   }
   function hideZen() {
     if (!zen) return;
     zen.remove();
     zen = null;
+    clearTimeout(hintTimeout);
+    hintTimeout=0;
+    if (!scene?.locked) R.classList.remove('hint-locked');
     status.textContent = '';
   }
   let wasZen = false, zenReady = false, zenEntry = 0;
   function updateZenHint() {
-    if (zenReady && B.classList.contains('zen') && !zen && !blocked()) showZen();
+    if (!preview && zenReady && B.classList.contains('zen') && !zen && !done().zen && shownThisVisit<2 && !blocked()) showZen();
   }
   new MutationObserver(() => {
     const reading = B.classList.contains('zen');
@@ -677,13 +735,12 @@
     wasZen = reading;
     clearTimeout(zenEntry);
     if (!reading) {
-      if (zenReady) mark('zen', (+done().zen || 0) + 1);
       zenReady = false;
       hideZen();
       return;
     }
     hideScene();
-    if (+done().zen >= 4) return;
+    if (preview || done().zen || shownThisVisit>=2) return;
     zenEntry = setTimeout(() => {
       if (!B.classList.contains('zen')) return;
       zenReady = true;
@@ -724,8 +781,7 @@
       try {
         localStorage.removeItem('tourDone');
         localStorage.removeItem(KEY);
-        sessionStorage.removeItem('hintShown');
-        sessionStorage.removeItem(PENDING);
+        sessionStorage.removeItem(VISIT);
       } catch (_) {}
       location.reload();
     });

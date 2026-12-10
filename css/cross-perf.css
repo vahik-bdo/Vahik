@@ -92,6 +92,10 @@ html body .hero .crossw::after{
   opacity:.27;will-change:opacity;
   animation:crBreath 8s ease-in-out infinite}
 @keyframes crBreath{0%,100%{opacity:.18}50%{opacity:.55}}
+html body .hero .crossw,
+html body .hero .cross { animation:none!important;filter:none!important }
+html body .hero .crossw::before,html body .hero .crossw::after,
+html body .hero .cross::before,html body .hero .cross::after { content:none!important }
 html.is-scrolling .hero .crossw::after,html.ov-open .hero .crossw::after{animation-play-state:paused}
 html.lite .hero .crossw::after{animation:none;opacity:.35}
 @media (prefers-reduced-motion:reduce){html body .hero .crossw::after{animation:none;opacity:.35}}

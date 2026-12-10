@@ -32,7 +32,7 @@ function animateWheel(now){
 }
 
 addEventListener('wheel',e=>{
- if(nativeMotion.matches||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||!e.cancelable||
+ if(nativeMotion.matches||document.documentElement.classList.contains('hint-locked')||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||!e.cancelable||
     e.target.closest?.('select,input[type=number],input[type=range]')){stopWheel();return}
  const mode=e.deltaMode,dy=e.deltaY;
  /* Мелкие и дробные пиксельные дельты остаются у браузера для отклика тачпада. */
@@ -53,7 +53,7 @@ addEventListener('pointerdown',stopWheel,{passive:true,capture:true});
 nativeMotion.addEventListener?.('change',stopWheel);
 /* клавиатура: PageUp/PageDown/Space/Home/End/стрелки на главной странице — плавно */
 addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
- if(nativeMotion.matches)return;
+ if(nativeMotion.matches||document.documentElement.classList.contains('hint-locked'))return;
  stopWheel();
  const a=document.activeElement,tg=a&&a.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||tg==='BUTTON'||(a&&a.isContentEditable))return;
  if(e.target.closest&&e.target.closest('#pfm,#panel,#npanel,#ppanel,#hpanel,#rpanel,#modal,#brSearch,#brHist,#brPop,#brCommentary'))return;
@@ -68,7 +68,7 @@ if(dm&&!hasFs&&!standalone&&!document.getElementById('bFs')){
  const L={ru:['На весь экран','Safari на iPhone не умеет открывать сайты на весь экран. Нажмите «Поделиться» → «На экран “Домой”» и открывайте сайт с иконки: он запустится без адресной строки и панелей.','Понятно'],
   en:['Full screen','Safari on iPhone can’t show a page in full screen. Tap Share → Add to Home Screen, then open the site from its icon: it will launch without the browser bars.','Got it'],
   hy:['Լիաէկրան','iPhone-ի Safari-ն չի կարող կայքը բացել լիաէկրան։ Սեղմեք «Կիսվել» → «Ավելացնել հիմնական էկրանին» և բացեք կայքը պատկերակից. այն կբացվի առանց զննարկչի վահանակների։','Հասկանալի է'],
-  de:['Vollbild','Safari auf dem iPhone kann Seiten nicht im Vollbild anzeigen. Tippe auf Teilen → „Zum Home-Bildschirm“ und öffne die Seite über das Symbol: Sie startet ohne Browserleisten.','Verstanden']};
+  de:['Vollbild','Safari auf dem iPhone kann Seiten nicht im Vollbild anzeigen. Tippen Sie auf „Teilen“ → „Zum Home-Bildschirm“ und öffnen Sie die Seite über das Symbol. Die Seite startet ohne Browserleisten.','Verstanden']};
  const lg=()=>L[de.lang]||L.en;
  const b=document.createElement('button');b.className='btn rnd';b.id='bFs';
  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';

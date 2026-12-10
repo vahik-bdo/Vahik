@@ -180,6 +180,9 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
  width:44px;height:44px;border:1px solid var(--line);border-radius:50%;
  background:var(--panel);color:var(--fg);font-size:1.3rem;
 }
+.br-reflection-detail:focus { outline:none }
+.br-reflection-detail button:focus { outline:none;box-shadow:none }
+.br-reflection-detail button:focus-visible { outline:2px solid var(--fg);outline-offset:2px }
 .br-reflection-art{width:min(100%,36dvh);margin:.85rem auto 1.15rem}
 .br-reflection-detail p+p{margin-block-start:.9em}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){

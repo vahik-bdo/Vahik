@@ -22,7 +22,7 @@
 .nv-all{border:0;box-shadow:inset 0 0 0 1.5px var(--head)}
 
 /* «Новая заметка» */
-#npanel>#bNew{border:0;padding:.5em calc(1.1em + 1px);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,var(--line))}
+#npanel>#bNew{width:fit-content;max-width:100%;margin-inline:auto;border:0;padding:.5em calc(1.1em + 1px);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,var(--line))}
 
 /* стрелки подсказки у креста */
 #crossTip .ct-ar{border:0;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--head) 30%,transparent)}
@@ -311,17 +311,10 @@ html body .br-verse.target{
   html body #brPop:is([data-k="mode"],[data-k="cmp"]) .bp-i:active{transform:scale(.96);transition-duration:.07s}
 }
 
-/* Выбор главы/стиха: скруглённые кнопки, линии только в списке стихов. */
+/* Выбор главы и стиха: отдельные скруглённые кнопки. */
 @media all{
   html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-grid{
-    --gp:8px;
-    gap:var(--gp);padding:0;position:relative;
-  }
-  html body #brPop[data-k="nav"] .bp-grid.nv-v{
-    --gl:color-mix(in srgb,var(--fg) 14%,transparent);
-    background:
-      repeating-linear-gradient(to right,transparent 0,transparent calc((100% + var(--gp))/5 - 4.5px),var(--gl) calc((100% + var(--gp))/5 - 4.5px),var(--gl) calc((100% + var(--gp))/5 - 3.5px),transparent calc((100% + var(--gp))/5 - 3.5px),transparent calc((100% + var(--gp))/5)),
-      repeating-linear-gradient(to bottom,transparent 0,transparent 49px,var(--gl) 49px,var(--gl) 50px,transparent 50px,transparent 54px);
+    gap:8px;padding:0;position:relative;
   }
   html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n{
     height:46px;border-radius:13px;
