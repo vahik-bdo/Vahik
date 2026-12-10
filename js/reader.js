@@ -262,7 +262,7 @@ function chrysMtCatalog(d){
  });
  return {a:d.a,p:[],c:d.c,h,sources:[],derived:true};
 }
-const GOSPEL_TITLES={mt:{ru:'От Матфея',en:'Gospel of Matthew',de:'Nach Matthäus',hy:'Ըստ Մատթեոսի'},mk:{ru:'От Марка',en:'Gospel of Mark',de:'Nach Markus',hy:'Ըստ Մարկոսի'},lk:{ru:'От Луки',en:'Gospel of Luke',de:'Nach Lukas',hy:'Ըստ Ղուկասի'},jn:{ru:'От Иоанна',en:'Gospel of John',de:'Nach Johannes',hy:'Ըստ Հովհաննեսի'}};
+const GOSPEL_TITLES={mt:{ru:'Евангелие от Матфея',en:'Gospel of Matthew',de:'Evangelium nach Matthäus',hy:'Ավետարան ըստ Մատթեոսի'},mk:{ru:'Евангелие от Марка',en:'Gospel of Mark',de:'Evangelium nach Markus',hy:'Ավետարան ըստ Մարկոսի'},lk:{ru:'Евангелие от Луки',en:'Gospel of Luke',de:'Evangelium nach Lukas',hy:'Ավետարան ըստ Ղուկասի'},jn:{ru:'Евангелие от Иоанна',en:'Gospel of John',de:'Evangelium nach Johannes',hy:'Ավետարան ըստ Հովհաննեսի'}};
 function comBookTitle(k,locale,names){const g=GOSPEL_TITLES[k];return g?(g[locale]||g.ru):(names[k]||BRBN.ru[k])}
 /* сноски в конце беседы (номер отдельной строкой + текст примечания) в чтении не показываем */
 function stripHomilyNotes(p){
