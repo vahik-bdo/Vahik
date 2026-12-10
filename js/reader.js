@@ -50,7 +50,7 @@ function ensureOverlays(){
  if(q('#brScrim'))return;
  document.body.insertAdjacentHTML('beforeend',`<div id="brScrim"></div>
  <aside id="brCommentary" role="dialog" aria-modal="true" aria-hidden="true"><div class="br-com-head"><div class="br-com-titles"><div class="br-com-title" id="brComTitle"></div><div class="br-com-ref" id="brComRef"></div></div><div class="br-com-fs"><button type="button" id="brComFsM" aria-label="Уменьшить шрифт">A−</button><button type="button" id="brComFsP" aria-label="Увеличить шрифт">A+</button></div><button class="br-search-close" id="brComClose" aria-label="Закрыть">×</button></div><div class="br-com-tabs"><button id="brComVerse"></button><button id="brComChapter"></button></div><div class="br-com-body" id="brComBody"></div><button type="button" id="brComTop" aria-label="Наверх" title="Наверх" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></button><div class="br-com-foot"><button type="button" id="brComPrev" aria-label="Назад">‹</button><span id="brComPos"></span><button type="button" id="brComNext" aria-label="Вперёд">›</button></div></aside>
- <section id="brSearch" class="ui" role="dialog" aria-modal="true" aria-hidden="true" inert><div class="br-search-head"><input id="brSearchInput" type="search" autocomplete="off"><button type="button" class="br-search-close" id="brSearchClose">×</button></div><div class="br-search-results" id="brSearchResults"></div></section>
+ <section id="brSearch" class="ui" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1" inert><div class="br-search-head"><div class="br-search-field"><input id="brSearchInput" type="search" autocomplete="off"><button type="button" id="brSearchClear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><button type="button" class="br-search-close" id="brSearchClose">×</button></div><div class="br-search-results" id="brSearchResults"></div></section>
 `);
  q('#brScrim').onclick=closeOverlays;q('#brComClose').onclick=closeCommentary;comInit();q('#brSearchClose').onclick=closeSearch;
  q('#brComChapter').onclick=()=>{clearComSearch();br.comMode='chapter';updateCommentary()};q('#brComVerse').onclick=()=>{clearComSearch();if(!br.verse)br.verse=1;br.comMode='verse';updateCommentary()};
@@ -81,7 +81,20 @@ function ensureOverlays(){
   updateCommentary();
   queueMicrotask(()=>q('#brHomilyPicker')?.focus({preventScroll:true}));
  };
- let tm;q('#brSearchInput').oninput=()=>{clearTimeout(tm);tm=setTimeout(doSearch,150)};
+ const searchInput=q('#brSearchInput'),searchClear=q('#brSearchClear');
+ let searchTimer;
+ searchInput.oninput=()=>{
+  searchClear.hidden=!searchInput.value;
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(doSearch,150);
+ };
+ searchClear.onclick=()=>{
+  clearTimeout(searchTimer);
+  searchInput.value='';
+  searchInput.focus({preventScroll:true});
+  searchClear.hidden=true;
+  doSearch();
+ };
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape')closeOverlays();
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){
@@ -300,7 +313,12 @@ function comStep(n){
  }
  const vs=comVerses();if(br.comMode==='chapter'){stepChapter(n);return}const d=COMDB[comKey(br.book,lang())],f=d&&comFind(d,br.chapter,br.verse||1);let cur=br.verse||1;if(f)cur=n>0?(f[1][0]||f[0]):f[0];const i=vs.indexOf(cur)+n;if(i<0||i>=vs.length)return;br.verse=vs[i];save();focusVerse(br.verse,false);updateCommentary(n)}
 function comInit(){const cm=q('#brCommentary');if(cm&&window.MutationObserver){const sync=()=>document.body.classList.toggle('com-open',cm.classList.contains('open'));new MutationObserver(sync).observe(cm,{attributes:true,attributeFilter:['class']});sync()}comFs(0);q('#brComFsM').onclick=()=>comFs(-.08);q('#brComFsP').onclick=()=>comFs(.08);q('#brComPrev').onclick=()=>comStep(-1);q('#brComNext').onclick=()=>comStep(1);
- const bd=q('#brComBody');const topBtn=q('#brComTop');if(topBtn){const sync=()=>{topBtn.hidden=bd.scrollTop<400};bd.addEventListener('scroll',sync,{passive:true});topBtn.onclick=()=>bd.scrollTo({top:0,behavior:'smooth'});new MutationObserver(sync).observe(bd,{childList:true});sync()}
+ const bd=q('#brComBody');const topBtn=q('#brComTop');if(topBtn){
+  const sync=()=>{const hidden=bd.scrollTop<400;if(topBtn.hidden!==hidden)topBtn.hidden=hidden};
+  bd.addEventListener('scroll',sync,{passive:true});
+  topBtn.onclick=()=>bd.scrollTo({top:0,behavior:'smooth'});
+  new MutationObserver(sync).observe(bd,{childList:true});sync();
+ }
  bd.addEventListener('click',e=>{
   const button=e.target.closest('#brComMore');
   if(!button)return;
@@ -513,6 +531,7 @@ function updateCommentary(dir=0){const k=br.book,locale=lang(),names=BRBN[locale
 function openCommentary(v=null){if(!q('#brCommentary')?.classList.contains('open'))selectedComAuthor='default';selectedHomilies.delete(br.book);if(v!==null){br.verse=v;br.comMode='verse';focusVerse(v)}else br.comMode='chapter';ensureOverlays();q('#brCommentary').classList.add('open');q('#brCommentary').setAttribute('aria-hidden','false');q('#brScrim').classList.add('on');updateCommentary()}
 function closeCommentary(){if(q('#brCommentary')){clearComSearch();q('#brCommentary').classList.remove('open');q('#brCommentary').setAttribute('aria-hidden','true')}if(q('#brSearch')&&!q('#brSearch').classList.contains('open'))q('#brScrim')?.classList.remove('on')}
 const SEARCH_CLOSE_LABEL={ru:'Закрыть',en:'Close',hy:'Փակել',de:'Schließen'};
+const SEARCH_CLEAR_LABEL={ru:'Очистить поиск',en:'Clear search',hy:'Մաքրել որոնումը',de:'Suche leeren'};
 function openSearch(){
  ensureOverlays();closeCommentary();
  const search=q('#brSearch'),input=q('#brSearchInput'),label=T('search');
@@ -524,9 +543,13 @@ function openSearch(){
  input.placeholder=T('searchPh');
  input.setAttribute('aria-label',label);
  q('#brSearchClose').setAttribute('aria-label',SEARCH_CLOSE_LABEL[lang()]||SEARCH_CLOSE_LABEL.en);
+ const clear=q('#brSearchClear'),clearLabel=SEARCH_CLEAR_LABEL[lang()]||SEARCH_CLEAR_LABEL.en;
+ clear.setAttribute('aria-label',clearLabel);
+ clear.title=clearLabel;
+ clear.hidden=true;
  q('#brSearchResults').innerHTML='';
  input.value='';
- requestAnimationFrame(()=>{if(search.classList.contains('open'))input.focus({preventScroll:true})});
+ search.focus({preventScroll:true});
 }
 function closeSearch(){
  const search=q('#brSearch');

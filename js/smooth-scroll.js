@@ -1,23 +1,66 @@
 (()=>{
-/* 1) плавная прокрутка колесом во всех внутренних окнах (панели, предисловие, поиск, история, списки) */
-if(!matchMedia('(pointer:coarse)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-const K=.18,S=new WeakMap();
-const scroller=el=>{for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){const o=getComputedStyle(el).overflowY;if((o==='auto'||o==='scroll')&&el.scrollHeight>el.clientHeight+1)return el}return null};
-function step(el,s){s.c+=(s.t-s.c)*K;if(Math.abs(s.t-s.c)<.4){s.c=s.t;s.run=0}el.scrollTop=s.c;if(s.run)requestAnimationFrame(()=>step(el,s))}
-addEventListener('wheel',e=>{if(e.ctrlKey||e.defaultPrevented)return;const el=scroller(e.target);if(!el)return;
- e.preventDefault();e.stopPropagation();let s=S.get(el);if(!s){s={t:el.scrollTop,c:el.scrollTop,run:0};S.set(el,s);el.addEventListener('scroll',()=>{if(!s.run)s.t=s.c=el.scrollTop},{passive:true})}
- if(!s.run){s.t=s.c=el.scrollTop}
- s.t=Math.max(0,Math.min(el.scrollHeight-el.clientHeight,s.t+e.deltaY*(e.deltaMode?32:1)));
- if(!s.run){s.run=1;requestAnimationFrame(()=>step(el,s))}},{passive:false,capture:true});
+/* 1) Короткое сглаживание крупных шагов колеса на странице и во внутренних окнах. */
+const nativeMotion=matchMedia('(pointer:coarse), (prefers-reduced-motion: reduce)');
+let active=null,frame=0;
+
+function scroller(target){
+ const root=document.scrollingElement;
+ for(let el=target;el&&el!==document.body&&el!==root;el=el.parentElement){
+  if(el.scrollHeight>el.clientHeight+1&&/^(auto|scroll)$/.test(getComputedStyle(el).overflowY))return el;
+ }
+ if(!root||[root,document.body].some(el=>/^(hidden|clip)$/.test(getComputedStyle(el).overflowY)))return null;
+ return root;
+}
+
+function stopWheel(){
+ cancelAnimationFrame(frame);
+ frame=0;
+ active=null;
+}
+
+function animateWheel(now){
+ const motion=active;
+ if(!motion.el.isConnected||Math.abs(motion.el.scrollTop-motion.last)>1){stopWheel();return}
+ /* После задержки одного кадра не перескакиваем сразу через несколько строк. */
+ motion.elapsed+=Math.max(0,Math.min(now-motion.tick,motion.elapsed===0?18:34));
+ motion.tick=now;
+ const progress=Math.min(1,motion.elapsed/180);
+ motion.last=motion.from+(motion.to-motion.from)*(1-(1-progress)**2);
+ motion.el.scrollTop=motion.last;
+ if(progress===1){stopWheel();return}
+ frame=requestAnimationFrame(animateWheel);
+}
+
+addEventListener('wheel',e=>{
+ if(nativeMotion.matches||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||!e.cancelable||
+    e.target.closest?.('select,input[type=number],input[type=range]')){stopWheel();return}
+ const mode=e.deltaMode,dy=e.deltaY;
+ /* Мелкие и дробные пиксельные дельты остаются у браузера для отклика тачпада. */
+ if(Math.abs(dy)<=Math.abs(e.deltaX)||(mode===0&&(Math.abs(dy)<16||!Number.isInteger(dy)))){stopWheel();return}
+ const el=scroller(e.target);
+ if(!el){stopWheel();return}
+ const from=el.scrollTop;
+ const continues=active?.el===el&&Math.sign(dy)===active.direction&&Math.abs(from-active.last)<=1;
+ const delta=dy*(mode===1?32:mode===2?el.clientHeight:1);
+ const to=Math.max(0,Math.min(el.scrollHeight-el.clientHeight,(continues?active.to:from)+delta));
+ if(to===from){stopWheel();return}
+ e.preventDefault();
+ if(el!==document.scrollingElement)e.stopPropagation();
+ active={el,from,to,last:from,direction:Math.sign(dy),tick:performance.now(),elapsed:0};
+ if(!frame)frame=requestAnimationFrame(animateWheel);
+},{passive:false,capture:true});
+addEventListener('pointerdown',stopWheel,{passive:true,capture:true});
+nativeMotion.addEventListener?.('change',stopWheel);
 /* клавиатура: PageUp/PageDown/Space/Home/End/стрелки на главной странице — плавно */
 addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(nativeMotion.matches)return;
+ stopWheel();
  const a=document.activeElement,tg=a&&a.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||tg==='BUTTON'||(a&&a.isContentEditable))return;
  if(e.target.closest&&e.target.closest('#pfm,#panel,#npanel,#ppanel,#hpanel,#rpanel,#modal,#brSearch,#brHist,#brPop,#brCommentary'))return;
  const h=innerHeight,k=e.key;let d=null,abs=null;
  if(k==='PageDown'||(k===' '&&!e.shiftKey))d=h*.88;else if(k==='PageUp'||(k===' '&&e.shiftKey))d=-h*.88;
  else if(k==='ArrowDown')d=70;else if(k==='ArrowUp')d=-70;else if(k==='Home')abs=0;else if(k==='End')abs=document.documentElement.scrollHeight;else return;
  e.preventDefault();scrollTo({top:abs!==null?abs:scrollY+d,behavior:'smooth'})});
-}
 /* 2) iPhone: у Safari нет Fullscreen API, поэтому показываем кнопку с подсказкой (из «Домой» сайт откроется без панелей) */
 const de=document.documentElement,hasFs=de.requestFullscreen||de.webkitRequestFullscreen,standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 const dm=document.getElementById('dm');

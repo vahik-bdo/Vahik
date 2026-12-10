@@ -44,7 +44,22 @@ html body[style*="Montserrat"] #brReader .br-cassv{
 /* ===== поиск: симметрично, без пустой полосы ===== */
 html body #brSearch{width:min(720px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));border-radius:20px;overflow:hidden}
 html body #brSearch .br-search-head{display:flex;align-items:center;gap:10px;padding:12px}
-html body #brSearch #brSearchInput{flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 16px;border-radius:14px;font-weight:600}
+#brSearch .br-search-field{position:relative;flex:1;min-width:0}
+html body #brSearch #brSearchInput{width:100%;min-width:0;height:48px;box-sizing:border-box;padding:0 52px 0 16px;border-radius:14px;font-weight:600}
+#brSearchInput::-webkit-search-cancel-button{display:none}
+#brSearchClear{
+ position:absolute;inset-block-start:2px;inset-inline-end:4px;width:44px;height:44px;
+ padding:0;border:0;border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;
+ touch-action:manipulation;
+}
+#brSearchClear:not([hidden]){display:grid;place-items:center}
+#brSearchClear svg{
+ width:32px;height:32px;box-sizing:border-box;padding:6px;border:1px solid var(--line);
+ border-radius:9px;background:var(--sel-bg);
+}
+@media (hover:hover){#brSearchClear:hover svg{background:var(--sel-line)}}
+#brSearchClear:active svg{transform:scale(.91);background:var(--sel-line)}
+#brSearchClear:focus-visible{outline:2px solid var(--fg);outline-offset:-3px}
 html body #brSearch .br-search-close{flex:none;width:48px;height:48px;padding:0;border-radius:14px;font-size:22px;line-height:1;display:grid;place-items:center}
 html body #brSearch .br-search-results{padding:4px 14px 14px}
 html body #brSearch .br-search-results:empty{display:none}
@@ -68,12 +83,15 @@ html #lpk .lpl button{border-color:var(--sel-line)}
 /* поиск: без крестика (закрывается касанием вне окна и Esc) */
 html body #brSearch .br-search-close{display:none!important}
 html body #brSearch .br-search-head{padding:12px}
-/* толкования: спокойный текст для долгого чтения — книжная антиква, чуть меньше кегль, ровный ритм */
-html body #brCommentary #brComBody .com-v p,html body #brCommentary #brComBody .com-pre p,html body #brCommentary .com-in p{
- font-family:'Literata','Literata Local','Noto Serif Armenian','PT Serif',Georgia,serif;
- font-size:calc(var(--cfs)*.93rem);font-weight:400;line-height:1.74;letter-spacing:.002em;
- color:color-mix(in srgb,var(--fg) 92%,transparent);
- max-width:60ch;margin:0 0 1.05em;text-align:left;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;text-wrap:pretty}
+/* Набор основного текста толкований */
+#brCommentary #brComBody :is(.com-v,.com-pre,.com-in) p{
+ font-family:'Literata Local','Noto Serif Armenian',Georgia,serif;
+ font-size:calc(var(--cfs)*.97rem);font-weight:365;font-optical-sizing:auto;
+ line-height:1.76;letter-spacing:.008em;text-rendering:auto;
+ color:color-mix(in srgb,var(--fg) 96%,transparent);
+ max-inline-size:none;margin:0 0 1.2em;text-align:start;
+ hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;text-wrap:pretty;
+}
 html body #brCommentary .com-v{padding:1.25rem 0}
 html body #brCommentary .com-q,html body #brCommentary .com-qt{font-size:calc(var(--cfs)*.9rem);line-height:1.65}
 
