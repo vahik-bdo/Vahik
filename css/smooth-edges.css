@@ -132,10 +132,6 @@ html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-
   height:46px;border-radius:0;border:0;background:none;box-shadow:none;
   font:600 14px/1 Manrope,sans-serif;font-variant-numeric:tabular-nums;
 }
-/* линии сетки только между цифрами */
-html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n:not(:nth-child(5n)){border-right:1px solid var(--pp-line)}
-html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n:nth-child(n+6){border-top:1px solid var(--pp-line)}
-html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n:last-child{border-right:0}
 html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-n.on{
   background:color-mix(in srgb,var(--pp-acc) 16%,transparent);
   box-shadow:none;color:var(--pp-acc);outline:0;
@@ -315,11 +311,14 @@ html body .br-verse.target{
   html body #brPop:is([data-k="mode"],[data-k="cmp"]) .bp-i:active{transform:scale(.96);transition-duration:.07s}
 }
 
-/* ===== Телефон: выбор главы/стиха — объёмные скруглённые кнопки на тонкой сетке линий ===== */
+/* Выбор главы/стиха: скруглённые кнопки, линии только в списке стихов. */
 @media all{
   html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .bp-grid{
-    --gp:8px;--gl:color-mix(in srgb,var(--fg) 14%,transparent);
+    --gp:8px;
     gap:var(--gp);padding:0;position:relative;
+  }
+  html body #brPop[data-k="nav"] .bp-grid.nv-v{
+    --gl:color-mix(in srgb,var(--fg) 14%,transparent);
     background:
       repeating-linear-gradient(to right,transparent 0,transparent calc((100% + var(--gp))/5 - 4.5px),var(--gl) calc((100% + var(--gp))/5 - 4.5px),var(--gl) calc((100% + var(--gp))/5 - 3.5px),transparent calc((100% + var(--gp))/5 - 3.5px),transparent calc((100% + var(--gp))/5)),
       repeating-linear-gradient(to bottom,transparent 0,transparent 49px,var(--gl) 49px,var(--gl) 50px,transparent 50px,transparent 54px);
