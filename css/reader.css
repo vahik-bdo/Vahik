@@ -189,3 +189,11 @@ body.br-mode #end{display:none!important}
  #brCommentary #brComTop:hover{opacity:1;transform:translateY(-2px);background:rgba(80,82,90,.9)}
  @keyframes brTopIn{from{opacity:0;transform:translateY(6px)}to{opacity:.85;transform:none}}
 }
+
+/* толкования: без размытия фона (на ПК текст «мылился» при прокрутке) и более лёгкое начертание */
+html body #brCommentary{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}
+html body #brCommentary .com-v{content-visibility:visible!important;contain-intrinsic-size:auto!important}
+html body #brCommentary #brComBody .com-v p,html body #brCommentary #brComBody .com-pre p,html body #brCommentary .com-in p{
+ font-weight:380;text-wrap:wrap;color:color-mix(in srgb,var(--fg) 86%,transparent);
+ -webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;text-rendering:optimizeSpeed}
+html body #brCommentary #brComBody{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto}
