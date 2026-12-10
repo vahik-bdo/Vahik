@@ -49,7 +49,7 @@ function versesForRef(ref){let a=String(ref).match(/\d+/g)||[];if(!a.length)retu
 function ensureOverlays(){
  if(q('#brScrim'))return;
  document.body.insertAdjacentHTML('beforeend',`<div id="brScrim"></div>
- <aside id="brCommentary" role="dialog" aria-modal="true" aria-hidden="true"><div class="br-com-head"><div class="br-com-titles"><div class="br-com-title" id="brComTitle"></div><div class="br-com-ref" id="brComRef"></div></div><div class="br-com-fs"><button type="button" id="brComFsM" aria-label="Уменьшить шрифт">A−</button><button type="button" id="brComFsP" aria-label="Увеличить шрифт">A+</button></div><button class="br-search-close" id="brComClose" aria-label="Закрыть">×</button></div><div class="br-com-tabs"><button id="brComVerse"></button><button id="brComChapter"></button></div><div class="br-com-body" id="brComBody"></div><div class="br-com-foot"><button type="button" id="brComPrev" aria-label="Назад">‹</button><span id="brComPos"></span><button type="button" id="brComNext" aria-label="Вперёд">›</button></div></aside>
+ <aside id="brCommentary" role="dialog" aria-modal="true" aria-hidden="true"><div class="br-com-head"><div class="br-com-titles"><div class="br-com-title" id="brComTitle"></div><div class="br-com-ref" id="brComRef"></div></div><div class="br-com-fs"><button type="button" id="brComFsM" aria-label="Уменьшить шрифт">A−</button><button type="button" id="brComFsP" aria-label="Увеличить шрифт">A+</button></div><button class="br-search-close" id="brComClose" aria-label="Закрыть">×</button></div><div class="br-com-tabs"><button id="brComVerse"></button><button id="brComChapter"></button></div><div class="br-com-body" id="brComBody"></div><button type="button" id="brComTop" aria-label="Наверх" title="Наверх" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></button><div class="br-com-foot"><button type="button" id="brComPrev" aria-label="Назад">‹</button><span id="brComPos"></span><button type="button" id="brComNext" aria-label="Вперёд">›</button></div></aside>
  <section id="brSearch" class="ui" role="dialog" aria-modal="true" aria-hidden="true" inert><div class="br-search-head"><input id="brSearchInput" type="search" autocomplete="off"><button type="button" class="br-search-close" id="brSearchClose">×</button></div><div class="br-search-results" id="brSearchResults"></div></section>
 `);
  q('#brScrim').onclick=closeOverlays;q('#brComClose').onclick=closeCommentary;comInit();q('#brSearchClose').onclick=closeSearch;
@@ -262,6 +262,18 @@ function chrysMtCatalog(d){
  });
  return {a:d.a,p:[],c:d.c,h,sources:[],derived:true};
 }
+const GOSPEL_TITLES={mt:{ru:'От Матфея',en:'Gospel of Matthew',de:'Nach Matthäus',hy:'Ըստ Մատթեոսի'},mk:{ru:'От Марка',en:'Gospel of Mark',de:'Nach Markus',hy:'Ըստ Մարկոսի'},lk:{ru:'От Луки',en:'Gospel of Luke',de:'Nach Lukas',hy:'Ըստ Ղուկասի'},jn:{ru:'От Иоанна',en:'Gospel of John',de:'Nach Johannes',hy:'Ըստ Հովհաննեսի'}};
+function comBookTitle(k,locale,names){const g=GOSPEL_TITLES[k];return g?(g[locale]||g.ru):(names[k]||BRBN.ru[k])}
+/* сноски в конце беседы (номер отдельной строкой + текст примечания) в чтении не показываем */
+function stripHomilyNotes(p){
+ let start=-1;
+ for(let i=p.length-1;i>=0;i--){
+  const t=String(p[i]).trim();
+  if(/^\d{1,3}$/.test(t))start=i;
+  else if(t.length>=350)break;
+ }
+ return start>0?p.slice(0,start):p;
+}
 function homilyAtVerse(data,ch,v){let best=0;data.h.forEach((e,i)=>{for(const [c,s] of e.g||[])if(c<ch||(c===ch&&s<=v))best=i});return best}
 function comFind(d,c,v){const ch=d.c[c]||{};if(ch[v])return[v,ch[v]];for(const k in ch){const e=ch[k][0];if(e&&+k<v&&v<=e)return[+k,ch[k]]}return null}
 function comVerses(){return qa('#brReader .br-verse').map(e=>+e.id.slice(4))}
@@ -288,7 +300,7 @@ function comStep(n){
  }
  const vs=comVerses();if(br.comMode==='chapter'){stepChapter(n);return}const d=COMDB[comKey(br.book,lang())],f=d&&comFind(d,br.chapter,br.verse||1);let cur=br.verse||1;if(f)cur=n>0?(f[1][0]||f[0]):f[0];const i=vs.indexOf(cur)+n;if(i<0||i>=vs.length)return;br.verse=vs[i];save();focusVerse(br.verse,false);updateCommentary(n)}
 function comInit(){const cm=q('#brCommentary');if(cm&&window.MutationObserver){const sync=()=>document.body.classList.toggle('com-open',cm.classList.contains('open'));new MutationObserver(sync).observe(cm,{attributes:true,attributeFilter:['class']});sync()}comFs(0);q('#brComFsM').onclick=()=>comFs(-.08);q('#brComFsP').onclick=()=>comFs(.08);q('#brComPrev').onclick=()=>comStep(-1);q('#brComNext').onclick=()=>comStep(1);
- const bd=q('#brComBody');bd.addEventListener('scroll',()=>{},{passive:true});
+ const bd=q('#brComBody');const topBtn=q('#brComTop');if(topBtn){const sync=()=>{topBtn.hidden=bd.scrollTop<400};bd.addEventListener('scroll',sync,{passive:true});topBtn.onclick=()=>bd.scrollTo({top:0,behavior:'smooth'});new MutationObserver(sync).observe(bd,{childList:true});sync()}
  bd.addEventListener('click',e=>{
   const button=e.target.closest('#brComMore');
   if(!button)return;
@@ -445,12 +457,12 @@ function showHomilyCatalog(data,book,verseView){
   '<option value="'+i+'"'+(i===index?' selected':'')+'>'+esc(label+' '+homily.n+(homily.r?' · '+homilyRef(book,homily.r):''))+'</option>'
  ).join('');
  const preface=data.p.length?'<details class="com-pre"><summary>Предисловие</summary>'+comParas([0,...data.p])+'</details>':'';
- const sources=data.sources.map(source=>[source.edition,...source.credits].map(text=>'<p>'+esc(text)+'</p>').join('')).join('');
+ const sources='';
  body.innerHTML='<div class="com-auth">'+esc(data.a)+'</div>'+
   (verseView&&data.unit!=='chapter'&&!data.derived&&homilyForVerse(data,br.chapter,br.verse||1)<0?'<p class="com-coverage">Для стиха '+br.chapter+':'+(br.verse||1)+' подходящая беседа пока не указана. Ниже доступны все беседы на книгу.</p>':'')+
   (data.unit==='chapter'?'<p class="com-coverage">Толкование по главам послания.</p>':'')+
   '<label class="com-homily-picker" for="brHomilyPicker"><span>'+(data.unit==='chapter'?'Главы послания':'Беседы по книге')+'</span><select id="brHomilyPicker">'+options+'</select></label>'+
-  preface+'<section class="com-v"><h4 class="com-lem">'+esc(entry.t)+'</h4>'+(data.derived&&entry.r?'<div class="com-hom-ref">'+esc(entry.r)+'</div>':'')+comParas([0,...entry.p])+'</section>'+
+  preface+'<section class="com-v"><h4 class="com-lem">'+esc(entry.t)+'</h4>'+(data.derived&&entry.r?'<div class="com-hom-ref">'+esc(entry.r)+'</div>':'')+comParas([0,...stripHomilyNotes(entry.p)])+'</section>'+
   (sources?'<details class="com-pre"><summary>Об издании</summary>'+sources+'</details>':'');
  body.scrollTop=0;
  q('#brComPos').textContent=(index+1)+' / '+data.h.length;
@@ -473,7 +485,7 @@ function updateCommentary(dir=0){const k=br.book,locale=lang(),names=BRBN[locale
   button.classList.toggle('on',selected);
   button.setAttribute('aria-pressed',selected);
  });
- q('#brComTitle').textContent=T('commentaryTitle');q('#brComRef').textContent=catalog?(names[k]||BRBN.ru[k]):`${names[k]||BRBN.ru[k]} ${br.chapter}${vm&&br.verse?':'+br.verse:''}`;
+ q('#brComTitle').textContent=T('commentaryTitle');const bookTitle=comBookTitle(k,locale,names);q('#brComRef').textContent=catalog?bookTitle:`${bookTitle} ${br.chapter}${vm&&br.verse?':'+br.verse:''}`;
  q('#brComChapter').textContent=T('commentaryChapter');q('#brComVerse').textContent=T('commentaryVerse');q('#brComChapter').classList.toggle('on',!vm);q('#brComVerse').classList.toggle('on',vm);
  const foot=q('.br-com-foot');
  if(missing){
