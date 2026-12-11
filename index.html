@@ -7,6 +7,11 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 if(navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent)){
   document.documentElement.classList.add('android');
 }
+const ua=navigator.userAgent;
+if(/iPhone|iPod/.test(ua)&&/Safari\//.test(ua)&&!/(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(ua)&&
+   !navigator.standalone&&!matchMedia('(display-mode: standalone)').matches){
+  document.documentElement.classList.add('ios-safari');
+}
 </script>
 <script>
 (() => {

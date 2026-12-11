@@ -51,3 +51,23 @@ html.android #lpk .lpl button{touch-action:none}
   }
   @keyframes reading-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
+
+/* Keep the reading edges steady as Safari moves its browser bars. */
+html.ios-safari body :is(#ebT,#ebB){
+  display:block!important;
+  inset-inline:0;
+  opacity:1!important;
+  animation:none!important;
+  transition:none;
+}
+html.ios-safari body :is(#ebT,#ebB) > *{display:none}
+html.ios-safari body #ebT{
+  --edge-inset:env(safe-area-max-inset-top,env(safe-area-inset-top,0px));
+  height:calc(var(--edge-inset) + 48px);
+  background:linear-gradient(to bottom,var(--bg) var(--edge-inset),transparent);
+}
+html.ios-safari body #ebB{
+  --edge-inset:env(safe-area-max-inset-bottom,env(safe-area-inset-bottom,0px));
+  height:calc(var(--edge-inset) + 32px);
+  background:linear-gradient(to top,var(--bg) var(--edge-inset),transparent);
+}
