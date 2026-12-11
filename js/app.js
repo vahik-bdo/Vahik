@@ -201,9 +201,7 @@ class UIManager{
   static BAR={'blue-dark':'#070b14','dark-black':'#000000','nardo-grey':'#4a4c50','warm-parchment':'#f4ebd8','forest':'#08130e','bordeaux':'#16080d','dusk':'#120d1f','ice':'#e3ecf3','dark-sky':'#08182a'};
   static HEAD={'blue-dark':'#8fd3c8','dark-black':'#b6b9c4','nardo-grey':'#f2c4a8','warm-parchment':'#8c5a1c','forest':'#a8d98f','bordeaux':'#e8836b','dusk':'#c9a0dc','ice':'#2d5f8b','dark-sky':'#7fd0ff'};/* цвет заголовков и креста в авто-режиме, контраст ≥4.5:1 */
   headSync(){const R=document.documentElement.style,d=this.st.d;if(d.autoTheme)R.setProperty('--head',UIManager.HEAD[document.documentElement.dataset.theme]||'#8fd3c8');else if(d.head)R.setProperty('--head',d.head);else R.removeProperty('--head');document.querySelectorAll('#heads [data-c]').forEach(e=>e.classList.toggle('on',!d.autoTheme&&e.dataset.c===(d.head||'')))}
-  theme(t){document.documentElement.dataset.theme=t;this.st.set('theme',t);const m=document.querySelector('meta[name=theme-color]');if(m){
-    m.content=document.documentElement.classList.contains('ios-safari')?'#000000':UIManager.BAR[t]||'#000000';
-  }this.mark()}
+  theme(t){document.documentElement.dataset.theme=t;this.st.set('theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=UIManager.BAR[t]||'#000000';this.mark()}
   atHand(){const a=$('#autoTh');if(!a)return;const n=new Date();a.style.setProperty('--h',((n.getHours()+n.getMinutes()/60)-12)*15+'deg')}
   applyAuto(){if(!this.st.d.autoTheme)return;const t=UIManager.DAY[new Date().getDay()];if(document.documentElement.dataset.theme!==t||this.st.d.theme!==t)this.theme(t)}
   font(f){if(!['Literata','Lora','EB Garamond','PT Serif','Montserrat'].includes(f))f='Literata';loadFont(f);document.documentElement.style.setProperty('--ff',FONTS[f]);document.body.style.fontFamily=FONTS[f];this.st.set('font',f);this.mark()}
