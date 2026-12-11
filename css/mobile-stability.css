@@ -74,5 +74,20 @@ html:is(.ios-safari,.android) body #ebT{
 html:is(.ios-safari,.android) body #ebB{
   height:var(--reader-safe-bottom);
 }
+/* Fade only inside the reading viewport so the system-facing surface stays solid. */
+html:is(.ios-safari,.android) body :is(#ebT,#ebB)::after{
+  content:"";
+  position:absolute;
+  inset-inline:0;
+  height:24px;
+}
+html:is(.ios-safari,.android) body #ebT::after{
+  top:100%;
+  background:linear-gradient(to bottom,var(--bg),transparent);
+}
+html:is(.ios-safari,.android) body #ebB::after{
+  bottom:100%;
+  background:linear-gradient(to top,var(--bg),transparent);
+}
 html:is(.ios-safari,.android) body #bar{top:var(--reader-safe-top)}
 html:is(.ios-safari,.android) body #bf{box-shadow:none}

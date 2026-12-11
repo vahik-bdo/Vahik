@@ -1,4 +1,5 @@
 (() => {
+  if (document.documentElement.matches('.ios-safari,.android')) return;
   // Современные браузеры привязывают прозрачность к прокрутке в premium.css.
   if (window.CSS?.supports('animation-timeline', 'scroll(root block)')
       && CSS.supports('animation-range', '30px 290px')) return;
