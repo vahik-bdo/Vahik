@@ -52,13 +52,20 @@ html.android #lpk .lpl button{touch-action:none}
   @keyframes reading-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
 
-/* Let Safari draw its own bars. Keep the page background continuous at both edges. */
-html.ios-safari{color-scheme:dark}
-html.ios-safari:is([data-theme=ice],[data-theme=warm-parchment]){color-scheme:light}
+/* Solid black backing for Safari's top and bottom safe areas. */
+html.ios-safari{color-scheme:dark;background-color:#000}
 html.ios-safari::before{content:none}
-html.ios-safari body :is(#ebT,#ebB){display:none!important}
-html.ios-safari body #bg{
-  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 48px,#000 calc(100% - 48px),transparent);
-  mask-image:linear-gradient(to bottom,transparent,#000 48px,#000 calc(100% - 48px),transparent);
+html.ios-safari body :is(#ebT,#ebB){
+  display:block!important;
+  inset-inline:0;
+  z-index:38;
+  opacity:1!important;
+  animation:none!important;
+  transition:none;
+  background-color:#000;
 }
+html.ios-safari body #ebT{height:max(8px,env(safe-area-inset-top,0px))}
+html.ios-safari body #ebB{height:max(8px,env(safe-area-inset-bottom,0px))}
+html.ios-safari body :is(#ebT,#ebB)>*{display:none}
+html.ios-safari body #bar{top:max(8px,env(safe-area-inset-top,0px))}
 html.ios-safari body #bf{box-shadow:none}
