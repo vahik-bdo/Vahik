@@ -11,18 +11,20 @@
   --f-display:var(--optima);
   --f-elegant:var(--optima);
   --serif:var(--f-display);
+  /* РЕЖИМ ЗАГЛАВНЫХ. Сейчас: строчные. Чтобы вернуть капитель: --o-caps:uppercase; --o-h1-track:.12em; --o-label-track:.16em; --o-label-size:.8rem */
+  --o-caps:none; --o-h1-track:.03em; --o-label-track:.04em; --o-label-size:.98rem;
 }
 body[style*="Optima"]{font-synthesis:none}
 
 /* 1. Название на главной: капитель с разрядкой (как IC XC NIKA на кресте) */
 html body .hero h1{
   font-family:var(--f-display);font-weight:400;font-style:normal;font-synthesis:none;
-  text-transform:uppercase;letter-spacing:.12em;line-height:1.18;word-spacing:.1em;
+  text-transform:var(--o-caps);letter-spacing:var(--o-h1-track);line-height:1.18;word-spacing:0;
   /* разрядка добавляет пробел справа от последней буквы — вернём центр */
-  padding-left:.12em;
+  padding-left:var(--o-h1-track);
 }
-html body.br-mode .hero h1{font-size:clamp(1.55rem,4.6vw,3.2rem)}
-@media(max-width:480px){html body:not(.br-mode) .hero h1{font-size:1.5em}}
+html body.br-mode .hero h1{font-size:clamp(2rem,5.6vw,3.7rem)}
+@media(max-width:480px){html body:not(.br-mode) .hero h1{font-size:1.85em}}
 
 /* 2. Название главы (над стихами): строчные, спокойный размер, лёгкая разрядка */
 html body .br-head h2{
@@ -33,7 +35,7 @@ html body .br-head h2{
 /* 3. Заголовки в панелях (настройки, заметки, молитвы): маленькая капитель вместо курсива */
 html body :is(#panel,#npanel,#ppanel,#hpanel,#rpanel) h4{
   font-family:var(--f-elegant);font-style:normal;font-weight:400;font-synthesis:none;
-  font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;
+  font-size:var(--o-label-size);letter-spacing:var(--o-label-track);text-transform:var(--o-caps);
 }
 
 /* 4. Благословение в конце: короткий центральный текст, где Optima смотрится лучше всего */
@@ -45,13 +47,13 @@ html body .bless{
 /* 5. Толкования: заголовок, цитата, подписи-теги, автор */
 html body .br-com-title{font-family:var(--f-display);font-weight:400;letter-spacing:.01em;font-synthesis:none}
 html .com-q,html .com-qt{font-style:normal!important;font-size:calc(var(--cfs)*1.04rem)!important;line-height:1.7!important;letter-spacing:.005em}
-html .com-q::before,html .com-qt::before,html .com-body::before{font:400 .74rem/1.2 var(--f-elegant)!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+html .com-q::before,html .com-qt::before,html .com-body::before{font:400 calc(var(--o-label-size)*.92)/1.2 var(--f-elegant)!important;letter-spacing:var(--o-label-track)!important;text-transform:var(--o-caps)!important}
 html .com-auth{font:400 1.08rem/1.35 var(--f-elegant)!important;letter-spacing:.02em!important}
 
 /* 6. Окно «крест» и навигация */
 html #crossTip h5{font:400 clamp(1.45rem,5.2vw,1.9rem)/1.15 var(--f-display);letter-spacing:.01em}
 html #crossTip .ct-o div{font:400 1.12rem/1.5 var(--f-elegant);letter-spacing:.01em}
-html #brPop .nv-step h5{font-family:var(--f-elegant);font-style:normal;font-weight:400;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;line-height:1.2}
+html #brPop .nv-step h5{font-family:var(--f-elegant);font-style:normal;font-weight:400;font-size:var(--o-label-size);letter-spacing:var(--o-label-track);text-transform:var(--o-caps);line-height:1.2}
 html #brPop .nv-top .nv-c{font-family:var(--f-elegant);font-style:normal;font-weight:400;font-size:17px;letter-spacing:.02em}
 html #pvSheet .pv-title{font:400 1.2rem/1.3 var(--f-elegant);letter-spacing:.015em}
 html #pvSheet .pv-story{font:400 1.05rem/1.45 var(--f-elegant);letter-spacing:.01em}

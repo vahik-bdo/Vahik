@@ -17,11 +17,17 @@
 @font-face{font-family:'Montserrat';font-style:italic;font-display:swap;font-weight:400;src:url(fonts/montserrat-italic-400.woff2) format('woff2')}
 
 /* Optima (только Regular, кириллица + латиница). Жирного и курсива в этом файле нет, поэтому везде, где он применяется,
-   стоит font-weight:400 и font-style:normal, а иерархия строится размером, разрядкой и капителью (см. css/optima.css).
+   стоит font-weight:400 и font-style:normal, а иерархия строится размером, разрядкой и регистром (см. css/optima.css).
    size-adjust уравнивает кегль с Literata/Montserrat: у Optima x-height ниже (0,475 против ~0,52), без поправки она выглядит мельче.
-   ВАЖНО: в файле стоит флаг «embedding restricted» (fsType=1), а Optima — коммерческий шрифт Linotype/Monotype.
-   Для публичного сайта нужна веб-лицензия (webfont) на Optima, иначе замените файл на свободный аналог — имя семейства менять не придётся. */
-@font-face{font-family:'Optima Local';font-style:normal;font-weight:400;font-display:swap;size-adjust:106%;src:url(fonts/optima-regular.woff2) format('woff2')}
+   ВАЖНО 1. Исходный файл (ofont.ru) — русская версия: в ячейках Latin-1 (ä ö ü ß é и др.) лежат КИРИЛЛИЧЕСКИЕ буквы (ä выглядела как «д»).
+   Поэтому в woff2 оставлены только достоверные символы: ASCII, кириллица А–я Ёё, кавычки и тире. Немецкие ä ö ü Ä Ö Ü дорисованы
+   из точек буквы ё (css/fonts/optima-regular.woff2 собран заново). Остальное (ß, é, № и т.д.) берётся из Manrope через вторую и третью @font-face ниже.
+   ВАЖНО 2. В файле флаг «embedding restricted» (fsType=1), а Optima — коммерческий шрифт Linotype/Monotype.
+   Для публичного сайта нужна веб-лицензия на настоящую Optima (в ней есть все диакритики), иначе замените файл на свободный аналог:
+   имя семейства менять не придётся. */
+@font-face{font-family:'Optima Local';font-style:normal;font-weight:400;font-display:swap;size-adjust:106%;src:url(fonts/optima-regular.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0,U+00AB,U+00BB,U+00C4,U+00D6,U+00DC,U+00E4,U+00F6,U+00FC,U+0401,U+0410-044F,U+0451,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2026}
+@font-face{font-family:'Optima Local';font-style:normal;font-weight:400;font-display:swap;size-adjust:93%;src:url(fonts/manrope-latin.woff2) format('woff2');unicode-range:U+00A1-00AA,U+00AC-00C3,U+00C5-00D5,U+00D7-00DB,U+00DD-00E3,U+00E5-00F5,U+00F7-00FB,U+00FD-00FF,U+0131,U+0152-0153,U+201E,U+20AC,U+2122}
+@font-face{font-family:'Optima Local';font-style:normal;font-weight:400;font-display:swap;size-adjust:93%;src:url(fonts/manrope-cyrillic.woff2) format('woff2');unicode-range:U+2116}
 
 /* Лёгкий Noto Sans Armenian (300), заведён как отдельное семейство под обычный вес 400: подставляется вместо Optima в армянских заголовках,
    потому что у Optima тонкий штрих, а обычный Noto рядом с ней выглядит тяжелее. Лицензия Noto: SIL OFL. */
