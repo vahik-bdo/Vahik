@@ -1,7 +1,7 @@
 (() => {
   const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches ||
     document.referrer.startsWith('android-app://');
-  if (!/Android/i.test(navigator.userAgent) || !installed || !window.CloseWatcher) return;
+  if (!document.documentElement.classList.contains('android') || !installed || !window.CloseWatcher) return;
 
   const message = {
     ru:'Нажмите «Назад» ещё раз, чтобы выйти.',
@@ -10,22 +10,42 @@
     de:'Drücken Sie erneut auf „Zurück“, um die App zu verlassen.'
   };
   let watcher, toast, timer;
-  function arm(event) {
-    if (!event.isTrusted || watcher || !navigator.userActivation?.isActive) return;
+  function clearExit() {
     clearTimeout(timer);
+    timer = null;
     toast?.remove();
+    toast = null;
+  }
+  function arm() {
+    if (watcher || timer !== null || document.hidden) return;
     watcher = new CloseWatcher();
     watcher.onclose = () => {
       watcher = null;
+      if (scrollY > 2) {
+        scrollTo({top:0, behavior:'instant'});
+        arm();
+        return;
+      }
       toast = document.createElement('div');
       toast.id = 'back-exit-message';
       toast.setAttribute('role','status');
-      document.body.append(toast);
       toast.textContent = message[document.documentElement.lang] || message.ru;
-      timer = setTimeout(() => toast.remove(), 3000);
+      document.body.append(toast);
+      // Leave the next Back press to Android while the exit prompt is active.
+      timer = setTimeout(() => {
+        clearExit();
+        arm();
+      }, 3000);
     };
   }
-  document.addEventListener('click',arm,true);
-  document.addEventListener('keydown',arm,true);
-  document.addEventListener('pointerup',arm,true);
+  function resetExit() {
+    clearExit();
+    arm();
+  }
+  timer = null;
+  addEventListener('scroll', () => {
+    if (timer !== null && scrollY > 2) resetExit();
+  }, {passive:true});
+  document.addEventListener('visibilitychange', resetExit);
+  arm();
 })();
