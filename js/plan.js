@@ -111,6 +111,26 @@ function render(){const box=$('#rlist');if(!box||!API())return;
  if(!S){
   updateBuilder();
   const range=box.querySelector('#pl-duration');
+  const moveByTouch=event=>{
+   const rect=range.getBoundingClientRect();
+   const fraction=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+   const days=Math.round(1+fraction*(+range.max-1));
+   if(+range.value===days)return;
+   range.value=days;
+   range.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  range.onpointerdown=event=>{
+   if(event.pointerType==='mouse'||range.disabled||!event.isPrimary)return;
+   event.preventDefault();
+   range.setPointerCapture(event.pointerId);
+   moveByTouch(event);
+  };
+  range.onpointermove=event=>{
+   if(range.hasPointerCapture(event.pointerId)&&event.pointerType!=='mouse')moveByTouch(event);
+  };
+  range.onpointerup=event=>{
+   if(range.hasPointerCapture(event.pointerId)&&event.pointerType!=='mouse')moveByTouch(event);
+  };
   range.parentElement.onpointermove=e=>{
    if(range.disabled||e.pointerType!=='mouse'||e.buttons)return;
    const rect=range.getBoundingClientRect();

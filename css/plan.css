@@ -60,7 +60,7 @@ body:has(#rpanel.open) #brRail{opacity:0!important;pointer-events:none!important
 .pl-duration output{font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);white-space:nowrap}
 .pl-ruler{position:relative;isolation:isolate}
 .pl-ruler-ticks{
- position:absolute;inset:0 2px;display:flex;align-items:center;justify-content:space-between;
+ position:absolute;inset:0 12px;display:flex;align-items:center;justify-content:space-between;
  pointer-events:none;overflow:hidden;
 }
 .pl-ruler-ticks i{
@@ -71,15 +71,15 @@ body:has(#rpanel.open) #brRail{opacity:0!important;pointer-events:none!important
 .pl-ruler-ticks i:nth-child(5n + 1){height:calc(13px + var(--near,0)*19px)}
 #pl-duration{
  appearance:none;-webkit-appearance:none;display:block;width:100%;height:42px;margin:0;
- border:0;border-radius:6px;cursor:default;touch-action:pan-y;
+ border:0;border-radius:6px;cursor:default;touch-action:none;
  background:transparent;position:relative;
 }
 #pl-duration::-webkit-slider-thumb{
- appearance:none;-webkit-appearance:none;width:5px;height:24px;border:0;border-radius:4px;background:var(--fg);
+ appearance:none;-webkit-appearance:none;width:24px;height:32px;border:0;background:transparent;
  cursor:default
 }
 #pl-duration::-moz-range-thumb{
- width:5px;height:24px;border:0;border-radius:4px;background:var(--fg);
+ width:24px;height:32px;border:0;background:transparent;
  cursor:default
 }
 #pl-duration:disabled,.pl-builder .pl-btn:disabled{opacity:.5;cursor:default}
