@@ -15,3 +15,14 @@
 @font-face{font-family:'Montserrat';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/montserrat-400.woff2) format('woff2')}
 @font-face{font-family:'Montserrat';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/montserrat-600.woff2) format('woff2')}
 @font-face{font-family:'Montserrat';font-style:italic;font-display:swap;font-weight:400;src:url(fonts/montserrat-italic-400.woff2) format('woff2')}
+
+/* Optima (только Regular, кириллица + латиница). Жирного и курсива в этом файле нет, поэтому везде, где он применяется,
+   стоит font-weight:400 и font-style:normal, а иерархия строится размером, разрядкой и капителью (см. css/optima.css).
+   size-adjust уравнивает кегль с Literata/Montserrat: у Optima x-height ниже (0,475 против ~0,52), без поправки она выглядит мельче.
+   ВАЖНО: в файле стоит флаг «embedding restricted» (fsType=1), а Optima — коммерческий шрифт Linotype/Monotype.
+   Для публичного сайта нужна веб-лицензия (webfont) на Optima, иначе замените файл на свободный аналог — имя семейства менять не придётся. */
+@font-face{font-family:'Optima Local';font-style:normal;font-weight:400;font-display:swap;size-adjust:106%;src:url(fonts/optima-regular.woff2) format('woff2')}
+
+/* Лёгкий Noto Sans Armenian (300), заведён как отдельное семейство под обычный вес 400: подставляется вместо Optima в армянских заголовках,
+   потому что у Optima тонкий штрих, а обычный Noto рядом с ней выглядит тяжелее. Лицензия Noto: SIL OFL. */
+@font-face{font-family:'Noto Sans Armenian Light';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-sans-armenian-300.woff2) format('woff2');unicode-range:U+0308,U+0530-058F,U+2010,U+2024,U+25CC,U+FB13-FB17}
