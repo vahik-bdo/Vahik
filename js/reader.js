@@ -837,6 +837,7 @@ q('#brHx').onclick=closeHist;q('#brHist').onclick=e=>{if(e.target.id==='brHist')
 document.addEventListener('click',e=>{if(e.target.closest('#brRail,#brPop'))return;closePop();q('#brRail').classList.remove('open')})}
 window.__planAPI={
  mode:()=>br.mode,
+ localModes:()=>modeOptions().map(([mode])=>mode),
  translations:()=>Object.keys(CMPLANG).map(mode=>({mode,label:cmpName(mode)})),
  translationLabel:sourceLabel,
  books:mode=>BOOKS.filter(b=>mode?bookAvailable(b,mode):!b.ot)

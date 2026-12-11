@@ -76,11 +76,16 @@ function paintRuler(range, hover){
 }
 
 function builder(){
- draftMode??=API().mode();
+ const modes=API().localModes();
+ if(!modes.includes(draftMode)){
+  draftMode=modes.includes(API().mode())?API().mode():modes[0];
+  draftBooks=null;
+ }
  const books=API().books(draftMode);
  draftBooks??=new Set(books.map(b=>b.k));
- return '<div class="pl-builder"><label class="pl-translation">'+esc(translationTitle[lg()])
-  +'<select id="pl-translation">'+API().translations().map(({mode,label})=>'<option value="'+esc(mode)+'"'+(mode===draftMode?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>'
+ const selector=modes.length>1?'<label class="pl-translation">'+esc(translationTitle[lg()])
+  +'<select id="pl-translation">'+modes.map(mode=>'<option value="'+esc(mode)+'"'+(mode===draftMode?' selected':'')+'>'+esc(API().translationLabel(mode))+'</option>').join('')+'</select></label>':'';
+ return '<div class="pl-builder">'+selector
   +'<details class="pl-books"'+(booksOpen?' open':'')+'><summary>'+esc(T('books'))+'<span class="pl-selected"></span></summary>'
   +'<div class="pl-book-actions"><button type="button" class="pl-link" data-act="all">'+esc(T('all'))+'</button><button type="button" class="pl-link" data-act="none">'+esc(T('none'))+'</button></div>'
   +'<div class="pl-book-list">'+books.map(b=>'<label><input type="checkbox" data-plan-book="'+esc(b.k)+'"'+(draftBooks.has(b.k)?' checked':'')+'><span>'+esc(API().name(b.k))+'</span><small>'+b.n+'</small></label>').join('')+'</div></details>'
