@@ -5,7 +5,7 @@ html.pf-lock,html.pf-lock body{overflow:hidden!important}
 #pfm .pfc{width:100%;max-width:580px;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--panel,#33353a);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.4);transform:translate3d(0,18px,0) scale(.98);filter:blur(8px);opacity:0;transition:transform .8s cubic-bezier(.22,1,.36,1),filter .7s ease-out,opacity .7s ease}
 #pfm.on .pfc{transform:none;filter:none;opacity:1}
 #pfm .pfp{height:3px;background:var(--line);flex:none}#pfm .pfp i{display:block;height:100%;width:0;background:var(--head);transition:width .15s linear}
-#pfm .pfb{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:1.3rem 1.4rem .6rem;color:var(--fg)}
+#pfm .pfb{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:1.3rem 1.4rem .6rem;color:var(--fg)}
 #pfm .pfb h2{position:static;opacity:1!important;transform:none!important;filter:none!important;text-align:center;margin:.2rem 0 1rem;color:var(--head);font-size:1.55rem;font-weight:600}
 #pfm .pfb h2::before,#pfm .pfb h2::after{display:none!important}
 #pfm .pfb h3{margin:1.3rem 0 .15rem;color:var(--head);font-size:1.05rem;font-weight:600;line-height:1.35}

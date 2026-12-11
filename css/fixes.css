@@ -728,6 +728,7 @@ html #brPop[data-k="mode"],html #brPop[data-k="cmp"]{overflow:visible;max-height
 html #brPop[data-k="mode"]::before,html #brPop[data-k="mode"]::after,html #brPop[data-k="cmp"]::before,html #brPop[data-k="cmp"]::after{display:none}
 
 /* Вступительное окно: внутри него можно листать пальцем */
+html.pf-lock:has(#pfm),html.pf-lock:has(#pfm) body{touch-action:auto!important}
 #pfm .pfb{touch-action:pan-y}
 
 /* параллельные места: окно снизу (на широком экране — по центру), закрывается касанием вне окна и Esc */
