@@ -135,7 +135,6 @@ function updateHero(){
  const manifestPath=locale==='ru'?'manifest.webmanifest':`manifest-${locale}.webmanifest`;
  if(manifest&&manifest.getAttribute('href')!==manifestPath)manifest.setAttribute('href',manifestPath);
 }
-function preface(){const blocks=String(T('prefaceBody')).split(/\n\n+/).map(b=>b.startsWith('# ')?`<h3 class="br-preface-h">${esc(b.slice(2))}</h3>`:`<p>${esc(b)}</p>`).join('');return `<section class="br-preface"><div class="br-preface-cross">☦</div><h2>${esc(T('prefaceTitle'))}</h2>${blocks}<p class="br-blessing">${esc(T('blessing'))}</p></section>`}
 const REFLECTIONS={
  ru:{theosis:"Обо́жение",union:"Путь человека к единению с Богом. Освободившись от власти греха, человек по благодати Божией становится подобным Христу в любви, святости и милосердии.",dttw:"Смерть миру",freedom:"Умереть для греха и страстей: любви к деньгам, развлечениям, славе и власти. Это не отказ от жизни, а свобода от всего, что отдаляет от Бога."},
  en:{theosis:'Theosis',union:'The path to union with God. Freed from the power of sin, we become like Christ in love, holiness and mercy by God’s grace.',dttw:'Death to the World',freedom:'To die to sin and the passions, from love of money and amusement to thirst for fame and power. To live free from whatever draws us away from God.'},
@@ -276,7 +275,6 @@ function reflections(){
  </div>`;
 }
 function shell(){return `<div id="brRoot">
- ${preface()}
  <div class="br-toolbar ui"><select class="br-select" id="brBook" aria-label="${esc(T('book'))}"></select><select class="br-select" id="brChapter" aria-label="${esc(T('chapter'))}"></select><div class="br-modes${modeOptions().length>1?'':' br-single'}" id="brModes">${modeOptions().map(([m])=>`<button data-mode="${m}" title="${esc(modeLabelLong(m))}"${modeOptions().length>1?'':' disabled'}>${esc(modeLabel(m))}</button>`).join('')}</div><span class="br-spacer"></span><button class="br-icon" id="brSearchBtn" title="${esc(T('search'))}" aria-label="${esc(T('search'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button><button class="br-icon" id="brChrysBtn" title="${esc(T('commentary'))}" aria-label="${esc(T('commentary'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 5h14v10h-8l-4 4v-4H5z"/></svg></button></div>
  <header class="br-head"><h2 id="brChapterTitle"></h2><div class="br-meta" id="brMeta"></div></header><div class="br-reader" id="brReader"></div><div class="br-nav ui"><button id="brPrev"></button><button id="brNext"></button></div>${reflections()}</div>`}
 function buildBooks(){let h='';for(const g of GROUPS){const arr=BOOKS.filter(b=>b.group===g&&bookOk(b));if(!arr.length)continue;h+=`<optgroup label="${esc(T(g))}">`+arr.map(b=>`<option value="${b.k}">${esc((BRBN[lang()]||BRBN.ru)[b.k]||BRBN.ru[b.k])}</option>`).join('')+'</optgroup>'}q('#brBook').innerHTML=h;q('#brBook').value=br.book}

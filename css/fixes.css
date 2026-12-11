@@ -727,10 +727,6 @@ html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::-webkit-scroll
 html #brPop[data-k="mode"],html #brPop[data-k="cmp"]{overflow:visible;max-height:none}
 html #brPop[data-k="mode"]::before,html #brPop[data-k="mode"]::after,html #brPop[data-k="cmp"]::before,html #brPop[data-k="cmp"]::after{display:none}
 
-/* Вступительное окно: внутри него можно листать пальцем */
-html.pf-lock:has(#pfm),html.pf-lock:has(#pfm) body{touch-action:auto!important}
-#pfm .pfb{touch-action:pan-y}
-
 /* параллельные места: окно снизу (на широком экране — по центру), закрывается касанием вне окна и Esc */
 #pvScrim{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s ease}
 #pvScrim.on{opacity:1;pointer-events:auto}

@@ -21,7 +21,7 @@
   // Для каждой сцены: название цели, действие на сенсорном экране, действие с мышью.
   const copy = {
     ru: {
-      help: 'Подсказки', close: 'Закрыть', exit: 'Выйти', again: 'Показать обучение заново', title: 'Что здесь есть',
+      help: 'Подсказки', close: 'Закрыть', exit: 'Выйти', again: 'Запустить обучение', title: 'Что здесь есть',
       com: ['Номер стиха', 'Коснитесь выделенной цифры, чтобы открыть толкование.', 'Нажмите на выделенную цифру, чтобы открыть толкование.'],
       swipe: ['Текст стиха', 'Проведите пальцем по тексту.'],
       directions: ['Заметка', 'Поделиться', 'Смахните влево для заметки или вправо, чтобы поделиться стихом.'],
@@ -39,7 +39,7 @@
       ]
     },
     en: {
-      help: 'Hints', close: 'Close', exit: 'Exit', again: 'Show the tour again', title: 'What you can do here',
+      help: 'Hints', close: 'Close', exit: 'Exit', again: 'Start the tour', title: 'What you can do here',
       com: ['Verse number', 'Tap the highlighted number to open the commentary.', 'Click the highlighted number to open the commentary.'],
       swipe: ['Verse text', 'Swipe across the verse text.'],
       directions: ['Add a note', 'Share', 'Swipe left to add a note or right to share the verse.'],
@@ -57,7 +57,7 @@
       ]
     },
     hy: {
-      help: 'Հուշումներ', close: 'Փակել', exit: 'Դուրս գալ', again: 'Կրկին ցուցադրել ուղեցույցը', title: 'Ինչ կարող եք անել այստեղ',
+      help: 'Հուշումներ', close: 'Փակել', exit: 'Դուրս գալ', again: 'Սկսել ուղեցույցը', title: 'Ինչ կարող եք անել այստեղ',
       com: ['Համարի թիվը', 'Հպեք ընդգծված թվին՝ մեկնությունը բացելու համար։', 'Սեղմեք ընդգծված թվի վրա՝ մեկնությունը բացելու համար։'],
       swipe: ['Համարի տեքստը', 'Սահեցրեք համարի տեքստի վրայով։'],
       directions: ['Նշում', 'Կիսվել', 'Սահեցրեք ձախ՝ նշում ավելացնելու, կամ աջ՝ համարով կիսվելու համար։'],
@@ -75,7 +75,7 @@
       ]
     },
     de: {
-      help: 'Hinweise', close: 'Schließen', exit: 'Beenden', again: 'Einführung erneut zeigen', title: 'Was Sie hier tun können',
+      help: 'Hinweise', close: 'Schließen', exit: 'Beenden', again: 'Einführung starten', title: 'Was Sie hier tun können',
       com: ['Versnummer', 'Tippen Sie auf die markierte Zahl, um die Auslegung zu öffnen.', 'Klicken Sie auf die markierte Zahl, um die Auslegung zu öffnen.'],
       swipe: ['Verszeile', 'Wischen Sie über den Verstext.'],
       directions: ['Notiz', 'Teilen', 'Wischen Sie nach links für eine Notiz oder nach rechts zum Teilen.'],
@@ -223,7 +223,7 @@
   status.setAttribute('role', 'status');
   B.append(status);
 
-  const panels = '#brCommentary.open,#brSearch.open,#brHist.open,#modal.open,#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#xp.open,#brPop.open,#dock.open,#fold.open,#lm.open,#crossTip.on,#msBar.on,#hlp,#pfm,#lpk,#tq,#prayer:not(.off)';
+  const panels = '#brCommentary.open,#brSearch.open,#brHist.open,#modal.open,#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#xp.open,#brPop.open,#dock.open,#fold.open,#lm.open,#crossTip.on,#msBar.on,#hlp,#lpk,#tq,#prayer:not(.off)';
   const panelIds = new Set(['brRail', ...[...panels.matchAll(/#([a-z]+)/gi)].map(([, id]) => id)]);
   function blocked() {
     return B.matches('.tour-on,.msel-on') || q(panels)
@@ -423,7 +423,7 @@
 
   let scene = null, zen = null, help = null, lastScroll = -Infinity;
   let shownThisVisit = Number(get('sessionStorage',VISIT)) || 0;
-  let nextHintAt = performance.now() + 9000 + Math.random() * 5000;
+  let nextHintAt = Infinity;
   let hintTimeout = 0;
   function placeCaption(svg, caption, ring, area, view, key, anchor) {
     const widths = [...new Set([344, 300, 258, 232, 210].map(width => Math.min(width, area.width)))];
@@ -794,7 +794,7 @@
   }
   let wasZen = false, zenReady = false, zenEntry = 0;
   function updateZenHint() {
-    if (!preview && zenReady && B.classList.contains('zen') && !zen && !done().zen && shownThisVisit<2 && !blocked()) showZen();
+    if (!preview && Number.isFinite(nextHintAt) && zenReady && B.classList.contains('zen') && !zen && !done().zen && shownThisVisit<2 && !blocked()) showZen();
   }
   new MutationObserver(() => {
     const reading = B.classList.contains('zen');
@@ -807,7 +807,7 @@
       return;
     }
     hideScene();
-    if (preview || done().zen || shownThisVisit>=2) return;
+    if (preview || !Number.isFinite(nextHintAt) || done().zen || shownThisVisit>=2) return;
     zenEntry = setTimeout(() => {
       if (!B.classList.contains('zen')) return;
       zenReady = true;
@@ -846,11 +846,13 @@
     again.textContent = locale.again;
     again.addEventListener('click', () => {
       try {
-        localStorage.removeItem('tourDone');
         localStorage.removeItem(KEY);
         sessionStorage.removeItem(VISIT);
       } catch (_) {}
-      location.reload();
+      shownThisVisit = 0;
+      nextHintAt = performance.now() + 900;
+      q('#dock')?.classList.remove('open');
+      closeHelp(false);
     });
     help.addEventListener('click', event => { if (event.target === help) closeHelp(); });
     help.addEventListener('wheel', event => event.stopPropagation(), { passive: true });
@@ -880,7 +882,9 @@
     }
     button.textContent = '? ' + text().help;
   }
+  addHelpButton();
   new MutationObserver(() => {
+    addHelpButton();
     hideScene();
     if (help) openHelp();
     if (zen) { hideZen(); showZen(); }

@@ -2,7 +2,7 @@
    Жест прокрутки внутри окна не «протекает» на текст под ним (в т.ч. на краях списка и при скольжении пальцем по списку). */
 (function(){
 var PANELS='#panel,#npanel,#ppanel,#hpanel,#rpanel,#xp,#brSearch,#brHist,#brCommentary,#modal,#brPop';
-var OPEN=':is('+PANELS+').open,#pfm,#lpk';
+var OPEN=':is('+PANELS+').open,#lpk';
 var BOX='#brPop,#panel,#npanel,#ppanel,#hpanel,#rpanel,.pl-book-list,#xp,#brSearch,#brHist,#brCommentary,.br-com-body,#modal,.br-search-results,.bh-card,.br-guide-scroll';
 var MOBILE=matchMedia('(max-width:880px),(pointer:coarse)');
 var android=document.documentElement.classList.contains('android');
@@ -16,8 +16,6 @@ function lockTouchMove(e){
  if(MOBILE.matches&&!e.cancelable)return;
  if(!locked()||e.touches.length>1)return;
  var t=e.target,y=e.touches[0].clientY,dy=y-lastY;lastY=y;
- // The preface has its own scroller and locks the page in CSS.
- if(t.closest?.('#pfm .pfb'))return;
  var pop=t.closest&&t.closest('#brPop.drag');
  if(pop){e.preventDefault();return}                 /* скольжение пальцем по списку: страница стоит */
  var s=scroller(t);
@@ -39,7 +37,7 @@ if(android){
  document.querySelectorAll(PANELS).forEach(function(panel){
   overlayObserver.observe(panel,{attributes:true,attributeFilter:['class']})
  });
- // The preface and language picker are mounted directly on the body.
+ // The language picker is mounted directly on the body.
  overlayObserver.observe(document.body,{childList:true});
  syncTouchLock();
 }else document.addEventListener('touchmove',lockTouchMove,touchOptions);

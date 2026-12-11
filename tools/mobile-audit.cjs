@@ -63,7 +63,6 @@ async function start(browser, profile, { clean = false, offline = false, legacy 
   if (!clean) await context.addInitScript(() => {
     localStorage.setItem('langChosen','1');
     localStorage.setItem('tourDone','1');
-    localStorage.setItem('pfAck','1');
     sessionStorage.setItem('prayed','1');
     sessionStorage.setItem('hintShown','1');
     if (!localStorage.getItem('theo-reader-v1')) {
@@ -73,7 +72,6 @@ async function start(browser, profile, { clean = false, offline = false, legacy 
       const likes=Array.from({length:18},(_,i)=>({b:'mt',c:1,v:i+1}));
       localStorage.setItem('theo-likes-v1',JSON.stringify(likes));
     }
-    if (window.__pf) window.__pf.set();
   });
   const p = await context.newPage();
   p.setDefaultTimeout(5000);
@@ -99,7 +97,6 @@ async function start(browser, profile, { clean = false, offline = false, legacy 
   await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
   if (!clean) {
     await p.evaluate(() => {
-      window.__pf?.set();
       document.getElementById('prayer')?.classList.add('off');
     });
     await p.locator('#brReader .br-verse').first().waitFor({timeout:45000});
@@ -599,12 +596,6 @@ async function cleanStart(browser) {
       await p.locator('#lpk').getByRole('button',{name:'Русский',exact:true}).click();
       await p.locator('#lpk').waitFor({state:'detached'});
       await p.locator('#pb').click({timeout:12000});
-      const preface=p.locator('#pfm.on .pfb');
-      await preface.waitFor({timeout:12000});
-      await measure(env,'preface','#pfm .pfb');
-      await preface.evaluate(el=>{el.scrollTop=el.scrollHeight;});
-      await tap(p,'#pfok');
-      await p.locator('#pfm').waitFor({state:'detached'});
       await p.locator('#brReader .br-verse').first().waitFor({timeout:20000});
     },false);
   } finally {await env.context.close();}
