@@ -52,42 +52,49 @@ html.android #lpk .lpl button{touch-action:none}
   @keyframes reading-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
 
-/* Keep moving content out of the regions sampled by the mobile browser bars. */
-html:is(.ios-safari,.android){
+/* Safari can sample the fixed edge backgrounds as its controls expand and collapse. */
+html.ios-safari{
+  color-scheme:dark;
   --reader-safe-top:max(10px,calc(env(safe-area-inset-top,0px) + 2px));
   --reader-safe-bottom:max(10px,calc(env(safe-area-inset-bottom,0px) + 2px));
 }
-html:is(.ios-safari,.android)::before{content:none}
-html:is(.ios-safari,.android) body :is(#ebT,#ebB){
+html.ios-safari:is([data-theme=ice],[data-theme=warm-parchment]){color-scheme:light}
+html.ios-safari::before{content:none}
+html.ios-safari body #bar{
+  top:0;
+  height:calc(var(--reader-safe-top) + 3px);
+  background-color:var(--bg);
+}
+html.ios-safari body #bf{
+  position:absolute;
+  inset:auto 0 0;
+  box-shadow:none;
+}
+html.ios-safari body #ebB{
   display:block!important;
   inset-inline:0;
+  height:var(--reader-safe-bottom);
   z-index:38;
   opacity:1!important;
   animation:none!important;
   transition:none;
-  background:var(--bg);
+  background-color:var(--bg);
 }
-html:is(.ios-safari,.android) body :is(#ebT,#ebB) > *{display:none}
-html:is(.ios-safari,.android) body #ebT{
-  height:var(--reader-safe-top);
-}
-html:is(.ios-safari,.android) body #ebB{
-  height:var(--reader-safe-bottom);
-}
-/* Fade only inside the reading viewport so the system-facing surface stays solid. */
-html:is(.ios-safari,.android) body :is(#ebT,#ebB)::after{
+html.ios-safari body #ebB > *{display:none}
+html.ios-safari body :is(#bar,#ebB)::after{
   content:"";
   position:absolute;
   inset-inline:0;
-  height:24px;
+  height:18px;
 }
-html:is(.ios-safari,.android) body #ebT::after{
+html.ios-safari body #bar::after{
   top:100%;
   background:linear-gradient(to bottom,var(--bg),transparent);
 }
-html:is(.ios-safari,.android) body #ebB::after{
+html.ios-safari body #ebB::after{
   bottom:100%;
   background:linear-gradient(to top,var(--bg),transparent);
 }
-html:is(.ios-safari,.android) body #bar{top:var(--reader-safe-top)}
-html:is(.ios-safari,.android) body #bf{box-shadow:none}
+html.ios-safari body #dock{
+  bottom:max(.5rem,calc(env(safe-area-inset-bottom,0px) + .5rem));
+}

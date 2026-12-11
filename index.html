@@ -36,7 +36,7 @@ if(/iPhone|iPod/.test(ua)&&/Safari\//.test(ua)&&!/(CriOS|FxiOS|EdgiOS|OPiOS)\//.
   const installed = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches ||
     document.referrer.startsWith('android-app://');
   if (installed) return;
-  if (!document.documentElement.matches('.android,.ios-safari') && !/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
   const viewport = document.querySelector('meta[name="viewport"]');
   viewport.content = viewport.content.replace('viewport-fit=cover', 'viewport-fit=contain');
 })();

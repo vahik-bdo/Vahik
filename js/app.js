@@ -203,7 +203,7 @@ class UIManager{
   headSync(){const R=document.documentElement.style,d=this.st.d;if(d.autoTheme)R.setProperty('--head',UIManager.HEAD[document.documentElement.dataset.theme]||'#8fd3c8');else if(d.head)R.setProperty('--head',d.head);else R.removeProperty('--head');document.querySelectorAll('#heads [data-c]').forEach(e=>e.classList.toggle('on',!d.autoTheme&&e.dataset.c===(d.head||'')))}
   theme(t){document.documentElement.dataset.theme=t;this.st.set('theme',t);const m=document.querySelector('meta[name=theme-color]');if(m){
     const root=document.documentElement;
-    const background=root.matches('.ios-safari,.android')?getComputedStyle(root).getPropertyValue('--bg').trim():'';
+    const background=root.classList.contains('ios-safari')?getComputedStyle(root).getPropertyValue('--bg').trim():'';
     m.content=background||UIManager.BAR[t]||'#000000';
   }this.mark()}
   atHand(){const a=$('#autoTh');if(!a)return;const n=new Date();a.style.setProperty('--h',((n.getHours()+n.getMinutes()/60)-12)*15+'deg')}
