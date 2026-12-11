@@ -138,8 +138,12 @@ html body #brCommentary .com-homily-picker>span{padding-left:calc(.65rem + 1px)}
  background:color-mix(in srgb,var(--panel) 88%,var(--fg));
 }
 .br-reflection-cover{
- display:block;width:100%;padding:0;cursor:pointer;border:0;border-bottom:1px solid var(--line);
+ display:block;width:100%;padding:0;cursor:pointer;border:0;
  border-radius:0;
+}
+.br-reflection-cover:focus{outline:none}
+.br-reflection-cover:focus-visible + figcaption h3{
+ text-decoration:underline;text-underline-offset:.2em;
 }
 .br-reflection-cover img,.br-reflection-art img{
  display:block;width:100%;height:auto;
@@ -175,7 +179,3 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
 .br-reflection-detail button:focus-visible { outline:2px solid var(--fg);outline-offset:2px }
 .br-reflection-art{width:min(100%,36dvh);margin:.85rem auto 1.15rem}
 .br-reflection-detail p+p{margin-block-start:.9em}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
- .br-reflections figure{transition:border-color .2s ease}
- .br-reflections figure:has(.br-reflection-cover:hover){border-color:var(--dim)}
-}
