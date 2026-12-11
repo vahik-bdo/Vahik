@@ -201,6 +201,17 @@ function open(k){
 }
 function current(){const b=document.querySelector('#brModes [data-mode].on')||document.querySelector('#brModes [data-mode]');return b?b.dataset.mode:'cass'}
 /* делегирование: кнопка ⓘ пересоздаётся при перерисовке тулбара */
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#brInfo');if(b){e.preventDefault();open(current())}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('#brInfo');if(!b)return;
+ e.preventDefault();
+ if(!(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents)||matchMedia('(prefers-reduced-motion:reduce)').matches){open(current());return}
+ if(b.classList.contains('is-pressed'))return;
+ const mode=current();
+ b.classList.add('is-pressed');
+ setTimeout(()=>{
+  b.classList.remove('is-pressed');
+  if(b.isConnected)open(mode);
+ },180);
+});
 window.TrInfo={open,close,label:()=>UI[lang()].about};
 })();

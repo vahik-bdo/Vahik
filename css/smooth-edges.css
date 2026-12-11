@@ -163,7 +163,7 @@ html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))::bef
     -webkit-tap-highlight-color:transparent;
     transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .16s ease,color .16s ease,box-shadow .16s ease;
   }
-  #brRb .br-rb:active,#brRb .br-rpn button:active,#brRt:active,
+  #brRb .br-rb:active,#brRb .br-rpn button:active,
   #brPop .bp-i:active,#brPop .bp-n:active,#brPop .nv-all:active{
     transform:scale(.94);
     background-color:color-mix(in srgb,var(--head) 16%,transparent);
@@ -206,12 +206,12 @@ html body:has(#brPop.open[data-k="mode"]) #brRb .br-rb[data-a="mode"] svg,
 html body:has(#brPop.open[data-k="cmp"]) #brRb .br-rb[data-a="cmp"] svg{animation:railTap .38s cubic-bezier(.22,1,.36,1)}
 /* сам тап: мягкое сжатие и подсветка, плавный возврат */
 @media all{
-  html body #brRb .br-rb:active,html body #brRb .br-rpn button:active,html body #brRt:active{
+  html body #brRb .br-rb:active,html body #brRb .br-rpn button:active{
     transform:scale(.96);
     background-color:color-mix(in srgb,var(--head) 10%,transparent);
     transition-duration:.06s;
   }
-  html body #brRb .br-rb,html body #brRb .br-rpn button,html body #brRt{
+  html body #brRb .br-rb,html body #brRb .br-rpn button{
     transition:transform .28s cubic-bezier(.22,1,.36,1),background-color .3s ease,color .25s ease,box-shadow .25s ease;
   }
 }
