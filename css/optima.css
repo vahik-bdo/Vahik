@@ -64,3 +64,6 @@ html .tri-box h4{font:400 clamp(1.15rem,4vw,1.4rem)/1.2 var(--f-elegant);letter-
 
 /* 8. Optima как шрифт чтения (пункт «Optima» в настройках): воздух чуть больше, т.к. штрих тоньше, чем у Montserrat */
 body[style*="Optima"] .br-vtext{letter-spacing:0}
+
+/* 9. Цифры (номера стихов, счётчики, позиция в толкованиях): табличные цифры шире, чем нужно, подтягиваем пропорционально буквам */
+html body :is(.br-vnum,#hc,#nc,.com-vn,#brComPos){letter-spacing:-.03em;font-variant-numeric:tabular-nums}
