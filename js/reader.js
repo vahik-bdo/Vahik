@@ -261,17 +261,17 @@ Wo die Welt uns lehrt, uns selbst zu gefallen, entscheidet sich der Christ für 
 function reflections(){
  const locale=lang(),copy=REFLECTIONS[locale],details=REFLECTION_DETAILS[locale],alt=REFLECTION_IMAGE_ALT[locale];
  const card=(file,description,heading,caption,detail,width,height)=>`<figure>
-  <button type="button" class="br-reflection-cover" data-cover="${file}" aria-haspopup="dialog" aria-labelledby="${file}-caption"><img src="assets/reflections/${file}.jpg" width="${width}" height="${height}" loading="lazy" decoding="async" alt=""></button>
+  <button type="button" class="br-reflection-cover" data-cover="${file}" aria-haspopup="dialog" aria-labelledby="${file}-caption"><img src="assets/reflections/${file}-cover.jpg" width="${width}" height="${height}" loading="lazy" decoding="async" alt=""></button>
   <figcaption><h3 id="${file}-caption">${heading}</h3><p>${esc(caption)}</p></figcaption>
   <dialog class="br-reflection-detail" aria-labelledby="${file}-detail"><form method="dialog"><button type="submit" aria-label="${esc(T('close'))}">×</button></form>
    <h3 id="${file}-detail" tabindex="-1" autofocus>${heading}</h3>
-   <div class="br-reflection-art" data-cover="${file}"><img src="assets/reflections/${file}.jpg" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(description)}"></div>
+   <div class="br-reflection-art" data-cover="${file}"><img src="assets/reflections/${file}-cover.jpg" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(description)}"></div>
    ${detail.split('\n\n').map(paragraph=>`<p>${esc(paragraph)}</p>`).join('')}
   </dialog>
  </figure>`;
  return `<div class="br-reflections" id="reflections">
-  ${card('theosis',alt[0],esc(copy.theosis)+' <span lang="el">(θέωσις)</span>',copy.union,details[0],735,915)}
-  ${card('dttw',alt[1],esc(copy.dttw),copy.freedom,details[1],736,894)}
+  ${card('theosis',alt[0],esc(copy.theosis)+' <span lang="el">(θέωσις)</span>',copy.union,details[0],1588,2008)}
+  ${card('dttw',alt[1],esc(copy.dttw),copy.freedom,details[1],1548,1960)}
  </div>`;
 }
 function shell(){return `<div id="brRoot">

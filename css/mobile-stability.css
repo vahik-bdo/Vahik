@@ -52,25 +52,27 @@ html.android #lpk .lpl button{touch-action:none}
   @keyframes reading-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
 
-/* Paint through the safe areas with one uninterrupted fade at each edge. */
+/* Keep moving content out of the regions sampled by the mobile browser bars. */
+html:is(.ios-safari,.android){
+  --reader-safe-top:max(10px,calc(env(safe-area-inset-top,0px) + 2px));
+  --reader-safe-bottom:max(10px,calc(env(safe-area-inset-bottom,0px) + 2px));
+}
 html:is(.ios-safari,.android)::before{content:none}
 html:is(.ios-safari,.android) body :is(#ebT,#ebB){
   display:block!important;
   inset-inline:0;
+  z-index:38;
   opacity:1!important;
   animation:none!important;
   transition:none;
+  background:var(--bg);
 }
 html:is(.ios-safari,.android) body :is(#ebT,#ebB) > *{display:none}
 html:is(.ios-safari,.android) body #ebT{
-  --edge-inset:env(safe-area-inset-top,0px);
-  height:calc(var(--edge-inset) + 48px);
-  background:linear-gradient(to bottom,var(--bg) var(--edge-inset),
-    color-mix(in srgb,var(--bg) 78%,transparent) calc(var(--edge-inset) + 14px),transparent);
+  height:var(--reader-safe-top);
 }
 html:is(.ios-safari,.android) body #ebB{
-  --edge-inset:env(safe-area-inset-bottom,0px);
-  height:calc(var(--edge-inset) + 40px);
-  background:linear-gradient(to top,var(--bg) var(--edge-inset),
-    color-mix(in srgb,var(--bg) 78%,transparent) calc(var(--edge-inset) + 12px),transparent);
+  height:var(--reader-safe-bottom);
 }
+html:is(.ios-safari,.android) body #bar{top:var(--reader-safe-top)}
+html:is(.ios-safari,.android) body #bf{box-shadow:none}
