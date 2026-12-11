@@ -562,7 +562,7 @@
     if (!valid()) { el.remove(); return false; }
     scene = current;
     if (!preview) rememberShown(key);
-    R.classList.add('hint-locked');
+    setHintLock(true);
     current.scrollTop = scrollY;
     positionScene(current);
     current.startedAt = performance.now();
@@ -577,7 +577,7 @@
     if (!scene) return;
     const { el } = scene;
     scene = null;
-    if (!zen) R.classList.remove('hint-locked');
+    if (!zen) setHintLock(false);
     clearTimeout(hintTimeout);
     hintTimeout=0;
     clearTimeout(scrollTimer);
@@ -633,13 +633,31 @@
     }
     if (event.type==='click' && scene.key==='com') hideScene(true);
   }
-  for (const type of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','dblclick','contextmenu'])
-    addEventListener(type,lockedPointer,{capture:true,passive:false});
-  for (const type of ['wheel','touchmove']) addEventListener(type,event=>{
+  const android = R.classList.contains('android');
+  const lockOptions = {capture:true,passive:false};
+  for (const type of ['pointerdown','pointerup','mousedown','mouseup','touchend','click','dblclick','contextmenu'])
+    addEventListener(type,lockedPointer,lockOptions);
+  function lockedScroll(event) {
     if (!scene?.locked && !zen || event.target.closest?.('.hna-caption')) return;
     if (event.cancelable) event.preventDefault();
-    if (type==='wheel') event.stopImmediatePropagation();
-  },{capture:true,passive:false});
+    if (event.type==='wheel') event.stopImmediatePropagation();
+  }
+  addEventListener('wheel',lockedScroll,lockOptions);
+  if (!android) {
+    addEventListener('touchstart',lockedPointer,lockOptions);
+    addEventListener('touchmove',lockedScroll,lockOptions);
+  }
+  function setHintLock(locked) {
+    R.classList.toggle('hint-locked',locked);
+    if (!android) return;
+    if (locked) {
+      addEventListener('touchstart',lockedPointer,lockOptions);
+      addEventListener('touchmove',lockedScroll,lockOptions);
+    } else {
+      removeEventListener('touchstart',lockedPointer,lockOptions);
+      removeEventListener('touchmove',lockedScroll,lockOptions);
+    }
+  }
   addEventListener('keydown',event=>{
     if (!scene?.locked && !zen || preview && (event.key==='Escape'||event.target.closest?.('#hintPreviewControls'))) return;
     const {key}=event;
@@ -762,7 +780,7 @@
     });
     B.append(zen);
     if (!preview) rememberShown('zen');
-    R.classList.add('hint-locked');
+    setHintLock(true);
     status.textContent = row[0] + '. ' + action(row);
   }
   function hideZen() {
@@ -771,7 +789,7 @@
     zen = null;
     clearTimeout(hintTimeout);
     hintTimeout=0;
-    if (!scene?.locked) R.classList.remove('hint-locked');
+    if (!scene?.locked) setHintLock(false);
     status.textContent = '';
   }
   let wasZen = false, zenReady = false, zenEntry = 0;

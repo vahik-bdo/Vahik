@@ -14,6 +14,7 @@ function edge(id,dir){const d=document.createElement('div');d.id=id;d.className=
  else{f.style.webkitMaskImage=fm;f.style.maskImage=fm}
  d.appendChild(f);document.body.appendChild(d)}
 edge('ebT','to bottom');edge('ebB','to top');
+if(COARSE&&document.documentElement.classList.contains('android'))return;
 const io=COARSE?{observe(){}}:new IntersectionObserver(es=>es.forEach(e=>{const t=e.target;
  if(e.isIntersecting){t.classList.remove('sv-up');t.classList.add('sv-in');if(t.__sd){t.__sd=0;setTimeout(()=>t.style.removeProperty('--sd'),1600)}}
  else{t.classList.remove('sv-in','sv-done');t.classList.toggle('sv-up',e.boundingClientRect.top<innerHeight/2)}}),{rootMargin:'-3% 0px -3% 0px',threshold:0});

@@ -40,3 +40,14 @@
   text-align:center;
   pointer-events:none;
 }
+
+/* The language picker handles drag selection without a page-wide touch listener. */
+html.android #lpk .lpl button{touch-action:none}
+
+@supports (animation-timeline:scroll(root block)){
+  html.android #bf{
+    animation:reading-progress linear both;
+    animation-timeline:scroll(root block);
+  }
+  @keyframes reading-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}

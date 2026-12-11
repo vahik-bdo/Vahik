@@ -2,7 +2,12 @@
 <html lang="ru" data-theme="dark-black" data-bg="glow">
 <head>
 <meta charset="utf-8">
-<script>if('scrollRestoration' in history)history.scrollRestoration='manual';</script>
+<script>
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+if(navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent)){
+  document.documentElement.classList.add('android');
+}
+</script>
 <script>
 (() => {
   if (window.__hintsPreview) return;
@@ -35,14 +40,18 @@ var lp=!!b.closest('#lpk');if(lp){drag=true}else tm=setTimeout(function(){if(!st
 document.addEventListener('pointermove',function(e){if(!st)return;if(!drag){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)>10){clearTimeout(tm);if(cur){off(cur);cur=null}st=null}return}
 var el=it(document.elementFromPoint(e.clientX,e.clientY));if(el)set(el,e);else if(cur){off(cur);cur=null}
 if(cur)on(cur,e)},{passive:true});
-document.addEventListener('touchmove',function(e){if(drag)e.preventDefault()},{passive:false});
+if(!document.documentElement.classList.contains('android')){
+ document.addEventListener('touchmove',function(e){if(drag)e.preventDefault()},{passive:false});
+}
 function up(){if(!st&&!drag){if(cur){off(cur);cur=null}return}
 var t=cur,was=drag;end();if(was)swallow=Date.now();if(t){swallow=Date.now();if(!t.closest('#lpk'))off(t);t.click()}cur=null}
 document.addEventListener('pointerup',up,{passive:true});
 document.addEventListener('pointercancel',function(){if(cur){off(cur);cur=null}end()},{passive:true});
 document.addEventListener('click',function(e){if(Date.now()-swallow<500&&e.isTrusted){e.stopPropagation();e.preventDefault()}},true);
 })()</script><script>try{if(matchMedia('(pointer:coarse)').matches){var k3='theo-reader-v1',d3=JSON.parse(localStorage.getItem(k3)||'null');if(d3&&d3.candle){d3.candle=false;localStorage.setItem(k3,JSON.stringify(d3))}}}catch(e){}</script><script>(function(){function so(){var s=document.getElementById('brSearch');return s&&s.classList.contains('open')}
-document.addEventListener('touchmove',function(e){if(so()&&!e.target.closest('.br-search-results'))e.preventDefault()},{passive:false})})()</script><script>(function(){var SEL='.br-share,.br-like,#panel .tabs button,#panel .sw,#panel button,#panel label,#dock button,#dock .btn',d=null,sw=0,swEl=null;
+if(!document.documentElement.classList.contains('android')){
+ document.addEventListener('touchmove',function(e){if(so()&&!e.target.closest('.br-search-results'))e.preventDefault()},{passive:false});
+}})()</script><script>(function(){var SEL='.br-share,.br-like,#panel .tabs button,#panel .sw,#panel button,#panel label,#dock button,#dock .btn',d=null,sw=0,swEl=null;
 document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest(SEL);d=b?{b:b,x:e.clientX,y:e.clientY,t:Date.now()}:null},{capture:true,passive:true});
 document.addEventListener('pointerup',function(e){if(!d)return;var s=d;d=null;if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>(s.b.classList.contains('sw')?16:10)||Date.now()-s.t>(s.b.classList.contains('sw')?1500:600))return;
 var b=s.b;if(!document.contains(b))return;sw=Date.now();swEl=b;b.click()},{capture:true,passive:true});
