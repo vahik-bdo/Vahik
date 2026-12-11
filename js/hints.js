@@ -427,13 +427,18 @@
   let hintTimeout = 0;
   function placeCaption(svg, caption, ring, area, view, key, anchor) {
     const widths = [...new Set([344, 300, 258, 232, 210].map(width => Math.min(width, area.width)))];
-    caption.style.maxHeight = area.height + 'px';
-    // Подбираем место, не перекрывая выделенный элемент.
-    for (const width of widths) {
-      caption.style.width = width + 'px';
-      for (const position of captionPositions(caption, ring, area, key === 'cross')) {
-        const arrow = arrowShape(svg, position, ring, view, key, anchor);
-        if (arrow) return { position, arrow };
+    const inset = Math.min(18, (area.width - 180) / 2);
+    const inner = box(area.left + inset, area.top + 22, area.width - inset * 2, area.height - 44);
+    caption.style.maxHeight = '';
+    // Keep the card by its target, with extra breathing room from the screen edges.
+    for (const bounds of [inner, area]) {
+      for (const width of widths) {
+        caption.style.width = Math.min(width, bounds.width) + 'px';
+        for (const position of captionPositions(caption, ring, bounds, key === 'cross')) {
+          if (overlaps(position, ring)) continue;
+          const arrow = arrowShape(svg, position, ring, view, key, anchor);
+          if (arrow) return { position, arrow };
+        }
       }
     }
     return null;
@@ -492,7 +497,28 @@
     return true;
   }
 
-  function show(candidate) {
+  function approach(top, valid = () => true) {
+    const root = D.scrollingElement;
+    const goal = clamp(top, 0, Math.max(0, root.scrollHeight - root.clientHeight));
+    if (!valid()) return Promise.resolve(false);
+    if (Math.abs(goal - scrollY) < 2) return Promise.resolve(true);
+    if (reducedMotion.matches) {
+      scrollTo({top:goal,behavior:'instant'});
+      return Promise.resolve(true);
+    }
+    scrollTo({top:goal,behavior:'smooth'});
+    const deadline = performance.now() + 1100;
+    return new Promise(resolve => {
+      function check(now) {
+        if (!valid() || now > deadline) { resolve(false); return; }
+        if (Math.abs(scrollY - goal) < 2) { resolve(true); return; }
+        requestAnimationFrame(check);
+      }
+      requestAnimationFrame(check);
+    });
+  }
+
+  async function show(candidate, valid = () => true) {
     if (candidate.key === 'swipe' && !touch) return false;
     const el = D.createElement('div');
     el.id = 'hna';
@@ -518,14 +544,29 @@
       directions.querySelectorAll('span > span').forEach((label, index) => { label.textContent = locale.directions[index]; });
     }
     const current = { ...candidate, el, mask: 'hna-reveal-' + ++sceneNumber, locked: true };
+    el.style.visibility = 'hidden';
     B.append(el);
-    if (!positionScene(current)) { el.remove(); return false; }
+    if (!positionScene(current)) {
+      const view = viewport(), hit = visibleTarget(current, view), previousScroll = scrollY;
+      let placed = false;
+      if (hit && key !== 'rail' && key !== 'dock') {
+        const fraction = hit.y < view.y ? .29 : .71;
+        const goal = previousScroll + hit.y - (view.top + view.height * fraction);
+        placed = await approach(goal, valid) && positionScene(current);
+      }
+      if (!placed) {
+        el.remove();
+        return false;
+      }
+    }
+    if (!valid()) { el.remove(); return false; }
     scene = current;
     if (!preview) rememberShown(key);
     R.classList.add('hint-locked');
     current.scrollTop = scrollY;
     positionScene(current);
     current.startedAt = performance.now();
+    el.style.visibility = '';
     el.classList.add('on');
     status.textContent = title + '. ' + (directions ? locale.directions[2] : message);
     el.querySelector('.hna-caption').addEventListener('wheel', event => event.stopPropagation(), { passive: true });
@@ -666,14 +707,22 @@
   window.visualViewport?.addEventListener('scroll', onScroll, { passive: true });
   addEventListener('scroll', onScroll, { passive: true });
 
-  setInterval(() => {
-    if (preview || scene || zen || shownThisVisit>=2 || q('#hna')) return;
+  let approaching = false;
+  setInterval(async () => {
+    if (preview || approaching || scene || zen || shownThisVisit>=2 || q('#hna')) return;
     const now=performance.now();
     if (!calm() || now-lastScroll<650 || now<nextHintAt) return;
     const view = viewport();
-    for (const candidate of candidates()) {
-      if (!visibleTarget(candidate, view) || !show(candidate)) continue;
-      break;
+    const initialY = scrollY;
+    approaching = true;
+    try {
+      for (const candidate of candidates()) {
+        if (!calm()) break;
+        if (!visibleTarget(candidate, view)) continue;
+        if (await show(candidate, calm) || Math.abs(scrollY - initialY) > 2) break;
+      }
+    } finally {
+      approaching = false;
     }
   }, 500);
 

@@ -1,3 +1,5 @@
+#reflections { overflow-anchor:none }
+
 @media (pointer:coarse), (hover:none) {
   html body .br-reader.swap { animation:none }
   html body :is(#ebT,#ebB) { display:none!important }

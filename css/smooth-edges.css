@@ -22,7 +22,12 @@
 .nv-all{border:0;box-shadow:inset 0 0 0 1.5px var(--head)}
 
 /* «Новая заметка» */
-#npanel>#bNew{width:fit-content;max-width:100%;margin-inline:auto;border:0;padding:.5em calc(1.1em + 1px);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,var(--line))}
+#npanel>#bNew{
+  width:100%;min-height:46px;margin:0 auto;padding:.55em 1.15em;
+  border:1px solid color-mix(in srgb,var(--accent) 38%,var(--line));
+  border-radius:14px;box-shadow:none;color:var(--fg);
+}
+#npanel:has(#notes:not(:empty))>#bNew{margin-bottom:.8rem}
 
 /* стрелки подсказки у креста */
 #crossTip .ct-ar{border:0;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--head) 30%,transparent)}

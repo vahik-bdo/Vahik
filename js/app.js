@@ -181,13 +181,11 @@ class UIManager{
     $('#tracks').innerHTML=['rain','fire','choir','classic','storm','own'].map((n,i)=>`<button class="btn" data-i="${i}">${tr('s_'+n)}</button>`).join('');
     $('#bgs').innerHTML=['none','glow','fog','stars'].map(k=>`<button class="btn" data-b="${k}">${tr('bg_'+k)}</button>`).join('');this.mark()}
   i18n(){const supported=['ru','en','hy','de'],l=supported.includes(this.st.d.lang)?this.st.d.lang:'ru',langIndex={ru:0,en:1,hy:2,de:4};if(this.st.d.lang!==l){this.st.d.lang=l;this.st.save()}
-    const anchor=document.elementFromPoint(innerWidth/2,Math.min(innerHeight*.45,420));const anchorTop=anchor?anchor.getBoundingClientRect().top:0,anchorId=anchor&&anchor.closest('[id]')?anchor.closest('[id]').id:null;
     LANG=langIndex[l]??0;document.documentElement.lang=l;
     document.querySelectorAll('[data-t]').forEach(e=>{const v=D[e.dataset.t];if(v)e.textContent=v[LANG]});xLabels();
     $('#plist').innerHTML=PR.map(p=>`<details><summary>${p.title[l]||p.title.ru}</summary><p>${p.text[l]||p.text.ru}</p></details>`).join('');document.querySelectorAll('[data-ta]').forEach(e=>{const v=D[e.dataset.ta];if(v)e.setAttribute('aria-label',v[LANG])});$('#mt').placeholder=tr('ph');
     [['#pt','prayer'],['#bl','bless']].forEach(([q,k])=>{const e=$(q),w=e.classList.contains('in');e.classList.remove('in');e.textContent=tr(k);wr(e);if(w)e.classList.add('in')});
     this.observeBook();
-    if(anchorId&&document.getElementById(anchorId))document.getElementById(anchorId).scrollIntoView({block:'start'});
     this.labels();this.sync();
     document.querySelectorAll('[data-th]').forEach(swatch=>{
       const name=themeNames[swatch.dataset.th]?.[l];
