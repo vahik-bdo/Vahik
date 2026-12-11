@@ -166,9 +166,11 @@ class UIManager{
     // Zen
     const wake=()=>{document.body.classList.remove('idle');clearTimeout(this.idleT);this.idleT=null};
     ['mousemove','touchstart','scroll','keydown'].forEach(ev=>addEventListener(ev,wake,{passive:true}));wake();
-    // Позиция чтения
-    let pos=0;try{pos=+localStorage.getItem('theo-pos')||0}catch(e){}if(pos)setTimeout(()=>scrollTo({top:pos}),300);
-    let pt;addEventListener('scroll',()=>{clearTimeout(pt);pt=setTimeout(()=>{try{localStorage.setItem('theo-pos',scrollY)}catch(e){}},250)},{passive:true});
+    // На телефоне книга и глава восстанавливаются в читалке, а экран начинается с креста.
+    if(!matchMedia('(max-width:880px), (pointer:coarse)').matches){
+      let pos=0;try{pos=+localStorage.getItem('theo-pos')||0}catch(e){}if(pos)setTimeout(()=>scrollTo({top:pos}),300);
+      let pt;addEventListener('scroll',()=>{clearTimeout(pt);pt=setTimeout(()=>{try{localStorage.setItem('theo-pos',scrollY)}catch(e){}},250)},{passive:true});
+    }
   }
   mode(m){document.body.dataset.mode=m;this.st.set('mode',m);document.querySelectorAll('.mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
   ripple(x,y){for(let i=0;i<2;i++){const r=document.createElement('div');r.className='rip'+(i?' b':'');r.style.left=x+'px';r.style.top=y+'px';document.body.appendChild(r);r.addEventListener('animationend',()=>r.remove())}}
