@@ -44,32 +44,11 @@
   transform: translateX(-100%);
 }
 .br-info-book {
-  position: relative;
+  display: block;
   flex: none;
-  width: 17px;
-  height: 14px;
+  width: 18px;
+  height: 15px;
   color: var(--warm);
-}
-.br-info-book::before,
-.br-info-book::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  box-sizing: border-box;
-  width: 8px;
-  height: 10px;
-  border: 1px solid currentColor;
-}
-.br-info-book::before {
-  right: 50%;
-  border-radius: 2px 2px 0 2px;
-  transform: skewY(11deg);
-}
-.br-info-book::after {
-  left: 50%;
-  border-left: 0;
-  border-radius: 2px 2px 2px 0;
-  transform: skewY(-11deg);
 }
 .br-info:focus-visible {
   outline: 2px solid var(--warm);
