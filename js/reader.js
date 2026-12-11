@@ -835,7 +835,24 @@ document.body.insertAdjacentHTML('beforeend','<nav id="brRail" class="ui"><butto
 q('#brRt').onclick=e=>{e.stopPropagation();const R=q('#brRail');R.classList.toggle('open');if(!R.classList.contains('open'))closePop()};
 q('#brHx').onclick=closeHist;q('#brHist').onclick=e=>{if(e.target.id==='brHist')closeHist()};
 document.addEventListener('click',e=>{if(e.target.closest('#brRail,#brPop'))return;closePop();q('#brRail').classList.remove('open')})}
-window.__planAPI={books:()=>BOOKS.filter(b=>!b.ot).map(b=>({k:b.k,group:b.group,n:b.chapters})),name:k=>(BRBN[lang()]||BRBN.ru)[k]||BRBN.ru[k]||k,go:(b,c)=>{br.book=b;br.chapter=+c;br.verse=null;buildBooks();buildChapters();render();try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}}};
+window.__planAPI={
+ mode:()=>br.mode,
+ translations:()=>Object.keys(CMPLANG).map(mode=>({mode,label:cmpName(mode)})),
+ translationLabel:sourceLabel,
+ books:mode=>BOOKS.filter(b=>mode?bookAvailable(b,mode):!b.ot)
+  .map(b=>({k:b.k,group:b.group,n:chapterCount(b,mode||'cass')})),
+ name:k=>(BRBN[lang()]||BRBN.ru)[k]||BRBN.ru[k]||k,
+ go:(b,c,mode)=>{
+  br.book=b;br.chapter=+c;br.verse=null;
+  if(mode&&CMPLANG[mode]){
+   br.mode=mode;
+   if(CMPLANG[mode]!==lang()){
+    state.set('lang',CMPLANG[mode]);originalI18n();mount(true);return;
+   }
+  }
+  render();toTop();
+ }
+};
 let zenAt=0;
 function zenOn(){document.body.classList.add('zen');zenAt=Date.now();try{const s=getSelection();s&&s.removeAllRanges()}catch(e){}}
 function zenOff(){document.body.classList.remove('zen')}

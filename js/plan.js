@@ -34,10 +34,15 @@ const save=()=>{try{S?localStorage.setItem(K,JSON.stringify(S)):localStorage.rem
 const API=()=>window.__planAPI;
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>key(new Date());
-const plan=id=>id==='custom'?{id,d:S.days,books:S.books}:PLANS.find(p=>p.id===id);
-let draftBooks=null,draftDays=90,booksOpen=false,presetsOpen=false;
+function plan(id){
+ if(id==='custom')return {id,d:S.days,books:S.books,mode:S.mode};
+ const preset=PLANS.find(p=>p.id===id);
+ return preset&&{...preset,mode:S?.mode};
+}
+let draftBooks=null,draftMode=null,draftDays=90,booksOpen=false,presetsOpen=false;
+const translationTitle={ru:'Перевод',en:'Translation',hy:'Թարգմանություն',de:'Übersetzung'};
 
-function flat(p){return API().books().filter(b=>p.books?p.books.includes(b.k):p.g.includes(b.group))
+function flat(p){return API().books(p.mode).filter(b=>p.books?p.books.includes(b.k):p.g.includes(b.group))
  .flatMap(b=>Array.from({length:b.n},(_,i)=>[b.k,i+1]))}
 function dayGroups(p,i){const f=flat(p),n=f.length,s=f.slice(Math.floor(i*n/p.d),Math.floor((i+1)*n/p.d)),g=[];
  s.forEach(([b,c])=>{const l=g[g.length-1];if(l&&l.b===b&&l.to===c-1)l.to=c;else g.push({b,from:c,to:c})});return g}
@@ -46,7 +51,7 @@ const fmt=n=>{let s=(Math.round(n*10)/10).toFixed(1).replace(/\.0$/,'');return l
 function streak(){const set=new Set(S.log);const d=new Date();if(!set.has(key(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(key(d))){n++;d.setDate(d.getDate()-1)}return n}
 
 function updateBuilder(){
- const count=API().books().reduce((n,b)=>n+(draftBooks.has(b.k)?b.n:0),0);
+ const count=API().books(draftMode).reduce((n,b)=>n+(draftBooks.has(b.k)?b.n:0),0);
  const range=$('#pl-duration'),days=Math.min(draftDays,Math.max(count,1));
  range.max=Math.max(count,1);range.value=days;range.disabled=count<=1;
  paintRuler(range);
@@ -71,9 +76,12 @@ function paintRuler(range, hover){
 }
 
 function builder(){
- const books=API().books();
+ draftMode??=API().mode();
+ const books=API().books(draftMode);
  draftBooks??=new Set(books.map(b=>b.k));
- return '<div class="pl-builder"><details class="pl-books"'+(booksOpen?' open':'')+'><summary>'+esc(T('books'))+'<span class="pl-selected"></span></summary>'
+ return '<div class="pl-builder"><label class="pl-translation">'+esc(translationTitle[lg()])
+  +'<select id="pl-translation">'+API().translations().map(({mode,label})=>'<option value="'+esc(mode)+'"'+(mode===draftMode?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>'
+  +'<details class="pl-books"'+(booksOpen?' open':'')+'><summary>'+esc(T('books'))+'<span class="pl-selected"></span></summary>'
   +'<div class="pl-book-actions"><button type="button" class="pl-link" data-act="all">'+esc(T('all'))+'</button><button type="button" class="pl-link" data-act="none">'+esc(T('none'))+'</button></div>'
   +'<div class="pl-book-list">'+books.map(b=>'<label><input type="checkbox" data-plan-book="'+esc(b.k)+'"'+(draftBooks.has(b.k)?' checked':'')+'><span>'+esc(API().name(b.k))+'</span><small>'+b.n+'</small></label>').join('')+'</div></details>'
   +'<div class="pl-duration"><div><label for="pl-duration">'+esc(T('term'))+'</label><output id="pl-days" for="pl-duration"></output></div>'
@@ -90,7 +98,7 @@ function render(){const box=$('#rlist');if(!box||!API())return;
  }else{
   const p=plan(S.id),D=p.d,done=Math.min(S.done,D),fin=done>=D,pct=Math.round(done/D*100),td=today(),dt=S.log.includes(td),st=streak(),cur=Math.min(done,D-1);
   const names=L[lg()].names||L.en.names;
-  h+='<div class="pl-top"><span class="pl-t">'+esc(names[p.id]||T('custom'))+'</span><span class="pl-streak'+(st?'':' off')+'">'+ico(I.flame)+esc(st?T('streak',{n:st}):'0')+'</span></div>';
+  h+='<div class="pl-top"><span class="pl-t">'+esc(names[p.id]||T('custom'))+(p.mode?'<small>'+esc(API().translationLabel(p.mode))+'</small>':'')+'</span><span class="pl-streak'+(st?'':' off')+'">'+ico(I.flame)+esc(st?T('streak',{n:st}):'0')+'</span></div>';
   h+='<div class="pl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div><div class="pl-meta"><span>'+esc(fin?T('fin'):T('dayOf',{a:cur+1,b:D}))+'</span><span>'+pct+'%</span></div>';
   if(fin){
    h+='<div class="pl-today is-done"><div class="pl-ok">'+ico(I.check)+esc(T('fin'))+'</div><div class="pl-btns"><button type="button" class="pl-btn main" data-act="again">'+esc(T('again'))+'</button></div></div>';
@@ -148,9 +156,15 @@ const close=()=>{const p=$('#rpanel');p&&p.classList.remove('open')};
 function init(){
  const heart=$('#bHeart'),panel=$('#rpanel');if(!heart||!panel||$('#bPlan'))return;
  if(S&&(!Array.isArray(S.log)||!Number.isInteger(S.done)||S.done<0||
-   (S.id==='custom'?(!Array.isArray(S.books)||!Number.isInteger(S.days)||S.days<1||S.days>flat(plan(S.id)).length):!plan(S.id))))S=null;
+   (S.id==='custom'?(!Array.isArray(S.books)||!Number.isInteger(S.days)||S.days<1||
+    (S.mode&&!API().translations().some(t=>t.mode===S.mode))||S.days>flat(plan(S.id)).length):!plan(S.id))))S=null;
  heart.insertAdjacentHTML('afterend','<button class="btn rnd" id="bPlan" type="button">'+ico(I.cal)+'</button>');
  const b=$('#bPlan');
+ panel.addEventListener('change',e=>{
+  if(e.target.id!=='pl-translation')return;
+  draftMode=e.target.value;draftBooks=null;
+  render();$('#pl-translation').focus({preventScroll:true});
+ });
  panel.addEventListener('input',e=>{
   if(e.target.id==='pl-duration'){draftDays=+e.target.value;updateBuilder()}
   else if(e.target.hasAttribute('data-plan-book')){
@@ -162,20 +176,20 @@ function init(){
  b.onclick=()=>{const op=!panel.classList.contains('open');['panel','npanel','ppanel','hpanel'].forEach(k=>{const e=$('#'+k);e&&e.classList.remove('open')});const xp=$('#xp');xp&&xp.classList.remove('open');if(op)render();panel.classList.toggle('open',op)};
  panel.addEventListener('click',e=>{const x=e.target.closest('[data-act]');if(!x)return;const a=x.dataset.act,A=API();
   if(a==='all'||a==='none'){
-   draftBooks=new Set(a==='all'?A.books().map(book=>book.k):[]);
+   draftBooks=new Set(a==='all'?A.books(draftMode).map(book=>book.k):[]);
    panel.querySelectorAll('[data-plan-book]').forEach(input=>{input.checked=draftBooks.has(input.dataset.planBook)});
    updateBuilder();
   }
   else if(a==='custom'&&draftBooks.size){
-   S={id:'custom',books:[...draftBooks],days:+$('#pl-duration').value,start:today(),done:0,log:[]};save();render()
+   S={id:'custom',mode:draftMode,books:[...draftBooks],days:+$('#pl-duration').value,start:today(),done:0,log:[]};save();render()
   }
-  else if(a==='pick'){S={id:x.dataset.id,start:today(),done:0,log:[]};save();render()}
-  else if(a==='go'){A.go(x.dataset.b,x.dataset.c);close()}
-  else if(a==='read'){const p=plan(S.id),g=dayGroups(p,Math.min(S.done,p.d-1))[0];if(g){A.go(g.b,g.from);close()}}
+  else if(a==='pick'){S={id:x.dataset.id,mode:draftMode,start:today(),done:0,log:[]};save();render()}
+  else if(a==='go'){close();A.go(x.dataset.b,x.dataset.c,S.mode)}
+  else if(a==='read'){const p=plan(S.id),g=dayGroups(p,Math.min(S.done,p.d-1))[0];if(g){close();A.go(g.b,g.from,p.mode)}}
   else if(a==='done'){const p=plan(S.id);if(S.done<p.d){S.done++;S.log.push(today());save();try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}panel.classList.remove('pl-pop');void panel.offsetWidth;panel.classList.add('pl-pop');render()}}
   else if(a==='undo'){if(S.done>0){S.done--;S.log.pop();save();render()}}
   else if(a==='again'){S={...S,start:today(),done:0,log:[]};save();render()}
-  else if(a==='change'){if(confirm(T('confirm'))){if(S.id==='custom'){draftBooks=new Set(S.books);draftDays=S.days}S=null;save();render()}}
+  else if(a==='change'){if(confirm(T('confirm'))){if(S.id==='custom'){draftBooks=new Set(S.books);draftDays=S.days;draftMode=S.mode||A.mode()}S=null;save();render()}}
   due()});
  new MutationObserver(()=>{titles();if(panel.classList.contains('open'))render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){due();if(panel.classList.contains('open'))render()}});

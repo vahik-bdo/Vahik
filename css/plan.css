@@ -37,6 +37,11 @@ body:has(#rpanel.open) #brRail{opacity:0!important;pointer-events:none!important
 .pl-hint{margin:.8rem .2rem 0;font-size:12.5px;color:var(--dim);line-height:1.5}
 
 .pl-builder{display:grid;gap:.75rem}
+.pl-translation{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.6rem;font-weight:700}
+.pl-translation select{
+ min-height:44px;width:100%;padding:.45rem .55rem;border:1px solid var(--line);border-radius:12px;
+ background:var(--bg);color:var(--fg);font:inherit;
+}
 .pl-books,.pl-duration,.pl-presets{border:1px solid var(--line);border-radius:14px}
 .pl-books summary,.pl-presets summary{
  display:flex;align-items:center;gap:.65rem;padding:.65rem .8rem;
@@ -91,6 +96,7 @@ body:has(#rpanel.open) #brRail{opacity:0!important;pointer-events:none!important
 /* верх: название, прогресс, серия */
 .pl-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.55rem}
 .pl-top .pl-t{font-weight:600;font-size:15px;color:var(--fg)}
+.pl-top .pl-t small{display:block;color:var(--dim);font-size:12px;font-weight:500}
 .pl-streak{flex:none;display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .6rem;border-radius:99px;font-weight:700;font-size:13px;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
 .pl-streak svg{width:14px;height:14px}
 .pl-streak.off{color:var(--dim);background:transparent;border-color:var(--line)}
