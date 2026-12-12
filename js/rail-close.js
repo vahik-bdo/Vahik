@@ -1,8 +1,9 @@
-/* Меню языка и левая колонка: закрываются при прокрутке и при касании вне меню.
+/* Меню языка и левая колонка: закрываются при прокрутке фона на сенсорных экранах.
    Колонка сворачивается так же мягко, как список книг/глав: плавно гаснет и чуть уходит влево,
    затем так же плавно появляется свёрнутый язычок. */
 (function(){
   var D=document,Y=window.scrollY||0;
+  var touchScreen=matchMedia('(pointer:coarse), (hover:none)');
   var T=true,OUT=T?110:360,IN=T?300:450;
   function $(s){return D.querySelector(s)}
   function inUI(t){return !!(t&&t.closest&&t.closest('#brRail,#brPop,#lm,#lb'))}
@@ -50,7 +51,7 @@
   }
   D.addEventListener('scroll',function(e){
     var y=window.scrollY||0,dy=Math.abs(y-Y);Y=y;
-    if(dy>3&&anyOpen()&&!inUI(e.target&&e.target.nodeType===1?e.target:null))closeAll()
+    if(touchScreen.matches&&dy>3&&anyOpen()&&!inUI(e.target&&e.target.nodeType===1?e.target:null))closeAll()
   },{capture:true,passive:true});
   var sx=0,sy=0;
   D.addEventListener('touchstart',function(e){var p=e.touches[0];if(p){sx=p.clientX;sy=p.clientY}},{capture:true,passive:true});
@@ -58,5 +59,4 @@
     if(!anyOpen()||inUI(e.target))return;var p=e.touches[0];
     if(p&&Math.hypot(p.clientX-sx,p.clientY-sy)>8)closeAll()
   },{capture:true,passive:true});
-  D.addEventListener('wheel',function(e){if(anyOpen()&&!inUI(e.target))closeAll()},{capture:true,passive:true});
 })();
