@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Նոր Կտակարան",
-  "short_name": "Նոր Կտակարան",
-  "description": "Կարդացեք Նոր Կտակարանը չորս լեզուներով՝ նշումներով և աղոթքներով։ Աշխատում է առանց համացանցի։",
+  "name": "Աստվածաշունչ",
+  "short_name": "Աստվածաշունչ",
+  "description": "Կարդացեք Աստվածաշունչը չորս լեզուներով՝ նշումներով և աղոթքներով։ Աշխատում է առանց համացանցի։",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -12,19 +12,19 @@
   "lang": "hy",
   "icons": [
     {
-      "src": "icons/jerusalem-192.png",
+      "src": "icons/bible-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/jerusalem-512.png",
+      "src": "icons/bible-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/jerusalem-mask.png",
+      "src": "icons/bible-mask.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

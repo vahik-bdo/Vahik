@@ -290,7 +290,7 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
  -webkit-mask:url(../icons/jerusalem.svg) center/contain no-repeat;
  mask:url(../icons/jerusalem.svg) center/contain no-repeat;
 }
-html:is([data-theme="ice"],[data-theme="warm-parchment"]) #prayer .prayer-mark{background-color:#c01824}
+html:is([data-theme="ice"],[data-theme="warm-parchment"]) #prayer .prayer-mark{background-color:#502764}
 #prayer.entering::before{
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:black;
  animation:prayer-dawn .92s var(--prayer-delay) both cubic-bezier(.42,0,.18,1);

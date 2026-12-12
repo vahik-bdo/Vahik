@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Neues Testament",
-  "short_name": "Neues Testament",
-  "description": "Lesen Sie das Neue Testament in vier Sprachen, mit Notizen und Gebeten. Auch offline verfügbar.",
+  "name": "Bibel",
+  "short_name": "Bibel",
+  "description": "Lesen Sie die Bibel in vier Sprachen, mit Notizen und Gebeten. Auch offline verfügbar.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -12,19 +12,19 @@
   "lang": "de",
   "icons": [
     {
-      "src": "icons/jerusalem-192.png",
+      "src": "icons/bible-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/jerusalem-512.png",
+      "src": "icons/bible-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/jerusalem-mask.png",
+      "src": "icons/bible-mask.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

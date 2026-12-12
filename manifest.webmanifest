@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Новый Завет",
-  "short_name": "Новый Завет",
-  "description": "Чтение Нового Завета: четыре перевода, заметки, молитвы. Работает без интернета.",
+  "name": "Библия",
+  "short_name": "Библия",
+  "description": "Чтение Библии: четыре перевода, заметки, молитвы. Работает без интернета.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -12,19 +12,19 @@
   "lang": "ru",
   "icons": [
     {
-      "src": "icons/jerusalem-192.png",
+      "src": "icons/bible-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/jerusalem-512.png",
+      "src": "icons/bible-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/jerusalem-mask.png",
+      "src": "icons/bible-mask.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

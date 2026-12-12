@@ -172,7 +172,9 @@ class UIManager{
         const box=pr.getBoundingClientRect();
         const y=box.top+box.height/2-rect.top-rect.height/2;
         const x=box.left+box.width/2-rect.left-rect.width/2;
-        const size=Math.min(124,Math.max(88,Math.min(innerWidth,innerHeight)*.26));
+        // Use the same CSS measurement as the splash, including standalone Android.
+        const size=needLang?Math.min(124,Math.max(88,Math.min(innerWidth,innerHeight)*.26))
+          :parseFloat(getComputedStyle(root,'::after').backgroundSize)||rect.width;
         if(!needLang)root.classList.add('prayer-entry');
         pr.style.setProperty('--prayer-delay',needLang?'260ms':'80ms');
         pr.classList.add('entering');
@@ -395,7 +397,10 @@ class UIManager{
     style.setProperty('--fg',d.autoTheme?fg:d.color||fg);
     style.setProperty('--head',d.autoTheme?head:d.head||head);
     const meta=document.querySelector('meta[name=theme-color]');
-    if(meta)meta.content=bg;
+    if(meta){
+      meta.dataset.readerColor=bg;
+      if(!root.classList.contains('launching'))meta.content=bg;
+    }
     this.markThemeSelection();
     for(const [id,key] of [['colors','color'],['heads','head']]){
       document.querySelectorAll('#'+id+' [data-c]').forEach(button=>{

@@ -180,7 +180,7 @@ function keep(on){try{
  if(on){if(!ka){ka=new Audio();ka.loop=true;ka.preload='auto';ka.setAttribute('playsinline','');ka.src=silentWav()}
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   const pr=ka.play();pr&&pr.catch&&pr.catch(()=>{});
-  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:document.title||'Новый Завет',artist:'Vahik',artwork:[{src:'icons/icon-512.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing';
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:document.title||'Библия',artist:'Vahik',artwork:[{src:'icons/bible-512.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing';
    navigator.mediaSession.setActionHandler('play',()=>{const a=au(),s=st();a&&s&&!a.playing&&a.start(s.d.track)});
    navigator.mediaSession.setActionHandler('pause',()=>{const a=au();a&&a.stop()})}catch(e){}}}
  else{if(ka)ka.pause();if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='none';navigator.mediaSession.metadata=null}catch(e){}}}}catch(e){}}
