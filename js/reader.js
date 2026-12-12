@@ -921,7 +921,8 @@ function positionNav(panel,step,animate){
   function advance(now){
    if(!panel.classList.contains('open')||!step.isConnected||!selected.isConnected)return;
    const progress=Math.max(0,Math.min(1,(now-start)/800));
-   const eased=progress*progress*(3-2*progress);
+   // Quintic ease-in-out peaks halfway and eases both acceleration and braking.
+   const eased=progress**3*(10+progress*(-15+6*progress));
    panel.scrollTop=target-distance*(1-eased);
    navFrame=progress<1 ? requestAnimationFrame(advance) : 0;
   }
