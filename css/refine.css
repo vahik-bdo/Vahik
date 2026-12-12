@@ -274,6 +274,8 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
  width:44px;height:44px;border:1px solid var(--line);border-radius:50%;
  background:var(--panel);color:var(--fg);font-size:1.3rem;
 }
+/* The heading receives initial dialog focus for screen readers. */
+.br-reflection-detail h3[tabindex="-1"]:focus,
 .br-reflection-detail:focus { outline:none }
 .br-reflection-detail button:focus { outline:none;box-shadow:none }
 .br-reflection-detail button:focus-visible { outline:2px solid var(--fg);outline-offset:2px }

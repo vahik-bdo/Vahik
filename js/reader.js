@@ -714,6 +714,25 @@ function updateCommentary(dir=0){const k=br.book,locale=lang(),names=BRBN[locale
 function openCommentary(v=null){if(!q('#brCommentary')?.classList.contains('open'))selectedComAuthor='default';selectedHomilies.delete(br.book);if(v!==null){br.verse=v;br.comMode='verse';focusVerse(v)}else br.comMode='chapter';ensureOverlays();q('#brCommentary').classList.add('open');q('#brCommentary').setAttribute('aria-hidden','false');q('#brScrim').classList.add('on');updateCommentary()}
 function closeCommentary(){if(q('#brCommentary')){clearComSearch();q('#brCommentary').classList.remove('open');q('#brCommentary').setAttribute('aria-hidden','true')}if(q('#brSearch')&&!q('#brSearch').classList.contains('open'))q('#brScrim')?.classList.remove('on')}
 const SEARCH_CLEAR_LABEL={ru:'Очистить поиск',en:'Clear search',hy:'Մաքրել որոնումը',de:'Suche leeren'};
+// On iOS the keyboard can pan and shrink the visual viewport without resizing 100dvh.
+const searchViewport=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+ (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1) ? window.visualViewport : null;
+let searchViewportFrame=0;
+function syncSearchViewport(){
+ const panel=q('#brSearch.open');
+ if(!panel||!searchViewport)return;
+ panel.style.setProperty('--search-viewport-top',searchViewport.offsetTop+'px');
+ panel.style.setProperty('--search-viewport-height',searchViewport.height+'px');
+}
+function queueSearchViewport(){
+ if(searchViewportFrame||!q('#brSearch.open'))return;
+ searchViewportFrame=requestAnimationFrame(()=>{
+  searchViewportFrame=0;
+  syncSearchViewport();
+ });
+}
+searchViewport?.addEventListener('resize',queueSearchViewport);
+searchViewport?.addEventListener('scroll',queueSearchViewport);
 function openSearch(){
  ensureOverlays();closeCommentary();
  const search=q('#brSearch'),input=q('#brSearchInput');
@@ -722,8 +741,11 @@ function openSearch(){
  search.classList.add('open');
  q('#brScrim').classList.add('on');
  q('#brSearchClear').hidden=true;
- q('#brSearchResults').innerHTML='';
+ const results=q('#brSearchResults');
+ results.innerHTML='';
+ results.scrollTop=0;
  input.value='';
+ syncSearchViewport();
  search.focus({preventScroll:true});
 }
 function closeSearch(){
