@@ -121,15 +121,7 @@ class UIManager{
   constructor(st,fx,au){this.st=st;this.fx=fx;this.au=au;this.idleT=setTimeout(()=>document.body.classList.add('idle'),3000);this.init()}
   init(){
     const d=this.st.d,R=document.documentElement;
-    const themes=[['blue-dark','#070b14'],['forest','#08130e'],['dark-sky','#08182a'],['nardo-grey','#4a4c50'],['bordeaux','#16080d'],['dusk','#120d1f'],['warm-parchment','#f4ebd8'],['dark-black','#000'],['ice','#e3ecf3']];
-    $('#themes').innerHTML=themes.map(([k,c])=>`<div class="sw" role="button" tabindex="0" data-th="${k}" style="background:${c}"></div>`).join('');
-    $('#themes').onclick=e=>{
-      const theme=e.target.dataset.th;
-      if(!theme)return;
-      Object.assign(d,{autoTheme:false,theme});
-      this.st.save();
-      this.applyTheme();
-    };
+    this.initThemes();
     $('#autoTh').onclick=()=>{
       this.st.set('autoTheme',!d.autoTheme);
       this.applyTheme();
@@ -190,7 +182,15 @@ class UIManager{
   mode(m){document.body.dataset.mode=m;this.st.set('mode',m);document.querySelectorAll('.mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
   ripple(x,y){for(let i=0;i<2;i++){const r=document.createElement('div');r.className='rip'+(i?' b':'');r.style.left=x+'px';r.style.top=y+'px';document.body.appendChild(r);r.addEventListener('animationend',()=>r.remove())}}
   sync(){const on=this.au.playing;$('#play').classList.toggle('on',on);$('#play').textContent=tr(on?'pause':'play')}
-  color(k,c){const R=document.documentElement.style,v={color:'--fg',head:'--head',lcolor:'--lc'}[k],id={color:'colors',head:'heads',lcolor:'lcolors'}[k];c?R.setProperty(v,c):R.removeProperty(v);this.st.set(k,c);if(k==='head'&&!c)R.setProperty(v,UIManager.HEAD[this.st.d.theme]);document.querySelectorAll('#'+id+' [data-c]').forEach(e=>e.classList.toggle('on',e.dataset.c===c))}
+  color(k,c){
+    this.st.set(k,c);
+    if(k!=='lcolor'){
+      this.applyTheme();
+      return;
+    }
+    document.documentElement.style.setProperty('--lc',c);
+    document.querySelectorAll('#lcolors [data-c]').forEach(e=>e.classList.toggle('on',e.dataset.c===c));
+  }
   bg(b){document.documentElement.dataset.bg=b;this.st.set('bg',b);this.mark()}
   lsize(v){document.documentElement.style.setProperty('--ls',v+'px');$('#ls').value=v;this.st.set('lsize',v)}
   tab(k){$('#panel').scrollTop=0;document.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',e.dataset.s===k));document.querySelectorAll('.tabs button').forEach(e=>e.classList.toggle('on',e.dataset.tab===k))}
@@ -204,10 +204,19 @@ class UIManager{
     [['#pt','prayer'],['#bl','bless']].forEach(([q,k])=>{const e=$(q),w=e.classList.contains('in');e.classList.remove('in');e.textContent=tr(k);wr(e);if(w)e.classList.add('in')});
     this.observeBook();
     this.labels();this.sync();
-    document.querySelectorAll('[data-th]').forEach(swatch=>{
-      const name=themeNames[swatch.dataset.th]?.[l];
-      if(name)swatch.title=swatch.ariaLabel=name;
-    });
+    const labels={
+      ru:['Предыдущие темы','Следующие темы','День','Ночь'],
+      en:['Previous themes','Next themes','Day','Night'],
+      hy:['Նախորդ թեմաները','Հաջորդ թեմաները','Ցերեկ','Գիշեր'],
+      de:['Vorherige Designs','Weitere Designs','Tag','Nacht']
+    }[l];
+    $('#themesPrev').ariaLabel=labels[0];
+    $('#themesNext').ariaLabel=labels[1];
+    for(const swatch of $('#themes').children){
+      const key=swatch.dataset.th;
+      const preset=this.presets.get(key);
+      swatch.ariaLabel=preset ? labels[preset.night?3:2]+' '+preset.day : themeNames[key][l];
+    }
     if($('#modal').classList.contains('open'))$('#mh').textContent=tr(sh.editId?'n_edit':'a_note');this.calm(this.st.d.calm);this.renderNotes();if(LC)LC.apply();
     $('#fold').dataset.label=tr('a_camp');document.querySelectorAll('#lm button').forEach(b=>b.classList.toggle('on',b.dataset.l===l))}
   observeBook(){if(!this.io)this.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');this.io.unobserve(e.target);if(e.target.id==='end')setTimeout(()=>$('#bl').classList.add('in'),3200)}}),{threshold:.12});document.querySelectorAll('#bookBody .rv,#bookBody h2').forEach(n=>this.io.observe(n))}
@@ -248,6 +257,64 @@ class UIManager{
   ];
   static BAR={'blue-dark':'#070b14','dark-black':'#000000','nardo-grey':'#4a4c50','warm-parchment':'#f4ebd8','forest':'#08130e','bordeaux':'#16080d','dusk':'#120d1f','ice':'#e3ecf3','dark-sky':'#08182a'};
   static HEAD={'blue-dark':'#8fd3c8','dark-black':'#b6b9c4','nardo-grey':'#f2c4a8','warm-parchment':'#8c5a1c','forest':'#a8d98f','bordeaux':'#e8836b','dusk':'#c9a0dc','ice':'#2d5f8b','dark-sky':'#7fd0ff'};/* цвет заголовков и креста в авто-режиме, контраст ≥4.5:1 */
+  initThemes(){
+    const list=$('#themes'),prev=$('#themesPrev'),next=$('#themesNext');
+    this.presets=new Map();
+    const add=(key,bg,head)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.dataset.th=key;
+      button.style.setProperty('--sample-bg',bg);
+      button.style.setProperty('--sample-head',head);
+      list.append(button);
+    };
+    for(const key of Object.keys(themeNames))add(key,UIManager.BAR[key],UIManager.HEAD[key]);
+    // Keep each pair together. IDs refer to the day of the month, independent of display order.
+    for(const day of [1,2,3,4,5,6,8,9,10,11,12,13,14,17,18,21,23,26,27,29,31]){
+      for(const night of day===31?[false]:[false,true]){
+        const key=(night?'night-':'day-')+day;
+        const [bg,fg,head]=UIManager.MONTH[day-1].slice(night?3:0);
+        this.presets.set(key,{day,night,bg,fg,head});
+        add(key,bg,head);
+      }
+    }
+    const sync=()=>{
+      prev.disabled=list.scrollLeft<=1;
+      next.disabled=list.scrollLeft+list.clientWidth>=list.scrollWidth-1;
+    };
+    const behavior=()=>this.st.d.calm||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
+    this.revealTheme=button=>{
+      const left=button.offsetLeft;
+      const right=left+button.offsetWidth;
+      if(left<list.scrollLeft||right>list.scrollLeft+list.clientWidth){
+        list.scrollTo({left:left-(list.clientWidth-button.offsetWidth)/2,behavior:behavior()});
+      }
+    };
+    const page=direction=>list.scrollBy({left:direction*(list.clientWidth-40),behavior:behavior()});
+    prev.onclick=()=>page(-1);
+    next.onclick=()=>page(1);
+    list.addEventListener('scroll',sync,{passive:true});
+    new ResizeObserver(()=>{
+      const selected=list.querySelector('[aria-pressed=true]');
+      if(selected&&list.clientWidth)list.scrollLeft=selected.offsetLeft-(list.clientWidth-selected.offsetWidth)/2;
+      sync();
+    }).observe(list);
+    list.onkeydown=e=>{
+      const target={ArrowLeft:e.target.previousElementSibling,ArrowRight:e.target.nextElementSibling,
+                    Home:list.firstElementChild,End:list.lastElementChild}[e.key];
+      if(!target||e.altKey||e.metaKey)return;
+      e.preventDefault();
+      target.focus({preventScroll:true});
+      this.revealTheme(target);
+    };
+    list.onclick=e=>{
+      const theme=e.target.dataset.th;
+      if(!theme)return;
+      Object.assign(this.st.d,{autoTheme:false,theme,color:'',head:''});
+      this.st.save();
+      this.applyTheme();
+    };
+  }
   applyTheme(now=new Date()){
     const d=this.st.d,root=document.documentElement;
     const day=now.getDate()-1;
@@ -255,17 +322,27 @@ class UIManager{
     const key=d.autoTheme ? day+'-'+night : null;
     if(key&&this.activePalette===key)return;
     this.activePalette=key;
-    const palette=UIManager.MONTH[day];
-    const [bg,fg,head]=palette.slice(night?3:0);
+    const manual=this.presets.get(d.theme);
+    if(!manual&&!Object.prototype.hasOwnProperty.call(UIManager.BAR,d.theme))d.theme='dark-black';
+    const palette=d.autoTheme||!!manual;
+    const [bg,fg,head]=d.autoTheme ? UIManager.MONTH[day].slice(night?3:0)
+      : manual ? [manual.bg,manual.fg,manual.head] : [UIManager.BAR[d.theme],'',UIManager.HEAD[d.theme]];
+    const dark=d.autoTheme?night:manual?.night;
     const lightBase=parseInt(bg.slice(1,3),16)>parseInt(bg.slice(5,7),16)?'warm-parchment':'ice';
-    root.dataset.theme=d.autoTheme ? (night?'blue-dark':lightBase) : d.theme;
-    root.toggleAttribute('data-calendar',d.autoTheme);
+    root.dataset.theme=palette ? (dark?'blue-dark':lightBase) : d.theme;
+    root.toggleAttribute('data-calendar',palette);
     const style=root.style;
-    style.setProperty('--bg',d.autoTheme?bg:'');
-    style.setProperty('--fg',d.autoTheme?fg:d.color);
-    style.setProperty('--head',d.autoTheme?head:d.head||UIManager.HEAD[d.theme]);
+    style.setProperty('--bg',palette?bg:'');
+    style.setProperty('--fg',d.autoTheme?fg:d.color||fg);
+    style.setProperty('--head',d.autoTheme?head:d.head||head);
     const meta=document.querySelector('meta[name=theme-color]');
-    if(meta)meta.content=d.autoTheme?bg:UIManager.BAR[d.theme]||'#000000';
+    if(meta)meta.content=bg;
+    for(const swatch of $('#themes').children){
+      const selected=!d.autoTheme&&swatch.dataset.th===d.theme;
+      swatch.setAttribute('aria-pressed',selected);
+      swatch.tabIndex=(selected||(d.autoTheme&&!swatch.previousElementSibling))?0:-1;
+      if(selected&&swatch.offsetWidth)this.revealTheme(swatch);
+    }
     for(const [id,key] of [['colors','color'],['heads','head']]){
       document.querySelectorAll('#'+id+' [data-c]').forEach(button=>{
         button.classList.toggle('on',button.dataset.c===(d.autoTheme?'':d[key]));
@@ -278,7 +355,6 @@ class UIManager{
   size(n){document.documentElement.style.setProperty('--base-font-size',n+'px');$('#fs').value=n;$('#fsv').textContent=n;this.st.set('size',n)}
   part(p){this.fx.setMode(p);this.st.set('particles',p);this.mark()}
   mark(){const d=this.st.d;const a=$('#autoTh');if(a){a.classList.toggle('on',!!d.autoTheme);a.setAttribute('aria-checked',!!d.autoTheme);const t=a.querySelector('.at-t');if(t)t.textContent=tr('autoth');this.atHand()}
-    document.querySelectorAll('#themes [data-th]').forEach(e=>e.classList.toggle('on',!d.autoTheme&&e.dataset.th===d.theme));
     document.querySelectorAll('[data-font]').forEach(e=>e.classList.toggle('on',e.dataset.font===d.font));
     document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('on',e.dataset.p===d.particles));
     document.querySelectorAll('[data-i]').forEach(e=>e.classList.toggle('on',+e.dataset.i===d.track));

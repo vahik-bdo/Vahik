@@ -6,16 +6,17 @@ var OPEN=':is('+PANELS+').open,#lpk';
 var BOX='#brPop,#panel,#npanel,#ppanel,#hpanel,#rpanel,.pl-book-list,#xp,#brSearch,#brHist,#brCommentary,.br-com-body,#modal,.br-search-results,.bh-card,.br-guide-scroll';
 var MOBILE=matchMedia('(max-width:880px),(pointer:coarse)');
 var android=document.documentElement.classList.contains('android');
-var lastY=0,touchOptions={passive:false,capture:true};
+var startX=0,startY=0,lastY=0,touchOptions={passive:false,capture:true};
 function locked(){try{return !!document.querySelector(OPEN)}catch(e){return false}}
 function scroller(t){var boxes=MOBILE.matches?BOX+',#modal .nm-card,#mt':BOX;
  for(var e=t&&t.nodeType===1?t:t&&t.parentElement;e&&e!==document.body;e=e.parentElement){
  if(e.matches&&e.matches(boxes)&&e.scrollHeight>e.clientHeight+1){var o=getComputedStyle(e).overflowY;if(o==='auto'||o==='scroll')return e}}return null}
-document.addEventListener('touchstart',function(e){lastY=e.touches[0].clientY},{passive:true,capture:true});
+document.addEventListener('touchstart',function(e){startX=e.touches[0].clientX;startY=lastY=e.touches[0].clientY},{passive:true,capture:true});
 function lockTouchMove(e){
  if(MOBILE.matches&&!e.cancelable)return;
  if(!locked()||e.touches.length>1)return;
  var t=e.target,y=e.touches[0].clientY,dy=y-lastY;lastY=y;
+ if(t.closest('#themes')&&Math.abs(e.touches[0].clientX-startX)>Math.abs(y-startY))return;
  var pop=t.closest&&t.closest('#brPop.drag');
  if(pop){e.preventDefault();return}                 /* скольжение пальцем по списку: страница стоит */
  var s=scroller(t);

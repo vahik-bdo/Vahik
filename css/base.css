@@ -282,4 +282,38 @@ body.idle #panel.open,body.idle #npanel.open,body.idle #ppanel.open,body.idle #x
 [data-theme=dark-sky]{--bg:#08182a;--fg:#dce8f5;--dim:#8fa8c2;--accent:#8ec5f0;--panel:rgba(10,28,46,.9);--line:rgba(142,197,240,.24);--lamp:#ffe08a;--lamp-line:rgba(255,224,138,.28)}
 
 /* темы: ровная сетка из 9 кружков */
-#themes{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;justify-items:center}#themes .sw{width:100%;max-width:36px;height:auto;aspect-ratio:1}#autoTh{margin-top:.6rem}
+.theme-picker{display:flex;align-items:center;gap:4px}
+#themes{
+ position:relative;display:flex;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;
+ touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:none;
+ scroll-snap-type:x proximity;
+}
+#themes::-webkit-scrollbar{display:none}
+#themes button{
+ display:grid;place-items:center;flex:none;width:40px;height:44px;padding:0;
+ border:0;background:none;cursor:pointer;scroll-snap-align:start;
+}
+#themes button::before{
+ content:"";width:31px;height:31px;border-radius:50%;
+ background:linear-gradient(140deg,var(--sample-bg) 66%,var(--sample-head) 67%);
+ border:1px solid color-mix(in srgb,var(--fg) 23%,transparent);
+}
+#themes button[aria-pressed=true]::before{
+ box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--head);
+}
+#themes button:focus-visible{outline:1px solid var(--fg);outline-offset:-1px;border-radius:10px}
+.theme-picker>button{
+ display:grid;place-items:center;width:28px;height:40px;background:none;
+ color:var(--head);border:0;cursor:pointer;padding:0;
+}
+.theme-picker>button::before{
+ content:"";width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);
+}
+#themesPrev::before{transform:rotate(225deg)}
+.theme-picker>button:disabled{opacity:.25;cursor:default}
+@media (hover:none),(pointer:coarse){.theme-picker>button{display:none}}
+@media (hover:hover){
+ #themes button:hover::before{border-color:var(--fg)}
+ .theme-picker>button:enabled:hover{color:var(--fg)}
+}
+#autoTh{margin-top:.6rem}
