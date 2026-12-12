@@ -97,3 +97,36 @@ html body .br-meta:has(#brInfo) .br-src-l{
 }
 @media (hover:hover){html body .br-meta:has(#brInfo) .br-src-l:hover{color:var(--head);text-decoration-color:var(--head)}}
 html body .br-meta:has(#brInfo) .br-src-l:focus-visible{outline:2px solid var(--head);outline-offset:3px;border-radius:4px}
+
+/* Keep auxiliary surfaces in the same palette as the reading page. */
+html[data-calendar]{
+  --accent:var(--head);
+  --sunyel:var(--head);
+  --dim:color-mix(in srgb,var(--fg) 76%,var(--bg));
+  --panel:color-mix(in srgb,var(--bg) 95%,var(--fg));
+  --line:color-mix(in srgb,var(--fg) 18%,transparent);
+}
+html[data-calendar] body .br-head h2{color:var(--head)}
+html body #panel #bHelp{
+  width:100%;min-height:46px;margin:0;
+  display:flex;align-items:center;gap:11px;
+  padding:8px 15px 8px 10px;border-radius:15px;
+  background:linear-gradient(105deg,color-mix(in srgb,var(--head) 14%,var(--bg)),color-mix(in srgb,var(--head) 4%,var(--bg)));
+  border:1px solid color-mix(in srgb,var(--head) 28%,transparent);
+  color:var(--fg);font:600 14px/1.3 Manrope,'Noto Sans Armenian',sans-serif;
+  letter-spacing:.01em;
+}
+#bHelp .help-mark{
+  display:grid;place-items:center;flex:none;width:28px;height:28px;
+  border-radius:50%;color:var(--head);font:italic 600 21px/1 var(--f-elegant);
+  background:color-mix(in srgb,var(--head) 11%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--head) 36%,transparent);
+}
+#bHelp::after{
+  content:"";margin-inline-start:auto;width:7px;height:7px;
+  border:solid var(--head);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);
+}
+html body #panel #bHelp + h4{margin-block-start:12px}
+@media (hover:hover){
+  html body #panel #bHelp:hover{border-color:var(--head)}
+}

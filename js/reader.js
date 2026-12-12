@@ -920,7 +920,7 @@ function positionNav(panel,step,animate){
   const start=performance.now();
   function advance(now){
    if(!panel.classList.contains('open')||!step.isConnected||!selected.isConnected)return;
-   const progress=Math.max(0,Math.min(1,(now-start)/340));
+   const progress=Math.max(0,Math.min(1,(now-start)/460));
    panel.scrollTop=target-distance*(1-progress)**3;
    navFrame=progress<1 ? requestAnimationFrame(advance) : 0;
   }

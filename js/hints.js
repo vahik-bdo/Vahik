@@ -872,7 +872,7 @@
       button.type = 'button';
       button.className = 'btn';
       button.id = 'bHelp';
-      button.style.cssText = 'width:100%;margin:0 0 1rem;min-height:46px';
+      button.innerHTML = '<span class="help-mark" aria-hidden="true">?</span><span class="help-label"></span>';
       button.addEventListener('click', event => {
         event.stopPropagation();
         q('#panel')?.classList.remove('open');
@@ -880,7 +880,7 @@
       });
       section.prepend(button);
     }
-    button.textContent = '? ' + text().help;
+    button.querySelector('.help-label').textContent = text().help;
   }
   addHelpButton();
   new MutationObserver(() => {

@@ -80,22 +80,22 @@ body.candle #veil{display:block}
 .end{display:flex;flex-direction:column;align-items:center;margin-top:9rem;text-align:center}
 .skull{width:clamp(86px,15vw,116px);height:auto;opacity:.8;overflow:visible}
 .skull .crack{stroke-dasharray:1;stroke-dashoffset:1}
-.end.in .crack{
- stroke-dashoffset:0;stroke:var(--fg);opacity:.85;
- animation:skull-fracture .55s linear var(--impact) both;
-}
+.end.in .crack{animation:skull-fracture .38s linear var(--impact) both}
 @keyframes skull-fracture{
- from{stroke-dashoffset:1;stroke:var(--head)}
- 24%,42%{stroke-dashoffset:0;opacity:1;stroke-width:3}
+ from{stroke-dashoffset:1}
+ 35%,45%{stroke-dashoffset:0;opacity:1;stroke-width:3}
+ to{stroke-dashoffset:0;opacity:0}
 }
-.skull .half{transform-box:fill-box;transform-origin:center}
-.skull .half.l{--side:-1}
-.skull .half.r{--side:1}
-.end.in .skull .half{animation:skull-recoil .76s ease-out calc(var(--impact) + 130ms)}
-@keyframes skull-recoil{
- 18%{transform:translate(calc(var(--side) * 6px),2px) rotate(calc(var(--side) * 5deg))}
- 55%{transform:translateX(calc(var(--side) * 1px))}
+/* Both halves hinge at (62,88) in the 120 × 120 viewBox, sharing one tip. */
+.skull .half{
+ transform-box:view-box;transform-origin:62px 88px;
+ transition:transform .8s calc(var(--impact) + 130ms) cubic-bezier(.12,1.55,.25,1);
 }
+.end.in .skull .half.l{transform:rotate(-7deg)}
+.end.in .skull .half.r{transform:rotate(7deg)}
+.skull :is(.split-edge,.split-tip){opacity:0;transition:opacity .12s calc(var(--impact) + 130ms)}
+.end.in .skull :is(.split-edge,.split-tip){opacity:.75}
+body.calm .skull *{transition:none!important}
 .skull .sp{fill:var(--head);stroke:none;opacity:0}
 .end.in .skull .sp{animation:skull-ember 1.15s ease-out var(--impact) both}
 .end.in .skull .sp-late{--drift:34px;animation-delay:calc(var(--impact) + 70ms)}

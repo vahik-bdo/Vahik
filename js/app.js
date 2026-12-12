@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s);
 
 class State{
   static KEY='theo-reader-v1';
-  static def={theme:'dark-black',font:(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)?'Literata':'Montserrat',size:20,particles:'off',track:0,vol:.4,click:true,mode:'full',notes:[],secs:0,lsize:340,lcolor:'',bg:'glow',autoTheme:true,lang:/^hy/.test(navigator.language)?'hy':/^ru/.test(navigator.language)?'ru':/^de/.test(navigator.language)?'de':'en',color:'',head:'#8fd3c8',light:false,calm:false,candle:false};
+  static def={theme:'dark-black',font:(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)?'Literata':'Montserrat',size:20,particles:'off',track:0,vol:.4,click:true,mode:'full',notes:[],secs:0,lsize:340,lcolor:'',bg:'glow',autoTheme:true,lang:/^hy/.test(navigator.language)?'hy':/^ru/.test(navigator.language)?'ru':/^de/.test(navigator.language)?'de':'en',color:'',head:'',light:false,calm:false,candle:false};
   constructor(){let s={};try{s=JSON.parse(localStorage.getItem(State.KEY))||{}}catch(e){}this.d={...State.def,...s};if(!this.d.autoMig){this.d.autoMig=1;this.d.autoTheme=true;this.save()}}
   set(k,v){this.d[k]=v;this.save()}
   save(){try{localStorage.setItem(State.KEY,JSON.stringify(this.d))}catch(e){}}
@@ -121,14 +121,36 @@ class UIManager{
   constructor(st,fx,au){this.st=st;this.fx=fx;this.au=au;this.idleT=setTimeout(()=>document.body.classList.add('idle'),3000);this.init()}
   init(){
     const d=this.st.d,R=document.documentElement;
-    const themes=[['blue-dark','#070b14'],['forest','#08130e'],['dark-sky','#08182a'],['nardo-grey','#4a4c50'],['bordeaux','#16080d'],['dusk','#120d1f'],['warm-parchment','#f4ebd8'],['dark-black','#000'],['ice','#e3ecf3']];/* порядок: Пн…Вс, затем остальные */
+    const themes=[['blue-dark','#070b14'],['forest','#08130e'],['dark-sky','#08182a'],['nardo-grey','#4a4c50'],['bordeaux','#16080d'],['dusk','#120d1f'],['warm-parchment','#f4ebd8'],['dark-black','#000'],['ice','#e3ecf3']];
     $('#themes').innerHTML=themes.map(([k,c])=>`<div class="sw" role="button" tabindex="0" data-th="${k}" style="background:${c}"></div>`).join('');
-    $('#themes').onclick=e=>{const t=e.target.dataset.th;if(t){this.st.set('autoTheme',false);this.theme(t)}};
-    $('#autoTh').onclick=()=>{const v=!this.st.d.autoTheme;this.st.set('autoTheme',v);if(v)this.applyAuto();this.mark()};
-    const chk=()=>this.applyAuto();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});addEventListener('pageshow',chk);addEventListener('focus',chk);setInterval(()=>this.atHand(),60000);(function tick(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2)-n;setTimeout(()=>{chk();tick()},Math.min(m,2147483000))})();
+    $('#themes').onclick=e=>{
+      const theme=e.target.dataset.th;
+      if(!theme)return;
+      Object.assign(d,{autoTheme:false,theme});
+      this.st.save();
+      this.applyTheme();
+    };
+    $('#autoTh').onclick=()=>{
+      this.st.set('autoTheme',!d.autoTheme);
+      this.applyTheme();
+    };
+    const checkTheme=()=>{
+      this.atHand();
+      if(d.autoTheme)this.applyTheme();
+    };
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='visible')checkTheme();
+    });
+    addEventListener('pageshow',checkTheme);
+    addEventListener('focus',checkTheme);
+    const tick=()=>{
+      checkTheme();
+      setTimeout(tick,60000-Date.now()%60000);
+    };
+    tick();
     $('#parts').onclick=e=>{const p=e.target.dataset.p;if(p)this.part(p)};
     $('#tracks').onclick=e=>{const i=e.target.dataset.i;if(+i===5&&!this.au.file){$('#af').click();return}if(i!==undefined){this.au.load(+i);this.sync();this.mark()}};
-    const mk=(id,key,list)=>{const el=$(id);el.innerHTML=list.map(v=>v?`<div class="sw" role="button" tabindex="0" aria-label="${v}" data-c="${v}" style="background:${v}"></div>`:'<button class="btn" data-c="" data-t="auto">Авто</button>').join('')+'<input type="color" value="#e0c27a" data-ta="a_cc">';const um=()=>{if(key==='head'&&this.st.d.autoTheme){this.st.set('autoTheme',false);this.mark()}};el.onclick=e=>{if(e.target.dataset.c!==undefined){um();this.color(key,e.target.dataset.c)}};el.querySelector('input').oninput=e=>{um();this.color(key,e.target.value)}};
+    const mk=(id,key,list)=>{const el=$(id);el.innerHTML=list.map(v=>v?`<div class="sw" role="button" tabindex="0" aria-label="${v}" data-c="${v}" style="background:${v}"></div>`:'<button class="btn" data-c="" data-t="auto">Авто</button>').join('')+'<input type="color" value="#e0c27a" data-ta="a_cc">';const um=()=>{if((key==='head'||key==='color')&&d.autoTheme){this.st.set('autoTheme',false);this.applyTheme()}};el.onclick=e=>{if(e.target.dataset.c!==undefined){um();this.color(key,e.target.dataset.c)}};el.querySelector('input').oninput=e=>{um();this.color(key,e.target.value)}};
     mk('#colors','color',['','#f1e9d2','#e0c27a','#bcd4f5','#b9cdb0','#e3b9b3','#2e2518']);
     mk('#heads','head',['','#b6b9c4','#c9a0dc','#8fd3c8','#e8836b','#9fb8ff','#8c5a1c']);
     mk('#lcolors','lcolor',['','#ffd27a','#ffffff','#8fb8ff','#ff9a76','#b08cff']);
@@ -150,7 +172,7 @@ class UIManager{
     $('#play').onclick=()=>{this.au.toggle();this.sync()};
     $('#clk').onclick=()=>{this.st.set('click',!this.st.d.click);this.mark()};
     const tg=id=>['panel','npanel','ppanel','hpanel','rpanel'].forEach(k=>{const e=$('#'+k);e.classList.toggle('open',k===id&&!e.classList.contains('open'))});$('#bSet').onclick=()=>tg('panel');$('#bNotes').onclick=()=>tg('npanel');$('#bPr').onclick=()=>tg('ppanel');$('#bHeart').onclick=()=>tg('hpanel');$('#dt').onclick=()=>{const o=$('#dock').classList.toggle('open');if(!o)['panel','npanel','ppanel','hpanel','rpanel'].forEach(k=>$('#'+k).classList.remove('open'))};$('#fb').onclick=e=>{e.stopPropagation();const o=$('#fold').classList.toggle('open');$('#fb').setAttribute('aria-expanded',o)};document.addEventListener('click',e=>{const f=$('#fold');if(f.classList.contains('open')&&!f.contains(e.target)){f.classList.remove('open');$('#fb').setAttribute('aria-expanded',false)}});
-    this.color('lcolor',d.lcolor);this.bg(d.bg);this.lsize(d.lsize);this.tab('view');this.color('color',d.color);this.color('head',d.head);this.calm(!!d.calm);this.theme(d.theme);this.applyAuto();this.font(d.font);this.size(d.size);this.part(d.particles);this.mode('full');document.querySelectorAll('.mode button').forEach(b=>b.onclick=()=>this.mode(b.dataset.m));this.mark();
+    this.color('lcolor',d.lcolor);this.bg(d.bg);this.lsize(d.lsize);this.tab('view');this.calm(!!d.calm);this.applyTheme();this.font(d.font);this.size(d.size);this.part(d.particles);this.mode('full');document.querySelectorAll('.mode button').forEach(b=>b.onclick=()=>this.mode(b.dataset.m));this.mark();
     $('#vol').value=d.vol;this.renderNotes();
     // Появление глав
     this.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');this.io.unobserve(e.target)}}),{threshold:.12});
@@ -168,7 +190,7 @@ class UIManager{
   mode(m){document.body.dataset.mode=m;this.st.set('mode',m);document.querySelectorAll('.mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
   ripple(x,y){for(let i=0;i<2;i++){const r=document.createElement('div');r.className='rip'+(i?' b':'');r.style.left=x+'px';r.style.top=y+'px';document.body.appendChild(r);r.addEventListener('animationend',()=>r.remove())}}
   sync(){const on=this.au.playing;$('#play').classList.toggle('on',on);$('#play').textContent=tr(on?'pause':'play')}
-  color(k,c){const R=document.documentElement.style,v={color:'--fg',head:'--head',lcolor:'--lc'}[k],id={color:'colors',head:'heads',lcolor:'lcolors'}[k];c?R.setProperty(v,c):R.removeProperty(v);this.st.set(k,c);document.querySelectorAll('#'+id+' [data-c]').forEach(e=>e.classList.toggle('on',e.dataset.c===c))}
+  color(k,c){const R=document.documentElement.style,v={color:'--fg',head:'--head',lcolor:'--lc'}[k],id={color:'colors',head:'heads',lcolor:'lcolors'}[k];c?R.setProperty(v,c):R.removeProperty(v);this.st.set(k,c);if(k==='head'&&!c)R.setProperty(v,UIManager.HEAD[this.st.d.theme]);document.querySelectorAll('#'+id+' [data-c]').forEach(e=>e.classList.toggle('on',e.dataset.c===c))}
   bg(b){document.documentElement.dataset.bg=b;this.st.set('bg',b);this.mark()}
   lsize(v){document.documentElement.style.setProperty('--ls',v+'px');$('#ls').value=v;this.st.set('lsize',v)}
   tab(k){$('#panel').scrollTop=0;document.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',e.dataset.s===k));document.querySelectorAll('.tabs button').forEach(e=>e.classList.toggle('on',e.dataset.tab===k))}
@@ -190,18 +212,73 @@ class UIManager{
     $('#fold').dataset.label=tr('a_camp');document.querySelectorAll('#lm button').forEach(b=>b.classList.toggle('on',b.dataset.l===l))}
   observeBook(){if(!this.io)this.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');this.io.unobserve(e.target);if(e.target.id==='end')setTimeout(()=>$('#bl').classList.add('in'),3200)}}),{threshold:.12});document.querySelectorAll('#bookBody .rv,#bookBody h2').forEach(n=>this.io.observe(n))}
   calm(v){document.body.classList.toggle('calm',v);this.st.set('calm',v);$('#cm').classList.toggle('on',!v);$('#cm').textContent=tr('anim')+': '+tr(v?'off':'on')}
-  static DAY=['dark-black','blue-dark','forest','dark-sky','nardo-grey','bordeaux','dusk'];/* 0=Вс … 6=Сб, локальное время устройства */
+  // One row per local day. Each triplet is background, text, heading and cross accent.
+  static MONTH=[
+    ['#f1e8d6','#392e22','#784828', '#16110e','#dfd1bc','#e6b47d'],
+    ['#e2ebe9','#233937','#205f60', '#08191b','#cadeda','#82cec5'],
+    ['#eae5ef','#342d42','#604575', '#171221','#dbd2e6','#c5a5e0'],
+    ['#e5ebdc','#283525','#426035', '#0f1a12','#d2dcc8','#a9cf91'],
+    ['#f1e1dc','#412e2b','#893e39', '#200f13','#e4ceca','#ef9f92'],
+    ['#e0e8f1','#25344a','#305688', '#0c1525','#d0dbea','#90baf1'],
+    ['#efe7d7','#393123','#715323', '#141516','#ded9cd','#e6c484'],
+    ['#dfeae4','#253c35','#20614a', '#091915','#c8ded5','#80c9ad'],
+    ['#eee2e9','#422d3b','#803f61', '#1d111c','#e0ccd9','#df9dc3'],
+    ['#e1e7e9','#28383e','#38596b', '#0e171e','#cddae1','#98c5d9'],
+    ['#f3e6ce','#423322','#845020', '#1b140d','#e3d5c1','#e7b673'],
+    ['#e4e5f1','#30324a','#494f87', '#101227','#d1d4eb','#a2acf3'],
+    ['#e8ebdf','#30372a','#555e2d', '#14180e','#d9ddc6','#bccd88'],
+    ['#f1e2d9','#452e26','#85402a', '#20130f','#e4cfc3','#efab83'],
+    ['#dee9eb','#21363d','#215d70', '#091820','#c9dfe4','#86cbdc'],
+    ['#ebe4dc','#392f2b','#6e4941', '#1b1413','#e0d1ca','#d9aa94'],
+    ['#e7e3ed','#382d41','#644365', '#191120','#dbd1e3','#d1a6d1'],
+    ['#dfe9df','#253629','#386344', '#0c1911','#cde0cf','#90caa0'],
+    ['#ede7da','#3f3224','#785127', '#171311','#dbd4c3','#d5b489'],
+    ['#dfe6ef','#27374c','#3c5481', '#0b1320','#cdd8e6','#a1bae2'],
+    ['#efe1e1','#442b33','#853756', '#1e0e16','#e3cdd2','#eb99b4'],
+    ['#e3ebe6','#243934','#296252', '#0d1c19','#c8ddd5','#96d0bd'],
+    ['#eae6de','#373530','#62523b', '#141517','#d6d5cd','#d7bb91'],
+    ['#e4e6ee','#303444','#42577a', '#111623','#cfd6e8','#a4bce8'],
+    ['#f0e3d4','#3f3023','#75432b', '#1c120f','#e1d0c1','#e6a781'],
+    ['#e2ebed','#233941','#295870', '#0a1821','#c7dce5','#8cc3e0'],
+    ['#eae8d9','#373522','#5e5b24', '#19180d','#dcd9c1','#d6cb83'],
+    ['#ede2eb','#402f41','#77426e', '#1b1020','#e1d1e1','#d8a4cc'],
+    ['#e1e8e4','#273a33','#365f54', '#0c1917','#ceddd7','#97c4b7'],
+    ['#e7e5f0','#34304a','#584488', '#141126','#d6d2e8','#b6a6ed'],
+    ['#f2e9d9','#3b2f23','#774722', '#110f10','#dfd4c4','#ebbe85']
+  ];
   static BAR={'blue-dark':'#070b14','dark-black':'#000000','nardo-grey':'#4a4c50','warm-parchment':'#f4ebd8','forest':'#08130e','bordeaux':'#16080d','dusk':'#120d1f','ice':'#e3ecf3','dark-sky':'#08182a'};
   static HEAD={'blue-dark':'#8fd3c8','dark-black':'#b6b9c4','nardo-grey':'#f2c4a8','warm-parchment':'#8c5a1c','forest':'#a8d98f','bordeaux':'#e8836b','dusk':'#c9a0dc','ice':'#2d5f8b','dark-sky':'#7fd0ff'};/* цвет заголовков и креста в авто-режиме, контраст ≥4.5:1 */
-  headSync(){const R=document.documentElement.style,d=this.st.d;if(d.autoTheme)R.setProperty('--head',UIManager.HEAD[document.documentElement.dataset.theme]||'#8fd3c8');else if(d.head)R.setProperty('--head',d.head);else R.removeProperty('--head');document.querySelectorAll('#heads [data-c]').forEach(e=>e.classList.toggle('on',!d.autoTheme&&e.dataset.c===(d.head||'')))}
-  theme(t){document.documentElement.dataset.theme=t;this.st.set('theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=UIManager.BAR[t]||'#000000';this.mark()}
+  applyTheme(now=new Date()){
+    const d=this.st.d,root=document.documentElement;
+    const day=now.getDate()-1;
+    const night=now.getHours()<8||now.getHours()>=19;
+    const key=d.autoTheme ? day+'-'+night : null;
+    if(key&&this.activePalette===key)return;
+    this.activePalette=key;
+    const palette=UIManager.MONTH[day];
+    const [bg,fg,head]=palette.slice(night?3:0);
+    const lightBase=parseInt(bg.slice(1,3),16)>parseInt(bg.slice(5,7),16)?'warm-parchment':'ice';
+    root.dataset.theme=d.autoTheme ? (night?'blue-dark':lightBase) : d.theme;
+    root.toggleAttribute('data-calendar',d.autoTheme);
+    const style=root.style;
+    style.setProperty('--bg',d.autoTheme?bg:'');
+    style.setProperty('--fg',d.autoTheme?fg:d.color);
+    style.setProperty('--head',d.autoTheme?head:d.head||UIManager.HEAD[d.theme]);
+    const meta=document.querySelector('meta[name=theme-color]');
+    if(meta)meta.content=d.autoTheme?bg:UIManager.BAR[d.theme]||'#000000';
+    for(const [id,key] of [['colors','color'],['heads','head']]){
+      document.querySelectorAll('#'+id+' [data-c]').forEach(button=>{
+        button.classList.toggle('on',button.dataset.c===(d.autoTheme?'':d[key]));
+      });
+    }
+    this.mark();
+  }
   atHand(){const a=$('#autoTh');if(!a)return;const n=new Date();a.style.setProperty('--h',((n.getHours()+n.getMinutes()/60)-12)*15+'deg')}
-  applyAuto(){if(!this.st.d.autoTheme)return;const t=UIManager.DAY[new Date().getDay()];if(document.documentElement.dataset.theme!==t||this.st.d.theme!==t)this.theme(t)}
   font(f){if(!['Optima','Literata','Lora','EB Garamond','PT Serif','Montserrat'].includes(f))f='Literata';loadFont(f);document.documentElement.style.setProperty('--ff',FONTS[f]);document.body.style.fontFamily=FONTS[f];this.st.set('font',f);this.mark()}
   size(n){document.documentElement.style.setProperty('--base-font-size',n+'px');$('#fs').value=n;$('#fsv').textContent=n;this.st.set('size',n)}
   part(p){this.fx.setMode(p);this.st.set('particles',p);this.mark()}
-  mark(){const d=this.st.d;this.headSync();const a=$('#autoTh');if(a){a.classList.toggle('on',!!d.autoTheme);a.setAttribute('aria-checked',!!d.autoTheme);const t=a.querySelector('.at-t');if(t)t.textContent=tr('autoth');this.atHand()}
-    document.querySelectorAll('.sw').forEach(e=>e.classList.toggle('on',e.dataset.th===d.theme));
+  mark(){const d=this.st.d;const a=$('#autoTh');if(a){a.classList.toggle('on',!!d.autoTheme);a.setAttribute('aria-checked',!!d.autoTheme);const t=a.querySelector('.at-t');if(t)t.textContent=tr('autoth');this.atHand()}
+    document.querySelectorAll('#themes [data-th]').forEach(e=>e.classList.toggle('on',!d.autoTheme&&e.dataset.th===d.theme));
     document.querySelectorAll('[data-font]').forEach(e=>e.classList.toggle('on',e.dataset.font===d.font));
     document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('on',e.dataset.p===d.particles));
     document.querySelectorAll('[data-i]').forEach(e=>e.classList.toggle('on',+e.dataset.i===d.track));
