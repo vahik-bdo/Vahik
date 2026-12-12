@@ -1,7 +1,7 @@
 function initTapFeedback(store,audio){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const reading=[
-  '#brRail', '#brPop', '#brRoot', '#brSearch', '#brHist', '#brCommentary',
+  '#audioLibrary', '#brRail', '#brPop', '#brRoot', '#brSearch', '#brHist', '#brCommentary',
   '#brInfo', '#bFind', '#pvSheet', '#msPar', '#reflections',
   '.hero .crossw', '#crossTip', '.tri-ov', '.br-guide', '.br-preface',
   '.hv-go', '#rpanel [data-act="go"]', '#rpanel [data-act="read"]'

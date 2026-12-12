@@ -1,0 +1,80 @@
+// Schema v1. Only the manifest can supply a file path or a distribution grant.
+const audioCatalog = (() => {
+  const endpoint = 'https://audio.vahe.app/manifest.json';
+  const validText = s => typeof s === 'string' && s.trim() && s.length <= 1024 && !/[\x00-\x1f]/.test(s);
+  const number = n => Number.isSafeInteger(n) && n > 0;
+  const sum = rows => rows.reduce((n,row) => n + row.seconds, 0);
+  const list = v => Array.isArray(v) ? v : [];
+  function pathURL(path) {
+    if (!validText(path)) return null;
+    try {
+      const parts = path.split('/').map(part => {
+        // Preserve literal percent signs as well as already escaped segments.
+        const s = decodeURIComponent(part.replace(/%(?![\da-f]{2})/gi,'%25'));
+        if (!validText(s) || /^\.{1,2}$/.test(s) || /[\\/:]/.test(s)) throw Error();
+        return encodeURIComponent(s);
+      });
+      if (!/\.opus$/i.test(parts.at(-1))) return null;
+      return new URL(parts.join('/'),endpoint).href;
+    } catch { return null; }
+  }
+  function parse(m) {
+    if (m?.schemaVersion !== 1 || m.pathBase !== 'relative_to_manifest' ||
+        !Array.isArray(m.files) || !m.collectionTotals || typeof m.collectionTotals !== 'object' ||
+        !/^audio\/ogg\s*;\s*codecs="?opus"?$/i.test(m.mimeType)) throw Error('manifest');
+    const tracks = new Map(), collections = new Map(), urls = new Set();
+    let rejected = 0;
+    for (const row of m.files) {
+      const url = pathURL(row?.relativePath);
+      if (!url || ![row.id,row.collection,row.bookId,row.book].every(validText) ||
+          !number(row.bookNumber) || !number(row.homily ?? row.chapter) ||
+          (row.part != null && !number(row.part)) || !Number.isFinite(row.seconds) || row.seconds <= 0 ||
+          row.codec !== 'opus' || row.decodeVerified !== true || row.available === false ||
+          !number(row.bytes)) { rejected++; continue; }
+      if (tracks.has(row.id) || urls.has(url)) throw Error('duplicate');
+      urls.add(url);
+      const info = m.collectionTotals[row.collection];
+      if (!validText(info?.name)) throw Error('collection');
+      if (!collections.has(row.collection)) collections.set(row.collection,{
+        id:row.collection, name:info.name, books:new Map(), info
+      });
+      const collection = collections.get(row.collection);
+      if (!collection.books.has(row.bookId)) collection.books.set(row.bookId,{
+        id:row.bookId, name:row.book, number:row.bookNumber, tracks:[], collection
+      });
+      const book = collection.books.get(row.bookId);
+      if (book.number !== row.bookNumber || book.name !== row.book) throw Error('book');
+      // No inheritance from a profile, processing status or public URL.
+      const allowed = row.publicDistribution === true &&
+        [m,info].every(v => v.publicDistribution === undefined || v.publicDistribution === true);
+      const extra = row.completeness === 'edition_supplement';
+      const track = {row, book, url:allowed ? url : null, seconds:row.seconds,
+        extra, unit:row.homily ?? row.chapter, part:row.part || 0};
+      book.tracks.push(track);
+      tracks.set(row.id,track);
+    }
+    if (!tracks.size && m.files.length) throw Error('empty');
+    for (const c of collections.values()) {
+      const coverage = list(m.bookCoverage?.[c.id]);
+      c.books = [...c.books.values()].sort((a,b) => a.number-b.number);
+      c.missing = coverage.filter(x => x?.readyFiles === 0 && validText(x.book));
+      for (const b of c.books) {
+        b.tracks.sort((a,z) => a.extra-z.extra || a.unit-z.unit || a.part-z.part);
+        b.seconds = sum(b.tracks);
+        b.coverage = coverage.find(x => x?.id ? x.id===b.id : x?.book===b.name);
+        b.units = new Map();
+        for (const t of b.tracks) {
+          const key = t.extra ? 'extra' : t.unit;
+          if (!b.units.has(key)) b.units.set(key,[]);
+          b.units.get(key).push(t);
+        }
+      }
+      c.seconds = sum(c.books);
+      c.queue = c.books.flatMap(b => b.tracks);
+      c.queue.forEach((t,i) => t.index = i);
+    }
+    const empty = Object.values(m.collectionTotals).filter(x => x?.files === 0 && validText(x.name));
+    return {collections,tracks,empty,rejected};
+  }
+  return {endpoint, parse};
+})();

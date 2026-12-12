@@ -1,0 +1,53 @@
+// node --test tools/audio-catalog.test.cjs
+// Optional: AUDIO_MANIFEST=/path/outside/repo/manifest.json node --test tools/audio-catalog.test.cjs
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const {parse} = vm.runInNewContext(fs.readFileSync(require.resolve('../js/audio-catalog.js'),'utf8')+';audioCatalog',{URL});
+const sample = (id, overrides={})=>({
+  collection:'c', book:'Book', bookId:'book', bookNumber:1, chapter:1, id,
+  codec:'opus', bytes:1024, decodeVerified:true, relativePath:id+'.opus', seconds:12, ...overrides
+});
+const manifest = (...files)=>({schemaVersion:1,pathBase:'relative_to_manifest',mimeType:'audio/ogg; codecs=opus',
+  files,collectionTotals:{c:{name:'Sample'}}});
+test('requires an explicit boolean grant for each track and respects vetoes',()=>{
+  for (const publicDistribution of [undefined,null,false,1,'true','approved',{}]) {
+    assert.equal(parse(manifest(sample('a',{publicDistribution}))).tracks.get('a').url,null);
+  }
+  const m = manifest(sample('a',{publicDistribution:true}));
+  m.publicDistribution=false;
+  assert.equal(parse(m).tracks.get('a').url,null);
+});
+test('uses only encoded relative paths on the audio origin',()=>{
+  const url = relativePath=>parse(manifest(sample('a',{publicDistribution:true,relativePath}))).tracks.get('a').url;
+  assert.equal(url('Путь/А %20#?%.opus'),'https://audio.vahe.app/%D0%9F%D1%83%D1%82%D1%8C/%D0%90%20%20%23%3F%25.opus');
+  for (const path of ['/a.opus','../a.opus','https://evil.test/a.opus','%2e%2e/a.opus','a%2fb.opus','x.html']) assert.throws(()=>url(path));
+});
+test('rejects malformed data, duplicate IDs and invalid durations',()=>{
+  assert.throws(()=>parse({}));
+  assert.throws(()=>parse(manifest(sample('id'),sample('id'))));
+  assert.equal(parse(manifest(sample('a'),sample('b',{seconds:Infinity}),sample('c',{available:false}))).rejected,2);
+});
+test('sorts numerically with supplements at the end of their own book',()=>{
+  const c = parse(manifest(sample('z',{bookId:'other',bookNumber:2}),sample('s',{completeness:'edition_supplement'}),
+    sample('c',{chapter:10}),sample('b',{chapter:2,part:10}),sample('a',{chapter:2,part:2}))).collections.get('c');
+  assert.equal(c.queue.map(a=>a.row.id).join(''),'abcsz');
+  assert.equal(c.books[0].seconds,48);
+});
+test('compare all metadata with supplied manifest', {skip:!process.env.AUDIO_MANIFEST},()=>{
+  const m = JSON.parse(fs.readFileSync(process.env.AUDIO_MANIFEST,'utf8'));
+  const {collections,tracks,rejected} = parse(m);
+  assert.equal(rejected,0);
+  assert.equal(tracks.size,m.files.length);
+  for (const [key,total] of Object.entries(m.collectionTotals)) {
+    const c=collections.get(key);
+    assert.equal(c?.queue.length || 0,total.files);
+    assert.equal(c?.books.length || 0,total.booksWithFiles);
+    assert.ok(Math.abs((c?.seconds || 0)-total.seconds)<.001);
+    for (const a of c?.queue || []) {
+      if (a.row.publicDistribution!==true) assert.equal(a.url,null);
+      assert.equal(a.book.collection.queue[a.index],a);
+    }
+  }
+});
