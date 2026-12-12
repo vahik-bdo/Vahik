@@ -275,34 +275,14 @@ function reflections(){
   ${card('dttw',alt[1],esc(copy.dttw),copy.freedom,details[1],1548,1960)}`;
 }
 function initReflectionAnimation(){
- const scene=q('#reflections'),light=q('.br-reflection-light'),end=q('#end');
- const motion=matchMedia('(prefers-reduced-motion:reduce)');
- let visible=false,frame=0;
+ const scene=q('#reflections'),end=q('#end');
  const observer=new IntersectionObserver(([entry])=>{
-  visible=entry.isIntersecting;
-  if(visible)schedule();
- });
- function schedule(){
-  if(visible&&!frame)frame=requestAnimationFrame(update);
- }
- function update(){
-  frame=0;
-  if(!visible)return;
-  const track=light.getBoundingClientRect();
-  const skull=end.querySelector('.skull').getBoundingClientRect();
-  const readingLine=Math.min(innerHeight*.82,innerHeight-skull.height-12);
-  const still=motion.matches||document.body.classList.contains('calm');
-  const progress=still?1:Math.max(0,Math.min(1,(readingLine-track.top)/Math.max(1,track.height)));
-  scene.style.setProperty('--reflection-progress',progress);
-  if(progress<1)return;
-  end.classList.add('in');
+  if(entry.intersectionRatio<.85)return;
   observer.disconnect();
-  removeEventListener('scroll',schedule);
-  removeEventListener('resize',schedule);
- }
- observer.observe(scene);
- addEventListener('scroll',schedule,{passive:true});
- addEventListener('resize',schedule,{passive:true});
+  scene.classList.add('struck');
+  end.classList.add('in');
+ },{threshold:.85});
+ observer.observe(end.querySelector('.skull'));
 }
 function shell(){return `<div id="brRoot">
  <div class="br-toolbar ui"><select class="br-select" id="brBook" aria-label="${esc(T('book'))}"></select><select class="br-select" id="brChapter" aria-label="${esc(T('chapter'))}"></select><div class="br-modes${modeOptions().length>1?'':' br-single'}" id="brModes">${modeOptions().map(([m])=>`<button data-mode="${m}" title="${esc(modeLabelLong(m))}"${modeOptions().length>1?'':' disabled'}>${esc(modeLabel(m))}</button>`).join('')}</div><span class="br-spacer"></span><button class="br-icon" id="brSearchBtn" title="${esc(T('search'))}" aria-label="${esc(T('search'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button><button class="br-icon" id="brChrysBtn" title="${esc(T('commentary'))}" aria-label="${esc(T('commentary'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 5h14v10h-8l-4 4v-4H5z"/></svg></button></div>

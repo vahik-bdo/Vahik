@@ -126,6 +126,8 @@ html body #brCommentary .com-homily-picker>span{padding-left:calc(.65rem + 1px)}
 .br-reflections{
  --reflection-spacing:clamp(1.65rem,4vw,3.25rem);
  --reflection-gap:clamp(1.05rem,3.8vw,2.65rem);
+ /* Time from the first tremor sequence to the strike. */
+ --impact:900ms;
  --skull-size:clamp(76px,12vw,104px);
  position:relative;
  display:grid;grid-template-columns:minmax(0,1fr);
@@ -171,27 +173,69 @@ html body #brCommentary .com-homily-picker>span{padding-left:calc(.65rem + 1px)}
  position:absolute;grid-row:2 / 4;grid-column:1;
  inset-block-start:calc(var(--reflection-spacing) / -2);
  inset-block-end:calc(var(--skull-size) * .933333);
- inset-inline-start:50%;width:1px;translate:-50% 0;
+ inset-inline-start:50%;translate:-50% 0;
  pointer-events:none;
+ z-index:1;color:var(--head);
+ width:clamp(46px,10vw,96px);
 }
-.br-reflection-light::before{
- content:"";position:absolute;inset:0;
- background:linear-gradient(var(--head),color-mix(in srgb,var(--head) 36%,transparent) 20%,var(--head));
- transform-origin:top;transform:scaleY(var(--reflection-progress,0));
- box-shadow:0 0 7px color-mix(in srgb,var(--head) 45%,transparent);
- transition:opacity .8s;
+.br-reflection-light svg{
+ display:block;width:100%;height:100%;opacity:0;
+ stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;
+ filter:drop-shadow(0 0 3px var(--head)) drop-shadow(0 0 9px var(--head));
 }
-.br-reflection-light::after{
- content:"";position:absolute;left:50%;top:calc(100% * var(--reflection-progress,0));
- width:5px;height:5px;translate:-50% -50%;border-radius:50%;
- background:var(--head);box-shadow:0 0 12px 2px var(--head);
- transition:opacity .24s;
+.br-reflection-light path+path{stroke-width:.85;opacity:.75}
+.br-reflection-light::before,.br-reflection-light::after{
+ content:"";position:absolute;left:50%;translate:-50% -50%;
+ width:calc(var(--skull-size) * 2.6);aspect-ratio:1;opacity:0;
+ background:radial-gradient(closest-side,var(--head),transparent);
 }
-.br-reflections:has(#end.in) .br-reflection-light::before{opacity:.45}
-.br-reflections:has(#end.in) .br-reflection-light::after{opacity:0}
-@media (prefers-reduced-motion:reduce){
- .br-reflection-light::before{transition:none}
- .br-reflection-light::after{display:none}
+.br-reflection-light::before{top:0}
+.br-reflection-light::after{top:100%}
+@media (prefers-reduced-motion:no-preference){
+ .struck .br-reflection-light::before{animation:seal-charge 1.1s both}
+ .struck .br-reflection-seal{animation:seal-pulse 1.25s}
+ .struck .br-reflection-cards{animation:tremor 1.5s linear}
+ .struck figure{--side:-1;animation:part-covers 2.35s cubic-bezier(.18,.76,.24,1)}
+ .struck figure:last-child{--side:1}
+ .struck .br-reflection-light svg{animation:discharge 600ms calc(var(--impact) - 150ms) linear}
+ .struck .br-reflection-light::after{animation:impact-glow 850ms var(--impact) ease-out both}
+}
+@keyframes seal-charge{
+ 0%,100%{opacity:0;scale:.4}
+ 66%{opacity:.48;scale:1}
+}
+@keyframes seal-pulse{
+ 50%{transform:scale(.94)}
+ 62%{transform:scale(1.09);background:var(--fg)}
+}
+@keyframes tremor{
+ 18%,100%{transform:none}
+ 24%,38%,56%{transform:translate(-1px,1px)}
+ 30%,46%{transform:translate(1px,-1px)}
+ 51%{transform:translate(-2px,-1px)}
+ 60%{transform:translate(3px,-4px)}
+ 64%{transform:translate(-3px,2px)}
+ 69%{transform:translate(2px,-1px)}
+ 76%{transform:translate(-1px,1px)}
+ 85%{transform:translate(1px,0)}
+}
+@keyframes part-covers{
+ 0%,16%,100%{transform:none}
+ 32%,38%{transform:translateX(calc(var(--side) * 5%)) scale(.91) rotate(calc(var(--side) * 1deg))}
+ 43%{transform:translateX(calc(var(--side) * 7%)) scale(.875) rotate(calc(var(--side) * 1.65deg))}
+ 60%{transform:translateX(calc(var(--side) * 4%)) scale(.93)}
+}
+@keyframes discharge{
+ 0%{opacity:0;stroke-dashoffset:1}
+ 4%{opacity:1}
+ 25%{stroke-dashoffset:0;opacity:1;color:var(--fg);stroke-width:3}
+ 38%{opacity:1;color:var(--fg)}
+ 100%{stroke-dashoffset:0;opacity:0}
+}
+@keyframes impact-glow{
+ 0%{opacity:0;scale:.1}
+ 9%{opacity:.7;scale:.48}
+ 100%{opacity:0;scale:1.45}
 }
 .br-reflection-summary{display:none}
 @media (hover:hover) and (pointer:fine){
