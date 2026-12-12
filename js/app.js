@@ -212,6 +212,8 @@ class UIManager{
     }[l];
     $('#themesPrev').ariaLabel=labels[0];
     $('#themesNext').ariaLabel=labels[1];
+    $('#themesDay').ariaLabel=labels[2];
+    $('#themesNight').ariaLabel=labels[3];
     for(const swatch of $('#themes').children){
       const key=swatch.dataset.th;
       const preset=this.presets.get(key);
@@ -260,28 +262,41 @@ class UIManager{
   initThemes(){
     const list=$('#themes'),prev=$('#themesPrev'),next=$('#themesNext');
     this.presets=new Map();
-    const add=(key,bg,head)=>{
+    const add=(key,bg,night)=>{
       const button=document.createElement('button');
       button.type='button';
       button.dataset.th=key;
       button.style.setProperty('--sample-bg',bg);
-      button.style.setProperty('--sample-head',head);
+      button.dataset.shade=night?'night':'day';
       list.append(button);
     };
-    for(const key of Object.keys(themeNames))add(key,UIManager.BAR[key],UIManager.HEAD[key]);
-    // Keep each pair together. IDs refer to the day of the month, independent of display order.
+    for(const key of Object.keys(themeNames)){
+      add(key,UIManager.BAR[key],key!=='ice'&&key!=='warm-parchment');
+    }
     for(const day of [1,2,3,4,5,6,8,9,10,11,12,13,14,17,18,21,23,26,27,29,31]){
       for(const night of day===31?[false]:[false,true]){
         const key=(night?'night-':'day-')+day;
         const [bg,fg,head]=UIManager.MONTH[day-1].slice(night?3:0);
         this.presets.set(key,{day,night,bg,fg,head});
-        add(key,bg,head);
+        add(key,bg,night);
       }
     }
     const sync=()=>{
       prev.disabled=list.scrollLeft<=1;
       next.disabled=list.scrollLeft+list.clientWidth>=list.scrollWidth-1;
     };
+    const dayFilter=$('#themesDay'),nightFilter=$('#themesNight');
+    const saved=list.querySelector('[data-th="'+CSS.escape(String(this.st.d.theme))+'"]');
+    this.filterThemes=shade=>{
+      dayFilter.setAttribute('aria-pressed',shade==='day');
+      nightFilter.setAttribute('aria-pressed',shade==='night');
+      for(const swatch of list.children)swatch.hidden=swatch.dataset.shade!==shade;
+      list.scrollTo({left:0,behavior:'instant'});
+      this.markThemeSelection();
+      sync();
+    };
+    dayFilter.onclick=()=>this.filterThemes('day');
+    nightFilter.onclick=()=>this.filterThemes('night');
     const behavior=()=>this.st.d.calm||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
     this.revealTheme=button=>{
       const left=button.offsetLeft;
@@ -295,13 +310,15 @@ class UIManager{
     next.onclick=()=>page(1);
     list.addEventListener('scroll',sync,{passive:true});
     new ResizeObserver(()=>{
-      const selected=list.querySelector('[aria-pressed=true]');
+      const selected=list.querySelector('[aria-pressed=true]:not([hidden])');
       if(selected&&list.clientWidth)list.scrollLeft=selected.offsetLeft-(list.clientWidth-selected.offsetWidth)/2;
       sync();
     }).observe(list);
     list.onkeydown=e=>{
-      const target={ArrowLeft:e.target.previousElementSibling,ArrowRight:e.target.nextElementSibling,
-                    Home:list.firstElementChild,End:list.lastElementChild}[e.key];
+      const visible=[...list.children].filter(button=>!button.hidden);
+      const index=visible.indexOf(e.target);
+      const target={ArrowLeft:visible[index-1],ArrowRight:visible[index+1],
+                    Home:visible[0],End:visible.at(-1)}[e.key];
       if(!target||e.altKey||e.metaKey)return;
       e.preventDefault();
       target.focus({preventScroll:true});
@@ -314,6 +331,18 @@ class UIManager{
       this.st.save();
       this.applyTheme();
     };
+    this.filterThemes(saved?.dataset.shade||'night');
+  }
+  markThemeSelection(){
+    const {theme,autoTheme}=this.st.d;
+    const list=$('#themes');
+    const selected=autoTheme?null:[...list.children].find(button=>button.dataset.th===theme);
+    const focusable=selected&&!selected.hidden?selected:list.querySelector('button:not([hidden])');
+    for(const swatch of list.children){
+      swatch.setAttribute('aria-pressed',swatch===selected);
+      swatch.tabIndex=swatch===focusable?0:-1;
+    }
+    if(selected&&!selected.hidden&&selected.offsetWidth)this.revealTheme(selected);
   }
   applyTheme(now=new Date()){
     const d=this.st.d,root=document.documentElement;
@@ -337,12 +366,7 @@ class UIManager{
     style.setProperty('--head',d.autoTheme?head:d.head||head);
     const meta=document.querySelector('meta[name=theme-color]');
     if(meta)meta.content=bg;
-    for(const swatch of $('#themes').children){
-      const selected=!d.autoTheme&&swatch.dataset.th===d.theme;
-      swatch.setAttribute('aria-pressed',selected);
-      swatch.tabIndex=(selected||(d.autoTheme&&!swatch.previousElementSibling))?0:-1;
-      if(selected&&swatch.offsetWidth)this.revealTheme(swatch);
-    }
+    this.markThemeSelection();
     for(const [id,key] of [['colors','color'],['heads','head']]){
       document.querySelectorAll('#'+id+' [data-c]').forEach(button=>{
         button.classList.toggle('on',button.dataset.c===(d.autoTheme?'':d[key]));

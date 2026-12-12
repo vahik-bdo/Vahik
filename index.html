@@ -146,7 +146,14 @@ G.forEach(function(id){if(id===t.id)return;if((t.id==='brPop'&&id==='brRail')||(
 </button><div id="lm" inert><button data-l="ru">Русский</button><button data-l="en">English</button><button data-l="hy">Հայերեն</button><button data-l="de">Deutsch</button></div></div>
 <aside id="panel" class="ui" data-ta="settings">
 <nav class="tabs"><button data-tab="view" data-t="t_view"></button><button data-tab="atm" data-t="t_atm"></button><button data-tab="snd" data-t="t_snd"></button></nav>
-<section data-s="view"><h4 id="themeTitle" data-t="theme"></h4>
+<section data-s="view">
+<div class="theme-heading">
+  <h4 id="themeTitle" data-t="theme"></h4>
+  <div class="theme-filter" role="group" aria-labelledby="themeTitle">
+    <button type="button" id="themesDay" aria-controls="themes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg></button>
+    <button type="button" id="themesNight" aria-controls="themes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 15A8.8 8.8 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z"/></svg></button>
+  </div>
+</div>
 <div class="theme-picker">
   <button type="button" id="themesPrev" aria-controls="themes"></button>
   <div id="themes" role="group" aria-labelledby="themeTitle"></div>
