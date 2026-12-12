@@ -1,12 +1,20 @@
 function initTapFeedback(store,audio){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const reading='#brRail,#brPop,#brRoot,#brSearch,#brHist,#brCommentary,#brInfo,#pvSheet,#msBar,#reflections,.tri-ov,.br-guide,#rpanel';
+ const reading=[
+  '#brRail', '#brPop', '#brRoot', '#brSearch', '#brHist', '#brCommentary',
+  '#brInfo', '#bFind', '#pvSheet', '#msPar', '#reflections',
+  '.hero .crossw', '#crossTip', '.tri-ov', '.br-guide', '.br-preface',
+  '.hv-go', '#rpanel [data-act="go"]', '#rpanel [data-act="read"]'
+ ].join(',');
+ const utility='#bHelp,#hlp,#hna,.br-share,.br-like';
+ const wood=[390,.64,.075,2.64,.35];
+ const drop=[620,.47,.15,1.5,.09];
  function play(b){
   if(!store.d.click)return;
   try{
    const ctx=audio.c,t=ctx.currentTime;
-   const [hz,bend,decay,harmonic,mix]=b.closest(reading)
-    ?[390,.64,.075,2.64,.35] : [620,.47,.15,1.5,.09];
+   const isReading=b.closest(reading)&&!b.closest(utility);
+   const [hz,bend,decay,harmonic,mix]=isReading?wood:drop;
    for(const [ratio,weight,length] of [[1,1,decay],[harmonic,mix,decay*.45]]){
     const tone=ctx.createOscillator(),gain=ctx.createGain(),f=hz*ratio;
     tone.frequency.setValueAtTime(f,t);
@@ -20,6 +28,10 @@ function initTapFeedback(store,audio){
   }catch{/* Audio may be unavailable. Controls must still work. */}
  }
  $('#clk').addEventListener('click',e=>play(e.currentTarget));
+ document.addEventListener('change',e=>{
+  // A native selector activates on confirmation, including with the keyboard.
+  if(e.isTrusted&&e.target.matches('select'))play(e.target);
+ },true);
  // Only defer ordinary UI buttons. System actions retain the original user gesture.
  const safe='#lb,#lm button,#dock button,#panel button,#brRail button,#brPop button,.br-nav button,.br-reflection-cover,#bNew,#brSearchBtn,#brChrysBtn,.br-mode,#bFind';
  const native='#bFs,#tracks,#play,#bgp,#bHelp,[type=submit],form,[data-src],#xsnd';

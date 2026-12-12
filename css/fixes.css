@@ -49,7 +49,7 @@ body.idle #brRail.open,body.idle #brPop.open{opacity:1!important;pointer-events:
 #brHist.open{opacity:1;pointer-events:auto}
 .bh-card{position:relative;width:min(36rem,100%);max-height:86dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:2rem 1.6rem 1.8rem;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(20px) scale(.98)}
 #brHist.open .bh-card{transform:none}
-.bh-card .br-search-close{position:absolute;top:.7rem;right:.8rem;font-size:22px;cursor:pointer;color:var(--dim);border:0;background:none}
+.bh-card .br-search-close{position:absolute;z-index:1;top:.7rem;right:.8rem;font-size:22px;cursor:pointer;color:var(--dim);border:0;background:none}
 .bh-orn{text-align:center;color:var(--head);opacity:.7;letter-spacing:.3em}
 .bh-card h3{margin:.3rem 0 1.1rem;text-align:center;color:var(--head);font:600 1.5rem/1.25 var(--ff)}
 .bh-card p{margin:0 0 .95rem;font:400 1rem/1.7 var(--ff);color:var(--fg);opacity:0;transform:translateY(10px)}
