@@ -166,9 +166,10 @@ html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-
 }
 /* сетка стихов: 6 колонок × 6px зазор по ширине помещаются */
 html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb])) .nv-v{grid-template-columns:repeat(5,1fr)}
-/* нижняя тень прокрутки не должна заходить на последний ряд */
-html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))::after{bottom:-16px;margin:-30px -14px 0}
-html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))::before{display:none}
+/* Only the books list uses scroll fades. A sticky gradient can become a stripe
+   inside the chapter or verse panel while its height is animating. */
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))::before,
+html body #brPop[data-k="nav"]:not(:has(> .nv-step > .bp-list > [data-nb]))::after{display:none}
 
 /* ============================================================================
    Тач-экраны: обычный тап вместо «зажатия».
