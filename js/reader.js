@@ -914,14 +914,15 @@ function positionNav(panel,step,animate){
  const center=selected ? selected.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop+selected.offsetHeight/2 : 0;
  const target=Math.max(0,Math.min(panel.scrollHeight-height,center-height/2));
  // Limit travel on long lists so the reader can follow the last few rows.
- const distance=animate ? Math.min(target,height*.65) : 0;
+ const distance=animate ? Math.min(target,height*.9) : 0;
  panel.scrollTop=target-distance;
  if(distance>1){
   const start=performance.now();
   function advance(now){
    if(!panel.classList.contains('open')||!step.isConnected||!selected.isConnected)return;
-   const progress=Math.max(0,Math.min(1,(now-start)/460));
-   panel.scrollTop=target-distance*(1-progress)**3;
+   const progress=Math.max(0,Math.min(1,(now-start)/800));
+   const eased=progress*progress*(3-2*progress);
+   panel.scrollTop=target-distance*(1-eased);
    navFrame=progress<1 ? requestAnimationFrame(advance) : 0;
   }
   navFrame=requestAnimationFrame(advance);

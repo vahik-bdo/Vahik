@@ -30,9 +30,18 @@ function idleClose(isOpen,close,ms,zone,ignoreHover){
 /* 4. меню «···» справа снизу: 8 с без касаний */
 var dock=$('#dock');
 if(dock){
- var anyPanel=function(){return !!$('#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#modal.open')};
- var armD=idleClose(function(){return dock.classList.contains('open')},function(){if(anyPanel())return;dock.classList.remove('open')},8000,function(){return dock},true);
- new MutationObserver(armD).observe(dock,{attributes:true,attributeFilter:['class']});
+ var dockPanels=[...D.querySelectorAll('#panel,#npanel,#ppanel,#hpanel,#rpanel,#modal')];
+ var dockIsIdleEligible=()=>dock.classList.contains('open')&&
+  !dockPanels.some(panel=>panel.classList.contains('open'));
+ var armD=idleClose(dockIsIdleEligible,()=>dock.classList.remove('open'),8000,()=>dock,true);
+ // Re-arm when the last panel closes, including closures triggered outside the dock.
+ var dockObserver=new MutationObserver(records=>{
+  if(records.some(({target,oldValue})=>target.classList.contains('open')!==(oldValue||'').split(/\s+/).includes('open')))armD();
+ });
+ for(const element of [dock,...dockPanels]){
+  dockObserver.observe(element,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
+ }
+ armD();
  /* панель настроек: 25 с без активности внутри неё */
  var pn=$('#panel');
  if(pn){var armP=idleClose(function(){return pn.classList.contains('open')},function(){pn.classList.remove('open')},25000,function(){return pn});
