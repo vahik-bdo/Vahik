@@ -550,14 +550,11 @@ html #brPop .nv-top i{font-style:normal;opacity:.45;font-size:13px}
 html #brPop .nv-c{font:700 12px Manrope,'Noto Sans Armenian',sans-serif;letter-spacing:.02em;padding:.32em .8em;border-radius:999px;border:0;background:var(--line);color:var(--head);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html #brPop span.nv-c{cursor:default}
 html #brPop .nv-c.on{background:none;color:var(--fg);padding-left:.3em}
-.nv-step{animation:nvIn .4s cubic-bezier(.22,1,.36,1) both}
-@keyframes nvIn{from{opacity:0;transform:translateX(var(--dx,0))}to{opacity:1;transform:none}}
 .nv-step .bp-i,.nv-step h5{text-align:center}
 .nv-v{grid-template-columns:repeat(6,1fr)}
 html #brPop .nv-v .bp-n{height:38px;font-size:13px}
 .nv-all{width:100%;height:40px;margin:0 0 .55rem;border:1px solid var(--head);border-radius:12px;background:none;color:var(--head);font:700 13px Manrope,'Noto Sans Armenian',sans-serif;cursor:pointer;transition:background .3s}
 @media (hover:hover){.nv-all:hover{background:var(--line)}}
-@media (prefers-reduced-motion:reduce){.nv-step{animation:none}}
 html #brPop .nv-step .bp-list{gap:7px}
 html #brPop .nv-step .bp-i{min-height:40px}
 html #brPop .nv-step h5{display:flex;align-items:center;gap:.7rem;margin:1.1rem .2rem .6rem}
@@ -575,8 +572,6 @@ html #brPop::before,html #brPop::after{content:"";display:block;position:sticky;
 html #brPop::before{top:-.8rem;margin:-.8rem -.8rem -30px;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 97%,var(--panel)) 15%,transparent)}
 html #brPop::after{bottom:-.85rem;margin:-30px -.8rem -.85rem;background:linear-gradient(to top,color-mix(in srgb,var(--bg) 97%,var(--panel)) 15%,transparent)}
 html #brPop.sb-t::before,html #brPop.sb-b::after{opacity:1}
-/* во время прокрутки кнопки не подсвечиваются */
-#brPop.scrolling .bp-i,#brPop.scrolling .bp-n{pointer-events:none}
 
 /* Вкладка выбора книги в навигации. Этапы выбора главы и стиха используют общие стили выше. */
 html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb]) {
@@ -585,7 +580,7 @@ html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb]) {
   --books-accent: color-mix(in srgb, var(--head) 62%, var(--books-ink));
   --books-line: color-mix(in srgb, var(--books-ink) 13%, transparent);
   box-sizing: border-box;
-  width: min(306px, calc(100vw - max(8px, env(safe-area-inset-left)) - 76px - env(safe-area-inset-right)));
+  width: min(296px, calc(100vw - max(8px, env(safe-area-inset-left)) - 76px - max(10px, env(safe-area-inset-right))));
   max-height: min(67dvh, 660px, calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   padding: 16px 13px 14px;
   overflow-x: hidden;

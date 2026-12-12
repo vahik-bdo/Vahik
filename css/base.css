@@ -80,19 +80,22 @@ body.candle #veil{display:block}
 .end{display:flex;flex-direction:column;align-items:center;margin-top:9rem;text-align:center}
 .skull{width:clamp(86px,15vw,116px);height:auto;opacity:.8;overflow:visible}
 .skull .crack{stroke-dasharray:1;stroke-dashoffset:1}
-.end.in .crack{animation:skull-fracture .55s linear var(--impact) both}
+.end.in .crack{
+ stroke-dashoffset:0;stroke:var(--fg);opacity:.85;
+ animation:skull-fracture .55s linear var(--impact) both;
+}
 @keyframes skull-fracture{
- 24%,42%{stroke-dashoffset:0;opacity:1;stroke:var(--fg);stroke-width:3}
- 100%{stroke-dashoffset:0;opacity:0}
+ from{stroke-dashoffset:1;stroke:var(--head)}
+ 24%,42%{stroke-dashoffset:0;opacity:1;stroke-width:3}
 }
-.skull .half{
- transform-box:fill-box;transform-origin:center;
- transition:transform .85s calc(var(--impact) + 130ms) cubic-bezier(.12,1.6,.25,1);
+.skull .half{transform-box:fill-box;transform-origin:center}
+.skull .half.l{--side:-1}
+.skull .half.r{--side:1}
+.end.in .skull .half{animation:skull-recoil .76s ease-out calc(var(--impact) + 130ms)}
+@keyframes skull-recoil{
+ 18%{transform:translate(calc(var(--side) * 6px),2px) rotate(calc(var(--side) * 5deg))}
+ 55%{transform:translateX(calc(var(--side) * 1px))}
 }
-.end.in .skull .half.l{transform:translate(-6px,2px) rotate(-5deg)}
-.end.in .skull .half.r{transform:translate(6px,3px) rotate(5deg)}
-.skull .split-edge{opacity:0;transition:opacity .12s calc(var(--impact) + 130ms)}
-.end.in .skull .split-edge{opacity:.65}
 .skull .sp{fill:var(--head);stroke:none;opacity:0}
 .end.in .skull .sp{animation:skull-ember 1.15s ease-out var(--impact) both}
 .end.in .skull .sp-late{--drift:34px;animation-delay:calc(var(--impact) + 70ms)}

@@ -843,6 +843,9 @@ function openHist(){q('#brHb').innerHTML='<div class="bh-orn">✦</div><h3>'+esc
 function closeHist(){const h=q('#brHist');h&&h.classList.remove('open')}
 function ensureRail(){if(q('#brRail'))return;
 document.body.insertAdjacentHTML('beforeend','<nav id="brRail" class="ui"><button id="brRt" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><div id="brRb"></div></nav><div id="brPop" class="ui"></div><div id="brHist"><div class="bh-card"><button class="br-search-close" id="brHx" type="button">×</button><div id="brHb"></div></div></div>');
+for(const event of ['pointerdown','wheel','keydown']){
+ q('#brPop').addEventListener(event,stopNavScroll,{passive:true,capture:true});
+}
 q('#brRt').onclick=e=>{e.stopPropagation();const R=q('#brRail');R.classList.toggle('open');if(!R.classList.contains('open'))closePop()};
 q('#brHx').onclick=closeHist;q('#brHist').onclick=e=>{if(e.target.id==='brHist')closeHist()};
 document.addEventListener('click',e=>{if(e.target.closest('#brRail,#brPop'))return;closePop();q('#brRail').classList.remove('open')})}
@@ -898,30 +901,82 @@ popToggle(a)}
 const NVL={go:{ru:'Книги',en:'Books',hy:'Գրքեր',de:'Bücher'},verse:{ru:'Стих',en:'Verse',hy:'Համար',de:'Vers'},all:{ru:'Вся глава',en:'Whole chapter',hy:'Ամբողջ գլուխը',de:'Ganzes Kapitel'}};
 const NV=k=>NVL[k][lang()]||NVL[k].en;
 let nav={step:'book',book:'mt',ch:1,vs:[]};
-const mobileNav=matchMedia('(max-width:880px),(pointer:coarse)');
+const reducedNav=matchMedia('(prefers-reduced-motion: reduce)');
+let navFrame=0,navResize;
+function stopNavScroll(){
+ cancelAnimationFrame(navFrame);
+ navFrame=0;
+}
+function positionNav(panel,step,animate){
+ stopNavScroll();
+ const selected=step.querySelector('.on');
+ const height=panel.clientHeight;
+ const center=selected ? selected.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop+selected.offsetHeight/2 : 0;
+ const target=Math.max(0,Math.min(panel.scrollHeight-height,center-height/2));
+ // Limit travel on long lists so the reader can follow the last few rows.
+ const distance=animate ? Math.min(target,height*.65) : 0;
+ panel.scrollTop=target-distance;
+ if(distance>1){
+  const start=performance.now();
+  function advance(now){
+   if(!panel.classList.contains('open')||!step.isConnected||!selected.isConnected)return;
+   const progress=Math.max(0,Math.min(1,(now-start)/340));
+   panel.scrollTop=target-distance*(1-progress)**3;
+   navFrame=progress<1 ? requestAnimationFrame(advance) : 0;
+  }
+  navFrame=requestAnimationFrame(advance);
+ }
+ window.__fadePop?.(panel);
+}
+function showNavStep(panel,html,dir){
+ const animate=!reducedNav.matches&&!document.body.classList.contains('calm');
+ const previousHeight=dir ? panel.offsetHeight : 0;
+ navResize?.cancel();
+ panel.innerHTML=html;
+ const step=panel.querySelector('.nv-step');
+ positionNav(panel,step,animate&&!dir);
+ if(!animate)return;
+ const easing='cubic-bezier(.2,.75,.25,1)';
+ if(dir){
+  const height=panel.offsetHeight;
+  if(height!==previousHeight){
+   navResize=panel.animate([{height:previousHeight+'px'},{height:height+'px'}],{duration:240,easing});
+  }
+ }
+ for(const layer of panel.children){
+  layer.animate([
+   {opacity:0,transform:'translateX('+dir*18+'px)'},
+   {opacity:1,transform:'translateX(0)'}
+  ],{duration:dir?270:180,easing});
+ }
+}
 const navLive=()=>{const p=q('#brPop');return p&&p.dataset.k==='nav'&&p.classList.contains('open')};
 function navVerses(book,ch){const d=dataOf(br.mode)[book],c=d&&d[ch];return c?Object.keys(c).map(Number).filter(Number.isFinite).sort((a,b)=>a-b):[]}
 function navGo(book,ch,v){br.book=book;br.chapter=ch;br.verse=v||null;closePop();q('#brRail').classList.remove('open');render();if(!v)toTop()}
 function navPickCh(c){const p=q('#brPop');nav.ch=c;
  if(!bookReady(br.mode,nav.book)){
-  const pending=nav;
-  if(false){p.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';loadBible(br.mode,nav.book).then(()=>{if(navLive()&&(!mobileNav.matches||nav===pending))navPickCh(c)});return}
-  /* окно не перерисовываем: сетка глав остаётся, надпись — только если грузится дольше 1,2 с */
-  const wt=setTimeout(()=>{if(navLive()&&nav===pending&&!bookReady(br.mode,pending.book))p.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>'},1200);
-  loadBible(br.mode,nav.book).then(()=>{clearTimeout(wt);if(navLive()&&(!mobileNav.matches||nav===pending))navPickCh(c)});
+  const pending=nav,book=nav.book,mode=br.mode;
+  const current=()=>navLive()&&nav===pending&&nav.book===book&&nav.ch===c&&br.mode===mode;
+  const wt=setTimeout(()=>{
+   if(current()&&!bookReady(mode,book))p.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';
+  },1200);
+  loadBible(mode,book).then(()=>{
+   clearTimeout(wt);
+   if(current())navPickCh(c);
+  });
   return
  }
  nav.vs=navVerses(nav.book,c);if(!nav.vs.length){navGo(nav.book,c,0);return}
  nav.step='v';navDraw(1)}
 function navOpen(){const p=q('#brPop');nav={step:'book',book:br.book,ch:br.chapter,vs:[]};
  p.onclick=e=>{const x=e.target.closest('button');if(!x)return;e.stopPropagation();const d=x.dataset;
-  if(d.nvs){nav.step=d.nvs;navDraw(-1)}
+  if(d.nvs){nav={...nav,step:d.nvs};navDraw(-1)}
   else if(d.nb){nav.book=d.nb;if(chapterCount(BOOKS.find(b=>b.k===d.nb)||B())===1)navPickCh(1);else{nav.step='ch';navDraw(1)}}
   else if(d.nc)navPickCh(+d.nc);
   else if(d.nv)navGo(nav.book,nav.ch,+d.nv);
   else if(d.all)navGo(nav.book,nav.ch,0)};
- navDraw(0);p.classList.add('open')}
-function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>names[k]||BRBN.ru[k]||k,bo=BOOKS.find(b=>b.k===nav.book)||B(),single=chapterCount(bo)===1;if(true&&nav.step!=='book'&&!bookReady(br.mode,nav.book))loadBible(br.mode,nav.book);
+ p.classList.add('open');navDraw(0)}
+function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>names[k]||BRBN.ru[k]||k,bo=BOOKS.find(b=>b.k===nav.book)||B(),single=chapterCount(bo)===1;if(nav.step!=='book'&&!bookReady(br.mode,nav.book))loadBible(br.mode,nav.book);
  const crumb=(s,t)=>`<button type="button" class="nv-c" data-nvs="${s}">${esc(t)}</button><i>›</i>`,here=t=>`<span class="nv-c on">${esc(t)}</span>`;
  let cr='',body='';
  if(nav.step==='book'){cr=here(T('book'));
@@ -930,9 +985,11 @@ function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>name
   body='<div class="bp-grid">'+Array.from({length:chapterCount(bo)},(_,i)=>`<button type="button" class="bp-n${nav.book===br.book&&i+1===br.chapter?' on':''}" data-nc="${i+1}">${i+1}</button>`).join('')+'</div>'}
  else{cr=crumb('book',nm(nav.book))+(single?'':crumb('ch',nm(nav.book).length>14?nav.ch:T('chapter')+' '+nav.ch))+here(NV('verse'));
   body=`<button type="button" class="nv-all" data-all="1">${esc(NV('all'))}${single?'':' '+nav.ch}</button><div class="bp-grid nv-v">`+nav.vs.map(v=>`<button type="button" class="bp-n${nav.book===br.book&&nav.ch===br.chapter&&v===br.verse?' on':''}" data-nv="${v}">${v}</button>`).join('')+'</div>'}
- p.innerHTML=(nav.step==='book'?'':`<div class="nv-top">${cr}</div>`)+`<div class="nv-step" style="--dx:${dir*22}px">${body}</div>`;p.scrollTop=0;requestAnimationFrame(()=>window.__fadePop&&window.__fadePop(p));
- const on=p.querySelector('.nv-step .on');if(on&&nav.step!=='v')setTimeout(()=>{p.scrollTop=Math.max(0,on.offsetTop-p.clientHeight/2)},60)}
+ const header=nav.step==='book'?'':`<div class="nv-top">${cr}</div>`;
+ showNavStep(p,header+`<div class="nv-step">${body}</div>`,dir);
+}
 function popToggle(k){const p=q('#brPop');if(p.classList.contains('open')&&p.dataset.k===k){closePop();return}
+navResize?.cancel();
 p.dataset.k=k;if(k==='nav'){navOpen();return}const names=BRBN[lang()]||BRBN.ru;let h='';
 if(k==='book'){for(const g of GROUPS)if(BOOKS.some(b=>b.group===g&&bookOk(b)))h+=`<h5>${esc(T(g))}</h5><div class="bp-list">`+BOOKS.filter(b=>b.group===g&&bookOk(b)).map(b=>`<button type="button" class="bp-i${b.k===br.book?' on':''}" data-b="${b.k}">${esc(names[b.k]||BRBN.ru[b.k])}</button>`).join('')+'</div>'}
 else if(k==='chap'){h=`<h5>${esc(names[br.book]||BRBN.ru[br.book])}</h5><div class="bp-grid">`+Array.from({length:chapterCount(B())},(_,i)=>`<button type="button" class="bp-n${i+1===br.chapter?' on':''}" data-c="${i+1}">${i+1}</button>`).join('')+'</div>'}
@@ -942,7 +999,7 @@ p.innerHTML=h;p.classList.add('open');
 p.onclick=e=>{const x=e.target.closest('button');if(!x)return;e.stopPropagation();if(x.dataset.x){cmpAct(x.dataset.x,x.dataset.v);p.innerHTML=cmpPop();return}
 if(x.dataset.b)fire('#brBook',x.dataset.b);else if(x.dataset.c)fire('#brChapter',x.dataset.c);else if(x.dataset.m)q('#brModes [data-mode="'+x.dataset.m+'"]').click();
 closePop();q('#brRail').classList.remove('open')};
-const on=p.querySelector('.on');if(on)setTimeout(()=>{p.scrollTop=Math.max(0,on.offsetTop-p.clientHeight/2)},60)}
+positionNav(p,p,!reducedNav.matches&&!document.body.classList.contains('calm'))}
 function railSync(){const p=q('#brRpos');if(!p)return;const n=(BRBN[lang()]||BRBN.ru)[br.book]||'';p.innerHTML=`<b>${br.chapter}</b><small>${esc(n)}</small>`;const r=q('#brReader');if(r){r.classList.remove('swap');void r.offsetWidth;r.classList.add('swap')}shareBtns()}
 function shareBtns(){const sl={ru:'Поделиться',en:'Share',hy:'Կիսվել',de:'Teilen'}[lang()]||'Share';
 qa('#brReader .br-verse').forEach(a=>{const n=a.querySelector('.br-vnum'),t=a.querySelector('.br-vtext');if(n&&t)addShare(a,n.textContent.trim(),t.textContent,a.querySelector('.br-src'),sl)});
@@ -1079,6 +1136,6 @@ mount(true);
 initReflectionAnimation();
 })();
 
-/* список книг: отключаем подсветку под курсором при прокрутке и показываем затухание сверху/снизу */
-(()=>{let t;const fade=window.__fadePop=p=>{p.classList.toggle('sb-t',p.scrollTop>6);p.classList.toggle('sb-b',p.scrollTop+p.clientHeight<p.scrollHeight-6)};
-document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='brPop')return;p.classList.add('scrolling');fade(p);clearTimeout(t);t=setTimeout(()=>p.classList.remove('scrolling'),180)},true)})();
+/* Затухание у краёв списка книг. */
+(()=>{const fade=window.__fadePop=p=>{p.classList.toggle('sb-t',p.scrollTop>6);p.classList.toggle('sb-b',p.scrollTop+p.clientHeight<p.scrollHeight-6)};
+document.addEventListener('scroll',e=>{const p=e.target;if(!p||p.id!=='brPop')return;fade(p)},true)})();
