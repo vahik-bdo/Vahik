@@ -109,14 +109,7 @@ const locale = () => (H.lang || 'ru').slice(0, 2);
 const copyFor = detail => detail[locale()] || detail.en;
 const stableCross = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-if (stableCross) {
-  const artwork = cross.querySelector('.cross');
-  const glow = D.createElement('div');
-  glow.className = 'cross-glow';
-  cross.classList.add('cross-stable');
-  artwork.before(glow);
-  glow.append(artwork);
-}
+cross.classList.toggle('cross-stable', stableCross);
 const crossImage = new URL('icons/cross.webp', D.baseURI).href;
 const chevron = '<span class="ct-chevron" aria-hidden="true"></span>';
 
@@ -244,7 +237,7 @@ function showCard(index, keepPosition = false, moveFocus = false) {
   }
   if (!wasOpen || !keepPosition) anchor = index;
   readDetail(index);
-  cross.classList.add('has-selection');
+  if (!stableCross) cross.classList.add('has-selection');
   card.classList.remove('ctsw');
   positionCard(!wasOpen);
   card.inert = false;

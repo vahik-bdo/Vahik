@@ -324,13 +324,7 @@ html.sb .eb i{opacity:0;visibility:hidden;transition:none}
 /* полноэкранный блюр при быстрой прокрутке — самый тяжёлый слой, выключен (см. SBL в js/scroll-blur.js) */
 #sbl{display:none!important}
 
-/* On iOS the static artwork owns the glow; selection outlines are siblings. */
-html body .hero .crossw.cross-stable { filter:none!important }
-html body .hero .crossw.cross-stable > .cross-glow { filter:var(--cross-glow) }
-html body .hero .crossw.cross-stable > .cross-glow > .cross {
-  opacity:1;
-  transition:none;
-}
+/* Keep the original cross artwork and glow steady during iOS commentary. */
 html body .hero .crossw.cross-stable .hs.on .hv {
   fill:transparent;
   stroke:var(--head);
