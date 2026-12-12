@@ -176,11 +176,14 @@ let ka=null;
 function silentWav(){const sr=8000,n=sr*6,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
  new Uint8Array(b,44).fill(128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+let narrationPlaying=false;
 function keep(on){try{
+ if(narrationPlaying){ka?.pause();return}
  if(!on && window.librarySessionActive){ka?.pause();return}
  if(on){if(!ka){ka=new Audio();ka.loop=true;ka.preload='auto';ka.setAttribute('playsinline','');ka.src=silentWav()}
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   const pr=ka.play();pr&&pr.catch&&pr.catch(()=>{});
+  if(window.librarySessionActive)return;
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:document.title||'Библия',artist:'Vahik',artwork:[{src:'icons/bible-512.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing';
    navigator.mediaSession.setActionHandler('play',()=>{const a=au(),s=st();a&&s&&!a.playing&&a.start(s.d.track)});
    navigator.mediaSession.setActionHandler('pause',()=>{const a=au();a&&a.stop()})}catch(e){}}}
@@ -189,12 +192,16 @@ function keep(on){try{
 /* старт/стоп: подсаживаем сюда Worker-таймеры и тихий медиа-элемент */
 const _start=P.start,_stop=P.stop;
 P.stop=function(){(this.timers||[]).forEach(WT.clr);const r=_stop.apply(this,arguments);N.setTimeout(()=>{if(!this.playing)keep(false)},60);return r};
+// The spoken track keeps the tab awake while it plays. Leave the Web Audio mix running.
 document.addEventListener('library-play',()=>{
- back=null;
- if(au()?.playing){au().out?.disconnect();au().stop();sy()}
+ narrationPlaying=true;
  ka?.pause();
 });
-P.start=function(){document.dispatchEvent(new Event('soundscape-play'));const r=_start.apply(this,arguments);if(isOn())keep(true);
+document.addEventListener('library-idle',()=>{
+ narrationPlaying=false;
+ if(isOn() && au()?.playing)keep(true);
+});
+P.start=function(){const r=_start.apply(this,arguments);if(isOn())keep(true);
  const c=this.ctx;if(c&&!c._bgw){c._bgw=1;c.addEventListener('statechange',()=>{if(this.playing&&!document.hidden&&c.state!=='running'){try{c.resume()}catch(e){}}})}return r};
 
 /* уход со страницы / возвращение */

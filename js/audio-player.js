@@ -67,6 +67,7 @@ function createLibraryPlayer(view) {
       try { session?.setActionHandler(name,null); } catch {}
     }
     if (session) { session.metadata = null; session.playbackState = 'none'; }
+    document.dispatchEvent(new Event('library-idle'));
   }
   function pause() {
     attempt++;
@@ -146,6 +147,8 @@ function createLibraryPlayer(view) {
     if (Date.now()-lastWrite > 4000) save();
   };
   media.onplaying = () => {
+    if (media.paused) return;
+    document.dispatchEvent(new Event('library-play'));
     status = '';
     if (session && window.librarySessionActive) session.playbackState = 'playing';
     update();
@@ -153,6 +156,7 @@ function createLibraryPlayer(view) {
   media.onwaiting = () => { if (!media.paused) { status='waiting'; update(); } };
   media.onpause = () => {
     if (!media.paused) return;
+    document.dispatchEvent(new Event('library-idle'));
     if (session && window.librarySessionActive) session.playbackState = 'paused';
     if (status === 'waiting') status = '';
     if (track) save();
@@ -166,7 +170,6 @@ function createLibraryPlayer(view) {
     if (neighbor(1)) skip(1);
     else { position = 0; pause(); }
   };
-  document.addEventListener('soundscape-play',()=>{ if (track) { pause(); release(); } });
   document.addEventListener('visibilitychange',()=>{ if (document.hidden && track) save(); });
   addEventListener('pagehide',()=>{ if (track) save(); });
   return {
