@@ -286,11 +286,21 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
 
 #prayer .prayer-mark{
  width:clamp(70px,19vmin,98px);aspect-ratio:1;flex:none;
- margin-bottom:.65rem;background-color:#fff;
+ position:relative;margin-bottom:.65rem;background-color:#fff;
  -webkit-mask:url(../icons/jerusalem.svg) center/contain no-repeat;
  mask:url(../icons/jerusalem.svg) center/contain no-repeat;
 }
-html:is([data-theme="ice"],[data-theme="warm-parchment"]) #prayer .prayer-mark{background-color:#502764}
+html:is([data-theme="ice"],[data-theme="warm-parchment"]) #prayer .prayer-mark{background-color:#b47e34}
+html:is([data-theme="ice"],[data-theme="warm-parchment"]) #prayer .prayer-mark::after{
+ content:"";position:absolute;inset:0;
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23g)' d='M0 0h128v128H0z'/%3E%3C/svg%3E") center/80px,
+  radial-gradient(ellipse at 22% 29%,#fff1b1aa,transparent 40%),
+  linear-gradient(117deg,#905b22 3%,#e5b55f 18%,#b37c31 34%,#f6d789 46%,#a36a26 66%,#d7a555 84%,#87521b);
+ background-blend-mode:overlay,normal,normal;
+}
+#prayer.entering .prayer-mark::after{animation:prayer-gild .92s var(--prayer-delay) both ease}
+@keyframes prayer-gild{0%,25%{opacity:0}100%{opacity:1}}
 #prayer.entering::before{
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:black;
  animation:prayer-dawn .92s var(--prayer-delay) both cubic-bezier(.42,0,.18,1);

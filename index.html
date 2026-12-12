@@ -102,7 +102,15 @@ html body{transition:background .8s,color .8s,opacity .26s ease-out}
 }
 /* Android's installed app starts with a larger, OS-rendered icon. */
 @media (display-mode:standalone) and (pointer:coarse){
- html.android.launching{--launch-size:min(44vmin,192px)}
+ html.android.launching{--launch-size:min(44.45vmin,192px)}
+}
+/* The native splash is centered on the display, including both system bars. */
+@media (display-mode:standalone) and (pointer:coarse) and (orientation:portrait){
+ html.android.launching::after{
+  --bar-offset:calc((env(safe-area-inset-bottom,0px) - max(env(safe-area-inset-top,0px),min(4.5vmin,20px))) / 2);
+  top:var(--bar-offset);bottom:calc(-1 * var(--bar-offset));
+  box-shadow:0 0 0 50px #000;
+ }
 }
 @media (prefers-reduced-motion:reduce){html::after,html body{transition:none!important}}
 </style>
