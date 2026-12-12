@@ -111,6 +111,11 @@ const stableCross = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 cross.classList.toggle('cross-stable', stableCross);
 const crossImage = new URL('icons/cross.webp', D.baseURI).href;
+const crossBitmap = stableCross ? new Image() : null;
+if (crossBitmap) {
+  crossBitmap.addEventListener('load', paintSelection, {once:true});
+  crossBitmap.src = crossImage;
+}
 const chevron = '<span class="ct-chevron" aria-hidden="true"></span>';
 
 const card = D.createElement('section');
@@ -217,11 +222,34 @@ function revealSelection() {
   const scrollDistance = Math.min(overlap, selectedBounds.top - 16);
   if (scrollDistance > 0) scrollBy({top: scrollDistance, behavior: reduceMotion.matches ? 'instant' : 'smooth'});
 }
+// Safari can flash while compositing an SVG mask. Rasterize only the selected
+// detail and use its alpha to tint the highlight with the current theme.
+function addRasterHighlight(button, detail) {
+  if (!crossBitmap?.naturalWidth) return;
+  const [x,y,width,height] = detail.b;
+  const canvas = D.createElement('canvas');
+  canvas.width = Math.ceil(width);
+  canvas.height = Math.ceil(height);
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  context.scale(canvas.width / width, canvas.height / height);
+  context.translate(-x, -y);
+  context.clip(new Path2D(detail.p));
+  context.drawImage(crossBitmap, 0, 0, 380, 696);
+  const highlight = D.createElement('span');
+  highlight.className = 'hs-lift hs-raster';
+  highlight.setAttribute('aria-hidden', 'true');
+  highlight.style.setProperty('--detail-mask', 'url("' + canvas.toDataURL() + '")');
+  button.prepend(highlight);
+}
 function paintSelection() {
   const linked = companion.get(selected);
   hotspots.forEach((button, index) => {
     const isOn = index === selected || index === linked;
-    if (!stableCross && isOn && !button.querySelector('.hs-lift')) { button.insertAdjacentHTML('afterbegin', liftHtml[index]); void button.offsetWidth; }
+    if (isOn && !button.querySelector('.hs-lift')) {
+      if (stableCross) addRasterHighlight(button, HS[index]);
+      else { button.insertAdjacentHTML('afterbegin', liftHtml[index]); void button.offsetWidth; }
+    }
     button.classList.toggle('on', isOn);
     button.setAttribute('aria-expanded', String(selected >= 0 && primaryDetail(index) === primaryDetail(selected)));
   });
@@ -237,7 +265,7 @@ function showCard(index, keepPosition = false, moveFocus = false) {
   }
   if (!wasOpen || !keepPosition) anchor = index;
   readDetail(index);
-  if (!stableCross) cross.classList.add('has-selection');
+  cross.classList.add('has-selection');
   card.classList.remove('ctsw');
   positionCard(!wasOpen);
   card.inert = false;

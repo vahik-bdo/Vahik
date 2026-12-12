@@ -324,7 +324,16 @@ html.sb .eb i{opacity:0;visibility:hidden;transition:none}
 /* полноэкранный блюр при быстрой прокрутке — самый тяжёлый слой, выключен (см. SBL в js/scroll-blur.js) */
 #sbl{display:none!important}
 
-/* Keep the original cross artwork and glow steady during iOS commentary. */
+/* iOS uses a small raster mask for the selected detail, without SVG filters. */
+html body .hero .crossw.cross-stable .hs .hs-raster {
+  position:absolute;inset:0;pointer-events:none;filter:none;
+  background:color-mix(in srgb,var(--head) 82%,var(--fg));
+  -webkit-mask:var(--detail-mask) center / 100% 100% no-repeat;
+  mask:var(--detail-mask) center / 100% 100% no-repeat;
+}
+html body .hero .crossw.cross-stable .hs.on:has(.hs-raster) .hv {
+  fill:color-mix(in srgb,var(--fg) 14%,transparent);
+}
 html body .hero .crossw.cross-stable .hs.on .hv {
   fill:transparent;
   stroke:var(--head);
