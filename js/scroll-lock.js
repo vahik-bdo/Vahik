@@ -23,6 +23,7 @@ function lockTouchMove(e){
  var atTop=s.scrollTop<=0,atBot=s.scrollTop+s.clientHeight>=s.scrollHeight-1;
  if((atTop&&dy>0)||(atBot&&dy<0))e.preventDefault(); /* край списка: не передаём странице */
 }
+if(android&&CSS.supports("selector(html:has(body))"))return;
 if(android){
  // Android Chrome can scroll on the compositor whenever no overlay needs to cancel a gesture.
  var watching=false;

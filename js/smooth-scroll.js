@@ -1,17 +1,10 @@
 (()=>{
-/* 1) Короткое сглаживание крупных шагов колеса на странице и во внутренних окнах. */
+/* 1) Короткое сглаживание крупных шагов колеса только на основной странице. */
 const nativeMotion=matchMedia('(pointer:coarse), (prefers-reduced-motion: reduce)');
 let active=null,frame=0;
 
-function scroller(target){
- const root=document.scrollingElement;
- for(let el=target;el&&el!==document.body&&el!==root;el=el.parentElement){
-  if(el.scrollHeight>el.clientHeight+1&&/^(auto|scroll)$/.test(getComputedStyle(el).overflowY))return el;
- }
- if(!root||[root,document.body].some(el=>/^(hidden|clip)$/.test(getComputedStyle(el).overflowY)))return null;
- return root;
-}
-
+// Let panels retain native wheel momentum without per-event layout reads.
+const panels='#brRail,#brPop,#panel,#npanel,#ppanel,#hpanel,#rpanel,#xp,#modal,#brSearch,#brHist,#brCommentary,#pvSheet,#hna,dialog,[role="dialog"],.br-guide-scroll,textarea';
 function stopWheel(){
  cancelAnimationFrame(frame);
  frame=0;
@@ -37,15 +30,14 @@ addEventListener('wheel',e=>{
  const mode=e.deltaMode,dy=e.deltaY;
  /* Мелкие и дробные пиксельные дельты остаются у браузера для отклика тачпада. */
  if(Math.abs(dy)<=Math.abs(e.deltaX)||(mode===0&&(Math.abs(dy)<16||!Number.isInteger(dy)))){stopWheel();return}
- const el=scroller(e.target);
- if(!el){stopWheel();return}
+ const el=document.scrollingElement;
+ if(e.target.closest?.(panels)||!el||[el,document.body].some(node=>/^(hidden|clip)$/.test(getComputedStyle(node).overflowY))){stopWheel();return}
  const from=el.scrollTop;
  const continues=active?.el===el&&Math.sign(dy)===active.direction&&Math.abs(from-active.last)<=1;
  const delta=dy*(mode===1?32:mode===2?el.clientHeight:1);
  const to=Math.max(0,Math.min(el.scrollHeight-el.clientHeight,(continues?active.to:from)+delta));
  if(to===from){stopWheel();return}
  e.preventDefault();
- if(el!==document.scrollingElement)e.stopPropagation();
  active={el,from,to,last:from,direction:Math.sign(dy),tick:performance.now(),elapsed:0};
  if(!frame)frame=requestAnimationFrame(animateWheel);
 },{passive:false,capture:true});

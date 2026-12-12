@@ -171,7 +171,7 @@ class UIManager{
   color(k,c){const R=document.documentElement.style,v={color:'--fg',head:'--head',lcolor:'--lc'}[k],id={color:'colors',head:'heads',lcolor:'lcolors'}[k];c?R.setProperty(v,c):R.removeProperty(v);this.st.set(k,c);document.querySelectorAll('#'+id+' [data-c]').forEach(e=>e.classList.toggle('on',e.dataset.c===c))}
   bg(b){document.documentElement.dataset.bg=b;this.st.set('bg',b);this.mark()}
   lsize(v){document.documentElement.style.setProperty('--ls',v+'px');$('#ls').value=v;this.st.set('lsize',v)}
-  tab(k){document.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',e.dataset.s===k));document.querySelectorAll('.tabs button').forEach(e=>e.classList.toggle('on',e.dataset.tab===k))}
+  tab(k){$('#panel').scrollTop=0;document.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',e.dataset.s===k));document.querySelectorAll('.tabs button').forEach(e=>e.classList.toggle('on',e.dataset.tab===k))}
   labels(){$('#parts').innerHTML=[['off','p0'],['snow','p1'],['rain','p2'],['incense','p3']].map(([k,n])=>`<button class="btn" data-p="${k}">${tr(n)}</button>`).join('');
     $('#tracks').innerHTML=['rain','fire','choir','classic','storm','own'].map((n,i)=>`<button class="btn" data-i="${i}">${tr('s_'+n)}</button>`).join('');
     $('#bgs').innerHTML=['none','glow','fog','stars'].map(k=>`<button class="btn" data-b="${k}">${tr('bg_'+k)}</button>`).join('');this.mark()}
@@ -205,7 +205,7 @@ class UIManager{
     document.querySelectorAll('[data-font]').forEach(e=>e.classList.toggle('on',e.dataset.font===d.font));
     document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('on',e.dataset.p===d.particles));
     document.querySelectorAll('[data-i]').forEach(e=>e.classList.toggle('on',+e.dataset.i===d.track));
-    $('#clk').classList.toggle('on',d.click);$('#clk').textContent=tr('click')+': '+tr(d.click?'on':'off');document.querySelectorAll('[data-b]').forEach(e=>e.classList.toggle('on',e.dataset.b===d.bg))}
+    $('#clk').setAttribute('aria-pressed',!!d.click);$('#clk').classList.toggle('on',d.click);$('#clk').textContent=tr('click')+': '+tr(d.click?'on':'off');document.querySelectorAll('[data-b]').forEach(e=>e.classList.toggle('on',e.dataset.b===d.bg))}
   renderNotes(hot){const n=this.st.d.notes,nb=$('#bNew');$('#nc').textContent=n.length;try{window.__markNotes&&window.__markNotes()}catch(e){}
     if(nb){nb.dataset.l=tr('a_note');nb.setAttribute('aria-label',tr('a_note'))}
     const loc=['ru','en','hy','pl','de','hu'][LANG]||'en',fmt=id=>{try{return new Date(+id).toLocaleDateString(loc,{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
@@ -320,7 +320,7 @@ $$('#bFind').onclick=e=>{e.stopPropagation();open('find')};let dt;$$('#xq').onin
 ['#bSet','#bNotes','#bPr','#dt'].forEach(q=>$$(q).addEventListener('click',close));
 document.addEventListener('click',e=>{if(xp.classList.contains('open')&&!e.target.closest('#xp,#bFind'))close()});
 let wl=null;const lock=async()=>{try{if(navigator.wakeLock&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){wl=null}};lock();['click','touchstart','keydown'].forEach(ev=>addEventListener(ev,lock,{passive:true}));document.addEventListener('visibilitychange',lock);
-const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};document.addEventListener('click',e=>{if(e.target.closest('#pb'))vib([30,70,30]);else if(e.target.closest('#ms'))vib([18,50,18]);else if(e.target.closest('.btn,#bulb,.sw'))vib(10)});
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};document.addEventListener('click',e=>{if(e.target.closest('#pb'))vib([30,70,30]);else if(e.target.closest('#ms'))vib([18,50,18])});
 const K='xr_'+state.d.lang;let sv;addEventListener('scroll',()=>{clearTimeout(sv);sv=setTimeout(()=>{const m=document.documentElement.scrollHeight-innerHeight;if(m>0&&scrollY>300)try{localStorage.setItem('xr_'+state.d.lang,(scrollY/m).toFixed(4))}catch(e){}},500)},{passive:true});
 let r=0;try{r=+localStorage.getItem(K)||0}catch(e){}
 xLabels()}

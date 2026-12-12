@@ -31,7 +31,7 @@
       zen: ['Режим чтения', 'Чтобы выйти, трижды быстро коснитесь текста.', 'Чтобы выйти, нажмите Esc.'],
       rows: [
         ['Толкование', 'Коснитесь номера стиха рядом с текстом.', 'Нажмите на номер стиха рядом с текстом.'],
-        ['Поделиться', 'Смахните по стиху вправо или коснитесь значка «Поделиться» у стиха.', 'Нажмите на значок «Поделиться» у стиха.'],
+        ['Поделиться', 'Смахните по стиху вправо.', 'Нажмите на текст стиха и удерживайте кнопку мыши 1,5 секунды. Затем нажмите «Поделиться».'],
         ['Заметка', 'Смахните по стиху влево. Или откройте «Заметки» в меню «Дополнительно» и выберите «Новая заметка».', 'Откройте «Заметки» в меню «Дополнительно» и выберите «Новая заметка».'],
         ['Избранное', 'Дважды коснитесь текста стиха', 'Дважды щёлкните по тексту стиха'],
         ['Режим чтения', 'Чтобы выйти, трижды быстро коснитесь текста.', 'Чтобы выйти, нажмите Esc.'],
@@ -49,7 +49,7 @@
       zen: ['Reading mode', 'Quickly tap the text three times to exit.', 'Press Esc to exit.'],
       rows: [
         ['Commentary', 'Tap the verse number next to the text.', 'Click the verse number next to the text.'],
-        ['Share', 'Swipe right across a verse or tap its share icon.', 'Click the share icon by a verse.'],
+        ['Share', 'Swipe right across a verse.', 'Click and hold the verse text for 1.5 seconds, then click “Share”.'],
         ['Note', 'Swipe left across a verse. You can also open Notes under More options and choose New note.', 'Open Notes under More options and choose New note.'],
         ['Favorites', 'Double-tap the verse text', 'Double-click the verse text'],
         ['Reading mode', 'Quickly tap the text three times to exit.', 'Press Esc to exit.'],
@@ -67,7 +67,7 @@
       zen: ['Ընթերցման ռեժիմ', 'Ռեժիմից դուրս գալու համար երեք անգամ արագ հպեք տեքստին։', 'Ռեժիմից դուրս գալու համար սեղմեք Esc։'],
       rows: [
         ['Մեկնություն', 'Հպեք տեքստի կողքի թվին։', 'Սեղմեք տեքստի կողքի թվի վրա։'],
-        ['Կիսվել', 'Սահեցրեք համարի վրայով աջ կամ հպեք կիսվելու պատկերակին։', 'Սեղմեք համարի կողքի կիսվելու պատկերակի վրա։'],
+        ['Կիսվել', 'Սահեցրեք համարի վրայով աջ։', 'Սեղմեք համարի տեքստի վրա և մկնիկի կոճակը սեղմած պահեք 1,5 վայրկյան։ Ապա սեղմեք «Կիսվել»։'],
         ['Նշում', 'Սահեցրեք համարի վրայով ձախ։ Կամ «Հավելյալ ընտրանքներ» ընտրացանկում բացեք «Նշումներ» բաժինը և ընտրեք «Նոր նշում»։', '«Հավելյալ ընտրանքներ» ընտրացանկում բացեք «Նշումներ» բաժինը և ընտրեք «Նոր նշում»։'],
         ['Ընտրյալներ', 'Երկու անգամ հպեք համարի տեքստին', 'Երկու անգամ սեղմեք համարի տեքստի վրա'],
         ['Ընթերցման ռեժիմ', 'Դուրս գալու համար երեք անգամ արագ հպեք տեքստին։', 'Դուրս գալու համար սեղմեք Esc։'],
@@ -85,7 +85,7 @@
       zen: ['Lesemodus', 'Tippen Sie dreimal schnell auf den Text, um den Lesemodus zu verlassen.', 'Drücken Sie Esc, um den Lesemodus zu verlassen.'],
       rows: [
         ['Auslegung', 'Tippen Sie auf die Versnummer neben dem Text.', 'Klicken Sie auf die Versnummer neben dem Text.'],
-        ['Teilen', 'Wischen Sie nach rechts über den Vers oder tippen Sie auf das Teilen-Symbol.', 'Klicken Sie auf das Teilen-Symbol neben dem Vers.'],
+        ['Teilen', 'Wischen Sie nach rechts über den Vers.', 'Klicken Sie auf den Verstext und halten Sie die Maustaste 1,5 Sekunden lang gedrückt. Klicken Sie dann auf „Teilen“.'],
         ['Notiz', 'Wischen Sie nach links über den Vers. Oder öffnen Sie die Notizen unter „Weitere Optionen“ und wählen Sie „Neue Notiz“.', 'Öffnen Sie die Notizen unter „Weitere Optionen“ und wählen Sie „Neue Notiz“.'],
         ['Favoriten', 'Tippen Sie zweimal auf den Verstext', 'Klicken Sie doppelt auf den Verstext'],
         ['Lesemodus', 'Tippen Sie zum Verlassen dreimal schnell auf den Text.', 'Drücken Sie zum Verlassen Esc.'],

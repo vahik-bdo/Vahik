@@ -261,8 +261,8 @@ html body #brPop[data-k="nav"] .bp-n:active,html body #brPop[data-k="nav"] .nv-a
 
 /* На тач-экране сохраняем существующую блокировку жеста в scroll-lock.js. */
 @media (pointer:coarse), (hover:none){
-  html:has(#brPop.open):not(:has(#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#xp.open,#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#pfm,#lpk)),
-  html:has(#brPop.open):not(:has(#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#xp.open,#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#pfm,#lpk)) body{
+  html:not(.android):has(#brPop.open):not(:has(#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#xp.open,#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#pfm,#lpk)),
+  html:not(.android):has(#brPop.open):not(:has(#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#xp.open,#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#pfm,#lpk)) body{
     overflow:visible!important;touch-action:auto!important;
   }
 }
