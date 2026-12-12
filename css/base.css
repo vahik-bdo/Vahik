@@ -88,7 +88,7 @@ body.candle #veil{display:block}
 }
 /* Both halves hinge at (62,88) in the 120 × 120 viewBox, sharing one tip. */
 .skull .half{
- transform-box:view-box;transform-origin:62px 88px;
+ transform-box:view-box;transform-origin:60px 88px;
  transition:transform .8s calc(var(--impact) + 130ms) cubic-bezier(.12,1.55,.25,1);
 }
 .end.in .skull .half.l{transform:rotate(-7deg)}
