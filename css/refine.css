@@ -285,8 +285,8 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
 .end.restored .skull *{animation:none!important;transition:none!important}
 
 #prayer .prayer-mark{
- width:clamp(41.4px,10.925vmin,56.35px);aspect-ratio:1;flex:none;
- position:relative;margin-bottom:.1rem;background-color:#fff;
+ width:clamp(46px,12.1vmin,62px);aspect-ratio:1;flex:none;
+ position:relative;top:.4rem;margin-bottom:.1rem;background-color:#fff;
  -webkit-mask:url(../icons/jerusalem.svg) center/contain no-repeat;
  mask:url(../icons/jerusalem.svg) center/contain no-repeat;
 }
