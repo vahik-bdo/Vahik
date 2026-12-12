@@ -175,7 +175,6 @@ class UIManager{
     ['mousemove','touchstart','scroll','keydown'].forEach(ev=>addEventListener(ev,wake,{passive:true}));wake();
     // На телефоне книга и глава восстанавливаются в читалке, а экран начинается с креста.
     if(!matchMedia('(max-width:880px), (pointer:coarse)').matches){
-      let pos=0;try{pos=+localStorage.getItem('theo-pos')||0}catch(e){}if(pos)setTimeout(()=>scrollTo({top:pos}),300);
       let pt;addEventListener('scroll',()=>{clearTimeout(pt);pt=setTimeout(()=>{try{localStorage.setItem('theo-pos',scrollY)}catch(e){}},250)},{passive:true});
     }
   }

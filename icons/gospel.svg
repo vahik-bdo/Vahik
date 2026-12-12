@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <defs>
+  <linearGradient id="gold" x2=".28" y2="1">
+   <stop stop-color="#fcdb9b"/><stop offset=".31" stop-color="#fff4cf"/>
+   <stop offset=".68" stop-color="#dfaa65"/><stop offset="1" stop-color="#ffdea3"/>
+  </linearGradient>
+  <path id="leaf" d="M125 203Q105 184 57 182L53 141Q93 141 119 162L120 170Q96 153 61 149L64 176Q101 177 125 203ZM121 207Q94 192 44 193L42 152L48 153L51 186Q97 185 121 207Z"/>
+  <path id="star" d="M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11"/>
+ </defs>
+ <g fill="none" stroke="url(#gold)">
+  <circle cx="128" cy="97" r="57" stroke-width="2.4"/>
+  <circle cx="128" cy="97" r="64" stroke-dasharray="1 6.18" stroke-width="2.5" stroke-linecap="round"/>
+ </g>
+ <g fill="url(#gold)">
+  <path d="M118 50Q128 54 138 50L134 59V69L152 67V79L134 77V93L174 90Q170 98 174 106L134 103V124L154 132L151 143L134 135V175L128 186L122 175V130L102 122L105 112L122 119V103L82 106Q86 98 82 90L122 93V77L104 79V67L122 69V59Z"/>
+  <use href="#leaf"/><use href="#leaf" transform="translate(256) scale(-1 1)"/>
+  <use href="#star" x="42" y="97"/><use href="#star" x="214" y="97"/>
+  <path d="M128 211L133 217L128 223L123 217Z"/>
+ </g>
+</svg>

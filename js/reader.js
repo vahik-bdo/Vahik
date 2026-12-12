@@ -1158,8 +1158,14 @@ document.addEventListener('click',e=>{if(!cmp.on||cmp.stat)return;const t=e.targ
  if(a._ct){clearTimeout(a._ct);a._ct=0;return}
  a._ct=setTimeout(()=>{a._ct=0;a.classList.toggle('alt-open')},340)});
 markLikes();
-mount(true);
-initReflectionAnimation();
+window.readerMounted=Promise.resolve(mount(false));
+document.addEventListener('reader-visible',()=>{
+ // Reloading at the end should show the settled illustration without replaying the quake.
+ const skull=q('#end .skull').getBoundingClientRect();
+ if(scrollY>0 && skull.top>=0 && skull.top+skull.height*.85<=innerHeight){
+  q('#end').classList.add('in','restored');
+ }else initReflectionAnimation();
+},{once:true});
 })();
 
 /* Затухание у краёв списка книг. */

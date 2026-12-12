@@ -281,3 +281,5 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
 .br-reflection-detail button:focus-visible { outline:2px solid var(--fg);outline-offset:2px }
 .br-reflection-art{width:min(100%,36dvh);margin:.85rem auto 1.15rem}
 .br-reflection-detail p+p{margin-block-start:.9em}
+
+.end.restored .skull *{animation:none!important;transition:none!important}
