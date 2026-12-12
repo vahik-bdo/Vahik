@@ -11,13 +11,12 @@ const sample = (id, overrides={})=>({
 });
 const manifest = (...files)=>({schemaVersion:1,pathBase:'relative_to_manifest',mimeType:'audio/ogg; codecs=opus',
   files,collectionTotals:{c:{name:'Sample'}}});
-test('requires an explicit boolean grant for each track and respects vetoes',()=>{
-  for (const publicDistribution of [undefined,null,false,1,'true','approved',{}]) {
-    assert.equal(parse(manifest(sample('a',{publicDistribution}))).tracks.get('a').url,null);
+test('allows playback regardless of distribution metadata',()=>{
+  for (const publicDistribution of [undefined,false,true]) {
+    const m = manifest(sample('a',{publicDistribution}));
+    m.publicDistribution=false;
+    assert.ok(parse(m).tracks.get('a').url);
   }
-  const m = manifest(sample('a',{publicDistribution:true}));
-  m.publicDistribution=false;
-  assert.equal(parse(m).tracks.get('a').url,null);
 });
 test('uses only encoded relative paths on the audio origin',()=>{
   const url = relativePath=>parse(manifest(sample('a',{publicDistribution:true,relativePath}))).tracks.get('a').url;
@@ -46,7 +45,7 @@ test('compare all metadata with supplied manifest', {skip:!process.env.AUDIO_MAN
     assert.equal(c?.books.length || 0,total.booksWithFiles);
     assert.ok(Math.abs((c?.seconds || 0)-total.seconds)<.001);
     for (const a of c?.queue || []) {
-      if (a.row.publicDistribution!==true) assert.equal(a.url,null);
+      assert.ok(a.url);
       assert.equal(a.book.collection.queue[a.index],a);
     }
   }

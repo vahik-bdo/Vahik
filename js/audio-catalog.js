@@ -1,4 +1,4 @@
-// Schema v1. Only the manifest can supply a file path or a distribution grant.
+// Schema v1. Only the manifest can supply a file path.
 const audioCatalog = (() => {
   const endpoint = 'https://audio.vahe.app/manifest.json';
   const validText = s => typeof s === 'string' && s.trim() && s.length <= 1024 && !/[\x00-\x1f]/.test(s);
@@ -44,11 +44,8 @@ const audioCatalog = (() => {
       });
       const book = collection.books.get(row.bookId);
       if (book.number !== row.bookNumber || book.name !== row.book) throw Error('book');
-      // No inheritance from a profile, processing status or public URL.
-      const allowed = row.publicDistribution === true &&
-        [m,info].every(v => v.publicDistribution === undefined || v.publicDistribution === true);
       const extra = row.completeness === 'edition_supplement';
-      const track = {row, book, url:allowed ? url : null, seconds:row.seconds,
+      const track = {row, book, url, seconds:row.seconds,
         extra, unit:row.homily ?? row.chapter, part:row.part || 0};
       book.tracks.push(track);
       tracks.set(row.id,track);
