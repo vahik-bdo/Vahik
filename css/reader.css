@@ -151,7 +151,7 @@ body.br-mode .hero h1{font-size:clamp(2.05rem,5vw,3.7rem)}
 }
 .com-search-hit:last-child { border-radius: 0 0 12px 12px; }
 .com-hit-arrow { color: var(--head); font-size: 1.1rem; }
-.com-search-hit:hover { background: color-mix(in srgb, var(--head) 8%, transparent); }
+@media (hover:hover) and (pointer:fine){.com-search-hit:hover { background: color-mix(in srgb, var(--head) 8%, transparent); }}
 .com-search-hit:focus-visible, #brComSearch :focus-visible,
 #brComMore:focus-visible, .com-go-default:focus-visible { outline: 2px solid var(--head); outline-offset: -2px; }
 .com-coverage, .com-unavailable {

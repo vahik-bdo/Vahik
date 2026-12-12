@@ -107,6 +107,9 @@ const controls = {
 };
 const locale = () => (H.lang || 'ru').slice(0, 2);
 const copyFor = detail => detail[locale()] || detail.en;
+const stableCross = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+cross.classList.toggle('cross-stable', stableCross);
 const crossImage = new URL('icons/cross.webp', D.baseURI).href;
 const chevron = '<span class="ct-chevron" aria-hidden="true"></span>';
 
@@ -218,7 +221,7 @@ function paintSelection() {
   const linked = companion.get(selected);
   hotspots.forEach((button, index) => {
     const isOn = index === selected || index === linked;
-    if (isOn && !button.querySelector('.hs-lift')) { button.insertAdjacentHTML('afterbegin', liftHtml[index]); void button.offsetWidth; }
+    if (!stableCross && isOn && !button.querySelector('.hs-lift')) { button.insertAdjacentHTML('afterbegin', liftHtml[index]); void button.offsetWidth; }
     button.classList.toggle('on', isOn);
     button.setAttribute('aria-expanded', String(selected >= 0 && primaryDetail(index) === primaryDetail(selected)));
   });

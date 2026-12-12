@@ -36,7 +36,7 @@ html body #brRb{display:none}
 html body #brRail.open #brRb{display:flex}
 html body #brRt{display:grid}
 html body #brRail:not(.open){opacity:.72}
-html body #brRail:not(.open):hover{opacity:1}
+@media (hover:hover) and (pointer:fine){html body #brRail:not(.open):hover{opacity:1}}
 html body #brRail{transition:opacity .5s var(--ease),translate .6s var(--spring)}
 html body #brRt{box-shadow:0 6px 22px -10px rgba(0,0,0,.5)}
 html body #brRail.open #brRb{border-radius:22px;border:var(--hair) solid var(--line);box-shadow:0 18px 50px -14px rgba(0,0,0,.45)}
@@ -166,12 +166,15 @@ html body #brRail.open #brRt svg{transform:rotate(-90deg)!important;margin:0!imp
 .hero .crossw .hs .hh{fill:transparent;stroke:transparent;stroke-linejoin:round;pointer-events:all}
 .hero .crossw .hs .hv{fill:transparent;stroke:transparent;stroke-width:1.7px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;pointer-events:none;transition:fill .25s var(--ease),stroke .25s var(--ease),filter .25s var(--ease)}
 /* подсветка детали: мягкий светлый контур с тонкой тёмной каймой — виден и на самом кресте, и на фоне, но не режет глаз */
-.hero .crossw .hs:hover .hv,.hero .crossw .hs:focus-visible .hv,.hero .crossw .hs.on .hv{fill:color-mix(in srgb,var(--fg) 14%,transparent);stroke:color-mix(in srgb,var(--fg) 92%,transparent);filter:drop-shadow(0 0 1.2px color-mix(in srgb,var(--bg) 95%,transparent)) drop-shadow(0 0 1.2px color-mix(in srgb,var(--bg) 80%,transparent)) drop-shadow(0 0 7px color-mix(in srgb,var(--fg) 35%,transparent))}
+.hero .crossw .hs:focus-visible .hv,.hero .crossw .hs.on .hv{fill:color-mix(in srgb,var(--fg) 14%,transparent);stroke:color-mix(in srgb,var(--fg) 92%,transparent);filter:drop-shadow(0 0 1.2px color-mix(in srgb,var(--bg) 95%,transparent)) drop-shadow(0 0 1.2px color-mix(in srgb,var(--bg) 80%,transparent)) drop-shadow(0 0 7px color-mix(in srgb,var(--fg) 35%,transparent))}
 #crossTip .ct-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:-.35rem -.55rem .7rem}
 #crossTip .ct-nav .ct-eb{margin:0;flex:1}
 #crossTip .ct-ar{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid color-mix(in srgb,var(--head) 30%,transparent);background:transparent;color:var(--head);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,transform .2s}
 #crossTip .ct-ar.ct-nx svg{transform:scaleX(-1)}
-#crossTip .ct-ar:hover,#crossTip .ct-ar:focus-visible{background:color-mix(in srgb,var(--head) 16%,transparent);outline:none}
+@media (hover:hover) and (pointer:fine){
+ #crossTip .ct-ar:hover{background:color-mix(in srgb,var(--head) 16%,transparent)}
+}
+#crossTip .ct-ar:active{background:color-mix(in srgb,var(--head) 16%,transparent)}
 #crossTip .ct-ar:active{transform:scale(.9)}
 #crossTip.det{width:min(390px,calc(100vw - 32px))}
 #crossTip .ct-o{margin:0 0 .8rem;padding:.7rem .9rem;border-radius:14px;background:color-mix(in srgb,var(--head) 9%,transparent)}

@@ -317,7 +317,8 @@ html body.br-mode .br-meta .br-info{flex:none;margin-left:0}
 body.zen .ui,body.zen .br-share,body.zen .br-like,body.zen #brRail{opacity:0!important;pointer-events:none!important;transition:opacity .6s ease}
 /* в режиме чтения кнопки смены глав остаются доступны (приглушённо) */
 body.zen .br-nav{opacity:.55!important;pointer-events:auto!important;transition:opacity .6s ease}
-body.zen .br-nav:hover,body.zen .br-nav:active{opacity:.95!important}
+@media (hover:hover) and (pointer:fine){body.zen .br-nav:hover{opacity:.95!important}}
+body.zen .br-nav:active{opacity:.95!important}
 body.zen .br-nav button{opacity:1!important;pointer-events:auto!important}
 
 /* v23 compact spacing: rail + bottom dock */
@@ -394,7 +395,7 @@ html body .br-verse.swp.swr{transition:transform .58s cubic-bezier(.3,1.35,.5,1)
 .br-result.full::before{background:var(--head)}
 .br-result.part::before{background:repeating-linear-gradient(to bottom,var(--dim) 0 4px,transparent 4px 8px);opacity:.7}
 .br-result.part span{color:color-mix(in srgb,var(--fg) 82%,var(--dim))}
-.br-result:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+@media (hover:hover) and (pointer:fine){.br-result:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}}
 .br-result:active{transform:scale(.988);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .br-chip{display:inline-block;margin-left:.55rem;padding:.08rem .5rem;border-radius:99px;font-style:normal;font-weight:700;font-size:.6rem;letter-spacing:.03em;color:var(--dim);border:1px solid color-mix(in srgb,var(--dim) 50%,transparent);vertical-align:.05em;white-space:nowrap}
 
@@ -429,7 +430,7 @@ html body .br-verse.swp.swr{transition:transform .58s cubic-bezier(.3,1.35,.5,1)
 .nm-ico svg{width:19px;height:19px}
 .nm-head h3{flex:1;min-width:0;margin:0;font:600 1.05rem/1.2 Manrope,'Noto Sans Armenian',sans-serif;color:var(--head)}
 .nm-x{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:22px;line-height:1;cursor:pointer;transition:transform .2s,color .2s,border-color .2s}
-.nm-x:hover{color:var(--fg);border-color:var(--accent)}.nm-x:active{transform:scale(.9)}
+@media (hover:hover) and (pointer:fine){.nm-x:hover{color:var(--fg);border-color:var(--accent)}}.nm-x:active{transform:scale(.9)}
 #modal q{position:relative;margin:0;padding:.65rem .9rem .65rem 1.1rem;border-radius:14px;background:color-mix(in srgb,var(--accent) 7%,transparent);max-height:7em;font-size:14.5px;line-height:1.5}
 #modal q::before{content:"";position:absolute;left:0;top:.55rem;bottom:.55rem;width:3px;border-radius:3px;background:var(--accent)}
 #modal textarea{min-height:9rem;height:min(30dvh,15rem);max-height:50dvh;resize:none;padding:.9rem 1rem;border-radius:18px;line-height:1.55;background:color-mix(in srgb,var(--bg) 35%,transparent);transition:border-color .25s,box-shadow .25s}
@@ -452,7 +453,7 @@ html body .br-verse.swp.swr{transition:transform .58s cubic-bezier(.3,1.35,.5,1)
 .nn-count{min-width:1.9em;padding:.12rem .55rem;border-radius:99px;text-align:center;font:600 11px Manrope,sans-serif;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .note.nn{position:relative;margin:0 0 .6rem;padding:.65rem .8rem .8rem 1rem;border-radius:18px;background:color-mix(in srgb,var(--accent) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 16%,transparent);overflow:hidden;animation:nnIn .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*45ms);transition:transform .2s,border-color .25s,background .25s,opacity .26s,max-height .26s,margin .26s,padding .26s}
 .note.nn::before{content:"";position:absolute;left:0;top:.8rem;bottom:.8rem;width:3px;border-radius:0 3px 3px 0;background:var(--accent);opacity:.7}
-.note.nn:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+@media (hover:hover) and (pointer:fine){.note.nn:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}}
 .note.nn.fresh{animation:nnIn .5s cubic-bezier(.22,1,.36,1) both,nnGlow 1.6s ease-out .3s both}
 .note.nn.gone{opacity:0;transform:translateX(24px) scale(.97);max-height:0!important;margin-bottom:0;padding-top:0;padding-bottom:0}
 @keyframes nnIn{from{opacity:0;transform:translateY(10px)}}
@@ -462,9 +463,9 @@ html body .br-verse.swp.swr{transition:transform .58s cubic-bezier(.3,1.35,.5,1)
 .nn-act{display:flex;gap:.3rem}
 .nn-act button{width:32px;height:32px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--dim);cursor:pointer;transition:transform .18s,color .2s,background .2s,border-color .2s}
 .nn-act svg{width:16px;height:16px}
-.nn-act button:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+@media (hover:hover) and (pointer:fine){.nn-act button:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}}
 .nn-act button:active{transform:scale(.86)}
-.nn-act [data-del]:hover{color:#ff6b81;background:rgba(255,107,129,.12)}
+@media (hover:hover) and (pointer:fine){.nn-act [data-del]:hover{color:#ff6b81;background:rgba(255,107,129,.12)}}
 .nn-act button.ok{color:var(--head);border-color:color-mix(in srgb,var(--head) 50%,transparent);background:color-mix(in srgb,var(--head) 14%,transparent)}
 .note.nn q{display:block;margin:0 0 .4rem;padding:0;font:italic 13px/1.45 var(--ff);color:var(--dim);cursor:pointer}
 .nn-t{margin:0;font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
