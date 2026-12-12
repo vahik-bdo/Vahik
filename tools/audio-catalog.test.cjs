@@ -50,3 +50,14 @@ test('compare all metadata with supplied manifest', {skip:!process.env.AUDIO_MAN
     }
   }
 });
+test('RBO uses the verified R2 directories for legacy and updated paths',()=>{
+  for (const folder of ['Псалтирь','Книга притчей Соломоновых','Книга Екклесиаста']) {
+    const file = folder==='Псалтирь'?'Псалом 023.opus':'Глава 001.opus';
+    const expected = 'Библия/РБО/'+folder.replace('Псалтирь','Псалтырь')+'/'+file;
+    for (const relativePath of ['Библия/РБО/Ветхий Завет/'+folder+'/'+file,expected,encodeURI(expected)]) {
+      const m = manifest(sample('track',{collection:'rbo',relativePath}));
+      m.collectionTotals.rbo = {name:'РБО'};
+      assert.equal(decodeURI(parse(m).tracks.get('track').url),'https://audio.vahe.app/'+expected);
+    }
+  }
+});

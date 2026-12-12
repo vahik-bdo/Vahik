@@ -5,17 +5,26 @@ const audioCatalog = (() => {
   const number = n => Number.isSafeInteger(n) && n > 0;
   const sum = rows => rows.reduce((n,row) => n + row.seconds, 0);
   const list = v => Array.isArray(v) ? v : [];
-  function pathURL(path) {
+  function pathURL(path,collection) {
     if (!validText(path)) return null;
     try {
       const parts = path.split('/').map(part => {
         // Preserve literal percent signs as well as already escaped segments.
         const s = decodeURIComponent(part.replace(/%(?![\da-f]{2})/gi,'%25'));
         if (!validText(s) || /^\.{1,2}$/.test(s) || /[\\/:]/.test(s)) throw Error();
-        return encodeURIComponent(s);
+        return s;
       });
+      // RBO's original manifest includes a testament folder absent in R2.
+      if (collection === 'rbo') {
+        if (parts[0] === 'Библия' && parts[1] === 'РБО') {
+          if (parts[2] === 'Ветхий Завет' && ['Псалтирь','Псалтырь','Книга притчей Соломоновых','Книга Екклесиаста'].includes(parts[3])) {
+            parts.splice(2,1);
+          }
+          if (parts[2] === 'Псалтирь') parts[2] = 'Псалтырь';
+        }
+      }
       if (!/\.opus$/i.test(parts.at(-1))) return null;
-      return new URL(parts.join('/'),endpoint).href;
+      return new URL(parts.map(encodeURIComponent).join('/'),endpoint).href;
     } catch { return null; }
   }
   function parse(m) {
@@ -25,7 +34,7 @@ const audioCatalog = (() => {
     const tracks = new Map(), collections = new Map(), urls = new Set();
     let rejected = 0;
     for (const row of m.files) {
-      const url = pathURL(row?.relativePath);
+      const url = pathURL(row?.relativePath,row?.collection);
       if (!url || ![row.id,row.collection,row.bookId,row.book].every(validText) ||
           !number(row.bookNumber) || !number(row.homily ?? row.chapter) ||
           (row.part != null && !number(row.part)) || !Number.isFinite(row.seconds) || row.seconds <= 0 ||
