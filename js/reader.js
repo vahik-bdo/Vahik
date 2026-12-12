@@ -325,6 +325,7 @@ q('#brMeta').innerHTML=`<span class="br-src-l"${m==='cass'?' role="button" tabin
     </svg>
     <span class="br-info-t">${esc(window.TrInfo.label())}</span>
   </button>`:'');
+audioLibrary.chapter(q('#brMeta'),lang(),m,br.book,br.chapter);
 q('#brReader').innerHTML=body;applyCmp();
 qa('#brModes [data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===m);b.textContent=modeLabel(b.dataset.mode);b.title=modeLabelLong(b.dataset.mode)});
 q('#brPrev').textContent='‹ '+T('prev');q('#brNext').textContent=T('next')+' ›';
@@ -642,6 +643,7 @@ function showHomilyCatalog(data,book,verseView){
   preface+'<section class="com-v"><h4 class="com-lem">'+esc(entry.t)+'</h4>'+(data.derived&&entry.r?'<div class="com-hom-ref">'+esc(entry.r)+'</div>':'')+comParas([0,...stripHomilyNotes(entry.p)])+'</section>'+
   (sources?'<details class="com-pre"><summary>Об издании</summary>'+sources+'</details>':'');
  body.scrollTop=0;
+ audioLibrary.commentary(body,lang(),'chrysostom',book,entry.n);
  q('#brComPos').textContent=(index+1)+' / '+data.h.length;
  q('#brComPrev').disabled=index===0;
  q('#brComNext').disabled=index===data.h.length-1;
@@ -709,6 +711,7 @@ function updateCommentary(dir=0){const k=br.book,locale=lang(),names=BRBN[locale
    h+=keys.map(s=>{const e=ch[s],z=e[0]||s;return `<section class="com-v" data-v="${s}"><button type="button" class="com-vn" data-v="${s}">${s}${z>s?'–'+z:''}</button>${comGrp(s,z)}<div class="com-qt">${esc(comVText(s,z))}</div>${comParas(e)}</section>`}).join('')||`<div class="com-none">${esc(T('noCommentary'))}</div>`;
    q('#brComPos').textContent=`${comX('chap')} ${br.chapter}`;q('#brComPrev').disabled=br.chapter<=1;q('#brComNext').disabled=br.chapter>=chapterCount(B())}
   body.innerHTML=h+'</div>';body.scrollTop=0;
+  if(locale==='ru'&&authorKey==='default')audioLibrary.commentary(body,locale,'theophylact',k,br.chapter,vm?br.verse||1:null);
   if(!vm&&br.verse){const t=[...body.querySelectorAll('.com-v')].filter(s=>+s.dataset.v<=br.verse).pop();if(t){t.classList.add('cur');body.scrollTop=Math.max(0,t.offsetTop-12)}}
   if(searchBook)revealChrysHit(k);
  }).catch(()=>{if(seq!==comSeq)return;foot.hidden=true;body.innerHTML=`<div class="com-empty">${esc(comX('err'))}<br><button type="button" class="com-retry">${esc(comX('retry'))}</button></div>`})}
@@ -910,12 +913,11 @@ document.addEventListener('click',e=>{if(Date.now()-swallow<500&&e.isTrusted){e.
 document.addEventListener('scroll',()=>{n=0},{passive:true,capture:true})})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('zen'))zenOff()});
 function buildRail(){const b=q('#brRb');if(!b)return;{const t=q('#brRt');if(t)t.setAttribute('aria-label',tr('a_menu'))}const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['nav',svg(IC.book),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['audio',svg('<path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/>'),{ru:'Аудио',en:'Audio',hy:'Աուդիո',de:'Audio'}[lang()]||'Audio'],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en]];
+const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['nav',svg(IC.book),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en]];
 b.innerHTML='<div id="brRpos"></div>'+it.map(([a,i,l])=>`<button type="button" class="br-rb" data-a="${a}">${i}<span>${esc(l)}</span></button>`).join('')+`<div class="br-rpn"><button type="button" data-a="prev" aria-label="${esc(T('prev'))}">‹</button><button type="button" data-a="next" aria-label="${esc(T('next'))}">›</button></div>`;
 b.onclick=e=>{const x=e.target.closest('[data-a]');if(!x)return;e.stopPropagation();rail(x.dataset.a)};railSync();cmpRail();actSync();const pp=q('#brPop');if(pp&&!pp._ao){pp._ao=1;new MutationObserver(actSync).observe(pp,{attributes:true,attributeFilter:['class','data-k']})}}
 function actSync(){const p=q('#brPop'),k=p&&p.classList.contains('open')?p.dataset.k:'';document.querySelectorAll('#brRb .br-rb').forEach(b=>b.classList.toggle('act',!!k&&b.dataset.a===k))}
 function rail(a){const R=q('#brRail');
-if(a==='audio'){closePop();R.classList.remove('open');audioLibrary.open(lang());return}
 if(a==='zen'){closePop();R.classList.remove('open');zenOn();return}
 if(a==='prev'){q('#brPrev').click();return}if(a==='next'){q('#brNext').click();return}
 if(a==='notes'){closePop();R.classList.remove('open');const d=document.getElementById('dock');if(d&&!d.classList.contains('open'))document.getElementById('dt').click();document.getElementById('bNotes').click();return}
@@ -960,6 +962,7 @@ function showNavStep(panel,html,dir){
  const previousHeight=dir ? panel.offsetHeight : 0;
  navResize?.cancel();
  panel.innerHTML=html;
+ audioLibrary.books(panel,br.mode);
  const step=panel.querySelector('.nv-step');
  positionNav(panel,step,animate&&!dir);
  if(!animate)return;

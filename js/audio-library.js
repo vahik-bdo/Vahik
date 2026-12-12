@@ -47,6 +47,7 @@ const audioLibrary = (() => {
     return (n>=3600 ? Math.floor(n/3600)+':' : '') + pad(Math.floor(n/60)%60)+':'+pad(n%60);
   };
   const paths = {
+    headphones:'M3 15v-3a9 9 0 0 1 18 0v3M3 14q0-2 2-2h1q2 0 2 2v5q0 2-2 2H5q-2 0-2-2zM21 14q0-2-2-2h-1q-2 0-2 2v5q0 2 2 2h1q2 0 2-2z',
     back:'M15 5l-7 7 7 7', close:'M6 6l12 12M6 18L18 6', more:'M9 5l7 7-7 7',
     bible:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
     commentary:'M4 5h16v12h-9l-5 4v-4H4zM8 9h8m-8 4h5',
@@ -79,6 +80,9 @@ const audioLibrary = (() => {
     if (paths[k]) b.append(icon(k));
     return b;
   }
+  const resume = button('headphones',()=>listen(resume,current));
+  resume.id = 'audioReturn';
+  resume.hidden = true;
   const dialog = el('dialog');
   dialog.id = 'audioLibrary';
   dialog.setAttribute('aria-labelledby','alTitle');
@@ -87,11 +91,18 @@ const audioLibrary = (() => {
   title.className = 'in';
   title.setAttribute('aria-live','polite');
   const close = button('close',()=>dialog.close());
-  const back = button('back',()=>{ trail.pop(); draw(); });
+  const back = button('back',()=>{
+    if (dialog.classList.contains('compact')) dialog.classList.remove('compact');
+    else trail.pop();
+    draw();
+  });
   head.append(back,title,close);
   foot.hidden = true;
   dialog.append(head,body,foot);
-  dialog.onclose = () => document.getElementById('brRt')?.focus({preventScroll:true});
+  dialog.onclose = () => {
+    dialog.classList.remove('compact');
+    trigger?.focus({preventScroll:true});
+  };
   dialog.onclick = e => {
     if (e.target!==dialog) return;
     const r = dialog.getBoundingClientRect();
@@ -105,6 +116,7 @@ const audioLibrary = (() => {
   };
   let data, loading = false, loaded = 0, trail = [], current, player, active;
   const now = button('now',()=>{
+    dialog.classList.remove('compact');
     const b = current.book;
     trail = [b.collection.id,b.id];
     if (b.tracks.some(a=>a.part)) trail.push(current.extra?'extra':current.unit);
@@ -159,7 +171,11 @@ const audioLibrary = (() => {
     });
   }
   function render(s) {
+    const changed = current !== s.track;
     current = s.track;
+    if (changed) refreshLinks();
+    resume.hidden = !s.playing;
+    if (current) resume.ariaLabel = resume.title = current.book.name+' · '+label(current);
     foot.hidden = !current;
     document.documentElement.classList.toggle('library-playing',s.playing);
     markActive();
@@ -214,13 +230,14 @@ const audioLibrary = (() => {
   function draw() {
     body.replaceChildren();
     body.scrollTop = 0;
-    back.disabled = !trail.length;
+    back.disabled = !trail.length && !dialog.classList.contains('compact');
     back.ariaLabel = t('back');
     close.ariaLabel = t('close');
     const c = data?.collections.get(trail[0]);
     const book = c?.books.find(b=>b.id===trail[1]);
     const parts = book?.units.get(trail[2]);
     title.textContent = book?.name || c?.name || t('title');
+    if (dialog.classList.contains('compact')) return;
     if (loading) { note(t('load')); return; }
     if (!data) {
       note(t('error'));
@@ -284,24 +301,96 @@ const audioLibrary = (() => {
       loaded = Date.now();
       player.restore(data);
     } catch {
-      data = null;
       loaded = 0;
     } finally {
       clearTimeout(timer);
       loading = false;
       draw();
+      refreshLinks();
     }
   }
-  return {open(language) {
+  function setLanguage(language) {
     lang = Math.max(0,['ru','en','hy','de'].indexOf(language));
+  }
+
+  const ids = {mt:'matt',mk:'mark',lk:'luke',jn:'john','1jn':'1john','2jn':'2john','3jn':'3john',
+    '1th':'1thess','2th':'2thess',tit:'titus'};
+  const translations = {cass:'cassian',rbo:'rbo',syn:'portal'};
+  const links = new Map();
+  let trigger;
+  function bookFor(collection,key) {
+    return data?.collections.get(collection)?.books.find(b=>b.id===(ids[key]||key));
+  }
+  function refreshLinks() {
+    for (const [node,update] of links) {
+      if (node.isConnected) update();
+      else links.delete(node);
+    }
+  }
+  function bind(node,language,update) {
+    for (const key of links.keys()) if (!key.isConnected) links.delete(key);
+    setLanguage(language);
     if (!player) {
-      document.body.append(dialog);
+      document.body.append(dialog,resume);
       player = createLibraryPlayer({time,render,label});
     }
+    links.set(node,update);
+    if (data) update();
+    if (!loading && (!data || Date.now()-loaded>900000) && !dialog.open) load();
+  }
+  function listen(b,a) {
+    trigger = b;
     trail = [];
-    if (!data || Date.now()-loaded > 15*60*1000) load();
-    else draw();
-    player.update();
+    dialog.classList.toggle('compact',!!a);
+    draw();
     dialog.showModal();
-  }};
+    if (a && current!==a) player.select(a);
+    else if (a && !document.documentElement.classList.contains('library-playing')) player.toggle();
+    if (a) play.focus({preventScroll:true});
+  }
+  function control(node,kind,a) {
+    const existing = node.querySelector('.listen-inline');
+    if (existing && existing.track===a) return;
+    existing?.remove();
+    const b = button(kind,()=>listen(b,a));
+    b.track = a;
+    b.classList.add('listen-inline');
+    b.title = b.ariaLabel = a ? t('play')+' · '+a.book.name+' · '+label(a) : t('title');
+    b.setAttribute('aria-haspopup','dialog');
+    if (kind==='headphones') node.querySelector('.br-src-l').after(b);
+    else node.append(b);
+  }
+  function chapter(node,language,mode,key,n) {
+    bind(node,language,()=>{
+      const book = bookFor(translations[mode],key);
+      const a = book?.units.get(+n)?.[0];
+      if (a) control(node,'headphones',a);
+      else if (!data && !loading) control(node,'headphones',null);
+      else node.querySelector('.listen-inline')?.remove();
+    });
+  }
+  function books(panel,mode) {
+    links.set(panel,()=>{
+      for (const b of panel.querySelectorAll('[data-nb]')) {
+        b.querySelector('svg')?.remove();
+        if (bookFor(translations[mode],b.dataset.nb)) b.append(icon('volume'));
+      }
+    });
+    links.get(panel)();
+  }
+  function commentary(body,language,collection,key,n,v) {
+    const author = body.querySelector('.com-auth');
+    if (!author) return;
+    bind(author,language,()=>{
+      const rows = bookFor(collection,key)?.units.get(+n) || [];
+      const a = v ? rows.findLast(track=>{
+        const range = text(track.row.title).match(/:(\d+)[–-](\d+)/);
+        if (!range) return rows.length===1;
+        return v >= (track.row.verifiedStartVerse || +range[1]) && v <= +range[2];
+      }) : rows[0];
+      if (a) control(author,'volume',a);
+    });
+  }
+  window.addEventListener('online',()=>{if (!data && player) load()});
+  return {chapter,books,commentary};
 })();

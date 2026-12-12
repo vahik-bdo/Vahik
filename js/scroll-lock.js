@@ -16,6 +16,7 @@ function lockTouchMove(e){
  if(MOBILE.matches&&!e.cancelable)return;
  if(!locked()||e.touches.length>1)return;
  var t=e.target,y=e.touches[0].clientY,dy=y-lastY;lastY=y;
+ if(t.closest('#audioLibrary'))return;
  if(t.closest('#themes')&&Math.abs(e.touches[0].clientX-startX)>Math.abs(y-startY))return;
  var pop=t.closest&&t.closest('#brPop.drag');
  if(pop){e.preventDefault();return}                 /* скольжение пальцем по списку: страница стоит */
