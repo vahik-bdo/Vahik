@@ -82,12 +82,15 @@ html body .br-head h2{
   font-size:1.4em;
 }
 
-/* 3. Кнопка «О переводе»: легче и компактнее */
-html body .br-info{
-  min-height:32px;gap:.45rem;
-  padding:calc(.2rem + 1px) calc(.65rem + 1px) calc(.2rem + 1px) calc(.42rem + 1px);
-  background:color-mix(in srgb,var(--panel) 55%,transparent);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent);
-  font-size:.72rem;
+/* 3. Кнопка «О переводе» убрана (чтобы вернуть — удалить это правило) */
+html body .br-info{display:none!important}
+
+/* 4. Название перевода («Кассиан») нажимается и открывает «О переводе» */
+html body .br-src-l[role="button"]{
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  text-decoration:underline dotted color-mix(in srgb,currentColor 55%,transparent);
+  text-underline-offset:.28em;text-decoration-thickness:1px;
+  transition:color .2s ease;
 }
-@media (pointer:coarse){html body .br-info{min-height:40px}}
+@media (hover:hover){html body .br-src-l[role="button"]:hover{color:var(--head)}}
+html body .br-src-l[role="button"]:focus-visible{outline:2px solid var(--head);outline-offset:3px;border-radius:4px}
