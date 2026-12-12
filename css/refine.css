@@ -283,3 +283,16 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
 .br-reflection-detail p+p{margin-block-start:.9em}
 
 .end.restored .skull *{animation:none!important;transition:none!important}
+
+#prayer .prayer-mark{
+ width:clamp(70px,19vmin,98px);aspect-ratio:1;flex:none;
+ margin-bottom:.65rem;background-color:#fff;
+ -webkit-mask:url(../icons/jerusalem.svg) center/contain no-repeat;
+ mask:url(../icons/jerusalem.svg) center/contain no-repeat;
+}
+html:is([data-theme="ice"],[data-theme="warm-parchment"]) #prayer .prayer-mark{background-color:#c01824}
+#prayer.entering::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:black;
+ animation:prayer-dawn .92s var(--prayer-delay) both cubic-bezier(.42,0,.18,1);
+}
+@keyframes prayer-dawn{from{opacity:1}to{opacity:0}}

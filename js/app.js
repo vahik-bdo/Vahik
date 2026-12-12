@@ -156,7 +156,38 @@ class UIManager{
     $('#cm').onclick=()=>this.calm(!this.st.d.calm);
     $('#af').onchange=e=>{const f=e.target.files[0];if(f){this.au.file=f;this.au.load(5);this.sync();this.mark()}};
     const pr=$('#prayer');wr($('#pt'));wr($('#bl'));
-    let prayed=false;try{prayed=!!sessionStorage.getItem('prayed')}catch(e){}const startPrayer=()=>setTimeout(()=>{$('#pt').classList.add('in');pr.classList.add('go')},700);let needLang=false;try{needLang=!localStorage.getItem('langChosen')}catch(e){}if(prayed)pr.classList.add('off');else if(needLang)addEventListener('langchosen',startPrayer,{once:true});else startPrayer();
+    let prayed=false,needLang=false;
+    try{
+      prayed=!!sessionStorage.getItem('prayed');
+      needLang=!localStorage.getItem('langChosen');
+    }catch{}
+    const startPrayer=()=>{
+      const mark=pr.querySelector('.prayer-mark');
+      const root=document.documentElement;
+      const motion=matchMedia('(max-width:880px),(pointer:coarse),(display-mode:standalone) and (max-width:1024px)').matches
+        && !matchMedia('(prefers-reduced-motion:reduce)').matches && !document.body.classList.contains('calm');
+      if(motion && mark.animate){
+        // Match the splash exactly, even when the translated prayer wraps.
+        const rect=mark.getBoundingClientRect();
+        const box=pr.getBoundingClientRect();
+        const y=box.top+box.height/2-rect.top-rect.height/2;
+        const x=box.left+box.width/2-rect.left-rect.width/2;
+        const size=Math.min(124,Math.max(88,Math.min(innerWidth,innerHeight)*.26));
+        if(!needLang)root.classList.add('prayer-entry');
+        pr.style.setProperty('--prayer-delay',needLang?'260ms':'80ms');
+        pr.classList.add('entering');
+        const move=mark.animate([
+          {transform:'translate('+x+'px,'+y+'px) scale('+size/rect.width+')',backgroundColor:'#fff'},
+          {transform:'none',backgroundColor:getComputedStyle(mark).backgroundColor}
+        ],{duration:920,delay:needLang?260:80,fill:'backwards',easing:'cubic-bezier(.42,0,.18,1)'});
+        move.onfinish=move.oncancel=()=>pr.classList.remove('entering');
+      }
+      setTimeout(()=>{$('#pt').classList.add('in');pr.classList.add('go')},motion&&needLang?990:700);
+    };
+    if(prayed)pr.classList.add('off');
+    else if(needLang)addEventListener('langchosen',startPrayer,{once:true});
+    else if(document.documentElement.classList.contains('rdy'))startPrayer();
+    else document.addEventListener('reader-revealed',startPrayer,{once:true});
     $('#pb').onclick=()=>{pr.classList.add('off');try{sessionStorage.setItem('prayed',1)}catch(e){}};$('#pr').onclick=()=>{$('#panel').classList.remove('open');pr.classList.remove('off')};
     $('#fonts').innerHTML=['Optima','Literata','Lora','EB Garamond','PT Serif','Montserrat'].map(k=>`<button class="btn" data-font="${k}" style="font-family:${FONTS[k]}">${k}</button>`).join('');$('#fonts').onclick=e=>{const b=e.target.closest('[data-font]');if(b)this.font(b.dataset.font)};
     $('#fs').oninput=e=>this.size(+e.target.value);
