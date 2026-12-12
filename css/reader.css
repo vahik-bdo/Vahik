@@ -2,8 +2,6 @@
 body.br-mode #text{max-width:1180px;padding-left:clamp(1rem,3vw,2rem);padding-right:clamp(1rem,3vw,2rem)}
 body.br-mode .hero{min-height:42vh;padding-top:4vh}
 body.br-mode .hero h1{font-size:clamp(2.05rem,5vw,3.7rem)}
-body.br-mode #end{margin-top:clamp(2rem,5vw,3.5rem)}
-body.br-mode #end > .crossw,body.br-mode #end > .bless{display:none}
 #brRoot{max-width:1120px;margin:0 auto}
 .br-preface{max-width:860px;margin:0 auto 1.25rem;padding:1.35rem 1.4rem 1.25rem;border:1px solid color-mix(in srgb,var(--head) 26%,var(--line));border-radius:22px;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 94%,transparent),color-mix(in srgb,var(--bg) 18%,var(--panel)));box-shadow:0 18px 48px rgba(0,0,0,.09)}
 .br-preface-cross{text-align:center;color:var(--accent);font-size:1.7rem;line-height:1;margin-bottom:.25rem}.br-preface h2{text-align:center;margin:.15rem 0 .85rem;color:var(--head);font-size:clamp(1.35rem,3vw,1.75rem);font-weight:600}.br-preface p{max-width:740px;margin:.6rem auto;color:var(--fg);font-size:.94rem;line-height:1.72}.br-preface h3.br-preface-h{max-width:740px;margin:1.3rem auto .15rem;color:var(--head);font-size:1.02rem;font-weight:600;line-height:1.35}

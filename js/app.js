@@ -159,8 +159,8 @@ class UIManager{
     this.color('lcolor',d.lcolor);this.bg(d.bg);this.lsize(d.lsize);this.tab('view');this.color('color',d.color);this.color('head',d.head);this.calm(!!d.calm);this.theme(d.theme);this.applyAuto();this.font(d.font);this.size(d.size);this.part(d.particles);this.mode('full');document.querySelectorAll('.mode button').forEach(b=>b.onclick=()=>this.mode(b.dataset.m));this.mark();
     $('#vol').value=d.vol;this.renderNotes();
     // Появление глав
-    this.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');this.io.unobserve(e.target);if(e.target.id==='end')setTimeout(()=>$('#bl').classList.add('in'),3200)}}),{threshold:.12});
-    document.querySelectorAll('.hero,.end').forEach(n=>this.io.observe(n));
+    this.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');this.io.unobserve(e.target)}}),{threshold:.12});
+    this.io.observe($('.hero'));
     // Ripple + клик
     addEventListener('pointerdown',e=>{if(e.target.closest('#modal textarea'))return;this.au.click()});window.__tap=()=>this.au.click();
     // Zen

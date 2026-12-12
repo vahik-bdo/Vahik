@@ -124,40 +124,75 @@ html body #brCommentary .com-homily-picker{gap:.28rem}
 html body #brCommentary .com-homily-picker>span{padding-left:calc(.65rem + 1px)}
 
 .br-reflections{
- --reflection-gap:clamp(.825rem,3.3vw,2.2rem);
- --reflection-spacing:clamp(2rem,5vw,4rem);
- position:relative;display:grid;
- width:100%;max-width:1115.4px;margin:var(--reflection-spacing) auto 1rem;
- padding-block-start:var(--reflection-spacing);border-top:1px solid color-mix(in srgb,var(--fg) 24%,transparent);
- grid-template-columns:repeat(2,minmax(0,calc((650px - var(--reflection-gap)) / 2)));
- justify-content:center;gap:calc(var(--reflection-spacing) / 2) var(--reflection-gap);
+ --reflection-spacing:clamp(1.65rem,4vw,3.25rem);
+ --reflection-gap:clamp(1.05rem,3.8vw,2.65rem);
+ --skull-size:clamp(76px,12vw,104px);
+ position:relative;
+ display:grid;grid-template-columns:minmax(0,1fr);
+ row-gap:calc(var(--reflection-spacing) / 2);
+ width:100%;max-width:1115.4px;margin:var(--reflection-spacing) auto 0;
+ padding-block-start:var(--reflection-spacing);
+ border-top:1px solid color-mix(in srgb,var(--fg) 24%,transparent);
 }
 .br-reflection-seal{
- grid-column:1 / -1;
- justify-self:center;
- width:clamp(3.8rem,9vw,5.25rem);
+ grid-row:1;justify-self:center;
+ width:clamp(3.65rem,9vw,4.9rem);
  aspect-ratio:334 / 384;
  background:var(--head);
  -webkit-mask:url("../assets/reflections/ic-xc-ni-ka.webp") center / contain no-repeat;
  mask:url("../assets/reflections/ic-xc-ni-ka.webp") center / contain no-repeat;
 }
-.br-reflections figure{
- display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-width:0;margin:0;
- border:1px solid var(--line);border-radius:0 0 clamp(.65rem,2vw,1.05rem) clamp(.65rem,2vw,1.05rem);
- background:color-mix(in srgb,var(--panel) 88%,var(--fg));
+.br-reflection-cards{
+ grid-row:2;justify-self:center;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--reflection-gap);
+ width:min(calc(100% - clamp(.5rem,3vw,1.5rem)),44rem);
+}
+.br-reflection-cards figure{
+ margin:0;min-width:0;
 }
 .br-reflection-cover{
  position:relative;display:block;width:100%;padding:0;cursor:pointer;border:0;
- border-radius:0;
+ border-radius:0;box-shadow:0 10px 28px rgba(0,0,0,.24);
 }
 .br-reflection-cover:focus{outline:none}
-.br-reflection-cover:focus-visible + figcaption h3{
- text-decoration:underline;text-underline-offset:.2em;
-}
+.br-reflection-cover:focus-visible img{filter:brightness(1.2)}
 .br-reflection-cover img,.br-reflection-art img{
  display:block;width:100%;height:auto;
 }
-.br-reflections figcaption{padding:clamp(.65rem,2.4vw,1.2rem);text-align:center}
+.br-reflections #end{
+ grid-row:3;margin:0;
+ padding-block-start:calc(var(--reflection-spacing) / 4);
+}
+.br-reflections .skull{
+ width:var(--skull-size);
+}
+.br-reflections #end > .bless{display:none}
+.br-reflection-light{
+ position:absolute;grid-row:2 / 4;grid-column:1;
+ inset-block-start:calc(var(--reflection-spacing) / -2);
+ inset-block-end:calc(var(--skull-size) * .933333);
+ inset-inline-start:50%;width:1px;translate:-50% 0;
+ pointer-events:none;
+}
+.br-reflection-light::before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(var(--head),color-mix(in srgb,var(--head) 36%,transparent) 20%,var(--head));
+ transform-origin:top;transform:scaleY(var(--reflection-progress,0));
+ box-shadow:0 0 7px color-mix(in srgb,var(--head) 45%,transparent);
+ transition:opacity .8s;
+}
+.br-reflection-light::after{
+ content:"";position:absolute;left:50%;top:calc(100% * var(--reflection-progress,0));
+ width:5px;height:5px;translate:-50% -50%;border-radius:50%;
+ background:var(--head);box-shadow:0 0 12px 2px var(--head);
+ transition:opacity .24s;
+}
+.br-reflections:has(#end.in) .br-reflection-light::before{opacity:.45}
+.br-reflections:has(#end.in) .br-reflection-light::after{opacity:0}
+@media (prefers-reduced-motion:reduce){
+ .br-reflection-light::before{transition:none}
+ .br-reflection-light::after{display:none}
+}
 .br-reflection-summary{display:none}
 @media (hover:hover) and (pointer:fine){
  .br-reflection-summary{

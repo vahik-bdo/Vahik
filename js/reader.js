@@ -261,26 +261,52 @@ Wo die Welt uns lehrt, uns selbst zu gefallen, entscheidet sich der Christ für 
 function reflections(){
  const locale=lang(),copy=REFLECTIONS[locale],details=REFLECTION_DETAILS[locale],alt=REFLECTION_IMAGE_ALT[locale];
  const card=(file,description,heading,caption,detail,width,height)=>`<figure>
-  <button type="button" class="br-reflection-cover" data-cover="${file}" aria-haspopup="dialog" aria-labelledby="${file}-caption">
+  <button type="button" class="br-reflection-cover" data-cover="${file}" aria-haspopup="dialog" aria-labelledby="${file}-detail">
    <img src="assets/reflections/${file}-cover.jpg" width="${width}" height="${height}" loading="lazy" decoding="async" alt="">
    <span class="br-reflection-summary" aria-hidden="true">${esc(caption)}</span>
   </button>
-  <figcaption><h3 id="${file}-caption">${heading}</h3></figcaption>
   <dialog class="br-reflection-detail" aria-labelledby="${file}-detail"><form method="dialog"><button type="submit" aria-label="${esc(T('close'))}">×</button></form>
    <h3 id="${file}-detail" tabindex="-1" autofocus>${heading}</h3>
    <div class="br-reflection-art" data-cover="${file}"><img src="assets/reflections/${file}-cover.jpg" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(description)}"></div>
    ${detail.split('\n\n').map(paragraph=>`<p>${esc(paragraph)}</p>`).join('')}
   </dialog>
  </figure>`;
- return `<div class="br-reflections" id="reflections">
-  <div class="br-reflection-seal" role="img" aria-label="IC XC NI KA"></div>
-  ${card('theosis',alt[0],esc(copy.theosis)+' <span lang="el">(θέωσις)</span>',copy.union,details[0],1588,2008)}
-  ${card('dttw',alt[1],esc(copy.dttw),copy.freedom,details[1],1548,1960)}
- </div>`;
+ return `${card('theosis',alt[0],esc(copy.theosis)+' <span lang="el">(θέωσις)</span>',copy.union,details[0],1588,2008)}
+  ${card('dttw',alt[1],esc(copy.dttw),copy.freedom,details[1],1548,1960)}`;
+}
+function initReflectionAnimation(){
+ const scene=q('#reflections'),light=q('.br-reflection-light'),end=q('#end');
+ const motion=matchMedia('(prefers-reduced-motion:reduce)');
+ let visible=false,frame=0;
+ const observer=new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting;
+  if(visible)schedule();
+ });
+ function schedule(){
+  if(visible&&!frame)frame=requestAnimationFrame(update);
+ }
+ function update(){
+  frame=0;
+  if(!visible)return;
+  const track=light.getBoundingClientRect();
+  const skull=end.querySelector('.skull').getBoundingClientRect();
+  const readingLine=Math.min(innerHeight*.82,innerHeight-skull.height-12);
+  const still=motion.matches||document.body.classList.contains('calm');
+  const progress=still?1:Math.max(0,Math.min(1,(readingLine-track.top)/Math.max(1,track.height)));
+  scene.style.setProperty('--reflection-progress',progress);
+  if(progress<1)return;
+  end.classList.add('in');
+  observer.disconnect();
+  removeEventListener('scroll',schedule);
+  removeEventListener('resize',schedule);
+ }
+ observer.observe(scene);
+ addEventListener('scroll',schedule,{passive:true});
+ addEventListener('resize',schedule,{passive:true});
 }
 function shell(){return `<div id="brRoot">
  <div class="br-toolbar ui"><select class="br-select" id="brBook" aria-label="${esc(T('book'))}"></select><select class="br-select" id="brChapter" aria-label="${esc(T('chapter'))}"></select><div class="br-modes${modeOptions().length>1?'':' br-single'}" id="brModes">${modeOptions().map(([m])=>`<button data-mode="${m}" title="${esc(modeLabelLong(m))}"${modeOptions().length>1?'':' disabled'}>${esc(modeLabel(m))}</button>`).join('')}</div><span class="br-spacer"></span><button class="br-icon" id="brSearchBtn" title="${esc(T('search'))}" aria-label="${esc(T('search'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button><button class="br-icon" id="brChrysBtn" title="${esc(T('commentary'))}" aria-label="${esc(T('commentary'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 5h14v10h-8l-4 4v-4H5z"/></svg></button></div>
- <header class="br-head"><h2 id="brChapterTitle"></h2><div class="br-meta" id="brMeta"></div></header><div class="br-reader" id="brReader"></div><div class="br-nav ui"><button id="brPrev"></button><button id="brNext"></button></div>${reflections()}</div>`}
+ <header class="br-head"><h2 id="brChapterTitle"></h2><div class="br-meta" id="brMeta"></div></header><div class="br-reader" id="brReader"></div><div class="br-nav ui"><button id="brPrev"></button><button id="brNext"></button></div></div>`}
 function buildBooks(){let h='';for(const g of GROUPS){const arr=BOOKS.filter(b=>b.group===g&&bookOk(b));if(!arr.length)continue;h+=`<optgroup label="${esc(T(g))}">`+arr.map(b=>`<option value="${b.k}">${esc((BRBN[lang()]||BRBN.ru)[b.k]||BRBN.ru[b.k])}</option>`).join('')+'</optgroup>'}q('#brBook').innerHTML=h;q('#brBook').value=br.book}
 function buildChapters(){const n=chapterCount(B());br.chapter=Math.max(1,Math.min(n,+br.chapter||1));q('#brChapter').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${esc(T('chapter'))} ${i+1}</option>`).join('');q('#brChapter').value=br.chapter}
 function renderCass(){const ch=(CASSIAN[br.book]||{})[br.chapter]||{},nums=Object.keys(ch).map(Number).sort((a,b)=>a-b);if(!nums.length)return `<div class="br-empty">${esc(T('nothing'))}</div>`;return nums.map(v=>`<article class="br-verse" id="brv-${v}"><button class="br-vnum" data-v="${v}">${v}</button><div class="br-src cass">${esc(sourceLabel('cass'))}</div><div class="br-vtext">${txt(ch[v])}</div></article>`).join('')}
@@ -818,7 +844,8 @@ function doSearch(){const inp=q('#brSearchInput'),out=q('#brSearchResults');if(!
  qa('#brSearchResults [data-ri]').forEach(btn=>btn.onclick=()=>{const x=hits[+btn.dataset.ri];br.book=x.bk;br.chapter=+x.ch;br.mode=x.kind;br.verse=x.a||1;mount(false);closeSearch();setTimeout(()=>focusVerse(br.verse),100)})}
 function hookDockSearch(){const f=q('#bFind');if(f){f.onclick=e=>{e.stopPropagation();openSearch()};f.title=f.ariaLabel=T('search')}}
 function mount(scroll=false){ensureOverlays();updateHero();const body=q('#bookBody');if(!body)return;body.innerHTML=shell();
- q('#reflections').onclick=e=>e.target.closest('.br-reflection-cover')?.parentElement.querySelector('dialog').showModal();
+ q('#brReflectionCards').innerHTML=reflections();
+ q('#brReflectionCards').onclick=e=>e.target.closest('.br-reflection-cover')?.parentElement.querySelector('dialog').showModal();
  buildBooks();buildChapters();wire();const ready=render();hookDockSearch();ensureRail();buildRail();updateOverlayLabels();
  if(q('#brHist').classList.contains('open'))openHist();
  if(q('#brSearch').classList.contains('open'))doSearch();
@@ -1069,6 +1096,7 @@ document.addEventListener('click',e=>{if(!cmp.on||cmp.stat)return;const t=e.targ
  a._ct=setTimeout(()=>{a._ct=0;a.classList.toggle('alt-open')},340)});
 markLikes();
 mount(true);
+initReflectionAnimation();
 })();
 
 /* список книг: отключаем подсветку под курсором при прокрутке и показываем затухание сверху/снизу */
