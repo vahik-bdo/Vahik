@@ -213,5 +213,17 @@ document.addEventListener('click',e=>{
   if(b.isConnected)open(mode);
  },180);
 });
+/* нажатие на название перевода (например «Кассиан») открывает то же окно «О переводе» */
+document.addEventListener('click',e=>{
+ const l=e.target.closest&&e.target.closest('.br-src-l');
+ if(!l||!document.querySelector('#brInfo'))return;
+ e.preventDefault();open(current());
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const l=e.target.closest&&e.target.closest('.br-src-l');
+ if(!l||!document.querySelector('#brInfo'))return;
+ e.preventDefault();open(current());
+});
 window.TrInfo={open,close,label:()=>UI[lang()].about};
 })();

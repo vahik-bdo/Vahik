@@ -307,7 +307,7 @@ function render(){normalizeMode();if(!bookOk(B())){br.book='mt';br.chapter=1;br.
 q('#brBook').value=br.book;q('#brChapter').value=br.chapter;
 q('#brChapterTitle').textContent=nm+' '+br.chapter;
 fitTitle();
-q('#brMeta').innerHTML=`<span class="br-src-l">${esc(sourceLabel(m))}</span>`+(m==='cass'?`
+q('#brMeta').innerHTML=`<span class="br-src-l"${m==='cass'?' role="button" tabindex="0" aria-haspopup="dialog"':''}>${esc(sourceLabel(m))}</span>`+(m==='cass'?`
   <button class="br-info" id="brInfo" type="button" aria-haspopup="dialog">
     <svg class="br-info-book" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M10 4C7.4 2.3 4.6 2 1.5 2.8v10c3.1-.8 5.9-.5 8.5 1.2 2.6-1.7 5.4-2 8.5-1.2v-10C15.4 2 12.6 2.3 10 4Zm0 0v10"/>
