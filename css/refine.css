@@ -279,3 +279,18 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
 .br-reflection-detail button:focus-visible { outline:2px solid var(--fg);outline-offset:2px }
 .br-reflection-art{width:min(100%,36dvh);margin:.85rem auto 1.15rem}
 .br-reflection-detail p+p{margin-block-start:.9em}
+
+#tapMotion{width:100%;justify-content:center;margin-top:.65rem}
+#tapOptions{
+ display:grid;gap:.65rem;margin-top:.85rem;padding:.85rem;border-radius:1rem;
+ background:color-mix(in srgb,var(--head) 6%,transparent);
+ border:1px solid color-mix(in srgb,var(--head) 18%,transparent);
+}
+#tapOptions[hidden]{display:none}
+#tapOptions label{font-size:.85em;color:var(--fg)}
+#tapGroup{width:100%;min-width:0;color:var(--head);background:transparent;border:0;font:inherit;cursor:pointer}
+#tapGroup option{color:CanvasText;background:Canvas}
+#tapSounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+#tapSounds .btn{display:flex;align-items:center;justify-content:center;gap:.35rem;padding:.4rem;min-height:42px;white-space:normal}
+#tapSounds svg{width:17px;height:18px;flex:none;color:var(--head)}
+#tapLevel{width:100%;margin:0}
