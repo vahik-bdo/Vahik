@@ -13,7 +13,7 @@ html body .hero .cross{background:linear-gradient(115deg,var(--head) 0%,var(--he
 
 
 /* Большой крест на главной: яркое «неоновое» свечение по контуру, как у креста на заставке (статичное — ничего не анимируется) */
-html body.br-mode .hero .crossw,html body .hero .crossw{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--head) 36%,transparent)) drop-shadow(0 0 19px color-mix(in srgb,var(--head) 52%,transparent))!important}
+html body.br-mode .hero .crossw,html body .hero .crossw{--cross-glow:drop-shadow(0 0 4px color-mix(in srgb,var(--head) 36%,transparent)) drop-shadow(0 0 19px color-mix(in srgb,var(--head) 52%,transparent));filter:var(--cross-glow)!important}
 
 /* Иисусова молитва на вступительном экране: строго Literata (прямой, не курсив) на всех языках и устройствах */
 html body #prayer #pt,html body #prayer #pt .w,html body #prayer #pt span{font-family:'Literata Local','Literata','Noto Serif Armenian',Georgia,'Times New Roman',serif!important;font-style:normal!important;font-weight:400!important;font-synthesis:none;font-optical-sizing:auto}

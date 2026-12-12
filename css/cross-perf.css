@@ -324,9 +324,10 @@ html.sb .eb i{opacity:0;visibility:hidden;transition:none}
 /* полноэкранный блюр при быстрой прокрутке — самый тяжёлый слой, выключен (см. SBL в js/scroll-blur.js) */
 #sbl{display:none!important}
 
-/* WebKit on iOS can flash when a filtered parent composites both cross masks. */
+/* On iOS the static artwork owns the glow; selection outlines are siblings. */
 html body .hero .crossw.cross-stable { filter:none!important }
-html body .hero .crossw.cross-stable > .cross {
+html body .hero .crossw.cross-stable > .cross-glow { filter:var(--cross-glow) }
+html body .hero .crossw.cross-stable > .cross-glow > .cross {
   opacity:1;
   transition:none;
 }
