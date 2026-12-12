@@ -73,7 +73,7 @@ html body :is(.br-vnum,#hc,#nc,.com-vn,#brComPos){letter-spacing:-.03em;font-var
    ========================================================================== */
 /* 1. Ритм: чуть воздуха между крестом и названием, плотнее — название + глава как одна группа */
 html body .hero h1{margin-top:.55rem;margin-bottom:0}
-html body.br-mode .br-head{margin-top:-.15rem;row-gap:.2rem}
+html body.br-mode .br-head{margin-top:-.7rem;row-gap:.2rem}
 html body .br-head h2{line-height:1.12}
 
 /* 2. «Лука 1»: светлее и немного крупнее */
@@ -85,12 +85,14 @@ html body .br-head h2{
 /* 3. Кнопка «О переводе» убрана (чтобы вернуть — удалить это правило) */
 html body .br-info{display:none!important}
 
-/* 4. Название перевода («Кассиан») нажимается и открывает «О переводе» */
-html body .br-src-l[role="button"]{
+/* 4. Название перевода («Кассиан») нажимается и открывает «О переводе».
+   Привязано к наличию скрытой кнопки #brInfo, поэтому работает независимо от атрибутов в reader.js */
+html body .br-meta:has(#brInfo) .br-src-l{
   cursor:pointer;-webkit-tap-highlight-color:transparent;
-  text-decoration:underline dotted color-mix(in srgb,currentColor 55%,transparent);
-  text-underline-offset:.28em;text-decoration-thickness:1px;
+  text-decoration:underline dotted;
+  text-decoration-color:color-mix(in srgb,var(--dim) 80%,var(--head));
+  text-decoration-thickness:1.5px;text-underline-offset:.3em;
   transition:color .2s ease;
 }
-@media (hover:hover){html body .br-src-l[role="button"]:hover{color:var(--head)}}
-html body .br-src-l[role="button"]:focus-visible{outline:2px solid var(--head);outline-offset:3px;border-radius:4px}
+@media (hover:hover){html body .br-meta:has(#brInfo) .br-src-l:hover{color:var(--head);text-decoration-color:var(--head)}}
+html body .br-meta:has(#brInfo) .br-src-l:focus-visible{outline:2px solid var(--head);outline-offset:3px;border-radius:4px}
