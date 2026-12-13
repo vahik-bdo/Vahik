@@ -166,16 +166,14 @@ class UIManager{
       const root=document.documentElement;
       const mobile=matchMedia('(max-width:880px),(pointer:coarse),(display-mode:standalone) and (max-width:1024px)').matches;
       const motion=mark.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches && !document.body.classList.contains('calm');
-      let textDelay=0;
+      const textDelay=motion&&needLang?990:700;
       if(motion && !mobile){
-        textDelay=needLang?260:50;
         mark.animate([
           {opacity:0,transform:'translateY(8px) scale(.91)'},
           {opacity:1,transform:'none'}
         ],{duration:720,delay:textDelay,fill:'backwards',easing:'cubic-bezier(.22,.65,.25,1)'});
       }else if(motion){
         const splashHold=needLang?260:80;
-        textDelay=splashHold+380;
         // Match the splash exactly, even when the translated prayer wraps.
         const rect=mark.getBoundingClientRect();
         const box=pr.getBoundingClientRect();
