@@ -11,7 +11,7 @@ const loaded=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=rejec
 const dialog=document.createElement('dialog');
 dialog.innerHTML=`<main id="study">
   <canvas id="scene" aria-label="Крест Господень"></canvas>
-  <header><button id="back" class="glass circle" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><button id="focus" class="glass circle" aria-label="Скрыть интерфейс">
+  <header><button id="focus" class="glass circle" aria-label="Скрыть интерфейс">
       <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
     </button>
   </header>
@@ -53,7 +53,6 @@ function localize(host){
   ui=strings[host.lang]||strings.en;
   dialog.lang=host.lang;
   zones.forEach((z,i)=>{z.ru=host.captions[i]||z.ru});
-  $('#back').setAttribute('aria-label',ui[5]);
   $('#home').setAttribute('aria-label',ui[6]);
   focusButton.setAttribute('aria-label',ui[7]);
   ['prev','next','dismiss'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
@@ -152,6 +151,7 @@ function layout(index,glass){
     scale,accent:quiet?0:1,yaw:angle[index],pitch:tilt[index],detail:1,focus:index===0||index===19?5:1};
 }
 function render(){
+  if(dialog.open)study.style.setProperty('--veil',ease(clamp(view.detail*1.65)));
   renderer(view,width,height,lensState);
 }
 function finish(){
@@ -203,9 +203,14 @@ function animate(time){
   const base=stacked.matches?'translateX(50%)':'translateY(-50%)';
   const scale=Math.min(lensState.width/box.width,lensState.height/box.height);
   panel.style.transform=base+' translate('+dx+'px,'+dy+'px) scale('+scale+')';
-  render();
-  if(t<1)frame=requestAnimationFrame(animate);
-  else{view=to;lensState=dest;finish()}
+  if(t<1){
+    render();
+    frame=requestAnimationFrame(animate);
+  }else{
+    view=to;lensState=dest;
+    finish();
+    if(dialog.open){measure();render()}
+  }
 }
 function transition(index,enter=false,exit=false){
   cancelAnimationFrame(frame);
@@ -216,19 +221,23 @@ function transition(index,enter=false,exit=false){
   if(less.matches){
     view=to;lensState=dest;finish();render();return;
   }
+  measure(true);
   const distance=Math.hypot(to.x-view.x,to.y-view.y);
   motion={from:view,to,source:lensState,dest,box,start:performance.now(),enter,exit,
     duration:enter?1120:exit?860:Math.min(1240,560+distance*1.34)};
 
   study.classList.add('moving');
   panel.inert=enter||exit;
-  frame=requestAnimationFrame(animate);
+  animate(motion.start);
 }
-function measure(){
+function measure(moving=false){
   width=study.clientWidth;height=study.clientHeight;
   if(!width||!height)return false;
-  const density=Math.min(Math.max(1.65,devicePixelRatio),2.5,Math.sqrt(8294400/(width*height)));
-  scene.width=Math.round(width*density);scene.height=Math.round(height*density);
+  const limit=moving?2100000:8294400;
+  const density=Math.min(Math.max(1.65,devicePixelRatio),moving?1.35:2.5,Math.sqrt(limit/(width*height)));
+  const w=Math.round(width*density),h=Math.round(height*density);
+  if(scene.width!==w)scene.width=w;
+  if(scene.height!==h)scene.height=h;
   return true;
 }
 function size(){
@@ -247,7 +256,7 @@ function openDetail(index){
   if(enter&&!dialog.open){
     document.documentElement.classList.add('cross-reading');
     dialog.showModal();
-    measure();
+    measure(!less.matches);
     view=overview();
   }
   panel.getAnimations().forEach(a=>a.cancel());
@@ -293,7 +302,6 @@ focusButton.onclick=toggleQuiet;
 $('#home').onclick=()=>openDetail(-1);
 $('#prev').onclick=()=>step(-1);
 $('#next').onclick=()=>step(1);
-$('#back').onclick=()=>openDetail(-1);
 $('#dismiss').onclick=()=>list.close();
 list.onclick=e=>{
   const r=list.getBoundingClientRect();

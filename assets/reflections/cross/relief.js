@@ -146,7 +146,7 @@ precision highp float;
 uniform sampler2D art,grain,selection;
 uniform highp float biasLevel;
 uniform vec4 bounds;
-uniform float accent,phase,sweep;
+uniform float accent,phase,sweep,daylight;
 uniform vec3 finish,edgeTint;
 uniform vec2 rotation,aim;
 uniform float detail,light,scale,exposure;
@@ -199,8 +199,9 @@ void main(){
  vec3 metal=mix(finish,edgeTint,pearl);
  metal*=1.+.15*(mark-broad);
  float raised=clamp(mark*.83+groove*.27,0.,1.);
- vec3 black=edgeTint*.023*(1.+worn.z*.58);
- vec3 alloy=mix(black,metal,raised);
+ // Recesses share the metal hue but have a broader, quieter reflection.
+ vec3 satin=mix(finish,edgeTint,.3);
+ vec3 alloy=mix(satin*.24,metal,raised);
  float spill=bell((delta.x*.65+delta.y*.75)*.0045-light*1.2);
  vec3 radiance=alloy*(.028+.21*diff+.055*spill+reflection*reflectedWindow)*grainVar;
  radiance+=mix(vec3(.013,.014,.016),metal*.38,raised)*(reflection*reflectedWindow+rim);
@@ -209,6 +210,10 @@ void main(){
  float illumination=exposure*cone*(1.-.64*detail*smoothstep(11.,65.,abs(depth)));
  radiance*=illumination*shadow*(.29+.61*reflectedWindow+.48*(1.-detail));
  radiance+=alloy*grainVar*glint*(.2+.54*diff+strip)*shadow*exposure;
+ // Diffuse fill keeps the relief visible even on the unlit side.
+ float fill=mix(.056,.126,daylight)*(.84+.32*spill+.08*worn.x);
+ float cavity=1.-.56*max(broad-mark,0.);
+ radiance+=satin*fill*mix(1.,2.45,raised)*cavity*(1.+fine.z*.12);
  // The same signed distance field drives both the glass and the light on the metal.
  if(accent>0. && side<.5){
    vec2 local=(p.xy-bounds.xy)/bounds.zw;
@@ -268,14 +273,16 @@ void main(){
   float dst=abs(dot(offset,direction));
   float defocus=detail*smoothstep(66.,350.,dst+length(offset)*.16);
   float lod=log2(1.+defocus*7.*density);
-  vec3 pixel=sampleScene(uv,lod);
-  vec3 glow=textureLod(film,uv,4.6).rgb;
-  pixel+=glow*glow*.12+textureLod(film,uv,6.).rgb*.055*(1.-detail);
+  vec4 layer=textureLod(film,uv,lod);
+  vec3 pixel=layer.rgb;
+  float alpha=layer.a;
   if(amount>0.){
     vec2 pt=vec2(uv.x,1.-uv.y)*viewport-card.xy;
     float sd=lensDistance(pt);
     float opacity=1.-smoothstep(-.8,.65*smoothstep(0.,.25,morph),sd);
-    pixel*=1.-.29*amount*smoothstep(0.,.4,morph)*exp(-max(sd,0.)*.044);
+    float shade=.22*amount*smoothstep(0.,.4,morph)*exp(-max(sd,0.)*.044);
+    pixel*=1.-shade;
+    alpha+=shade*(1.-alpha);
     if(sd<1.){
       vec2 norm=normalize(vec2(lensDistance(pt+vec2(1,0))-sd,lensDistance(pt+vec2(0,1))-sd)+vec2(.00001));
       float lip=exp(min(0.,sd)*.16);
@@ -292,13 +299,13 @@ void main(){
       float spec=exp(-abs(sd+1.)*1.33)*(.17+.57*reflection)+lip*reflection*.145;
       glass+=spec*vec3(.91,.955,1.);
       glass+=frost*.056*vec3(.72,.84,1.)*exp(-length((pt/card.zw-vec2(.28,.55))*vec2(5.,13.)));
-      pixel=mix(pixel,glass,opacity*amount);
+      float coverage=opacity*amount;
+      pixel=mix(pixel,glass,coverage);
+      alpha=mix(alpha,1.,coverage);
     }
   }
   float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-  // Composite the engraving over the actual reader until the camera moves in.
-  vec4 plate=textureLod(film,uv,0.);
-  color=mix(plate,vec4(pixel+(grain-.5)*.018,1.),smoothstep(0.,.66,detail));
+  color=vec4(pixel+(grain-.5)*.018*alpha,alpha);
 }`;
 
 // Signed distance to the actual engraving contour, in units of its shorter side.
@@ -429,13 +436,14 @@ function createRenderer(canvas){
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
   let lastW=0,lastH=0;
   const loc={},post={};
-  for(const name of ['finish','edgeTint','sweep','bounds','accent','phase','frame','aim','viewport','rotation','detail','focus','light','scale','exposure'])loc[name]=gl.getUniformLocation(program,name);
+  for(const name of ['daylight','finish','edgeTint','sweep','bounds','accent','phase','frame','aim','viewport','rotation','detail','focus','light','scale','exposure'])loc[name]=gl.getUniformLocation(program,name);
   for(const name of ['room','haze','edgeTint','film','density','direction','origin','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
   canvas.dataset.render='3d';
   return (v,w,h,lensState)=>{
     const W=canvas.width,H=canvas.height;
-    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
-    if(W!==lastW||H!==lastH){
+    const overview=v.detail===0 && lensState.amount===0;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,overview?null:fbo);
+    if(!overview&&(W!==lastW||H!==lastH)){
       gl.texImage2D(tex,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
       gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,W,H);
       lastW=W;lastH=H;
@@ -448,6 +456,7 @@ function createRenderer(canvas){
       maskIndex=index;
     }
     gl.useProgram(program);
+    gl.uniform1f(loc.daylight,material.room[0]>.5?1:0);
     gl.uniform3fv(loc.finish,material.finish);
     gl.uniform3fv(loc.edgeTint,material.edgeTint);
     gl.uniform1f(loc.sweep,material.sweep);
@@ -462,6 +471,7 @@ function createRenderer(canvas){
     for(const key of ['detail','focus','light','scale','exposure'])gl.uniform1f(loc[key],v[key]);
     gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_INT,0);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);
+    if(overview)return;
     gl.generateMipmap(tex);
     gl.useProgram(lens);
     gl.uniform3fv(post.room,material.room);
@@ -493,17 +503,15 @@ function flatRenderer(canvas){
   return (v,w,h,lensState)=>{
     if(painted!==material){
       const gradient=ink.createLinearGradient(0,0,340,650);
-      [.42,1.16,.68,1.04,.54].forEach((k,i)=>gradient.addColorStop(i/4,rgb(material.finish.map(c=>Math.sqrt(c)*k))));
+      [.8,1.16,.78,1.04,.76].forEach((k,i)=>gradient.addColorStop(i/4,rgb(material.finish.map(c=>Math.sqrt(c)*k))));
       ink.globalCompositeOperation='source-in';ink.fillStyle=gradient;ink.fillRect(0,0,380,696);
-      canvas.style.setProperty('--room','radial-gradient(ellipse at 43% 35%,'+rgb(material.room.map((c,i)=>c+material.haze[i]))+','+rgb(material.room)+' 72%)');
       painted=material;
     }
-    canvas.style.background=v.detail>.1?'var(--room)':'transparent';
     ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
     ctx.translate(v.cx,v.cy);ctx.scale(v.scale,v.scale);
     ctx.transform(Math.cos(v.yaw),v.yaw*.16,0,Math.cos(v.pitch),0,0);
     ctx.translate(-v.x,-v.y);
-    ctx.globalAlpha=v.exposure;ctx.fillStyle='#131519';ctx.strokeStyle='#aaa';ctx.lineWidth=1;
+    ctx.globalAlpha=v.exposure;ctx.fillStyle=rgb(material.finish.map(c=>Math.sqrt(c)*(material.room[0] > .5 ? .52 : .36)));ctx.strokeStyle='#aaa';ctx.lineWidth=1;
     ctx.stroke(shape);ctx.fill(shape);
     ctx.globalAlpha=v.exposure*(1-.39*v.accent);
     ctx.drawImage(sheet,0,0,380,696);

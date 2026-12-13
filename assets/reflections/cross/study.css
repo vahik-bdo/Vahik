@@ -78,5 +78,11 @@ nav{justify-content:space-between;gap:10px;margin-top:6px}
 :host > dialog::backdrop{background:transparent}
 dialog:not([open]) header{display:none}
 main{height:100%;min-height:0;background:transparent}
-#back{background-color:#20232b99}
+header{justify-content:flex-end}
+#focus{background-color:#20232b80}
+main::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:rgba(15,17,24,.18);opacity:var(--veil,0);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.paper::before{background:rgba(255,251,245,.26)}
+dialog:not([open]) main::before{display:none}
 @media(max-height:600px) and (orientation:landscape){.detail #focus{margin-left:8px}}
