@@ -121,12 +121,8 @@ html body .hero .crossw .hs .hv {
   stroke: transparent;
   stroke-width: 1px;
 }
-@media (hover:hover) {
-  html body .hero .crossw .hs:not(.on):hover .hv {
-    stroke: color-mix(in srgb, var(--head) 55%, transparent);
-  }
-}
-html body .hero .crossw .hs:not(.on):focus-visible .hv { stroke: var(--fg); }
+/* The relief renderer supplies the light within the engraving. */
+html body .hero .crossw.relief-ready .hs .hv { display: none; }
 html body .hero .crossw .hs .hs-lift {
   opacity: 0;
   filter: drop-shadow(0 0 2px color-mix(in srgb, var(--head) 28%, transparent));

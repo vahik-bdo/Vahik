@@ -1,4 +1,6 @@
 import {zones} from './zones.js';
+import {project,shot} from './camera.js';
+export {zones};
 import {createRenderer,flatRenderer} from './relief.js';
 import {material,setTheme} from './materials.js';
 
@@ -62,6 +64,7 @@ const order=zones.map((_,i)=>i).filter(i=>primary(i)===i);
 const clamp=t=>Math.min(1,Math.max(0,t));
 const mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);
+const ramp=(a,b,t)=>ease(clamp((t-a)/(b-a)));
 function interpolate(a,b,t){
   const result={};
   for(const key of Object.keys(b))result[key]=mix(a[key],b[key],t);
@@ -69,7 +72,7 @@ function interpolate(a,b,t){
 }
 let selected=-1,view,motion,frame,width,height;
 let lensState={cx:0,cy:0,width:1,height:1,index:0,amount:0,morph:1};
-let renderer;
+let renderer,hovered=-1;
 function setup(){
   try{renderer=createRenderer($('#scene'))}
   catch(error){console.error(error);renderer=flatRenderer($('#scene'))}
@@ -115,16 +118,53 @@ function fillPanel(index){
   });
 }
 
+// Show the pressed glass in place while the pointer is held. A scroll or
+// a cancelled tap releases it without moving the reader or the camera.
+function press(index){
+  if(dialog.open||!view)return;
+  if(index<0){
+    if(!lensState.amount)return;
+    lensState.amount=0;
+  }else{
+    cancelAnimationFrame(frame);
+    lensState=glassAt(view,{index},0);
+    lensState.amount=.82;
+  }
+  render();
+}
+function hover(index){
+  if(dialog.open||hovered===index||!view)return;
+  hovered=index;
+  cancelAnimationFrame(frame);
+  if(index>=0&&index!==lensState.index){
+    lensState.index=index;
+    view.hover=0;
+  }
+  const start=performance.now(),from=view.hover,to=index<0?0:1;
+  function tick(now){
+    const t=less.matches?1:clamp((now-start)/155);
+    view.hover=mix(from,to,ease(t));
+    render();
+    if(t<1)frame=requestAnimationFrame(tick);
+  }
+  frame=requestAnimationFrame(tick);
+}
 function overview(){
   const r=mount.getBoundingClientRect();
   return {x:190,y:348,cx:dialog.open?r.left+r.width/2:width/2,
-    cy:dialog.open?r.top+r.height/2:height/2,scale:r.width/380,
-    f:Math.max(innerHeight,innerWidth*.78)*1.6,detail:0,focus:0,light:0,exposure:1,accent:0,phase:1};
+    cy:dialog.open?r.top+r.height/2:height/2,scale:r.width/380,yaw:0,pitch:0,
+    f:Math.max(innerHeight,innerWidth*.78)*1.6,detail:0,hover:0,focus:0,light:0,exposure:1,accent:0,phase:1};
 }
-function sourceLens(index){
-  const [x,y,w,h]=zones[index].b,v=overview();
-  return {index,cx:v.cx+(x+w/2-190)*v.scale,cy:v.cy+(y+h/2-348)*v.scale,
-    width:w*v.scale,height:h*v.scale,amount:1,morph:0};
+// Project the part through the same camera that renders the plate. The
+// glass stays attached at both ends, including a reversal mid-flight.
+function glassAt(v,box,k=0){
+  const [x,y,w,h]=zones[box.index].b;
+  const {cx,cy,widthScale,heightScale}=project(v,x+w/2,y+h/2,shot(box.index).focus);
+  if(k===0)return {index:box.index,cx,cy,width:w*widthScale,height:h*heightScale,amount:0,morph:0};
+  return {index:box.index,cx:mix(cx,box.cx,k),cy:mix(cy,box.cy,k),
+    width:mix(Math.min(w*widthScale,box.width),box.width,k),
+    height:mix(Math.min(h*heightScale,box.height),box.height,k),
+    amount:1,morph:k};
 }
 function panelLens(index){
   panel.style.transform="";
@@ -137,18 +177,16 @@ function layout(index,glass){
   const [x,y,w,h]=zones[index].b;
   const right=stacked.matches?width:glass.cx-glass.width*.5;
   const bottom=stacked.matches?glass.cy-glass.height*.5:height;
-  const lower=index>=12&&index<=18;
-  const scale=Math.min(right/Math.max(lower?138:166,w*1.18),
-    (bottom-(lower?74:0))/Math.max(lower?119:162,h*1.2),lower?5:4.4);
-  return {...v,x:x+w*.5,y:y+h*.5,cx:right*(.51+(x+w/2-190)*.00056),cy:lower?bottom*.5+24:bottom*(.49+(y+h/2-348)*.00029),
-    scale,accent:1,detail:1,focus:index===0||index===19?5:1};
+  const scale=Math.min(right/Math.max(166,w*1.18),bottom/Math.max(162,h*1.26),4.4);
+  return {...v,...shot(index),x:x+w*.5,y:y+h*.5,cx:right*(.51+(x+w/2-190)*.00056),
+    cy:bottom*(.49+(y+h/2-348)*.00029),scale,accent:1,detail:1};
 }
 function render(){
-  if(dialog.open)study.style.setProperty('--veil',ease(clamp(view.detail*1.65)));
+  if(dialog.open)study.style.setProperty('--veil',ramp(0,.16,view.detail));
   renderer(view,width,height,lensState);
 }
 function finish(){
-  const focus=motion?.focus;motion=null;
+  motion=null;
   study.classList.remove('moving');
 
   panel.hidden=selected<0;
@@ -160,36 +198,40 @@ function finish(){
     document.documentElement.classList.remove('cross-reading');
     size();
   }
-  focus?.focus({preventScroll:true});
 }
 function animate(time){
   if(!motion)return;
-  const {start,duration,from,to,source,dest,enter,exit,box}=motion;
+  const {start,duration,from,to,source,box,enter,exit,opacity}=motion;
   const t=clamp((time-start)/duration);
-  // One acceleration and one long deceleration. No intermediate stop or orbit.
+  // One continuous sweep with the long, soft landing of VAHE-Engraved.
   const u=1-(1-t)**3*(1+3*t);
-  // Keep the target on a straight screen path throughout the camera dolly.
   const zoom=Math.exp(mix(Math.log(from.scale),Math.log(to.scale),u));
-  const aim=to.scale>from.scale ? 1-(1-u)*from.scale/zoom : u*to.scale/zoom;
+  const aim=u*to.scale/mix(from.scale,to.scale,u);
   view=interpolate(from,to,u);
   view.x=mix(from.x,to.x,aim);view.y=mix(from.y,to.y,aim);
   view.scale=zoom;
-  if(to.accent){
-    view.accent=ease(clamp((t-.22)/.32));
-    view.phase=ease(clamp((t-.34)/.64));
-  }
-  const g=enter?clamp((t-.035)/.83):exit?clamp(t/.9):u;
-  const k=enter||exit?ease(g):ease(clamp(t*2.4));
-  lensState=interpolate(source,dest,k);
-  lensState.index=dest.index;
+  view.light+=(.22-from.light)*Math.sin(u*Math.PI);
   if(enter||exit){
-    // A small elastic stretch along the direction of travel.
-    const stretch=Math.sin(k*Math.PI)*.085;
-    const vertical=Math.abs(dest.cy-source.cy)>Math.abs(dest.cx-source.cx);
-    lensState.width*=1+(vertical?-stretch:stretch);
-    lensState.height*=1+(vertical?stretch:-stretch);
-    if(exit)lensState.amount=source.amount*(1-ease(clamp((t-.8)/.2)));
-    panel.style.opacity=enter?ease(clamp((t-.53)/.3)):1-ease(clamp(t/.2));
+    const k=enter?ramp(.035,.865,t):source.morph*(1-ramp(0,.9,t));
+    lensState=glassAt(view,exit&&source.morph===1?source:box,k);
+    if(enter){
+      lensState.amount=mix(source.amount,1,ramp(0,.11,t));
+      panel.style.opacity=ramp(.53,.83,t);
+      view.hover=from.hover*(1-ramp(0,.14,view.detail));
+      view.accent=ramp(.22,.54,t);
+      view.phase=ramp(.34,.98,t);
+    }else{
+      // A close can interrupt a change of card height or a text fade.
+      lensState.amount=source.amount*(1-ramp(.74,.94,t));
+      panel.style.opacity=opacity*(1-ramp(0,.2,t));
+      view.accent=Math.min(from.accent,ramp(.12,.6,view.detail));
+    }
+  }else{
+    // Change masks only while the previous highlight is fully faded.
+    lensState=interpolate(source,box,ramp(0,.62,t));
+    lensState.index=t<.2?source.index:box.index;
+    view.accent=t<.2?from.accent*(1-ramp(0,.2,t)):ramp(.2,.62,t);
+    view.phase=t<.2?from.phase:ramp(.28,1,t);
   }
   // Keep the DOM text and controls locked to the optical surface, including
   // changes of height when navigating from a short to a long explanation.
@@ -201,34 +243,32 @@ function animate(time){
     render();
     frame=requestAnimationFrame(animate);
   }else{
-    view=to;lensState=dest;
+    view=to;lensState=exit?glassAt(to,box):box;
     finish();
-    if(dialog.open){measure();render()}
+    if(dialog.open)render();
   }
 }
-function transition(index,enter=false,exit=false){
+function transition(index,enter,exit,opacity){
   cancelAnimationFrame(frame);
-  const box=panelLens(index);
-  const dest=index<0?sourceLens(lensState.index):{...box};
-  if(index<0)dest.amount=0;
-  const to=layout(index,dest);
+  const box=panelLens(exit?lensState.index:index);
+  const to=layout(index,box);
   if(less.matches){
-    view=to;lensState=dest;finish();render();return;
+    view=to;lensState=exit?glassAt(to,box):box;
+    finish();if(dialog.open)render();return;
   }
-  measure(true);
   const distance=Math.hypot(to.x-view.x,to.y-view.y);
-  motion={from:view,to,source:lensState,dest,box,start:performance.now(),enter,exit,
-    duration:enter?1120:exit?860:Math.min(1240,560+distance*1.34)};
-
+  motion={from:view,to,source:lensState,box,opacity,start:performance.now(),enter,exit,
+    duration:enter?1120:exit?Math.max(180,860*Math.sqrt(view.detail)):Math.min(1240,560+distance*1.34)};
   study.classList.add('moving');
   panel.inert=enter||exit;
   animate(motion.start);
 }
-function measure(moving=false){
+function measure(){
   width=study.clientWidth;height=study.clientHeight;
   if(!width||!height)return false;
-  const limit=moving?2100000:8294400;
-  const density=Math.min(Math.max(1.65,devicePixelRatio),moving?1.35:2.5,Math.sqrt(limit/(width*height)));
+  // Keep the buffer stable throughout the dolly, including its final frame.
+  const limit=stacked.matches?2100000:3200000;
+  const density=Math.min(Math.max(1.65,devicePixelRatio),2.5,Math.sqrt(limit/(width*height)));
   const w=Math.round(width*density),h=Math.round(height*density);
   if(scene.width!==w)scene.width=w;
   if(scene.height!==h)scene.height=h;
@@ -238,6 +278,7 @@ function size(){
   if(!measure())return;
   cancelAnimationFrame(frame);
 
+  hovered=-1;
   if(selected>=0)panel.hidden=false;
   lensState=selected<0?{...lensState,amount:0}:panelLens(selected);
   view=layout(selected,lensState);
@@ -249,19 +290,20 @@ function openDetail(index){
   if(enter&&!dialog.open){
     document.documentElement.classList.add('cross-reading');
     dialog.showModal();
-    measure(!less.matches);
-    view=overview();
+    measure();
+    const light=hovered===index?view.hover:0;
+    hovered=-1;
+    view={...overview(),hover:light};
+    lensState.index=index;
   }
+  const opacity=exit?Number(getComputedStyle(panel).opacity):0;
   panel.getAnimations().forEach(a=>a.cancel());
   const previous=selected;
-  const keyboard=document.activeElement?.matches(':focus-visible');
   selected=index;
   study.classList.toggle('detail',!exit);
   panel.hidden=false;
-  panel.style.opacity=enter?0:1;
-
-  if(enter)lensState=sourceLens(index);
   if(!exit){
+    panel.style.opacity=enter?0:1;
     if(!enter&&primary(previous)===primary(index)){
       [...parts.children].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(primary(index)+i===index)));
     }else{
@@ -271,11 +313,7 @@ function openDetail(index){
       }
     }
   }
-  transition(index,enter,exit);
-  if(keyboard&&!exit){
-    if(motion)motion.focus=$('#home');
-    else $('#home').focus({preventScroll:true});
-  }
+  transition(index,enter,exit,opacity);
 }
 function step(dir){
   const pos=order.indexOf(primary(selected));
@@ -318,25 +356,16 @@ function replay(){
 }
 const replayTitle=$('#title');
 replayTitle.title='Подсветить деталь';
-replayTitle.tabIndex=0;
-replayTitle.onkeydown=e=>{
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();replay()}
-};
+// Route native dialog dismissal (including mobile Back) through the return
+// animation. Do not forward key presses to the reader behind the dialog.
 dialog.oncancel=e=>{e.preventDefault();openDetail(-1)};
-dialog.onkeydown=e=>{
-  e.stopPropagation();
-  if(list.open)return;
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-    e.preventDefault();
-    if(selected>=0)step(e.key==='ArrowLeft'?-1:1);
-  }
-};
+dialog.onkeydown=e=>e.stopPropagation();
 window.addEventListener('resize',size);
 less.addEventListener('change',size);
 new ResizeObserver(()=>{if(!dialog.open)size()}).observe(mount);
 size();
 return {
-  open:openDetail,
+  open:openDetail,hover,press,
   refresh(settings){
     localize(settings);
     [...$('#choices').children].forEach((b,i)=>b.textContent=zones[order[i]].ru[0]);

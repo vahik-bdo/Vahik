@@ -146,19 +146,27 @@ let anchor;
 let paintFrame = 0;
 let positionFrame = 0;
 
-const liftHtml = [];
-const hotspots = HS.map((detail, index) => {
-  const [x, y, width, height] = detail.b;
-  const button = D.createElement('button');
-  button.type = 'button';
-  button.className = 'hs';
-  button.classList.toggle('hs-wide', width > height * 3);
-  button.setAttribute('aria-controls', card.id);
-  button.setAttribute('aria-expanded', 'false');
+function placeHotspot(button, {b, p}) {
+  const [x, y, width, height] = b;
   button.style.left = (x / 380 * 100) + '%';
   button.style.top = (y / 696 * 100) + '%';
   button.style.width = (width / 380 * 100) + '%';
   button.style.height = (height / 696 * 100) + '%';
+  const hit = button.querySelector('.hh');
+  hit.ownerSVGElement.setAttribute('viewBox', b.join(' '));
+  hit.setAttribute('d', p);
+  hit.style.strokeWidth = (Math.min(width, height) < 34 ? 9 : 3) + 'px';
+}
+const liftHtml = [];
+const hotspots = HS.map((detail, index) => {
+  const [, , width, height] = detail.b;
+  const button = D.createElement('button');
+  button.type = 'button';
+  button.className = 'hs';
+  button.tabIndex = -1;
+  button.classList.toggle('hs-wide', width > height * 3);
+  button.setAttribute('aria-controls', card.id);
+  button.setAttribute('aria-expanded', 'false');
   const svg = ' viewBox="' + detail.b.join(' ') + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">';
   /* подсветка выбранной буквы (SVG с маской-картинкой и drop-shadow) создаётся лениво, только при выборе:
      20 готовых масок с картинкой всего креста и фильтров заметно тормозили прокрутку */
@@ -168,11 +176,24 @@ const hotspots = HS.map((detail, index) => {
     + '<image href="' + crossImage + '" width="380" height="696" /></mask></defs>'
     + '<g clip-path="url(#cross-clip-' + index + ')">'
     + '<rect width="380" height="696" mask="url(#cross-mask-' + index + ')" /></g></svg>';
-  button.innerHTML = '<svg' + svg + '<path class="hv" d="' + detail.p + '" /><path class="hh" d="' + detail.p + '" /></svg>';
-  button.querySelector('.hh').style.strokeWidth = (Math.min(width, height) < 34 ? 9 : 3) + 'px';
-  button.addEventListener('click', event => {
-    if (selected === index) hideCard(true);
-    else showCard(index, false, event.detail === 0);
+  button.innerHTML = '<svg' + svg + '<path class="hv" d="' + detail.p + '" /><path class="hh" /></svg>';
+  placeHotspot(button, detail);
+  // A pointermove requires actual movement, so closing under a stationary
+  // cursor cannot light up the detail again.
+  button.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse' && !event.buttons) scene?.hover(index);
+  });
+  button.addEventListener('pointerdown', event => {
+    if (event.isPrimary && event.button === 0) scene?.press(index);
+  });
+  button.addEventListener('pointercancel', () => scene?.press(-1));
+  button.addEventListener('pointerleave', () => {
+    scene?.press(-1);
+    scene?.hover(-1);
+  });
+  button.addEventListener('click', () => {
+    if (selected === index) hideCard();
+    else showCard(index);
   });
   cross.appendChild(button);
   return button;
@@ -265,6 +286,7 @@ const settings = () => ({
 });
 import('../assets/reflections/cross/study.js').then(async module => {
   scene = await module.mountCross(mount, settings());
+  hotspots.forEach((button, index) => placeHotspot(button, module.zones[index]));
   cross.classList.add('relief-ready');
   new MutationObserver(() => scene.refresh(settings())).observe(H,{
     attributes:true, attributeFilter:['lang','data-theme']
@@ -272,7 +294,7 @@ import('../assets/reflections/cross/study.js').then(async module => {
   scene.refresh(settings());
 }).catch(error => console.warn('Cross relief unavailable',error));
 
-function showCard(index, keepPosition = false, moveFocus = false) {
+function showCard(index, keepPosition = false) {
   if (scene && selected < 0) {
     scene.open(index);
     return;
@@ -281,10 +303,7 @@ function showCard(index, keepPosition = false, moveFocus = false) {
   const sameCard = wasOpen && primaryDetail(index) === primaryDetail(selected);
   selected = index;
   paintSelection();
-  if (sameCard) {
-    if (moveFocus) close.focus({preventScroll:true});
-    return;
-  }
+  if (sameCard) return;
   if (!wasOpen || !keepPosition) anchor = index;
   readDetail(index);
   cross.classList.add('has-selection');
@@ -295,16 +314,13 @@ function showCard(index, keepPosition = false, moveFocus = false) {
   cancelAnimationFrame(paintFrame);
   if (wasOpen) paintFrame = requestAnimationFrame(() => card.classList.add('ctsw'));
   revealSelection();
-  if (moveFocus) close.focus({preventScroll:true});
 }
-function hideCard(restoreFocus = false) {
+function hideCard() {
   if (selected < 0) return;
-  const button = hotspots[selected];
   selected = -1;
   paintSelection();
   cross.classList.remove('has-selection');
   card.classList.remove('on', 'ctsw');
-  if (restoreFocus && card.contains(D.activeElement)) button.focus({preventScroll:true});
   card.inert = true;
   cancelAnimationFrame(paintFrame);
 }
@@ -316,18 +332,9 @@ function step(direction) {
 
 previous.addEventListener('click', () => step(-1));
 next.addEventListener('click', () => step(1));
-close.addEventListener('click', () => hideCard(true));
+close.addEventListener('click', () => hideCard());
 D.addEventListener('click', event => {
   if (selected >= 0 && !card.contains(event.target) && !event.target.closest('.hs')) hideCard();
-});
-D.addEventListener('keydown', event => {
-  if (selected < 0) return;
-  if (event.key === 'Escape') hideCard(true);
-  if (!card.contains(event.target) && !cross.contains(event.target)) return;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-    event.preventDefault();
-    step(event.key === 'ArrowRight' ? 1 : -1);
-  }
 });
 function queuePosition() {
   if (selected < 0 || mobileCard.matches || positionFrame) return;
