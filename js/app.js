@@ -166,12 +166,16 @@ class UIManager{
       const root=document.documentElement;
       const mobile=matchMedia('(max-width:880px),(pointer:coarse),(display-mode:standalone) and (max-width:1024px)').matches;
       const motion=mark.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches && !document.body.classList.contains('calm');
+      let textDelay=0;
       if(motion && !mobile){
+        textDelay=needLang?260:50;
         mark.animate([
           {opacity:0,transform:'translateY(8px) scale(.91)'},
           {opacity:1,transform:'none'}
-        ],{duration:880,delay:needLang?260:50,fill:'backwards',easing:'cubic-bezier(.22,.65,.25,1)'});
+        ],{duration:720,delay:textDelay,fill:'backwards',easing:'cubic-bezier(.22,.65,.25,1)'});
       }else if(motion){
+        const splashHold=needLang?260:80;
+        textDelay=splashHold+380;
         // Match the splash exactly, even when the translated prayer wraps.
         const rect=mark.getBoundingClientRect();
         const box=pr.getBoundingClientRect();
@@ -183,15 +187,15 @@ class UIManager{
         const size=needLang?Math.min(124,Math.max(88,Math.min(innerWidth,innerHeight)*.26))
           :parseFloat(splash.backgroundSize)||rect.width;
         if(!needLang)root.classList.add('prayer-entry');
-        pr.style.setProperty('--prayer-delay',needLang?'260ms':'80ms');
+        pr.style.setProperty('--prayer-delay',splashHold+'ms');
         pr.classList.add('entering');
         const move=mark.animate([
           {transform:'translate('+x+'px,'+y+'px) scale('+size/rect.width+')',backgroundColor:'#fff'},
           {transform:'none',backgroundColor:getComputedStyle(mark).backgroundColor}
-        ],{duration:920,delay:needLang?260:80,fill:'backwards',easing:'cubic-bezier(.42,0,.18,1)'});
+        ],{duration:920,delay:splashHold,fill:'backwards',easing:'cubic-bezier(.42,0,.18,1)'});
         move.onfinish=move.oncancel=()=>pr.classList.remove('entering');
       }
-      setTimeout(()=>{$('#pt').classList.add('in');pr.classList.add('go')},motion&&needLang?990:700);
+      setTimeout(()=>{$('#pt').classList.add('in');pr.classList.add('go')},textDelay);
     };
     if(prayed)pr.classList.add('off');
     else if(needLang)addEventListener('langchosen',startPrayer,{once:true});

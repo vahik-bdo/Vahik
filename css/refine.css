@@ -290,6 +290,14 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
  -webkit-mask:url(../icons/jerusalem.svg) center/contain no-repeat;
  mask:url(../icons/jerusalem.svg) center/contain no-repeat;
 }
+@media (min-width:881px) and (pointer:fine) and (display-mode:browser){
+ #prayer .prayer-mark{width:56px;top:.75rem}
+ #prayer #pt span{
+  filter:none;
+  transition:opacity .72s ease-out,transform .72s cubic-bezier(.22,.65,.25,1);
+  transition-delay:calc(var(--i)*.12s);
+ }
+}
 html:is([data-theme="ice"],[data-theme="warm-parchment"]) #prayer .prayer-mark{background-color:#b47e34}
 html:is([data-theme="ice"],[data-theme="warm-parchment"]) #prayer .prayer-mark::after{
  content:"";position:absolute;inset:0;

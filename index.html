@@ -86,6 +86,7 @@ function cl(id){var e=document.getElementById(id);return e}
 new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;if(!t.id||G.indexOf(t.id)<0)return;if(t.id==='brRail'&&t.classList.contains('rc-closing'))return;
 var was=(m.oldValue||'').split(/\s+/).indexOf('open')>-1,now=t.classList.contains('open');if(!now||was)return;
 G.forEach(function(id){if(id===t.id)return;if((t.id==='brPop'&&id==='brRail')||(t.id==='brRail'&&id==='brPop'))return;var e=cl(id);if(e&&e.classList.contains('open'))e.classList.remove('open')})})}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true})})()</script><title>Библия</title><link rel="preload" as="image" href="icons/jerusalem.svg" media="(max-width:880px),(pointer:coarse)">
+<link rel="preload" href="icons/jerusalem.svg" as="image" type="image/svg+xml">
 <style id="no-flash">
 html:not(.rdy) body{opacity:0;pointer-events:none}
 html body{transition:background .8s,color .8s,opacity .26s ease-out}
@@ -100,9 +101,9 @@ html body{transition:background .8s,color .8s,opacity .26s ease-out}
  html.launching.rdy.prayer-entry::after{transition:none}
  html.launching.prayer-entry body{transition:none}
 }
-/* Android's installed app starts with a larger, OS-rendered icon. */
+/* Match the settled Android splash before moving the cross into the prayer. */
 @media (display-mode:standalone) and (pointer:coarse){
- html.android.launching{--launch-size:min(44.45vmin,192px)}
+ html.android.launching{--launch-size:22.2vmin}
 }
 /* The native splash is centered on the display, including both system bars. */
 @media (display-mode:standalone) and (pointer:coarse) and (orientation:portrait){
@@ -125,7 +126,7 @@ window.revealReader=()=>{
  setTimeout(()=>{
    root.classList.remove('launching','prayer-entry');
    if(meta?.dataset.readerColor)meta.content=meta.dataset.readerColor;
- },root.classList.contains('prayer-entry')?820:350);
+ },root.classList.contains('prayer-entry')?1000:350);
 };
 window.readerFallback=setTimeout(window.revealReader,4000);
 </script><script>try{if(!localStorage.getItem('fontMig2')){var k='theo-reader-v1',d=JSON.parse(localStorage.getItem(k)||'null');if(d){d.font='Literata';localStorage.setItem(k,JSON.stringify(d))}localStorage.setItem('fontMig2','1')}}catch(e){}</script><script>try{if(!localStorage.getItem('defMig3')){var k3='theo-reader-v1',d3=JSON.parse(localStorage.getItem(k3)||'null');if(d3){d3.font='Montserrat';d3.particles='off';localStorage.setItem(k3,JSON.stringify(d3))}localStorage.setItem('defMig3','1')}}catch(e){}</script><script>try{var k2='theo-reader-v1',raw=localStorage.getItem(k2),d2=JSON.parse(raw||'null')||{},R2=document.documentElement,S2=R2.style;if(!localStorage.getItem('lightMig1')){if(raw){d2.light=false;d2.candle=false;localStorage.setItem(k2,JSON.stringify(d2))}localStorage.setItem('lightMig1','1')}if(d2.theme)R2.setAttribute('data-theme',d2.theme);if(d2.bg)R2.setAttribute('data-bg',d2.bg);if(d2.head===undefined||d2.head)S2.setProperty('--head',d2.head||'#8fd3c8');if(d2.color)S2.setProperty('--fg',d2.color);if(d2.lcolor)S2.setProperty('--lc',d2.lcolor);if(d2.lsize)S2.setProperty('--ls',d2.lsize+'px');if(d2.size)S2.setProperty('--base-font-size',d2.size+'px')}catch(e){document.documentElement.style.setProperty('--head','#8fd3c8')}</script><link rel="preload" as="font" type="font/woff2" href="/css/fonts/literata-cyrillic.woff2" media="(width > 880px) and (not (pointer:coarse))" crossorigin><link rel="preload" as="font" type="font/woff2" href="./css/fonts/literata-cyrillic.woff2" media="(max-width:880px),(pointer:coarse)" crossorigin><link rel="preload" as="font" type="font/woff2" href="/css/fonts/manrope-cyrillic.woff2" media="(width > 880px) and (not (pointer:coarse))" crossorigin><link rel="preload" as="font" type="font/woff2" href="./css/fonts/manrope-cyrillic.woff2" media="(max-width:880px),(pointer:coarse)" crossorigin><link rel="preload" as="font" type="font/woff2" href="css/fonts/optima-regular.woff2" crossorigin><link rel="stylesheet" href="css/fonts.css?v=0e91745b2c"><link rel="icon" type="image/png" sizes="48x48" href="icons/bible-tab.png"><link rel="icon" type="image/svg+xml" sizes="any" href="icons/bible-tab.svg">
