@@ -10,20 +10,21 @@ main{position:relative;isolation:isolate;overflow:hidden;height:100vh;height:100
 [hidden],#zones[hidden]{display:none!important}
 button{color:inherit;background:none;border:0;cursor:pointer;font:inherit;padding:0;touch-action:manipulation;transition:background-color .24s,transform .2s,color .2s;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid #dceaff;outline-offset:2px}
-button:active{transform:scale(.91);background-color:#ffffff21}
-button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+button:active{transform:scale(.95);background-color:#ffffff21}
+button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav,.top,#parts{display:flex;align-items:center}
 .brand{gap:11px;font-size:14px;font-weight:600;letter-spacing:.24em;color:#e2e7ef;transition:opacity .3s}
 .brand svg{width:24px;height:24px}
 .glass,#scene[data-render="2d"]~#panel{
-  border:1px solid #ffffff38;border-top-color:#ffffff5c;border-bottom-color:#ffffff24;
+  border:1px solid #ffffff2b;border-top-color:#ffffff45;border-bottom-color:#ffffff1c;
   background:radial-gradient(100% 85% at 74% 112%,#ccdaff22,transparent 60%),linear-gradient(152deg,#ffffff19,#ffffff03 56%),#848da519;
-  box-shadow:inset 0 1px 1px #fff2,inset 0 -1px 2px #ffffff10,0 4px 15px #0002;
-  -webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35);
+  box-shadow:inset 0 1px 1px #fff2,inset 0 -1px 2px #ffffff10,0 3px 10px #0002;
   border-radius:99px
 }
+/* In 3D the card behind these controls is already optically blurred. */
+#scene[data-render="2d"]~#panel{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .circle{width:44px;height:44px;flex:none;display:grid;place-items:center}
-#panel{width:clamp(360px,34vw,480px);padding:20px 24px 22px;border-radius:34px;display:flex;flex-direction:column;gap:14px}
+#panel{contain:layout;width:clamp(360px,34vw,480px);padding:20px 24px 22px;border-radius:34px;display:flex;flex-direction:column;gap:14px}
 #scene[data-render="2d"]~#panel{background-color:#1c212be0;border-radius:34px}
 #copy{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff2b transparent}
 #panel{position:absolute;top:51%;right:6%;transform:translateY(-50%);max-height:calc(100% - 162px);pointer-events:auto}
@@ -34,12 +35,12 @@ h2{font-weight:620;font-size:clamp(21px,1.72vw,26px);line-height:1.19;letter-spa
 .top .circle{width:36px;height:36px}
 .top button svg{width:18px;height:18px;stroke-width:2.15}
 #copy{font-size:clamp(16px,1.26vw,19px);letter-spacing:-.012em;line-height:1.5;color:#edeff5;user-select:text}
+.moving #copy{scrollbar-color:transparent transparent}
 #copy p{margin:0}
 #copy blockquote{margin:0 0 .6em;color:white;font-weight:550}
 nav{justify-content:space-between;gap:10px;margin-top:6px}
 #parts{background:#0003;padding:3px;border-radius:23px;gap:1px;box-shadow:inset 0 1px 2px #0002}
 #parts:empty{display:none}
-nav:has(#parts:empty){justify-content:center;gap:16px}
 #parts button{height:34px;padding:0 13px;font-weight:550;font-size:14px;letter-spacing:-.01em;border-radius:24px;color:#ced2d9}
 #parts button[aria-pressed=true]{color:white;background:#fff2;box-shadow:inset 0 1px 1px #fff4,0 2px 5px #0003}
 @media(hover:hover){button:hover{background-color:#ffffff16}}
@@ -68,4 +69,5 @@ main::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:rgba(15,17,24,.18);opacity:var(--veil,0);
   -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .paper::before{background:rgba(255,251,245,.26)}
+main.settled::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 dialog:not([open]) main::before{display:none}

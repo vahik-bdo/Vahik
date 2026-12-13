@@ -30,6 +30,7 @@ root.append(css,dialog);
 await loaded;
 const $=s=>root.querySelector(s);
 const study=$('#study'),panel=$('#panel'),copy=$('#copy'),parts=$('#parts');
+const heading=$('#title');
 const less=matchMedia('(prefers-reduced-motion: reduce)');
 const stacked=matchMedia('(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5)');
 
@@ -76,7 +77,7 @@ scene.addEventListener('webglcontextrestored',()=>{setup();size()});
 
 function fillPanel(index){
   const {ru:[title,text],o}=zones[index];
-  $('#title').textContent=title;
+  heading.textContent=title;
   dialog.setAttribute('aria-label',title);
   copy.replaceChildren();
   // Show the source inscription only if the explanation doesn't already quote it.
@@ -137,11 +138,11 @@ function releasePage(){
     el.style.removeProperty('--cross-pivot');
     el.style.removeProperty('--cross-base');
     el.style.removeProperty('--cross-opacity');
+    el.style.removeProperty('--cross-camera');
+    el.style.removeProperty('--cross-fade');
   }
   layers.length=0;
-  const root=document.documentElement;
-  root.style.removeProperty('--cross-camera');
-  root.style.removeProperty('--cross-fade');
+  study.classList.remove('settled');
   home=null;
 }
 function capturePage(){
@@ -149,7 +150,7 @@ function capturePage(){
   // Read layout only before movement. Measuring a transformed cross again
   // would feed the camera's own movement back into the return destination.
   home=overview();
-  const elements=document.querySelectorAll('body > :is(#text,#fold,#lamp,#dock,#lang,#bar,.site-foot)');
+  const elements=document.querySelectorAll('body > :is(#text,#fold,#lamp,#dock,#lang,#bar,#brRail,.site-foot)');
   const initial=Array.from(elements,el=>{
     const rect=el.getBoundingClientRect();
     const {transform,opacity}=getComputedStyle(el);
@@ -182,7 +183,8 @@ function glassAt(v,box,k=0){
     amount:1,morph:k};
 }
 function panelLens(index){
-  panel.style.transform="";
+  panel.style.transform='';
+  panel.style.height='';
   const r=panel.getBoundingClientRect();
   return {index,cx:r.left+r.width/2,cy:r.top+r.height/2,width:r.width,height:r.height,amount:1,morph:1};
 }
@@ -198,10 +200,18 @@ function layout(index,glass){
 }
 function render(){
   if(dialog.open){
-    const root=document.documentElement;
-    root.style.setProperty('--cross-camera',pageMatrix(view,home).toString());
-    root.style.setProperty('--cross-fade',1-ramp(.14,.72,view.detail));
-    study.style.setProperty('--veil',ramp(.02,.46,view.detail));
+    const fade=1-ramp(.14,.72,view.detail);
+    // Once the page has left the shot, don't composite the entire chapter
+    // or re-blur the backdrop while switching between details.
+    if(fade>0||!study.classList.contains('settled')){
+      const matrix=pageMatrix(view,home).toString();
+      for(const el of layers){
+        el.style.setProperty('--cross-camera',matrix);
+        el.style.setProperty('--cross-fade',fade);
+      }
+      study.style.setProperty('--veil',ramp(.02,.46,view.detail));
+      study.classList.toggle('settled',fade===0);
+    }
   }
   renderer(view,width,height,lensState);
 }
@@ -212,6 +222,7 @@ function finish(){
   panel.hidden=selected<0;
   panel.inert=panel.hidden;
   panel.style.transform='';
+  panel.style.height='';
   panel.style.opacity=panel.hidden?0:1;
   if(selected<0&&dialog.open){
     releasePage();
@@ -223,6 +234,10 @@ function finish(){
 function animate(time){
   if(!motion)return;
   const {start,duration,from,to,source,box,enter,exit,opacity}=motion;
+  if(time<start){
+    frame=requestAnimationFrame(animate);
+    return;
+  }
   const t=clamp((time-start)/duration);
   // One continuous sweep with the long, soft landing of VAHE-Engraved.
   const u=1-(1-t)**3*(1+3*t);
@@ -254,19 +269,26 @@ function animate(time){
     view.accent=t<.2?from.accent*(1-ramp(0,.2,t)):ramp(.2,.62,t);
     view.phase=t<.2?from.phase:ramp(.28,1,t);
   }
-  // Keep the DOM text and controls locked to the optical surface, including
-  // changes of height when navigating from a short to a long explanation.
-  const dx=lensState.cx-box.cx,dy=lensState.cy-box.cy;
-  const base=stacked.matches?'translateX(50%)':'translateY(-50%)';
-  const scale=Math.min(lensState.width/box.width,lensState.height/box.height);
-  panel.style.transform=base+' translate('+dx+'px,'+dy+'px) scale('+scale+')';
+  if(enter||exit){
+    const dx=lensState.cx-box.cx,dy=lensState.cy-box.cy;
+    const base=stacked.matches?'translateX(50%)':'translateY(-50%)';
+    const scale=Math.min(lensState.width/box.width,lensState.height/box.height);
+    panel.style.transform=base+' translate('+dx+'px,'+dy+'px) scale('+scale+')';
+  }else{
+    // The card is anchored at its centre on desktop and bottom on mobile.
+    // Let only its height change, keeping text and arrows at native size.
+    panel.style.height=lensState.height+'px';
+  }
   if(t<1){
     render();
     frame=requestAnimationFrame(animate);
   }else{
     view=to;lensState=exit?glassAt(to,box):box;
     finish();
-    if(dialog.open)render();
+    if(dialog.open){
+      if(renderer.software)measure();
+      render();
+    }
   }
 }
 function transition(index,enter,exit,opacity){
@@ -277,6 +299,7 @@ function transition(index,enter,exit,opacity){
     view=to;lensState=exit?glassAt(to,box):box;
     finish();if(dialog.open)render();return;
   }
+  if(!enter&&renderer.software)measure(true);
   const distance=Math.hypot(to.x-view.x,to.y-view.y);
   motion={from:view,to,source:lensState,box,opacity,start:performance.now(),enter,exit,
     duration:enter?1120:exit?Math.max(180,860*Math.sqrt(view.detail)):Math.min(1240,560+distance*1.34)};
@@ -284,12 +307,14 @@ function transition(index,enter,exit,opacity){
   panel.inert=enter||exit;
   animate(motion.start);
 }
-function measure(){
+function measure(moving=false){
   width=study.clientWidth;height=study.clientHeight;
   if(!width||!height)return false;
-  // Keep the buffer stable throughout the dolly, including its final frame.
-  const limit=stacked.matches?2100000:3200000;
-  const density=Math.min(Math.max(1.65,devicePixelRatio),2.5,Math.sqrt(limit/(width*height)));
+  // Keep GPU buffers stable between shots so the last frame never pops into
+  // focus. Only the software rasterizer needs a smaller buffer during travel.
+  const preview=moving&&renderer.software;
+  const limit=preview?165000:stacked.matches?2100000:2450000;
+  const density=Math.min(Math.max(1.5,devicePixelRatio),2.25,Math.sqrt(limit/(width*height)));
   const w=Math.round(width*density),h=Math.round(height*density);
   if(scene.width!==w)scene.width=w;
   if(scene.height!==h)scene.height=h;
@@ -312,7 +337,7 @@ function openDetail(index){
   if(enter&&!dialog.open){
     document.documentElement.classList.add('cross-reading');
     dialog.showModal();
-    measure();
+    measure(!less.matches);
     capturePage();
     const light=hovered===index?view.hover:0;
     hovered=-1;
@@ -320,7 +345,7 @@ function openDetail(index){
     lensState.index=index;
   }
   const opacity=exit?Number(getComputedStyle(panel).opacity):0;
-  panel.getAnimations().forEach(a=>a.cancel());
+  for(const el of [heading,copy,parts])el.getAnimations().forEach(a=>a.cancel());
   const previous=selected;
   selected=index;
   study.classList.toggle('detail',!exit);
@@ -332,7 +357,9 @@ function openDetail(index){
     }else{
       fillPanel(index);
       if(!enter&&!less.matches){
-        panel.animate([{opacity:0},{opacity:1}],{delay:145,duration:215,fill:'backwards'});
+        for(const el of [heading,copy,parts]){
+          el.animate([{opacity:0},{opacity:1}],{delay:145,duration:230,easing:'ease-in-out',fill:'backwards'});
+        }
       }
     }
   }
@@ -372,8 +399,7 @@ function replay(){
   }
   frame=requestAnimationFrame(tick);
 }
-const replayTitle=$('#title');
-replayTitle.title='Подсветить деталь';
+heading.title='Подсветить деталь';
 // Route native dialog dismissal (including mobile Back) through the return
 // animation. Do not forward key presses to the reader behind the dialog.
 dialog.oncancel=e=>{e.preventDefault();openDetail(-1)};

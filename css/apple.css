@@ -189,9 +189,13 @@ html.cross-reading,html.cross-reading body{overflow:hidden;overscroll-behavior:n
 .hero .cross-relief{position:absolute;inset:0;pointer-events:none}
 .hero .relief-ready .cross{visibility:hidden}
 html body .hero .crossw.relief-ready{filter:none!important}
+/* Keep frame-by-frame updates local to the moving layers, not every verse. */
+@property --cross-camera{syntax:"*";inherits:false;initial-value:translate(0)}
+@property --cross-fade{syntax:"<number>";inherits:false;initial-value:1}
 /* The modal canvas and glass card live in the browser's top layer.
    Move the reader behind them through the same camera as the plate. */
-html.cross-reading body > .cross-layer {
+html.cross-reading body > .cross-layer,
+html.cross-reading body.idle > :is(#brRail,#fold,#lamp,#dock,#lang).cross-layer {
   transition:none!important;
   transform-origin:var(--cross-pivot)!important;
   transform:var(--cross-base) var(--cross-camera,translate(0))!important;

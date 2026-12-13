@@ -8,7 +8,7 @@ export {createRenderer,flatRenderer};
 const outline = [[136,0],[247,0],[247,62],[309,62],[309,166],[247,166],
   [247,188],[380,188],[380,298],[246,298],[246,470],[288,482],[288,593],
   [247,582],[247,696],[136,696],[136,548],[95,537],[95,426],[136,437],
-  [136,298],[0,298],[0,188],[135,188],[135,166],[71,166],[71,61],[136,61]];
+  [136,298],[0,298],[0,188],[135,188],[135,166],[71,166],[71,62],[136,62]];
 
 function plate(scale,top=0,rows=Math.floor(696*scale)) {
   const sheet=document.createElement('canvas');
@@ -73,22 +73,32 @@ function mesh() {
       +mound(190,247,119,10,1.35)+mound(188,430,16,57,1.5)
       +mound(193,651,19,19,4.7);
   };
-  // Unit spacing on every seam so both sides sample identical displacement.
-  const strip=(l,r,top,bottom,endTop=top,endBottom=bottom)=>{
-    const count=r-l,rows=bottom-top;
-    for(let i=0;i<=rows;i++){
-      for(let j=0;j<=count;j++){
-        const x=l+j,n=points.length/7;
-        const y=top+i+((endTop-top)*(rows-i)+(endBottom-bottom)*i)*j/(count*rows);
+  // Share grid lines at every junction. Fine incisions are shaded from the
+  // original plate texture, so triangles only need to carry the low relief.
+  const grid=(start,end,joints)=>{
+    const line=[start];
+    for(const stop of [...joints,end]){
+      const a=line.at(-1),steps=Math.ceil((stop-a)/3);
+      for(let i=1;i<=steps;i++)line.push(a+(stop-a)*i/steps);
+    }
+    return line;
+  };
+  const strip=(l,r,top,bottom,leftSkew=0,rightSkew=0)=>{
+    const xs=grid(l,r,[135,136,246,247].filter(x=>x>l&&x<r));
+    const ys=grid(top,bottom,[437,470,548].filter(y=>y>top&&y<bottom));
+    for(const [i,row] of ys.entries()){
+      for(const [j,x] of xs.entries()){
+        const n=points.length/7;
+        const y=row+leftSkew+(rightSkew-leftSkew)*(x-l)/(r-l);
         vertex(x,y,relief(x,y),(relief(x-1,y)-relief(x+1,y))*.5,(relief(x,y-1)-relief(x,y+1))*.5,1,0);
-        if(i&&j)quad(n-count-2,n-count-1,n,n-1);
+        if(i&&j)quad(n-xs.length-1,n-xs.length,n,n-1);
       }
     }
   };
   strip(136,247,0,62);strip(71,309,62,166);strip(135,247,166,188);
-  strip(0,380,188,298);strip(136,246,298,548);strip(136,247,548,696);
-  strip(95,136,426,537,437,548);
-  strip(246,288,470,582,482,593);
+  strip(0,380,188,298);strip(136,246,298,582);strip(136,247,582,696);
+  strip(95,136,437,548,-11,0);
+  strip(246,288,470,582,0,12);
   const normals=outline.map(([x,y],i)=>{
     const [u,v]=outline[(i+1)%outline.length],len=Math.hypot(u-x,v-y);
     return [(v-y)/len,(x-u)/len];
@@ -128,7 +138,7 @@ void main(){
   p=pos;
   if(edge<.5){
     vec2 uv=pos.xy/vec2(380,696);
-    float height=textureLod(art,uv,2.55+biasLevel).r*.56+textureLod(art,uv,3.45+biasLevel).r*.46;
+    float height=textureLod(art,uv,3.75+biasLevel).r*.8;
     // Taper displacement at the joints between the plate and the rim.
     vec2 dist=min(pos.xy,vec2(380.,696.)-pos.xy);
     if(pos.y<=62. || pos.y>=548.)dist.x=min(pos.x-136.,247.-pos.x);
@@ -167,22 +177,22 @@ void main(){
  float dist=length(delta)*scale;
  // Filter engraved strokes at the screen footprint, including tilted surfaces.
  float footprint=max(length(dFdx(p.xy)),length(dFdy(p.xy)));
- float lod=max(log2(5.88*footprint),-biasLevel);
+ float lod=max(log2(5.88*footprint)+.28,.62);
  float macro=smoothstep(1.1,3.8,scale);
  vec2 surf=side>.5?vec2(p.x+p.y,p.z):p.xy;
  vec3 fine=texture(grain,surf/31.).rgb-.5;
  vec3 casting=texture(grain,surf/113.).rgb-.5;
  vec3 worn=texture(grain,surf/320.).rgb-.5;
- vec2 irregular=fine.xy*.22+casting.xy*.18+worn.xy*.11;
+ vec2 irregular=fine.xy*.09+casting.xy*.12+worn.xy*.085;
  float mark=ink(uv,lod);
  float groove=ink(uv,max(2.2,lod+.2));
  float broad=ink(uv,max(3.55,lod+.5));
  vec2 dx=vec2(.34/380.,0.),dy=vec2(0.,.34/696.);
- float l=max(1.7,lod);
+ float l=max(2.05,lod);
  vec2 slope=vec2(ink(uv-dx,l)-ink(uv+dx,l),ink(uv-dy,l)-ink(uv+dy,l));
  vec2 roll=vec2(ink(uv-dx*3.,3.)-ink(uv+dx*3.,3.),ink(uv-dy*3.,3.)-ink(uv+dy*3.,3.));
  vec3 N=normalize(n);
- if(side<.5) N=normalize(vec3(n.xy+slope*mix(.51,1.32,macro)+roll*.33+irregular*(.32+.6*macro),1.));
+ if(side<.5) N=normalize(vec3(n.xy+slope*mix(.42,1.02,macro)+roll*.30+irregular*(.32+.6*macro),1.));
  else N=normalize(N+vec3(irregular,fine.z*.08));
  vec3 V=normalize(camera-p);
  vec3 L=normalize(vec3(-.72+.36*light,-.8,.46));
@@ -190,16 +200,16 @@ void main(){
  float diff=max(0.,dot(N,L));
  float across=R.x*.89+R.y*.43+delta.x*.003+delta.y*.0012-light*.72-sweep*.27;
  float soft=bell((across+.28)*2.4);
- float strip=bell((across+.55)*14.)+bell((across-.73)*19.);
- float edge=bell((R.y+.68)*8.)*bell((R.x+.09)*1.6);
+ float strip=bell((across+.55)*9.)+bell((across-.73)*11.);
+ float edge=bell((R.y+.68)*6.)*bell((R.x+.09)*1.6);
  float key=bell((R.x+light*.6-.22)*2.5)*bell((R.y-.54)*3.);
  float rim=pow(1.-clamp(dot(N,V),0.,1.),4.);
- float grainVar=clamp(1.+fine.z*.74+casting.z*.49+worn.z*.42,.4,1.5);
- float reflection=(.19*soft+(.19+.81*macro)*(1.06*strip+1.5*edge)+.32*key)*grainVar;
+ float grainVar=clamp(1.+fine.z*.27+casting.z*.28+worn.z*.23,.4,1.5);
+ float reflection=(.19*soft+(.19+.81*macro)*(.62*strip+.87*edge)+.32*key)*grainVar;
  float falloff=bell((delta.x*.95+delta.y*.52)*scale*.005+light*1.9+.54);
  float reflectedWindow=.05+.95*falloff;
  float glint=bell((delta.x+.38*delta.y)*scale*.009+light*6.-1.7)*smoothstep(.01,.31,light);
- float shadow=clamp(1.+(mark-groove)*.73+(mark-broad)*.44,.16,1.);
+ float shadow=clamp(1.+(mark-groove)*.47+(mark-broad)*.29,.33,1.);
  float pearl=smoothstep(.38,.95,abs(R.x+.21*R.y));
  vec3 metal=mix(finish,edgeTint,pearl);
  metal*=1.+.15*(mark-broad);
@@ -214,7 +224,7 @@ void main(){
  float cone=mix(.68+.32*spill,.17+.83*bell(dist*.0026),detail);
  float illumination=exposure*cone*(1.-.64*detail*smoothstep(11.,65.,abs(depth)));
  radiance*=illumination*shadow*(.29+.61*reflectedWindow+.48*(1.-detail));
- radiance+=alloy*grainVar*glint*(.2+.54*diff+strip)*shadow*exposure;
+ radiance+=alloy*grainVar*glint*(.12+.32*diff+.48*strip)*shadow*exposure;
  // Diffuse fill keeps the relief visible even on the unlit side.
  float fill=mix(.056,.126,daylight)*(.84+.32*spill+.08*worn.x);
  float cavity=1.-.56*max(broad-mark,0.);
@@ -236,8 +246,8 @@ void main(){
    float halo=inside*smoothstep(.06,.68,mark);
    radiance+=hover*inside*mix(edgeTint,vec3(1.),.4)*(.008+.19*raised);
    float beam=bell((local.x+.26*local.y+ .28-1.82*phase)*4.);
-   radiance*=mix(1.,.62+halo*.71,accent);
-   radiance+=accent*mix(edgeTint,vec3(1.),.34)*(.011*halo+raised*inside*(mix(.19,.036,smoothstep(24.,63.,min(bounds.z,bounds.w)))+.39*beam)+.055*beam*halo);
+   radiance*=mix(1.,.69+halo*.54,accent);
+   radiance+=accent*mix(edgeTint,vec3(1.),.34)*(.011*halo+raised*inside*(mix(.19,.036,smoothstep(24.,63.,min(bounds.z,bounds.w)))+.22*beam)+.055*beam*halo);
  }
  // Filmic shoulder. Keep fine engraved highlights below white.
  radiance=(radiance*(2.51*radiance+.03))/(radiance*(2.43*radiance+.59)+.14);
@@ -316,9 +326,9 @@ void main(){
       float sheen=clamp(.5-pt.y/card.w-.6*pt.x/card.z,0.,1.);
       vec3 tint=edgeTint*(.13+.135*sheen);
       vec3 glass=mix(refracted,tint,.19+(.49+.16*room.r)*frost);
-      glass+=vec3(.68,.81,1.)*(.2*(1.-frost)+.07*lip);
+      glass+=vec3(.68,.81,1.)*(.105*(1.-frost)+.045*lip);
       float reflection=pow(abs(dot(norm,vec2(.57,.8216))),4.);
-      float spec=exp(-abs(sd+1.)*1.33)*(.17+.57*reflection)+lip*reflection*.145;
+      float spec=exp(-abs(sd+1.)*1.08)*(.115+.35*reflection)+lip*reflection*.105;
       glass+=spec*vec3(.91,.955,1.)*mix(.32,1.,smoothstep(.02,.48,morph));
       glass+=frost*.056*vec3(.72,.84,1.)*exp(-length((pt/card.zw-vec2(.28,.55))*vec2(5.,13.)));
       float coverage=opacity*amount;
@@ -327,7 +337,7 @@ void main(){
     }
   }
   float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-  color=vec4(pixel+(grain-.5)*.018*alpha,alpha);
+  color=vec4(pixel+(grain-.5)*.008*alpha,alpha);
 }`;
 
 // Signed distance to the actual engraving contour, in units of its shorter side.
@@ -411,8 +421,12 @@ function metalGrain(){
   return new Uint8Array(bytes.buffer);
 }
 function createRenderer(canvas){
-  const gl=canvas.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false,alpha:true,premultipliedAlpha:true});
+  const gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});
   if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<4096)return flatRenderer(canvas);
+  // A software context has orders of magnitude less fill rate. Keep the
+  // full-quality rest frame, and only limit pixels during travel.
+  const info=gl.getExtension('WEBGL_debug_renderer_info');
+  const software=info&&/swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
   function link(vs,fs){
     const program=gl.createProgram();
     for(const [type,code] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
@@ -483,7 +497,7 @@ function createRenderer(canvas){
   for(const name of ['daylight','finish','edgeTint','sweep','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure'])loc[name]=gl.getUniformLocation(program,name);
   for(const name of ['room','haze','edgeTint','film','density','viewport','origin','tilt','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
   canvas.dataset.render='3d';
-  return (v,w,h,lensState)=>{
+  const draw=(v,w,h,lensState)=>{
     const W=canvas.width,H=canvas.height;
     const overview=v.detail===0 && lensState.amount===0;
     gl.bindFramebuffer(gl.FRAMEBUFFER,overview?null:fbo);
@@ -539,8 +553,9 @@ function createRenderer(canvas){
     gl.uniform2f(post.origin,v.cx/w,1-v.cy/h);
     gl.uniform2f(post.tilt,axes[2]/axes[8],-axes[5]/axes[8]);
     gl.drawArrays(gl.TRIANGLES,0,3);
-    gl.flush();
   };
+  draw.software=software;
+  return draw;
 }
 // A separate, lightweight reader for browsers without hardware acceleration.
 function flatRenderer(canvas){
