@@ -264,7 +264,7 @@ const screenFS=`#version 300 es
 precision highp float;
 uniform sampler2D film,mask;
 uniform vec3 room,haze,edgeTint,glassBase;
-uniform vec2 origin,viewport,tilt;
+uniform vec2 viewport;
 uniform float detail,density,amount,morph,daylight;
 uniform vec4 card;
 in vec2 uv;
@@ -292,18 +292,10 @@ float lensDistance(vec2 pt){
   return mix(contour,rounded,smoothstep(.0,.24,morph));
 }
 void main(){
-  vec2 offset=(uv-origin)*viewport;
-  // Only the part of the focal plane falling away from the viewer softens.
-  float distanceFromFocus=abs(dot(offset,tilt))+.16*length(offset);
-  float defocus=detail*smoothstep(66.,min(350.,.34*min(viewport.x,viewport.y)+90.),distanceFromFocus);
-  float lod=log2(1.+defocus*7.*density);
-  vec4 layer=textureLod(film,uv,lod);
-  // Subpixel coverage only along the silhouette. The engraving keeps its
-  // native contrast, even at a grazing angle on a low-density screen.
-  if(lod<1.){
-    vec4 edge=textureLod(film,uv,1.);
-    layer=mix(layer,edge,min(1.,abs(edge.a-layer.a)*8.)*.52*(1.-lod));
-  }
+  // Keep the entire plate in focus. Only the glass samples a blurred mip level.
+  vec4 layer=textureLod(film,uv,0.);
+  vec4 edge=textureLod(film,uv,1.);
+  layer=mix(layer,edge,min(1.,abs(edge.a-layer.a)*8.)*.52);
   vec3 pixel=layer.rgb;
   float alpha=layer.a;
   if(amount>0.){
@@ -497,7 +489,7 @@ function createRenderer(canvas){
   let lastW=0,lastH=0;
   const loc={},post={};
   for(const name of ['daylight','finish','edgeTint','roughness','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure'])loc[name]=gl.getUniformLocation(program,name);
-  for(const name of ['room','haze','edgeTint','glassBase','daylight','film','density','viewport','origin','tilt','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
+  for(const name of ['room','haze','edgeTint','glassBase','daylight','film','density','viewport','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
   canvas.dataset.render='3d';
   const draw=(v,w,h,lensState,material)=>{
     const W=canvas.width,H=canvas.height;
@@ -554,8 +546,6 @@ function createRenderer(canvas){
     gl.uniform1f(post.density,W/w);
     gl.uniform2f(post.viewport,w,h);
     gl.uniform1f(post.detail,v.detail);
-    gl.uniform2f(post.origin,v.cx/w,1-v.cy/h);
-    gl.uniform2f(post.tilt,axes[2]/axes[8],-axes[5]/axes[8]);
     gl.drawArrays(gl.TRIANGLES,0,3);
   };
   draw.software=software;
