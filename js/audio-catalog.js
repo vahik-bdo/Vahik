@@ -35,11 +35,15 @@ const audioCatalog = (() => {
     let rejected = 0;
     for (const row of m.files) {
       const url = pathURL(row?.relativePath,row?.collection);
+      const unit = row?.homily ?? row?.chapter;
+      const wholeBook = row?.collection === 'synodal' && unit == null && row.part == null;
+      const extra = row?.completeness === 'edition_supplement' ||
+        (unit == null && row?.group === 'Введение');
       if (!url || ![row.id,row.collection,row.bookId,row.book].every(validText) ||
-          !number(row.bookNumber) || !number(row.homily ?? row.chapter) ||
-          (row.part != null && !number(row.part)) || !Number.isFinite(row.seconds) || row.seconds <= 0 ||
-          row.codec !== 'opus' || row.decodeVerified !== true || row.available === false ||
-          !number(row.bytes)) { rejected++; continue; }
+          !number(row.bookNumber) || (!wholeBook && !extra && !number(unit)) ||
+          (row.part != null && !number(row.part)) || (row.seconds != null && (!Number.isFinite(row.seconds) || row.seconds <= 0)) ||
+          (row.codec != null && row.codec !== 'opus') || row.decodeVerified === false ||
+          row.available === false || (row.bytes != null && !number(row.bytes))) { rejected++; continue; }
       if (tracks.has(row.id) || urls.has(url)) throw Error('duplicate');
       urls.add(url);
       const info = m.collectionTotals[row.collection];
@@ -53,9 +57,8 @@ const audioCatalog = (() => {
       });
       const book = collection.books.get(row.bookId);
       if (book.number !== row.bookNumber || book.name !== row.book) throw Error('book');
-      const extra = row.completeness === 'edition_supplement';
-      const track = {row, book, url, seconds:row.seconds,
-        extra, unit:row.homily ?? row.chapter, part:row.part || 0};
+      const track = {row, book, url, seconds:row.seconds || 0,
+        extra, wholeBook, unit:unit ?? null, part:row.part || 0};
       book.tracks.push(track);
       tracks.set(row.id,track);
     }
@@ -70,7 +73,7 @@ const audioCatalog = (() => {
         b.coverage = coverage.find(x => x?.id ? x.id===b.id : x?.book===b.name);
         b.units = new Map();
         for (const t of b.tracks) {
-          const key = t.extra ? 'extra' : t.unit;
+          const key = t.wholeBook ? 'book' : t.extra ? 'extra' : t.unit;
           if (!b.units.has(key)) b.units.set(key,[]);
           b.units.get(key).push(t);
         }

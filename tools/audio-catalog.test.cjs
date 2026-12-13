@@ -43,7 +43,7 @@ test('compare all metadata with supplied manifest', {skip:!process.env.AUDIO_MAN
     const c=collections.get(key);
     assert.equal(c?.queue.length || 0,total.files);
     assert.equal(c?.books.length || 0,total.booksWithFiles);
-    assert.ok(Math.abs((c?.seconds || 0)-total.seconds)<.001);
+    if (total.seconds != null) assert.ok(Math.abs((c?.seconds || 0)-total.seconds)<.001);
     for (const a of c?.queue || []) {
       assert.ok(a.url);
       assert.equal(a.book.collection.queue[a.index],a);
@@ -60,4 +60,20 @@ test('RBO uses the verified R2 directories for legacy and updated paths',()=>{
       assert.equal(decodeURI(parse(m).tracks.get('track').url),'https://audio.vahe.app/'+expected);
     }
   }
+});
+
+test('indexes Synodal whole-book recordings separately from chapters',()=>{
+  const row = sample('synodal.mt',{
+    collection:'synodal', bookId:'mt', chapter:null, homily:null,
+    codec:undefined, decodeVerified:undefined, bytes:undefined, seconds:undefined
+  });
+  const m = manifest(row,sample('invalid',{chapter:null}));
+  m.collectionTotals.synodal = {name:'Синодальный перевод'};
+  const {tracks,rejected} = parse(m);
+  const track = tracks.get(row.id);
+  assert.equal(rejected,1);
+  assert.equal(track.wholeBook,true);
+  assert.equal(track.seconds,0);
+  assert.equal(track.book.units.get('book')[0],track);
+  assert.equal(track.book.units.has(1),false);
 });

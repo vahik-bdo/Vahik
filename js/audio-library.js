@@ -16,6 +16,7 @@ const audioLibrary = (() => {
     count:['Записей','Tracks','Ձայնագրություններ','Aufnahmen'],
     reader:['Читает','Narrator','Ընթերցում է','Gelesen von'],
     source:['Источник','Source','Աղբյուր','Quelle'],
+    wholeBook:['Вся книга','Full book','Ամբողջ գիրքը','Ganzes Buch'],
     chapter:['Глава','Chapter','Գլուխ','Kapitel'],
     homily:['Беседа','Homily','Ճառ','Homilie'],
     part:['Часть','Part','Մաս','Teil'],
@@ -110,6 +111,7 @@ const audioLibrary = (() => {
   };
   const label = a => {
     const r = a.row;
+    if (a.wholeBook) return t('wholeBook');
     if (a.extra) return text(r.title) || text(r.group);
     const base = r.homily ? t('homily') : text(r.unitLabel) || t('chapter');
     return base+' '+a.unit+(a.part ? ' · '+t('part')+' '+a.part : '');
@@ -152,11 +154,13 @@ const audioLibrary = (() => {
   foot.append(now,timeline,controls,message);
   function time(pos,len) {
     elapsed.textContent = clock(pos);
-    total.textContent = clock(len);
+    total.textContent = len ? clock(len) : '—';
+    seek.disabled = !len;
+    for (const jump of jumps) jump.disabled = !len;
     seek.max = len;
     seek.value = pos;
     seek.setAttribute('aria-valuetext',clock(pos));
-    seek.style.setProperty('--played',100*pos/len+'%');
+    seek.style.setProperty('--played',(len ? 100*pos/len : 0)+'%');
   }
   function markActive() {
     active?.removeAttribute('aria-current');
@@ -207,7 +211,7 @@ const audioLibrary = (() => {
       badge.append(icon(glyph));
       b.append(badge);
     }
-    b.append(content,span(clock(seconds),'duration'),icon(action?'more':'lock'));
+    b.append(content,span(seconds ? clock(seconds) : '','duration'),icon(action?'more':'lock'));
     b.disabled = !action;
     body.append(b);
     return b;
@@ -315,11 +319,11 @@ const audioLibrary = (() => {
 
   const ids = {mt:'matt',mk:'mark',lk:'luke',jn:'john','1jn':'1john','2jn':'2john','3jn':'3john',
     '1th':'1thess','2th':'2thess',tit:'titus'};
-  const translations = {cass:'cassian',rbo:'rbo',syn:'portal'};
+  const translations = {cass:'cassian',rbo:'rbo',syn:'synodal'};
   const links = new Map();
   let trigger;
   function bookFor(collection,key) {
-    return data?.collections.get(collection)?.books.find(b=>b.id===(ids[key]||key));
+    return data?.collections.get(collection)?.books.find(b=>b.id===key || b.id===ids[key]);
   }
   function refreshLinks() {
     for (const [node,update] of links) {
@@ -363,7 +367,7 @@ const audioLibrary = (() => {
   function chapter(node,language,mode,key,n) {
     bind(node,language,()=>{
       const book = bookFor(translations[mode],key);
-      const a = book?.units.get(+n)?.[0];
+      const a = book?.units.get(+n)?.[0] || book?.units.get('book')?.[0];
       if (a) control(node,'headphones',a);
       else if (!data && !loading) control(node,'headphones',null);
       else node.querySelector('.listen-inline')?.remove();

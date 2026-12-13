@@ -89,7 +89,7 @@ function createLibraryPlayer(view) {
       awaitingMetadata = true;
       media.src = track.url;
     }
-    if (media.ended || position >= duration()) seek(0);
+    if (media.ended || (duration() > 0 && position >= duration())) seek(0);
     media.defaultPlaybackRate = media.playbackRate = rate;
     status = 'waiting';
     claim();
@@ -114,7 +114,7 @@ function createLibraryPlayer(view) {
   function restore(data) {
     const next = data.tracks.get(saved.id);
     if (next?.url && next.row.sha256 === saved.hash && (!track || track.url === next.url)) {
-      if (!track) position = limit(saved.position,next.seconds);
+      if (!track) position = limit(saved.position,next.seconds || Infinity);
       track = next;
     } else if (track || saved.id) {
       pause();
@@ -131,7 +131,8 @@ function createLibraryPlayer(view) {
   media.onloadedmetadata = () => {
     if (!track || media.currentSrc !== track.url) return;
     awaitingMetadata = false;
-    if (position > 0) media.currentTime = limit(position,duration());
+    position = limit(position,duration());
+    if (position > 0) media.currentTime = position;
     media.playbackRate = rate;
     update();
   };
