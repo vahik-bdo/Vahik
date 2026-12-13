@@ -254,7 +254,46 @@ function paintSelection() {
     button.setAttribute('aria-expanded', String(selected >= 0 && primaryDetail(index) === primaryDetail(selected)));
   });
 }
-function showCard(index, keepPosition = false, moveFocus = false) {
+// Keep the reader mounted and its scroll position intact while examining the cross.
+function showScene(index) {
+  if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return false;
+  if (D.getElementById('crossScene')) return true;
+  const dialog = D.createElement('dialog');
+  dialog.id = 'crossScene';
+  const frame = D.createElement('iframe');
+  frame.title = copyFor(HS[index])[0];
+  dialog.setAttribute('aria-label', frame.title);
+  frame.crossData = {
+    index, lang:locale(), theme:H.dataset.theme,
+    captions:HS.map(copyFor), labels:controls[locale()] || controls.en
+  };
+  let ready = false;
+  const fallback = () => {
+    if (!ready && dialog.open) {
+      dialog.close();
+      showCard(index, false, true, true);
+    }
+  };
+  const timeout = setTimeout(fallback, 12000);
+  frame.sceneReady = () => {
+    ready = true;
+    clearTimeout(timeout);
+    frame.focus();
+  };
+  dialog.onclose = () => {
+    clearTimeout(timeout);
+    dialog.remove();
+    hotspots[index].focus({preventScroll:true});
+  };
+  frame.onerror = fallback;
+  frame.src = 'assets/reflections/cross/index.html';
+  dialog.append(frame);
+  D.body.append(dialog);
+  dialog.showModal();
+  return true;
+}
+function showCard(index, keepPosition = false, moveFocus = false, legacy = false) {
+  if (!legacy && selected < 0 && showScene(index)) return;
   const wasOpen = selected >= 0;
   const sameCard = wasOpen && primaryDetail(index) === primaryDetail(selected);
   selected = index;
