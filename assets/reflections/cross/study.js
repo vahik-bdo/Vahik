@@ -1,5 +1,5 @@
 import {zones} from './zones.js';
-import {project,shot} from './camera.js';
+import {pageMatrix,project,shot} from './camera.js';
 export {zones};
 import {createRenderer,flatRenderer} from './relief.js';
 import {material,setTheme} from './materials.js';
@@ -13,12 +13,6 @@ const loaded=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=rejec
 const dialog=document.createElement('dialog');
 dialog.innerHTML=`<main id="study">
   <canvas id="scene" aria-label="Крест Господень"></canvas>
-  <dialog id="list" class="glass" aria-labelledby="listTitle">
-    <div class="top"><h2 id="listTitle">Толкования</h2>
-      <button class="glass circle" id="dismiss" aria-label="Закрыть список"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    </div>
-    <div id="choices"></div>
-  </dialog>
   <section id="panel" aria-labelledby="title" hidden>
     <div class="top" id="handle">
       <h2 id="title"></h2>
@@ -36,25 +30,23 @@ root.append(css,dialog);
 await loaded;
 const $=s=>root.querySelector(s);
 const study=$('#study'),panel=$('#panel'),copy=$('#copy'),parts=$('#parts');
-const list=$('#list');
 const less=matchMedia('(prefers-reduced-motion: reduce)');
 const stacked=matchMedia('(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5)');
 
 const strings={
-  ru:['Толкования','Слева','Справа','Солнце','Луна','Назад','Общий план'],
-  en:['Commentary','Left','Right','Sun','Moon','Back','Overview'],
-  hy:['Մեկնություններ','Ձախ','Աջ','Արև','Լուսին','Հետ','Ընդհանուր տեսք'],
-  de:['Deutungen','Links','Rechts','Sonne','Mond','Zurück','Übersicht']
+  ru:['Слева','Справа','Солнце','Луна','Назад','Общий план'],
+  en:['Left','Right','Sun','Moon','Back','Overview'],
+  hy:['Ձախ','Աջ','Արև','Լուսին','Հետ','Ընդհանուր տեսք'],
+  de:['Links','Rechts','Sonne','Mond','Zurück','Übersicht']
 };
 let ui,pairs;
 function localize(host){
   ui=strings[host.lang]||strings.en;
   dialog.lang=host.lang;
   zones.forEach((z,i)=>{z.ru=host.captions[i]||z.ru});
-  $('#home').setAttribute('aria-label',ui[6]);
-  ['prev','next','dismiss'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
-  $('#listTitle').textContent=ui[0];
-  pairs=new Map([[1,ui.slice(1,3)],[7,ui.slice(3,5)],[9,['NI','KA']],[16,ui.slice(1,3)]]);
+  $('#home').setAttribute('aria-label',ui[5]);
+  ['prev','next'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
+  pairs=new Map([[1,ui.slice(0,2)],[7,ui.slice(2,4)],[9,['NI','KA']],[16,ui.slice(0,2)]]);
   setTheme(host.theme);
   study.classList.toggle('paper',material.room[1]>.43);
 }
@@ -82,12 +74,6 @@ const scene=$('#scene');
 scene.addEventListener('webglcontextlost',event=>event.preventDefault());
 scene.addEventListener('webglcontextrestored',()=>{setup();size()});
 
-for(const i of order){
-  const button=document.createElement('button');
-  button.textContent=zones[i].ru[0];
-  button.onclick=()=>{list.close();openDetail(i)};
-  $('#choices').append(button);
-}
 function fillPanel(index){
   const {ru:[title,text],o}=zones[index];
   $('#title').textContent=title;
@@ -104,12 +90,6 @@ function fillPanel(index){
   p.textContent=text;copy.append(p);copy.scrollTop=0;
   parts.replaceChildren();
   const key=primary(index);
-  if(!pairs.has(key)){
-    const menu=document.createElement('button');
-    menu.textContent=ui[0];
-    menu.onclick=()=>list.showModal();
-    parts.append(menu);
-  }
   pairs.get(key)?.forEach((name,k)=>{
     const b=document.createElement('button');
     b.textContent=name;b.setAttribute('aria-pressed',String(index===key+k));
@@ -149,7 +129,42 @@ function hover(index){
   }
   frame=requestAnimationFrame(tick);
 }
+let home;
+const layers=[];
+function releasePage(){
+  for(const el of layers){
+    el.classList.remove('cross-layer');
+    el.style.removeProperty('--cross-pivot');
+    el.style.removeProperty('--cross-base');
+    el.style.removeProperty('--cross-opacity');
+  }
+  layers.length=0;
+  const root=document.documentElement;
+  root.style.removeProperty('--cross-camera');
+  root.style.removeProperty('--cross-fade');
+  home=null;
+}
+function capturePage(){
+  releasePage();
+  // Read layout only before movement. Measuring a transformed cross again
+  // would feed the camera's own movement back into the return destination.
+  home=overview();
+  const elements=document.querySelectorAll('body > :is(#text,#fold,#lamp,#dock,#lang,#bar,.site-foot)');
+  const initial=Array.from(elements,el=>{
+    const rect=el.getBoundingClientRect();
+    const {transform,opacity}=getComputedStyle(el);
+    return {el,rect,base:transform,opacity};
+  });
+  for(const {el,rect,base,opacity} of initial){
+    el.style.setProperty('--cross-opacity',opacity);
+    el.style.setProperty('--cross-pivot',(home.cx-rect.left)+'px '+(home.cy-rect.top)+'px');
+    el.style.setProperty('--cross-base',base==='none'?'translate(0)':base);
+    el.classList.add('cross-layer');
+    layers.push(el);
+  }
+}
 function overview(){
+  if(home)return home;
   const r=mount.getBoundingClientRect();
   return {x:190,y:348,cx:dialog.open?r.left+r.width/2:width/2,
     cy:dialog.open?r.top+r.height/2:height/2,scale:r.width/380,yaw:0,pitch:0,
@@ -182,7 +197,12 @@ function layout(index,glass){
     cy:bottom*(.49+(y+h/2-348)*.00029),scale,accent:1,detail:1};
 }
 function render(){
-  if(dialog.open)study.style.setProperty('--veil',ramp(0,.16,view.detail));
+  if(dialog.open){
+    const root=document.documentElement;
+    root.style.setProperty('--cross-camera',pageMatrix(view,home).toString());
+    root.style.setProperty('--cross-fade',1-ramp(.14,.72,view.detail));
+    study.style.setProperty('--veil',ramp(.02,.46,view.detail));
+  }
   renderer(view,width,height,lensState);
 }
 function finish(){
@@ -194,6 +214,7 @@ function finish(){
   panel.style.transform='';
   panel.style.opacity=panel.hidden?0:1;
   if(selected<0&&dialog.open){
+    releasePage();
     dialog.close();
     document.documentElement.classList.remove('cross-reading');
     size();
@@ -279,6 +300,7 @@ function size(){
   cancelAnimationFrame(frame);
 
   hovered=-1;
+  if(dialog.open)capturePage();
   if(selected>=0)panel.hidden=false;
   lensState=selected<0?{...lensState,amount:0}:panelLens(selected);
   view=layout(selected,lensState);
@@ -291,6 +313,7 @@ function openDetail(index){
     document.documentElement.classList.add('cross-reading');
     dialog.showModal();
     measure();
+    capturePage();
     const light=hovered===index?view.hover:0;
     hovered=-1;
     view={...overview(),hover:light};
@@ -322,11 +345,6 @@ function step(dir){
 $('#home').onclick=()=>openDetail(-1);
 $('#prev').onclick=()=>step(-1);
 $('#next').onclick=()=>step(1);
-$('#dismiss').onclick=()=>list.close();
-list.onclick=e=>{
-  const r=list.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)list.close();
-};
 let swipe;
 const handle=$('#handle');
 handle.onpointerdown=e=>{
@@ -368,7 +386,6 @@ return {
   open:openDetail,hover,press,
   refresh(settings){
     localize(settings);
-    [...$('#choices').children].forEach((b,i)=>b.textContent=zones[order[i]].ru[0]);
     if(selected>=0)fillPanel(selected);
     if(!motion)size();
   }

@@ -32,3 +32,19 @@ export function project(v,x,y,z){
   return {cx:v.cx+(dx*m[0]+dz*m[2])*scale,cy:v.cy+(dx*m[3]+dy*m[4]+dz*m[5])*scale,
     widthScale:scale*m[0],heightScale:scale*m[4]};
 }
+
+// The page is a plane at z=0 in the same world as the relief. The transform
+// origin on each layer is the original centre of the cross, in CSS pixels.
+export function pageMatrix(v,home){
+  const {axes:m}=camera(v);
+  const sx=v.scale/home.scale, dx=190-v.x, dy=348-v.y;
+  const x=v.scale*(m[0]*dx-m[2]*v.focus);
+  const y=v.scale*(m[3]*dx+m[4]*dy-m[5]*v.focus);
+  const w=1-v.scale*(m[6]*dx+m[7]*dy-m[8]*v.focus)/v.f;
+  const matrix=new DOMMatrix([
+    m[0]*sx,m[3]*sx,0,-m[6]*sx/v.f,
+    0,m[4]*sx,0,-m[7]*sx/v.f,
+    0,0,1,0, x,y,0,w
+  ]);
+  return matrix.preMultiplySelf(new DOMMatrix().translate(v.cx-home.cx,v.cy-home.cy));
+}
