@@ -284,9 +284,9 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
 
 .end.restored .skull *{animation:none!important;transition:none!important}
 
-/* Keep the desktop composition, scaling its 24px type and 56px mark together. */
+/* Scale the prayer composition with the viewport and the reader font size. */
 #prayer{
- --prayer-unit:min(1rem,max(9.5px,3vw));
+ --prayer-unit:min(calc(.8 * var(--base-font-size)),max(9.5px,3vw));
  gap:calc(1.4 * var(--prayer-unit));
  -webkit-text-size-adjust:100%;
 }
@@ -298,18 +298,27 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
  mask:url(../icons/jerusalem.svg) center/contain no-repeat;
 }
 /* Preserve the outer spacing by adding back the removed half-leading. */
-#prayer #pt{line-height:1.65;padding-block:.05em}
+#prayer #pt{font-size:calc(1.5 * var(--prayer-unit));line-height:1.65;padding-block:.05em}
 #prayer #pb{
  position:relative;
  inset-block-start:calc(-.375 * var(--prayer-unit));
- scale:.9;
+ font-size:max(11px,calc(.875 * var(--prayer-unit)));
+ min-height:0;
+ scale:.95;
  background:color-mix(in srgb,var(--panel) 76%,transparent);
 }
 @media (max-width:592px){
  #prayer{padding-inline:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
- #prayer #pt{width:100%;text-wrap:wrap;font-size:min(1.2em,calc(1.5 * var(--prayer-unit)))}
- #prayer #pb{min-height:36px}
- #prayer #pb::before{content:"";position:absolute;inset:-7px 0}
+ #prayer #pt{width:100%;text-wrap:wrap}
+}
+@media (pointer:coarse){
+ #prayer #pb::before{
+  content:"";
+  position:absolute;
+  inset:50% 0 auto;
+  height:max(100%,47px);
+  transform:translateY(-50%);
+ }
 }
 @media (prefers-reduced-motion:no-preference){
  body:not(.calm) #prayer:not(.go) .prayer-mark{opacity:0}
