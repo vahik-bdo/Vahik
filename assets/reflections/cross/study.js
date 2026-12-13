@@ -1,36 +1,68 @@
-'use strict';
-const $=s=>document.querySelector(s);
+import {zones} from './zones.js';
+import {createRenderer,flatRenderer} from './relief.js';
+import {material,setTheme} from './materials.js';
+
+export async function mountCross(mount,host){
+const root=mount.attachShadow({mode:'open'});
+const css=document.createElement('link');
+css.rel='stylesheet';
+css.href=new URL('./study.css',import.meta.url);
+const loaded=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject});
+const dialog=document.createElement('dialog');
+dialog.innerHTML=`<main id="study">
+  <canvas id="scene" aria-label="Крест Господень"></canvas>
+  <header><button id="back" class="glass circle" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><button id="focus" class="glass circle" aria-label="Скрыть интерфейс">
+      <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+    </button>
+  </header>
+  <dialog id="list" class="glass" aria-labelledby="listTitle">
+    <div class="top"><h2 id="listTitle">Толкования</h2>
+      <button class="glass circle" id="dismiss" aria-label="Закрыть список"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="choices"></div>
+  </dialog>
+  <section id="panel" aria-labelledby="title" hidden>
+    <div class="top" id="handle">
+      <h2 id="title"></h2>
+      <button class="glass circle" id="home" aria-label="Вернуться к общему плану"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="copy" aria-live="polite"></div>
+    <nav>
+      <button id="prev" class="glass circle" aria-label="Предыдущее толкование"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button>
+      <div id="parts"></div>
+      <button id="next" class="glass circle" aria-label="Следующее толкование"><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button>
+    </nav>
+  </section>
+</main>`;
+root.append(css,dialog);
+await loaded;
+const $=s=>root.querySelector(s);
 const study=$('#study'),panel=$('#panel'),copy=$('#copy'),parts=$('#parts');
-const hitMap=$('#zones'),list=$('#list'),browse=$('#browse'),focusButton=$('#focus');
+const list=$('#list'),focusButton=$('#focus');
 const less=matchMedia('(prefers-reduced-motion: reduce)');
 const stacked=matchMedia('(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5)');
-const host=window.frameElement?.crossData;
+
 const strings={
   ru:['Толкования','Слева','Справа','Солнце','Луна','Назад','Общий план','Скрыть интерфейс','Показать интерфейс'],
   en:['Commentary','Left','Right','Sun','Moon','Back','Overview','Hide controls','Show controls'],
   hy:['Մեկնություններ','Ձախ','Աջ','Արև','Լուսին','Հետ','Ընդհանուր տեսք','Թաքցնել','Ցույց տալ'],
   de:['Deutungen','Links','Rechts','Sonne','Mond','Zurück','Übersicht','Ausblenden','Einblenden']
 };
-const ui=strings[host?.lang] || (host?strings.en:strings.ru);
-if(host){
-  document.documentElement.lang=host.lang;
+let ui,pairs;
+function localize(host){
+  ui=strings[host.lang]||strings.en;
+  dialog.lang=host.lang;
   zones.forEach((z,i)=>{z.ru=host.captions[i]||z.ru});
-  $('#back').hidden=false;
-  $('#back').onclick=()=>window.frameElement.parentElement.close();
   $('#back').setAttribute('aria-label',ui[5]);
   $('#home').setAttribute('aria-label',ui[6]);
   focusButton.setAttribute('aria-label',ui[7]);
   ['prev','next','dismiss'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
   $('#listTitle').textContent=ui[0];
-  browse.lastChild.textContent=ui[0];
-  picker.hidden=true;
-  const theme={'warm-parchment':2,ice:1,forest:3,bordeaux:4,dusk:5,'dark-sky':6,'blue-dark':6};
-  material=finishes[theme[host.theme]??0];
+  pairs=new Map([[1,ui.slice(1,3)],[7,ui.slice(3,5)],[9,['NI','KA']],[16,ui.slice(1,3)]]);
+  setTheme(host.theme);
   study.classList.toggle('paper',material.room[1]>.43);
 }
-const pairs=new Map([
-  [1,ui.slice(1,3)], [7,ui.slice(3,5)], [9,['NI','KA']], [16,ui.slice(1,3)]
-]);
+localize(host);
 const primary=i=>pairs.has(i-1)?i-1:i;
 const order=zones.map((_,i)=>i).filter(i=>primary(i)===i);
 const clamp=t=>Math.min(1,Math.max(0,t));
@@ -41,7 +73,7 @@ function interpolate(a,b,t){
   for(const key of Object.keys(b))result[key]=mix(a[key],b[key],t);
   return result;
 }
-let selected=-1,quiet=false,view,motion,frame,width,height,pressed;
+let selected=-1,quiet=false,view,motion,frame,width,height;
 let lensState={cx:0,cy:0,width:1,height:1,index:0,amount:0,morph:1};
 let renderer;
 function setup(){
@@ -53,17 +85,6 @@ const scene=$('#scene');
 scene.addEventListener('webglcontextlost',event=>event.preventDefault());
 scene.addEventListener('webglcontextrestored',()=>{setup();size()});
 
-const paths=zones.map((zone,index)=>{
-  const node=document.createElementNS('http://www.w3.org/2000/svg','path');
-  node.setAttribute('d',zone.p);
-  node.setAttribute('role','button');
-  node.setAttribute('tabindex','0');
-  const pair=pairs.get(primary(index));
-  node.setAttribute('aria-label',zone.ru[0]+(pair?' · '+pair[index-primary(index)]:''));
-  node.dataset.index=index;
-  hitMap.append(node);
-  return node;
-});
 for(const i of order){
   const button=document.createElement('button');
   button.textContent=zones[i].ru[0];
@@ -73,7 +94,7 @@ for(const i of order){
 function fillPanel(index){
   const {ru:[title,text],o}=zones[index];
   $('#title').textContent=title;
-  document.title=title+' · VAHE';
+  dialog.setAttribute('aria-label',title);
   copy.replaceChildren();
   // Show the source inscription only if the explanation doesn't already quote it.
   const lines=index===4||index===11?o:index===5||index===3?o:[];
@@ -101,20 +122,10 @@ function fillPanel(index){
 }
 
 function overview(){
-  const space=height<500?72:124;
-  const scale=Math.min((height-space-18)/696,(width-44)/380);
-  return {x:190,y:348,cx:width/2,cy:(height-space*.48)*.5,
-    f:Math.max(height,width*.78)*1.6,scale,yaw:0,pitch:0,detail:0,focus:0,light:0,exposure:1,accent:0,phase:1};
-}
-// Keep the full artwork on the same plane as the SVG touch map.
-function placeMap(){
-  const v=overview();
-  Object.assign(hitMap.style,{width:380*v.scale+'px',height:696*v.scale+'px',
-    left:v.cx-190*v.scale+'px',top:v.cy-348*v.scale+'px'});
-  paths.forEach((path,i)=>{
-    const size=Math.min(...zones[i].b.slice(2))*v.scale;
-    path.style.strokeWidth=Math.max(1,Math.min(12,(32-size)/v.scale));
-  });
+  const r=mount.getBoundingClientRect();
+  return {x:190,y:348,cx:dialog.open?r.left+r.width/2:width/2,
+    cy:dialog.open?r.top+r.height/2:height/2,scale:r.width/380,
+    f:Math.max(height,width*.78)*1.6,yaw:0,pitch:0,detail:0,focus:0,light:0,exposure:1,accent:0,phase:1};
 }
 function sourceLens(index){
   const [x,y,w,h]=zones[index].b,v=overview();
@@ -146,12 +157,16 @@ function render(){
 function finish(){
   const focus=motion?.focus;motion=null;
   study.classList.remove('moving');
-  hitMap.toggleAttribute("hidden",selected>=0||quiet);
+
   panel.hidden=selected<0||quiet;
   panel.inert=panel.hidden;
   panel.style.transform='';
   panel.style.opacity=panel.hidden?0:1;
-  browse.disabled=selected>=0||quiet;
+  if(selected<0&&dialog.open){
+    dialog.close();
+    document.documentElement.classList.remove('cross-reading');
+    size();
+  }
   focus?.focus({preventScroll:true});
 }
 function animate(time){
@@ -204,17 +219,22 @@ function transition(index,enter=false,exit=false){
   const distance=Math.hypot(to.x-view.x,to.y-view.y);
   motion={from:view,to,source:lensState,dest,box,start:performance.now(),enter,exit,
     duration:enter?1120:exit?860:Math.min(1240,560+distance*1.34)};
-  hitMap.setAttribute("hidden","");
+
   study.classList.add('moving');
   panel.inert=enter||exit;
   frame=requestAnimationFrame(animate);
 }
-function size(){
+function measure(){
   width=study.clientWidth;height=study.clientHeight;
+  if(!width||!height)return false;
   const density=Math.min(Math.max(1.65,devicePixelRatio),2.5,Math.sqrt(8294400/(width*height)));
   scene.width=Math.round(width*density);scene.height=Math.round(height*density);
+  return true;
+}
+function size(){
+  if(!measure())return;
   cancelAnimationFrame(frame);
-  placeMap();
+
   if(selected>=0)panel.hidden=false;
   lensState=selected<0?{...lensState,amount:0}:panelLens(selected);
   if(quiet)lensState.amount=0;
@@ -224,6 +244,12 @@ function size(){
 function openDetail(index){
   if(index===selected)return;
   const enter=selected<0,exit=index<0;
+  if(enter&&!dialog.open){
+    document.documentElement.classList.add('cross-reading');
+    dialog.showModal();
+    measure();
+    view=overview();
+  }
   panel.getAnimations().forEach(a=>a.cancel());
   const previous=selected;
   const keyboard=document.activeElement?.matches(':focus-visible');
@@ -233,7 +259,7 @@ function openDetail(index){
   focusButton.setAttribute('aria-label',ui[7]);
   panel.hidden=false;
   panel.style.opacity=enter?0:1;
-  browse.disabled=true;
+
   if(enter)lensState=sourceLens(index);
   if(!exit){
     if(!enter&&primary(previous)===primary(index)){
@@ -244,11 +270,11 @@ function openDetail(index){
         panel.animate([{opacity:0},{opacity:1}],{delay:145,duration:215,fill:'backwards'});
       }
     }
-  }else document.title='Крест Господень · VAHE';
+  }
   transition(index,enter,exit);
-  if(keyboard){
-    if(motion)motion.focus=exit?paths[previous]:$('#home');
-    else (exit?paths[previous]:$('#home')).focus({preventScroll:true});
+  if(keyboard&&!exit){
+    if(motion)motion.focus=$('#home');
+    else $('#home').focus({preventScroll:true});
   }
 }
 function step(dir){
@@ -267,62 +293,11 @@ focusButton.onclick=toggleQuiet;
 $('#home').onclick=()=>openDetail(-1);
 $('#prev').onclick=()=>step(-1);
 $('#next').onclick=()=>step(1);
-browse.onclick=()=>list.showModal();
+$('#back').onclick=()=>openDetail(-1);
 $('#dismiss').onclick=()=>list.close();
 list.onclick=e=>{
   const r=list.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)list.close();
-};
-// A second SVG path paints the original outline. The touch target stays
-// larger than the artwork and never changes size while hovering.
-const highlightPath=document.createElementNS('http://www.w3.org/2000/svg','path');
-highlightPath.setAttribute('class','lit');
-highlightPath.setAttribute('aria-hidden','true');
-hitMap.append(highlightPath);
-function highlight(index){
-  highlightPath.setAttribute('d',index<0?'':zones[index].p);
-}
-function zoneAt(event){
-  if(event.target.dataset.index!==undefined)return Number(event.target.dataset.index);
-  const v=overview();
-  const x=(event.clientX-v.cx)/v.scale+190,y=(event.clientY-v.cy)/v.scale+348;
-  let best=event.pointerType==='touch'?12:5,index=-1;
-  zones.forEach(({b:[left,top,w,h]},i)=>{
-    const dx=Math.max(0,left-x,x-left-w),dy=Math.max(0,top-y,y-top-h);
-    const distance=Math.hypot(dx,dy)*v.scale;
-    if(distance<best){best=distance;index=i}
-  });
-  return index;
-}
-function cancelPress(){
-  pressed=null;
-  highlight(-1);
-  if(selected<0&&!motion&&lensState.amount){lensState.amount=0;render()}
-}
-hitMap.onpointerdown=e=>{
-  if(e.button!==0||!e.isPrimary)return;
-  const index=zoneAt(e);
-  if(index<0)return;
-  e.target.setPointerCapture(e.pointerId);
-  pressed={id:e.pointerId,x:e.clientX,y:e.clientY,index};
-  lensState=sourceLens(index);
-  highlight(scene.dataset.render==='2d'?index:-1);render();
-};
-hitMap.onpointermove=e=>{
-  if(pressed&&Math.hypot(e.clientX-pressed.x,e.clientY-pressed.y)>10)cancelPress();
-};
-hitMap.onpointercancel=cancelPress;
-hitMap.onpointerup=e=>{
-  if(!pressed||pressed.id!==e.pointerId)return;
-  const {index}=pressed;
-  pressed=null;highlight(-1);openDetail(index);
-};
-hitMap.onpointerover=e=>{
-  if(!pressed&&e.pointerType==='mouse'&&e.target.dataset.index!==undefined)highlight(+e.target.dataset.index);
-};
-hitMap.onpointerout=()=>{if(!pressed)highlight(-1)};
-hitMap.onclick=e=>{
-  if(e.detail===0&&e.target.dataset.index!==undefined)openDetail(+e.target.dataset.index);
 };
 let swipe;
 const handle=$('#handle');
@@ -357,24 +332,26 @@ replayTitle.tabIndex=0;
 replayTitle.onkeydown=e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();replay()}
 };
-window.addEventListener('keydown',e=>{
-  if(list.open||palette.open)return;
-  if(e.key==='Escape'){if(quiet)toggleQuiet();else if(selected>=0)openDetail(-1);else if(host)$('#back').click()}
+dialog.oncancel=e=>{e.preventDefault();openDetail(-1)};
+dialog.onkeydown=e=>{
+  e.stopPropagation();
+  if(list.open)return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();
-    const dir=e.key==='ArrowLeft'?-1:1;
-    if(selected<0)openDetail(dir===1?0:19);else step(dir);
+    if(selected>=0)step(e.key==='ArrowLeft'?-1:1);
   }
-  if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.index!==undefined){
-    e.preventDefault();openDetail(+e.target.dataset.index);
-  }
-});
+};
 window.addEventListener('resize',size);
 less.addEventListener('change',size);
+new ResizeObserver(()=>{if(!dialog.open)size()}).observe(mount);
 size();
-if(!less.matches)scene.animate([{opacity:.2},{opacity:1}],{duration:650,easing:'ease-out'});
-
-if(host){
-  window.frameElement.sceneReady();
-  requestAnimationFrame(()=>openDetail(host.index));
+return {
+  open:openDetail,
+  refresh(settings){
+    localize(settings);
+    [...$('#choices').children].forEach((b,i)=>b.textContent=zones[order[i]].ru[0]);
+    if(selected>=0)fillPanel(selected);
+    if(!motion)size();
+  }
+};
 }

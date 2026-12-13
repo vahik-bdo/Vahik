@@ -254,46 +254,29 @@ function paintSelection() {
     button.setAttribute('aria-expanded', String(selected >= 0 && primaryDetail(index) === primaryDetail(selected)));
   });
 }
-// Keep the reader mounted and its scroll position intact while examining the cross.
-function showScene(index) {
-  if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return false;
-  if (D.getElementById('crossScene')) return true;
-  const dialog = D.createElement('dialog');
-  dialog.id = 'crossScene';
-  const frame = D.createElement('iframe');
-  frame.title = copyFor(HS[index])[0];
-  dialog.setAttribute('aria-label', frame.title);
-  frame.crossData = {
-    index, lang:locale(), theme:H.dataset.theme,
-    captions:HS.map(copyFor), labels:controls[locale()] || controls.en
-  };
-  let ready = false;
-  const fallback = () => {
-    if (!ready && dialog.open) {
-      dialog.close();
-      showCard(index, false, true, true);
-    }
-  };
-  const timeout = setTimeout(fallback, 12000);
-  frame.sceneReady = () => {
-    ready = true;
-    clearTimeout(timeout);
-    frame.focus();
-  };
-  dialog.onclose = () => {
-    clearTimeout(timeout);
-    dialog.remove();
-    hotspots[index].focus({preventScroll:true});
-  };
-  frame.onerror = fallback;
-  frame.src = 'assets/reflections/cross/index.html';
-  dialog.append(frame);
-  D.body.append(dialog);
-  dialog.showModal();
-  return true;
-}
-function showCard(index, keepPosition = false, moveFocus = false, legacy = false) {
-  if (!legacy && selected < 0 && showScene(index)) return;
+// One canvas stays in the hero and expands in place for the selected detail.
+let scene;
+const mount = D.createElement('div');
+mount.className = 'cross-relief';
+cross.prepend(mount);
+const settings = () => ({
+  lang:locale(), theme:H.dataset.theme, captions:HS.map(copyFor),
+  labels:controls[locale()] || controls.en
+});
+import('../assets/reflections/cross/study.js').then(async module => {
+  scene = await module.mountCross(mount, settings());
+  cross.classList.add('relief-ready');
+  new MutationObserver(() => scene.refresh(settings())).observe(H,{
+    attributes:true, attributeFilter:['lang','data-theme']
+  });
+  scene.refresh(settings());
+}).catch(error => console.warn('Cross relief unavailable',error));
+
+function showCard(index, keepPosition = false, moveFocus = false) {
+  if (scene && selected < 0) {
+    scene.open(index);
+    return;
+  }
   const wasOpen = selected >= 0;
   const sameCard = wasOpen && primaryDetail(index) === primaryDetail(selected);
   selected = index;

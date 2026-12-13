@@ -1,3 +1,7 @@
+import {zones} from './zones.js';
+import {engraving} from './engraving.js';
+import {material,rgb} from './materials.js';
+export {createRenderer,flatRenderer};
 'use strict';
 // All distances are in the reader's 380 x 696 coordinate system, +Z toward the eye.
 const outline = [[136,0],[247,0],[247,62],[309,62],[309,166],[247,166],
@@ -292,7 +296,9 @@ void main(){
     }
   }
   float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
-  color=vec4(pixel+(grain-.5)*.018,1.);
+  // Composite the engraving over the actual reader until the camera moves in.
+  vec4 plate=textureLod(film,uv,0.);
+  color=mix(plate,vec4(pixel+(grain-.5)*.018,1.),smoothstep(0.,.66,detail));
 }`;
 
 // Signed distance to the actual engraving contour, in units of its shorter side.
@@ -489,9 +495,10 @@ function flatRenderer(canvas){
       const gradient=ink.createLinearGradient(0,0,340,650);
       [.42,1.16,.68,1.04,.54].forEach((k,i)=>gradient.addColorStop(i/4,rgb(material.finish.map(c=>Math.sqrt(c)*k))));
       ink.globalCompositeOperation='source-in';ink.fillStyle=gradient;ink.fillRect(0,0,380,696);
-      canvas.style.background='radial-gradient(ellipse at 43% 35%,'+rgb(material.room.map((c,i)=>c+material.haze[i]))+','+rgb(material.room)+' 72%)';
+      canvas.style.setProperty('--room','radial-gradient(ellipse at 43% 35%,'+rgb(material.room.map((c,i)=>c+material.haze[i]))+','+rgb(material.room)+' 72%)');
       painted=material;
     }
+    canvas.style.background=v.detail>.1?'var(--room)':'transparent';
     ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
     ctx.translate(v.cx,v.cy);ctx.scale(v.scale,v.scale);
     ctx.transform(Math.cos(v.yaw),v.yaw*.16,0,Math.cos(v.pitch),0,0);

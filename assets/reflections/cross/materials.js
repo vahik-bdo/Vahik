@@ -9,48 +9,10 @@ const finishes=[
   ['Голубая','Холодный титан',[.38,.56,.74],[.52,.8,1],[.027,.062,.105],[.14,.22,.3]]
 ].map(([theme,name,finish,edgeTint,room,haze])=>({theme,name,finish,edgeTint,room,haze,sweep:0}));
 const rgb=channels=>'rgb('+channels.map(c=>Math.round(c*255)).join(',')+')';
-const palette=document.querySelector('#palette'),picker=document.querySelector('#material');
-let material=finishes[0],materialFrame;
-picker.onclick=()=>palette.showModal();
-palette.querySelector('button').onclick=()=>palette.close();
-palette.onclick=e=>{
-  const box=palette.getBoundingClientRect();
-  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)palette.close();
-};
-const options=finishes.map((f,i)=>{
-  const button=document.createElement('button');
-  button.innerHTML='<i></i><span>'+f.theme+'<small>'+f.name+'</small></span>';
-  button.style.setProperty('--sample','linear-gradient(135deg,'+rgb(f.room)+' 10%,'+rgb(f.edgeTint)+' 42%,'+rgb(f.finish)+' 53%,'+rgb(f.room)+' 90%)');
-  button.onclick=()=>{palette.close();selectMaterial(i)};
-  document.querySelector('#finishes').append(button);
-  return button;
-});
-function showChoice(index){
-  options.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-  picker.style.setProperty('--sample',options[index].style.getPropertyValue('--sample'));
-  picker.querySelector('span').textContent=finishes[index].theme;
-  picker.setAttribute('aria-label','Выбрать тему. Сейчас '+finishes[index].theme);
+
+export let material=finishes[0];
+export function setTheme(theme){
+  const themes={'warm-parchment':2,ice:1,forest:3,bordeaux:4,dusk:5,'dark-sky':6,'blue-dark':6};
+  material=finishes[themes[theme]??0];
 }
-showChoice(0);
-function selectMaterial(index){
-  const from=material,to=finishes[index];
-  if(from===to)return;
-  showChoice(index);
-  cancelAnimationFrame(materialFrame);
-  const start=performance.now();
-  function update(now){
-    const t=less.matches?1:clamp((now-start)/860);
-    material=to;
-    if(t<1){
-      const k=ease(t);
-      material={sweep:from.sweep*(1-k)+.62*Math.sin(Math.PI*k)};
-      for(const key of ['room','haze','edgeTint','finish']){
-        material[key]=from[key].map((c,i)=>mix(c,to[key][i],k));
-      }
-      materialFrame=requestAnimationFrame(update);
-    }
-    study.classList.toggle('paper',material.room[1]>.43);
-    render();
-  }
-  update(start);
-}
+export {rgb};
