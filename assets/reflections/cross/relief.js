@@ -114,16 +114,16 @@ function mesh() {
 const vertexShader=`#version 300 es
 in vec3 pos,normal;
 in float edge;
-uniform vec4 frame;
-uniform vec2 aim,viewport,rotation;
+uniform float focalLength;
+uniform vec2 viewport;
+uniform vec3 camera;
 uniform sampler2D art;
 uniform highp float biasLevel;
-uniform float focus,detail;
+uniform float focus;
 out vec3 p,n;
 out float side,depth;
 void main(){
-  float a=cos(rotation.x),b=sin(rotation.x),c=cos(rotation.y),d=sin(rotation.y);
-  vec3 v=pos-vec3(aim,focus);
+  p=pos;
   if(edge<.5){
     vec2 uv=pos.xy/vec2(380,696);
     float height=textureLod(art,uv,2.55+biasLevel).r*.56+textureLod(art,uv,3.45+biasLevel).r*.46;
@@ -131,12 +131,14 @@ void main(){
     vec2 dist=min(pos.xy,vec2(380.,696.)-pos.xy);
     if(pos.y<=62. || pos.y>=548.)dist.x=min(pos.x-136.,247.-pos.x);
     float margin=min(min(dist.x,dist.y),min(abs(pos.y-188.),abs(pos.y-298.)));
-    v.z+=height*smoothstep(0.,.8,detail)*smoothstep(0.,2.,margin);
+    p.z+=height*smoothstep(0.,2.,margin);
   }
-  vec3 t=vec3(a*v.x+b*v.z,c*v.y+d*(a*v.z-b*v.x),c*(a*v.z-b*v.x)-d*v.y);
-  float z=1.-t.z*frame.z/frame.w;
-  gl_Position=vec4((frame.xy*2./viewport-1.)*vec2(1,-1)*z+t.xy*frame.z*vec2(2,-2)/viewport,-t.z*.001,z);
-  p=v+vec3(aim,focus);n=normal;side=edge;depth=t.z;
+  // Fixed world geometry, level camera. Only the eye travels in XYZ.
+  vec3 eyeSpace=p-camera;
+  float w=-eyeSpace.z;
+  depth=p.z-focus;
+  gl_Position=vec4(eyeSpace.xy*focalLength*vec2(2.,-2.)/viewport,-depth*.001*w,w);
+  n=normal;side=edge;
 }`;
 
 // Light reflected from two narrow softboxes, a black flag and a broad key.
@@ -148,7 +150,8 @@ uniform highp float biasLevel;
 uniform vec4 bounds;
 uniform float accent,phase,sweep,daylight;
 uniform vec3 finish,edgeTint;
-uniform vec2 rotation,aim;
+uniform vec2 aim;
+uniform vec3 camera;
 uniform float detail,light,scale,exposure;
 in vec3 p,n;
 in float side,depth;
@@ -178,8 +181,7 @@ void main(){
  vec3 N=normalize(n);
  if(side<.5) N=normalize(vec3(n.xy+slope*mix(.45,1.24,macro)+roll*.26+irregular*(.32+.6*macro),1.));
  else N=normalize(N+vec3(irregular,fine.z*.08));
- float a=cos(rotation.x),b=sin(rotation.x),c=cos(rotation.y),d=sin(rotation.y);
- vec3 V=normalize(vec3(-b*c,-d,a*c)-vec3(delta,0.)*scale*.0007);
+ vec3 V=normalize(camera-p);
  vec3 L=normalize(vec3(-.72+.36*light,-.8,.46));
  vec3 R=reflect(-V,N);
  float diff=max(0.,dot(N,L));
@@ -240,7 +242,7 @@ const screenFS=`#version 300 es
 precision highp float;
 uniform sampler2D film,mask;
 uniform vec3 room,haze,edgeTint;
-uniform vec2 direction,origin;
+uniform vec2 origin;
 uniform float detail,density,amount,morph;
 uniform vec4 card;
 in vec2 uv;
@@ -270,7 +272,7 @@ float lensDistance(vec2 pt){
 void main(){
   vec2 viewport=vec2(textureSize(film,0))/density;
   vec2 offset=(uv-origin)*viewport;
-  float dst=abs(dot(offset,direction));
+  float dst=length(offset)*.12;
   float defocus=detail*smoothstep(66.,350.,dst+length(offset)*.16);
   float lod=log2(1.+defocus*7.*density);
   vec4 layer=textureLod(film,uv,lod);
@@ -436,8 +438,8 @@ function createRenderer(canvas){
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
   let lastW=0,lastH=0;
   const loc={},post={};
-  for(const name of ['daylight','finish','edgeTint','sweep','bounds','accent','phase','frame','aim','viewport','rotation','detail','focus','light','scale','exposure'])loc[name]=gl.getUniformLocation(program,name);
-  for(const name of ['room','haze','edgeTint','film','density','direction','origin','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
+  for(const name of ['daylight','finish','edgeTint','sweep','bounds','accent','phase','focalLength','aim','viewport','camera','detail','focus','light','scale','exposure'])loc[name]=gl.getUniformLocation(program,name);
+  for(const name of ['room','haze','edgeTint','film','density','origin','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
   canvas.dataset.render='3d';
   return (v,w,h,lensState)=>{
     const W=canvas.width,H=canvas.height;
@@ -465,9 +467,10 @@ function createRenderer(canvas){
     gl.uniform1f(loc.phase,v.phase);
     gl.enable(gl.DEPTH_TEST);
     gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.uniform4f(loc.frame,v.cx,v.cy,v.scale,v.f);
+    gl.uniform1f(loc.focalLength,v.f);
     gl.uniform2f(loc.aim,v.x,v.y);gl.uniform2f(loc.viewport,w,h);
-    gl.uniform2f(loc.rotation,v.yaw,v.pitch);
+    gl.uniform3f(loc.camera,v.x+(w*.5-v.cx)/v.scale,
+      v.y+(h*.5-v.cy)/v.scale,v.focus+v.f/v.scale);
     for(const key of ['detail','focus','light','scale','exposure'])gl.uniform1f(loc[key],v[key]);
     gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_INT,0);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);
@@ -483,7 +486,6 @@ function createRenderer(canvas){
     gl.uniform4f(post.card,cx,cy,width,height);
     gl.uniform1f(post.density,W/w);
     gl.uniform1f(post.detail,v.detail);
-    gl.uniform2f(post.direction,Math.sin(v.yaw),-Math.sin(v.pitch));
     gl.uniform2f(post.origin,v.cx/w,1-v.cy/h);
     gl.drawArrays(gl.TRIANGLES,0,3);
     gl.flush();
@@ -509,7 +511,6 @@ function flatRenderer(canvas){
     }
     ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
     ctx.translate(v.cx,v.cy);ctx.scale(v.scale,v.scale);
-    ctx.transform(Math.cos(v.yaw),v.yaw*.16,0,Math.cos(v.pitch),0,0);
     ctx.translate(-v.x,-v.y);
     ctx.globalAlpha=v.exposure;ctx.fillStyle=rgb(material.finish.map(c=>Math.sqrt(c)*(material.room[0] > .5 ? .52 : .36)));ctx.strokeStyle='#aaa';ctx.lineWidth=1;
     ctx.stroke(shape);ctx.fill(shape);

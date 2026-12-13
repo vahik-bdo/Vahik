@@ -11,10 +11,6 @@ const loaded=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=rejec
 const dialog=document.createElement('dialog');
 dialog.innerHTML=`<main id="study">
   <canvas id="scene" aria-label="Крест Господень"></canvas>
-  <header><button id="focus" class="glass circle" aria-label="Скрыть интерфейс">
-      <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
-    </button>
-  </header>
   <dialog id="list" class="glass" aria-labelledby="listTitle">
     <div class="top"><h2 id="listTitle">Толкования</h2>
       <button class="glass circle" id="dismiss" aria-label="Закрыть список"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -38,15 +34,15 @@ root.append(css,dialog);
 await loaded;
 const $=s=>root.querySelector(s);
 const study=$('#study'),panel=$('#panel'),copy=$('#copy'),parts=$('#parts');
-const list=$('#list'),focusButton=$('#focus');
+const list=$('#list');
 const less=matchMedia('(prefers-reduced-motion: reduce)');
 const stacked=matchMedia('(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5)');
 
 const strings={
-  ru:['Толкования','Слева','Справа','Солнце','Луна','Назад','Общий план','Скрыть интерфейс','Показать интерфейс'],
-  en:['Commentary','Left','Right','Sun','Moon','Back','Overview','Hide controls','Show controls'],
-  hy:['Մեկնություններ','Ձախ','Աջ','Արև','Լուսին','Հետ','Ընդհանուր տեսք','Թաքցնել','Ցույց տալ'],
-  de:['Deutungen','Links','Rechts','Sonne','Mond','Zurück','Übersicht','Ausblenden','Einblenden']
+  ru:['Толкования','Слева','Справа','Солнце','Луна','Назад','Общий план'],
+  en:['Commentary','Left','Right','Sun','Moon','Back','Overview'],
+  hy:['Մեկնություններ','Ձախ','Աջ','Արև','Լուսին','Հետ','Ընդհանուր տեսք'],
+  de:['Deutungen','Links','Rechts','Sonne','Mond','Zurück','Übersicht']
 };
 let ui,pairs;
 function localize(host){
@@ -54,7 +50,6 @@ function localize(host){
   dialog.lang=host.lang;
   zones.forEach((z,i)=>{z.ru=host.captions[i]||z.ru});
   $('#home').setAttribute('aria-label',ui[6]);
-  focusButton.setAttribute('aria-label',ui[7]);
   ['prev','next','dismiss'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
   $('#listTitle').textContent=ui[0];
   pairs=new Map([[1,ui.slice(1,3)],[7,ui.slice(3,5)],[9,['NI','KA']],[16,ui.slice(1,3)]]);
@@ -72,7 +67,7 @@ function interpolate(a,b,t){
   for(const key of Object.keys(b))result[key]=mix(a[key],b[key],t);
   return result;
 }
-let selected=-1,quiet=false,view,motion,frame,width,height;
+let selected=-1,view,motion,frame,width,height;
 let lensState={cx:0,cy:0,width:1,height:1,index:0,amount:0,morph:1};
 let renderer;
 function setup(){
@@ -124,7 +119,7 @@ function overview(){
   const r=mount.getBoundingClientRect();
   return {x:190,y:348,cx:dialog.open?r.left+r.width/2:width/2,
     cy:dialog.open?r.top+r.height/2:height/2,scale:r.width/380,
-    f:Math.max(height,width*.78)*1.6,yaw:0,pitch:0,detail:0,focus:0,light:0,exposure:1,accent:0,phase:1};
+    f:Math.max(innerHeight,innerWidth*.78)*1.6,detail:0,focus:0,light:0,exposure:1,accent:0,phase:1};
 }
 function sourceLens(index){
   const [x,y,w,h]=zones[index].b,v=overview();
@@ -140,15 +135,13 @@ function layout(index,glass){
   const v=overview();
   if(index<0)return v;
   const [x,y,w,h]=zones[index].b;
-  const right=stacked.matches||quiet?width:glass.cx-glass.width*.5;
-  const bottom=stacked.matches&&!quiet?glass.cy-glass.height*.5:height;
+  const right=stacked.matches?width:glass.cx-glass.width*.5;
+  const bottom=stacked.matches?glass.cy-glass.height*.5:height;
   const lower=index>=12&&index<=18;
   const scale=Math.min(right/Math.max(lower?138:166,w*1.18),
     (bottom-(lower?74:0))/Math.max(lower?119:162,h*1.2),lower?5:4.4);
-  const angle=[.23,.32,-.32,.17,-.22,.08,.18,.39,-.39,.34,-.34,.09,.095,-.095,.08,-.045,.13,-.13,.085,-.28];
-  const tilt=[.15,.11,.11,.12,.09,-.16,.13,.13,.13,-.11,-.11,-.21,-.035,-.035,-.06,-.025,-.055,-.055,-.055,-.21];
   return {...v,x:x+w*.5,y:y+h*.5,cx:right*(.51+(x+w/2-190)*.00056),cy:lower?bottom*.5+24:bottom*(.49+(y+h/2-348)*.00029),
-    scale,accent:quiet?0:1,yaw:angle[index],pitch:tilt[index],detail:1,focus:index===0||index===19?5:1};
+    scale,accent:1,detail:1,focus:index===0||index===19?5:1};
 }
 function render(){
   if(dialog.open)study.style.setProperty('--veil',ease(clamp(view.detail*1.65)));
@@ -158,7 +151,7 @@ function finish(){
   const focus=motion?.focus;motion=null;
   study.classList.remove('moving');
 
-  panel.hidden=selected<0||quiet;
+  panel.hidden=selected<0;
   panel.inert=panel.hidden;
   panel.style.transform='';
   panel.style.opacity=panel.hidden?0:1;
@@ -175,11 +168,12 @@ function animate(time){
   const t=clamp((time-start)/duration);
   // One acceleration and one long deceleration. No intermediate stop or orbit.
   const u=1-(1-t)**3*(1+3*t);
-  const aim=u*to.scale/(from.scale*(1-u)+to.scale*u);
+  // Keep the target on a straight screen path throughout the camera dolly.
+  const zoom=Math.exp(mix(Math.log(from.scale),Math.log(to.scale),u));
+  const aim=to.scale>from.scale ? 1-(1-u)*from.scale/zoom : u*to.scale/zoom;
   view=interpolate(from,to,u);
   view.x=mix(from.x,to.x,aim);view.y=mix(from.y,to.y,aim);
-  view.scale=Math.exp(mix(Math.log(from.scale),Math.log(to.scale),u));
-  view.light+=.22*Math.sin(u*Math.PI);
+  view.scale=zoom;
   if(to.accent){
     view.accent=ease(clamp((t-.22)/.32));
     view.phase=ease(clamp((t-.34)/.64));
@@ -194,7 +188,7 @@ function animate(time){
     const vertical=Math.abs(dest.cy-source.cy)>Math.abs(dest.cx-source.cx);
     lensState.width*=1+(vertical?-stretch:stretch);
     lensState.height*=1+(vertical?stretch:-stretch);
-    if(exit&&!quiet)lensState.amount=source.amount*(1-ease(clamp((t-.8)/.2)));
+    if(exit)lensState.amount=source.amount*(1-ease(clamp((t-.8)/.2)));
     panel.style.opacity=enter?ease(clamp((t-.53)/.3)):1-ease(clamp(t/.2));
   }
   // Keep the DOM text and controls locked to the optical surface, including
@@ -216,7 +210,7 @@ function transition(index,enter=false,exit=false){
   cancelAnimationFrame(frame);
   const box=panelLens(index);
   const dest=index<0?sourceLens(lensState.index):{...box};
-  if(index<0||quiet)dest.amount=0;
+  if(index<0)dest.amount=0;
   const to=layout(index,dest);
   if(less.matches){
     view=to;lensState=dest;finish();render();return;
@@ -246,7 +240,6 @@ function size(){
 
   if(selected>=0)panel.hidden=false;
   lensState=selected<0?{...lensState,amount:0}:panelLens(selected);
-  if(quiet)lensState.amount=0;
   view=layout(selected,lensState);
   finish();render();
 }
@@ -262,10 +255,8 @@ function openDetail(index){
   panel.getAnimations().forEach(a=>a.cancel());
   const previous=selected;
   const keyboard=document.activeElement?.matches(':focus-visible');
-  selected=index;quiet=false;
-  study.classList.remove('quiet');
+  selected=index;
   study.classList.toggle('detail',!exit);
-  focusButton.setAttribute('aria-label',ui[7]);
   panel.hidden=false;
   panel.style.opacity=enter?0:1;
 
@@ -290,15 +281,6 @@ function step(dir){
   const pos=order.indexOf(primary(selected));
   openDetail(order[(pos+dir+order.length)%order.length]);
 }
-function toggleQuiet(){
-  quiet=!quiet;
-  study.classList.toggle('quiet',quiet);
-  focusButton.setAttribute('aria-label',quiet?ui[8]:ui[7]);
-  if(selected<0){size();return}
-  panel.hidden=false;
-  transition(selected,!quiet,quiet);
-}
-focusButton.onclick=toggleQuiet;
 $('#home').onclick=()=>openDetail(-1);
 $('#prev').onclick=()=>step(-1);
 $('#next').onclick=()=>step(1);
@@ -324,7 +306,7 @@ handle.onpointerup=e=>{
 
 };
 function replay(){
-  if(selected<0||motion||quiet||less.matches)return;
+  if(selected<0||motion||less.matches)return;
   cancelAnimationFrame(frame);
   const start=performance.now();
   function tick(now){

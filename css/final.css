@@ -1,8 +1,6 @@
-/* ===== 1. Крест: живое мягкое свечение (края + переливание внутри) ===== */
+/* Неподвижный крест в шапке */
 html body .hero .crossw{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
-/* мягкое сияние, как свет солнца: от центра креста плавно растворяется без видимой границы */
-html body .hero .crossw::before{inset:-45% -150% -40%;-webkit-mask:none;mask:none;transform:none;opacity:1;
- background:radial-gradient(ellipse 50% 50% at 50% 42%,color-mix(in srgb,var(--head) 16%,transparent) 0%,color-mix(in srgb,var(--head) 12%,transparent) 14%,color-mix(in srgb,var(--head) 8%,transparent) 28%,color-mix(in srgb,var(--head) 4.5%,transparent) 44%,color-mix(in srgb,var(--head) 2%,transparent) 60%,color-mix(in srgb,var(--head) 0.7%,transparent) 78%,transparent 100%)}
+html body .hero .crossw::before,html body .hero .crossw::after{content:none!important}
 html body .hero .cross{background:linear-gradient(115deg,var(--head) 0%,var(--head) 30%,color-mix(in srgb,var(--head) 45%,#fff) 46%,color-mix(in srgb,var(--head) 70%,#ffe9b8) 52%,var(--head) 68%,var(--head) 100%);
  background-size:260% 100%;animation:crShine 5s ease-in-out 1.2s 1 both!important}
 @keyframes crShine{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
@@ -12,8 +10,7 @@ html body .hero .cross{background:linear-gradient(115deg,var(--head) 0%,var(--he
 /* Иисусова молитва на вступительном экране (телефон и ПК): шрифт Literata */
 
 
-/* Большой крест на главной: яркое «неоновое» свечение по контуру, как у креста на заставке (статичное — ничего не анимируется) */
-html body.br-mode .hero .crossw,html body .hero .crossw{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--head) 36%,transparent)) drop-shadow(0 0 19px color-mix(in srgb,var(--head) 52%,transparent))!important}
+html body.br-mode .hero .crossw,html body .hero .crossw{filter:none!important;animation:none!important;transform:none!important}
 
 /* Иисусова молитва на вступительном экране: строго Literata (прямой, не курсив) на всех языках и устройствах */
 html body #prayer #pt,html body #prayer #pt .w,html body #prayer #pt span{font-family:'Literata Local','Literata','Noto Serif Armenian',Georgia,'Times New Roman',serif!important;font-style:normal!important;font-weight:400!important;font-synthesis:none;font-optical-sizing:auto}
