@@ -299,10 +299,15 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
 }
 /* Preserve the outer spacing by adding back the removed half-leading. */
 #prayer #pt{line-height:1.65;padding-block:.05em}
+#prayer #pb{
+ position:relative;
+ inset-block-start:calc(-.375 * var(--prayer-unit));
+ background:color-mix(in srgb,var(--panel) 76%,transparent);
+}
 @media (max-width:592px){
  #prayer{padding-inline:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
  #prayer #pt{width:100%;text-wrap:wrap;font-size:min(1.2em,calc(1.5 * var(--prayer-unit)))}
- #prayer #pb{position:relative;min-height:36px}
+ #prayer #pb{min-height:36px}
  #prayer #pb::before{content:"";position:absolute;inset:-5px 0}
 }
 @media (prefers-reduced-motion:no-preference){
