@@ -25,7 +25,10 @@ nav,.top,#parts{display:flex;align-items:center}
 #scene[data-render="2d"]~#panel{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .circle{width:44px;height:44px;flex:none;display:grid;place-items:center}
 #panel{contain:layout;width:clamp(360px,34vw,480px);padding:20px 24px 22px;border-radius:34px;display:flex;flex-direction:column;gap:14px}
-#scene[data-render="2d"]~#panel{background-color:#1c212be0;border-radius:34px}
+#scene[data-render="2d"]~#panel{
+  background-color:color-mix(in srgb,var(--glass-fill) 94%,transparent);
+  border-radius:34px
+}
 #copy{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff2b transparent}
 #panel{position:absolute;top:51%;right:6%;transform:translateY(-50%);max-height:calc(100% - 162px);pointer-events:auto}
 #panel[inert]{pointer-events:none}
@@ -68,6 +71,20 @@ main{height:100%;min-height:0;background:transparent}
 main::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:rgba(15,17,24,.18);opacity:var(--veil,0);
   -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-.paper::before{background:rgba(255,251,245,.26)}
+.paper{color:#20232a}
+.paper::before{background:color-mix(in srgb,var(--glass-fill) 27%,transparent)}
+.paper #copy{color:#282c34;scrollbar-color:#25304355 transparent}
+.paper #copy blockquote{color:#20232a}
+.paper.moving #copy{scrollbar-color:transparent transparent}
+.paper .glass{
+  border-color:#212a3426;border-top-color:#fff9;border-bottom-color:#212a3429;
+  background:linear-gradient(150deg,#fff7,color-mix(in srgb,var(--glass-tint) 26%,transparent));
+  box-shadow:inset 0 1px 1px #fff8,0 3px 9px #15192916
+}
+.paper #parts{background:#15203216;box-shadow:inset 0 1px 2px #15203215}
+.paper #parts button{color:#3d4650}
+.paper #parts button[aria-pressed=true]{color:#20232a;background:#fffc;box-shadow:0 1px 4px #15203224}
+.paper #panel::before{background:#26303c42}
+@media(hover:hover){.paper button:hover{background-color:#202b4318}}
 main.settled::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 dialog:not([open]) main::before{display:none}

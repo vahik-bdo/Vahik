@@ -2,7 +2,7 @@ import {zones} from './zones.js';
 import {pageMatrix,project,shot} from './camera.js';
 export {zones};
 import {createRenderer,flatRenderer} from './relief.js';
-import {material,setTheme} from './materials.js';
+import {materialFor,rgb} from './materials.js';
 
 export async function mountCross(mount,host){
 const root=mount.attachShadow({mode:'open'});
@@ -40,7 +40,7 @@ const strings={
   hy:['Ձախ','Աջ','Արև','Լուսին','Հետ','Ընդհանուր տեսք'],
   de:['Links','Rechts','Sonne','Mond','Zurück','Übersicht']
 };
-let ui,pairs;
+let ui,pairs,material;
 function localize(host){
   ui=strings[host.lang]||strings.en;
   dialog.lang=host.lang;
@@ -48,8 +48,10 @@ function localize(host){
   $('#home').setAttribute('aria-label',ui[5]);
   ['prev','next'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
   pairs=new Map([[1,ui.slice(0,2)],[7,ui.slice(2,4)],[9,['NI','KA']],[16,ui.slice(0,2)]]);
-  setTheme(host.theme);
-  study.classList.toggle('paper',material.room[1]>.43);
+  material=materialFor(host.theme,host.palette);
+  study.classList.toggle('paper',material.daylight);
+  study.style.setProperty('--glass-fill',rgb(material.glass));
+  study.style.setProperty('--glass-tint',rgb(material.edgeTint));
 }
 localize(host);
 const primary=i=>pairs.has(i-1)?i-1:i;
@@ -213,7 +215,7 @@ function render(){
       study.classList.toggle('settled',fade===0);
     }
   }
-  renderer(view,width,height,lensState);
+  renderer(view,width,height,lensState,material);
 }
 function finish(){
   motion=null;

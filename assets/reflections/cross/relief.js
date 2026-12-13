@@ -1,7 +1,7 @@
 import {zones} from './zones.js';
 import {camera} from './camera.js';
 import {engraving} from './engraving.js';
-import {material,rgb} from './materials.js';
+import {rgb} from './materials.js';
 export {createRenderer,flatRenderer};
 'use strict';
 // All distances are in the reader's 380 x 696 coordinate system, +Z toward the eye.
@@ -161,7 +161,7 @@ precision highp float;
 uniform sampler2D art,grain,selection;
 uniform highp float biasLevel;
 uniform vec4 bounds;
-uniform float accent,hover,phase,sweep,daylight;
+uniform float accent,hover,phase,roughness,daylight;
 uniform vec3 finish,edgeTint;
 uniform vec2 aim;
 uniform vec3 camera;
@@ -198,9 +198,9 @@ void main(){
  vec3 L=normalize(vec3(-.72+.36*light,-.8,.46));
  vec3 R=reflect(-V,N);
  float diff=max(0.,dot(N,L));
- float across=R.x*.89+R.y*.43+delta.x*.003+delta.y*.0012-light*.72-sweep*.27;
+ float across=R.x*.89+R.y*.43+delta.x*.003+delta.y*.0012-light*.72;
  float soft=bell((across+.28)*2.4);
- float strip=bell((across+.55)*9.)+bell((across-.73)*11.);
+ float strip=(bell((across+.55)*9./roughness)+bell((across-.73)*11./roughness))/roughness;
  float edge=bell((R.y+.68)*6.)*bell((R.x+.09)*1.6);
  float key=bell((R.x+light*.6-.22)*2.5)*bell((R.y-.54)*3.);
  float rim=pow(1.-clamp(dot(N,V),0.,1.),4.);
@@ -263,9 +263,9 @@ void main(){
 const screenFS=`#version 300 es
 precision highp float;
 uniform sampler2D film,mask;
-uniform vec3 room,haze,edgeTint;
+uniform vec3 room,haze,edgeTint,glassBase;
 uniform vec2 origin,viewport,tilt;
-uniform float detail,density,amount,morph;
+uniform float detail,density,amount,morph,daylight;
 uniform vec4 card;
 in vec2 uv;
 out vec4 color;
@@ -331,6 +331,8 @@ void main(){
       float spec=exp(-abs(sd+1.)*1.08)*(.115+.35*reflection)+lip*reflection*.105;
       glass+=spec*vec3(.91,.955,1.)*mix(.32,1.,smoothstep(.02,.48,morph));
       glass+=frost*.056*vec3(.72,.84,1.)*exp(-length((pt/card.zw-vec2(.28,.55))*vec2(5.,13.)));
+      vec3 frostedPaper=mix(refracted,glassBase,.86)+vec3(spec*.18);
+      glass=mix(glass,frostedPaper,daylight*frost);
       float coverage=opacity*amount;
       pixel=mix(pixel,glass,coverage);
       alpha=mix(alpha,1.,coverage);
@@ -494,10 +496,10 @@ function createRenderer(canvas){
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
   let lastW=0,lastH=0;
   const loc={},post={};
-  for(const name of ['daylight','finish','edgeTint','sweep','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure'])loc[name]=gl.getUniformLocation(program,name);
-  for(const name of ['room','haze','edgeTint','film','density','viewport','origin','tilt','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
+  for(const name of ['daylight','finish','edgeTint','roughness','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure'])loc[name]=gl.getUniformLocation(program,name);
+  for(const name of ['room','haze','edgeTint','glassBase','daylight','film','density','viewport','origin','tilt','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
   canvas.dataset.render='3d';
-  const draw=(v,w,h,lensState)=>{
+  const draw=(v,w,h,lensState,material)=>{
     const W=canvas.width,H=canvas.height;
     const overview=v.detail===0 && lensState.amount===0;
     gl.bindFramebuffer(gl.FRAMEBUFFER,overview?null:fbo);
@@ -517,10 +519,10 @@ function createRenderer(canvas){
       maskIndex=index;
     }
     gl.useProgram(program);
-    gl.uniform1f(loc.daylight,material.room[0]>.5?1:0);
+    gl.uniform1f(loc.daylight,material.daylight?1:0);
     gl.uniform3fv(loc.finish,material.finish);
     gl.uniform3fv(loc.edgeTint,material.edgeTint);
-    gl.uniform1f(loc.sweep,material.sweep);
+    gl.uniform1f(loc.roughness,material.roughness);
     gl.uniform4fv(loc.bounds,zones[index].b);
     gl.uniform1f(loc.accent,v.accent);
     gl.uniform1f(loc.hover,v.hover);
@@ -543,6 +545,8 @@ function createRenderer(canvas){
     gl.uniform3fv(post.room,material.room);
     gl.uniform3fv(post.haze,material.haze);
     gl.uniform3fv(post.edgeTint,material.edgeTint);
+    gl.uniform3fv(post.glassBase,material.glass);
+    gl.uniform1f(post.daylight,material.daylight?1:0);
     gl.uniform1i(post.film,2);gl.uniform1i(post.mask,3);
     gl.uniform1f(post.amount,amount);
     gl.uniform1f(post.morph,morph);
@@ -568,7 +572,7 @@ function flatRenderer(canvas){
   outline.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
   let painted;
   const regions=zones.map(zone=>new Path2D(zone.p));
-  return (v,w,h,lensState)=>{
+  return (v,w,h,lensState,material)=>{
     if(painted!==material){
       const gradient=ink.createLinearGradient(0,0,340,650);
       [.8,1.16,.78,1.04,.76].forEach((k,i)=>gradient.addColorStop(i/4,rgb(material.finish.map(c=>Math.sqrt(c)*k))));
@@ -596,7 +600,7 @@ function flatRenderer(canvas){
     }
     ctx.transform(m[0],m[3],m[1],m[4],0,0);
     ctx.translate(-v.x,-v.y);
-    ctx.globalAlpha=v.exposure;ctx.fillStyle=rgb(material.finish.map(c=>Math.sqrt(c)*(material.room[0] > .5 ? .52 : .36)));ctx.strokeStyle='#aaa';ctx.lineWidth=1;
+    ctx.globalAlpha=v.exposure;ctx.fillStyle=rgb(material.finish.map(c=>Math.sqrt(c)*(material.daylight ? .52 : .36)));ctx.strokeStyle='#aaa';ctx.lineWidth=1;
     ctx.stroke(shape);ctx.fill(shape);
     ctx.globalAlpha=v.exposure*(1-.39*v.accent);
     ctx.drawImage(sheet,0,0,380,696);

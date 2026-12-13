@@ -282,6 +282,10 @@ mount.className = 'cross-relief';
 cross.prepend(mount);
 const settings = () => ({
   lang:locale(), theme:H.dataset.theme, captions:HS.map(copyFor),
+  palette:H.hasAttribute('data-calendar') ? {
+    background:H.style.getPropertyValue('--bg').trim(),
+    accent:H.style.getPropertyValue('--head').trim()
+  } : null,
   labels:controls[locale()] || controls.en
 });
 import('../assets/reflections/cross/study.js').then(async module => {
