@@ -287,21 +287,19 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
 /* Keep the desktop composition, scaling its 24px type and 56px mark together. */
 #prayer{
  --prayer-unit:min(1rem,max(9.5px,3vw));
- gap:calc(1.26 * var(--prayer-unit));
+ gap:calc(1.4 * var(--prayer-unit));
  -webkit-text-size-adjust:100%;
 }
 #prayer .prayer-mark{
  width:calc(3.5 * var(--prayer-unit));aspect-ratio:1;flex:none;
- position:relative;top:calc(.675 * var(--prayer-unit));
- margin-bottom:calc(.4275 * var(--prayer-unit));background-color:#fff;
+ position:relative;top:calc(.75 * var(--prayer-unit));
+ margin-bottom:calc(.475 * var(--prayer-unit));background-color:#fff;
  -webkit-mask:url(../icons/jerusalem.svg) center/contain no-repeat;
  mask:url(../icons/jerusalem.svg) center/contain no-repeat;
 }
-/* Keep the outer text spacing while bringing the two baselines closer. */
-#prayer #pt{line-height:1.575;padding-block:.0875em}
 @media (max-width:592px){
  #prayer{padding-inline:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
- #prayer #pt{width:100%;text-wrap:wrap;font-size:min(1.2em,calc(1.5 * var(--prayer-unit)))}
+ #prayer #pt{width:100%;text-wrap:wrap;font-size:min(1.2em,calc(1.5 * var(--prayer-unit)));line-height:1.75}
  #prayer #pb{position:relative;min-height:36px}
  #prayer #pb::before{content:"";position:absolute;inset:-5px 0}
 }
