@@ -86,21 +86,54 @@ body.candle #veil{display:block}
  35%,45%{stroke-dashoffset:0;opacity:1;stroke-width:3}
  to{stroke-dashoffset:0;opacity:0}
 }
-/* Both halves hinge at (62,88) in the 120 × 120 viewBox, sharing one tip. */
-.skull .half{
- transform-box:view-box;transform-origin:60px 88px;
- transition:transform .8s calc(var(--impact) + 130ms) cubic-bezier(.12,1.55,.25,1);
+/* Shared pivot at (62,88) keeps both fracture edges joined above the jaw. */
+.skull .half{transform-box:view-box;transform-origin:60px 88px;--angle:-7deg}
+.skull .half.r{--angle:7deg}
+.end.in .skull .half{transform:rotate(var(--angle))}
+.skull :is(.split-edge,.split-tip,.chip){opacity:0}
+.end.in .skull :is(.split-edge,.split-tip){opacity:.78}
+@media (prefers-reduced-motion:no-preference){
+ .struck .adam-motion{
+  transform-origin:center;animation:adam-recoil 1.65s calc(var(--impact) - 540ms) ease-in-out;
+ }
+ .struck .skull .half{animation:adam-split .94s calc(var(--impact) + 130ms) both}
+ .struck .skull .jaw{animation:jaw-settle .75s calc(var(--impact) + 105ms)}
+ .struck .skull :is(.split-edge,.split-tip){transition:opacity .12s calc(var(--impact) + 130ms)}
+ .struck .chip{
+  --x:-28px;--y:-16px;transform-box:fill-box;transform-origin:center;
+  animation:bone-chip .82s calc(var(--impact) + 90ms) both;
+ }
+ .chip:nth-child(2){--x:32px;--y:-21px}
+ .chip:nth-child(3){--x:-45px;--y:-9px}
+ .chip:nth-child(4){--x:46px;--y:-4px}
+ .chip:nth-child(5){--x:14px;--y:-32px}
 }
-.end.in .skull .half.l{transform:rotate(-7deg)}
-.end.in .skull .half.r{transform:rotate(7deg)}
-.skull :is(.split-edge,.split-tip){opacity:0;transition:opacity .12s calc(var(--impact) + 130ms)}
-.end.in .skull :is(.split-edge,.split-tip){opacity:.75}
-body.calm .skull *{transition:none!important}
-.skull .sp{fill:var(--head);stroke:none;opacity:0}
-.end.in .skull .sp{animation:skull-ember 1.15s ease-out var(--impact) both}
-.end.in .skull .sp-late{--drift:34px;animation-delay:calc(var(--impact) + 70ms)}
-.end.in .skull .sp-last{--drift:-15px;animation-delay:calc(var(--impact) + 140ms)}
-@keyframes skull-ember{25%{opacity:.75}100%{opacity:0;transform:translate(var(--drift,-32px),-48px)}}
+@keyframes adam-recoil{
+ 0%,100%{transform:none}
+ 26%{transform:translateY(-4px) rotate(-2deg)}
+ 32.7%{transform:translateY(-5px)}
+ 38%{transform:translateY(5px) rotate(2deg) scale(1.04,.95)}
+ 49%{transform:translateY(-3px) rotate(-1.5deg) scale(1.015)}
+ 65%{transform:translateY(1px) rotate(.7deg)}
+}
+@keyframes adam-split{
+ 0%{transform:none;animation-timing-function:cubic-bezier(.16,.72,.28,1)}
+ 29%{transform:rotate(calc(var(--angle) * 1.85))}
+ 58%{transform:rotate(calc(var(--angle) * .87))}
+ 80%{transform:rotate(calc(var(--angle) * 1.04))}
+ 100%{transform:rotate(var(--angle))}
+}
+@keyframes jaw-settle{
+ 24%{transform:translateY(5px)}
+ 51%{transform:translateY(-1px)}
+ 72%{transform:translateY(.6px)}
+}
+@keyframes bone-chip{
+ 0%{opacity:0;transform:none}
+ 9%{opacity:.92}
+ 38%{transform:translate(calc(var(--x) * .6),var(--y)) rotate(130deg);animation-timing-function:ease-in}
+ 100%{opacity:0;transform:translate(var(--x),38px) rotate(315deg) scale(.25)}
+}
 @media (prefers-reduced-motion:reduce){
  .skull *{animation:none!important;transition:none!important}
 }
@@ -241,7 +274,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:700px),(pointer:coarse){
 .rv{filter:none;transform:translateY(16px);transition:opacity 1s ease,transform 1s cubic-bezier(.16,1,.3,1);will-change:auto}
 h2:not(.in){filter:none;transform:translateY(14px)}h2{transition:opacity 1s ease,transform 1s cubic-bezier(.16,1,.3,1),color .8s}
-.wr span{filter:none}
+.bless.wr span{filter:none}
 #panel,#npanel,#ppanel,#lm,.btn,#modal,#hpanel{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}}
 @media(max-width:480px){main{padding:10vh 1.1rem 24vh}.hero h1{font-size:1.85em}h2{font-size:1.32em;margin-top:2.6em}table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
 @media(min-width:1500px){main{max-width:50rem}}

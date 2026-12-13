@@ -98,10 +98,8 @@ html body{transition:background .8s,color .8s,opacity .26s ease-out}
   transition:opacity .32s ease-out,visibility 0s .32s;
  }
  html.launching.rdy::after{opacity:0;visibility:hidden}
- html.launching.rdy.prayer-entry::after{transition:none}
- html.launching.prayer-entry body{transition:none}
 }
-/* Match the settled Android splash before moving the cross into the prayer. */
+/* Match the settled Android splash until the reader is ready. */
 @media (display-mode:standalone) and (pointer:coarse){
  html.android.launching{--launch-size:22.2vmin}
 }
@@ -124,9 +122,9 @@ window.revealReader=()=>{
  document.dispatchEvent(new Event('reader-revealed'));
  const meta=document.querySelector('meta[name=theme-color]');
  setTimeout(()=>{
-   root.classList.remove('launching','prayer-entry');
+   root.classList.remove('launching');
    if(meta?.dataset.readerColor)meta.content=meta.dataset.readerColor;
- },root.classList.contains('prayer-entry')?1000:350);
+ },350);
 };
 window.readerFallback=setTimeout(window.revealReader,4000);
 </script><script>try{if(!localStorage.getItem('fontMig2')){var k='theo-reader-v1',d=JSON.parse(localStorage.getItem(k)||'null');if(d){d.font='Literata';localStorage.setItem(k,JSON.stringify(d))}localStorage.setItem('fontMig2','1')}}catch(e){}</script><script>try{if(!localStorage.getItem('defMig3')){var k3='theo-reader-v1',d3=JSON.parse(localStorage.getItem(k3)||'null');if(d3){d3.font='Montserrat';d3.particles='off';localStorage.setItem(k3,JSON.stringify(d3))}localStorage.setItem('defMig3','1')}}catch(e){}</script><script>try{var k2='theo-reader-v1',raw=localStorage.getItem(k2),d2=JSON.parse(raw||'null')||{},R2=document.documentElement,S2=R2.style;if(!localStorage.getItem('lightMig1')){if(raw){d2.light=false;d2.candle=false;localStorage.setItem(k2,JSON.stringify(d2))}localStorage.setItem('lightMig1','1')}if(d2.theme)R2.setAttribute('data-theme',d2.theme);if(d2.bg)R2.setAttribute('data-bg',d2.bg);if(d2.head===undefined||d2.head)S2.setProperty('--head',d2.head||'#8fd3c8');if(d2.color)S2.setProperty('--fg',d2.color);if(d2.lcolor)S2.setProperty('--lc',d2.lcolor);if(d2.lsize)S2.setProperty('--ls',d2.lsize+'px');if(d2.size)S2.setProperty('--base-font-size',d2.size+'px')}catch(e){document.documentElement.style.setProperty('--head','#8fd3c8')}</script><link rel="preload" as="font" type="font/woff2" href="/css/fonts/literata-cyrillic.woff2" media="(width > 880px) and (not (pointer:coarse))" crossorigin><link rel="preload" as="font" type="font/woff2" href="./css/fonts/literata-cyrillic.woff2" media="(max-width:880px),(pointer:coarse)" crossorigin><link rel="preload" as="font" type="font/woff2" href="/css/fonts/manrope-cyrillic.woff2" media="(width > 880px) and (not (pointer:coarse))" crossorigin><link rel="preload" as="font" type="font/woff2" href="./css/fonts/manrope-cyrillic.woff2" media="(max-width:880px),(pointer:coarse)" crossorigin><link rel="preload" as="font" type="font/woff2" href="css/fonts/optima-regular.woff2" crossorigin><link rel="stylesheet" href="css/fonts.css?v=0e91745b2c"><link rel="icon" type="image/png" sizes="48x48" href="icons/bible-tab.png"><link rel="icon" type="image/svg+xml" sizes="any" href="icons/bible-tab.svg">
@@ -164,29 +162,42 @@ window.readerFallback=setTimeout(window.revealReader,4000);
 <svg class="skull" viewBox="2 0 120 120" fill="none" stroke="var(--fg)" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
 <defs>
  <g id="adam-bone">
-  <path d="M62 8C35 8 16 26 16 51C16 63 20 73 30 78Q35 80 35 85V91Q35 98 42 99L47 100"/>
-  <path d="M29 60C29 53 34 48 41 48C48 48 53 53 53 60C53 67 47 72 40 72C33 72 29 67 29 60ZM58 73L53 83Q52 85 55 85H58"/>
-  <path stroke-width="1.35" opacity=".62" d="M24 43Q28 25 46 18M50 17L53 16M25 67Q28 75 38 77M40 82V87"/>
+  <path d="M62 8C35 8 17 24 17 48C17 57 22 61 21 67Q19 74 29 77C38 79 35 91 43 92L47 93"/>
+  <path d="M53 58C50 49 33 47 30 56C27 64 33 72 42 71C50 70 55 65 53 58Z" fill="var(--fg)" fill-opacity=".13"/>
+  <path d="M59 73Q57 75 55 82Q54 86 60 83" fill="var(--fg)" fill-opacity=".18"/>
+  <path opacity=".63" stroke-width="1.3" d="M24 42Q28 23 47 17M51 16L55 15M26 54Q31 41 48 47L54 49M26 70Q30 76 43 75L47 78M38 80L42 85M46 87L47 90M54 61L51 69"/>
+  <path stroke="none" fill="var(--fg)" opacity=".12" d="M30 21Q13 49 29 67L25 71L36 78L42 89Q39 79 30 77L22 72L21 61Q11 41 30 21M30 59Q36 50 52 60Q45 44 30 55Z"/>
  </g>
  <g id="adam-jaw">
-  <path d="M45 93V101Q45 107 51 108Q56 109 62 109M53 96V108"/>
+  <path d="M35 86Q35 102 46 106Q52 110 62 110M46 91Q53 94 62 93M44 98Q53 101 62 100"/>
+  <path stroke-width="1.35" d="M48 92L47 99M54 93L53 103M40 94Q41 100 47 102"/>
  </g>
- <path id="adam-fracture" d="M62 8L56 22 66 32 55 45 64 55 60 63 63 72 62 88"/>
+ <path id="adam-fracture" d="M62 8L58 21 64 29 56 41 63 49 60 56 65 62 61 73 62 88"/>
 </defs>
-<use href="#adam-jaw"/><use href="#adam-jaw" transform="translate(124 0) scale(-1 1)"/>
-<g class="half l">
- <use href="#adam-bone"/>
- <use class="split-edge" href="#adam-fracture"/>
+<g class="adam-motion">
+ <g class="jaw">
+  <use href="#adam-jaw"/><use href="#adam-jaw" transform="translate(124 0) scale(-1 1)"/>
+  <path class="split-tip" d="M62 88L64 96 60 103 62 110"/>
+ </g>
+ <g class="half l">
+  <use href="#adam-bone"/>
+  <use class="split-edge" href="#adam-fracture"/>
+  <path class="split-edge" stroke-width="1.1" d="M56 41L47 36 43 37 37 32M47 36L46 30"/>
+ </g>
+ <g class="half r">
+  <use href="#adam-bone" transform="translate(124 0) scale(-1 1)"/>
+  <use class="split-edge" href="#adam-fracture"/>
+  <path class="split-edge" stroke-width="1.1" d="M64 29L72 26 74 21 82 19M65 62L70 67"/>
+ </g>
+ <path class="crack" pathLength="1" d="M62 8L58 21 64 29 56 41 63 49 60 56 65 62 61 73 62 88 64 96 60 103 62 110" stroke="var(--head)"/>
+ <g fill="var(--head)" stroke="none">
+  <path class="chip" d="M58 23l5 3-4 3Z"/>
+  <path class="chip" d="M63 15l3-4 2 5Z"/>
+  <path class="chip" d="M58 41l3 2-3 3Z"/>
+  <path class="chip" d="M64 45l2 4-4-1Z"/>
+  <path class="chip" d="M61 30l1 3-3-1Z"/>
+ </g>
 </g>
-<g class="half r">
- <use href="#adam-bone" transform="translate(124 0) scale(-1 1)"/>
- <use class="split-edge" href="#adam-fracture"/>
-</g>
-<path class="crack" pathLength="1" d="M62 8L56 22 66 32 55 45 64 55 60 63 63 72 62 88 64 96 60 103 62 109" stroke="var(--head)"/>
-<path class="split-tip" d="M62 88L64 96 60 103 62 109"/>
-<circle class="sp" cx="60" cy="37" r="1.2"/>
-<circle class="sp sp-late" cx="64" cy="52" r="1"/>
-<circle class="sp sp-last" cx="57" cy="64" r="1.4"/>
 </svg>
 <p class="bless" id="bl">Да благословит каждого, читающего это, Господь Бог наш Иисус Христос. Аминь.</p></div>
 </section>

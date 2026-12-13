@@ -162,37 +162,8 @@ class UIManager{
       needLang=!localStorage.getItem('langChosen');
     }catch{}
     const startPrayer=()=>{
-      const mark=pr.querySelector('.prayer-mark');
-      const root=document.documentElement;
-      const mobile=matchMedia('(max-width:880px),(pointer:coarse),(display-mode:standalone) and (max-width:1024px)').matches;
-      const motion=mark.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches && !document.body.classList.contains('calm');
+      const motion=!matchMedia('(prefers-reduced-motion:reduce)').matches && !document.body.classList.contains('calm');
       const textDelay=motion&&needLang?990:700;
-      if(motion && !mobile){
-        mark.animate([
-          {opacity:0,transform:'translateY(8px) scale(.91)'},
-          {opacity:1,transform:'none'}
-        ],{duration:720,delay:textDelay,fill:'backwards',easing:'cubic-bezier(.22,.65,.25,1)'});
-      }else if(motion){
-        const splashHold=needLang?260:80;
-        // Match the splash exactly, even when the translated prayer wraps.
-        const rect=mark.getBoundingClientRect();
-        const box=pr.getBoundingClientRect();
-        const splash=getComputedStyle(root,'::after');
-        const offset=needLang?0:parseFloat(splash.top)||0;
-        const y=box.top+box.height/2+offset-rect.top-rect.height/2;
-        const x=box.left+box.width/2-rect.left-rect.width/2;
-        // Use the same CSS measurement as the splash, including standalone Android.
-        const size=needLang?Math.min(124,Math.max(88,Math.min(innerWidth,innerHeight)*.26))
-          :parseFloat(splash.backgroundSize)||rect.width;
-        if(!needLang)root.classList.add('prayer-entry');
-        pr.style.setProperty('--prayer-delay',splashHold+'ms');
-        pr.classList.add('entering');
-        const move=mark.animate([
-          {transform:'translate('+x+'px,'+y+'px) scale('+size/rect.width+')',backgroundColor:'#fff'},
-          {transform:'none',backgroundColor:getComputedStyle(mark).backgroundColor}
-        ],{duration:920,delay:splashHold,fill:'backwards',easing:'cubic-bezier(.42,0,.18,1)'});
-        move.onfinish=move.oncancel=()=>pr.classList.remove('entering');
-      }
       setTimeout(()=>{$('#pt').classList.add('in');pr.classList.add('go')},textDelay);
     };
     if(prayed)pr.classList.add('off');

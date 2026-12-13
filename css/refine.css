@@ -141,8 +141,8 @@ html body #brCommentary .com-homily-picker>span{padding-left:calc(.65rem + 1px)}
  width:clamp(3.65rem,9vw,4.9rem);
  aspect-ratio:334 / 384;
  background:var(--head);
- -webkit-mask:url("../assets/reflections/ic-xc-ni-ka.webp") center / contain no-repeat;
- mask:url("../assets/reflections/ic-xc-ni-ka.webp") center / contain no-repeat;
+ -webkit-mask:url("../assets/reflections/ic-xc-ni-ka.svg") center / contain no-repeat;
+ mask:url("../assets/reflections/ic-xc-ni-ka.svg") center / contain no-repeat;
 }
 .br-reflection-cards{
  grid-row:2;justify-self:center;
@@ -284,14 +284,32 @@ html:has(.br-reflection-detail[open]){overflow:hidden}
 
 .end.restored .skull *{animation:none!important;transition:none!important}
 
+/* Keep the desktop composition, scaling its 24px type and 56px mark together. */
+#prayer{
+ --prayer-unit:min(1rem,max(9.5px,3vw));
+ gap:calc(1.4 * var(--prayer-unit));
+ -webkit-text-size-adjust:100%;
+}
 #prayer .prayer-mark{
- width:clamp(46px,12.1vmin,62px);aspect-ratio:1;flex:none;
- position:relative;top:.4rem;margin-bottom:.1rem;background-color:#fff;
+ width:calc(3.5 * var(--prayer-unit));aspect-ratio:1;flex:none;
+ position:relative;top:calc(.75 * var(--prayer-unit));
+ margin-bottom:calc(.475 * var(--prayer-unit));background-color:#fff;
  -webkit-mask:url(../icons/jerusalem.svg) center/contain no-repeat;
  mask:url(../icons/jerusalem.svg) center/contain no-repeat;
 }
-@media (min-width:881px) and (pointer:fine) and (display-mode:browser){
- #prayer .prayer-mark{width:56px;top:.75rem;margin-bottom:calc(.1rem + 6px)}
+@media (max-width:592px){
+ #prayer{padding-inline:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ #prayer #pt{width:100%;text-wrap:wrap;font-size:min(1.2em,calc(1.5 * var(--prayer-unit)));line-height:1.75}
+ #prayer #pb{position:relative;min-height:36px}
+ #prayer #pb::before{content:"";position:absolute;inset:-5px 0}
+}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.calm) #prayer:not(.go) .prayer-mark{opacity:0}
+ #prayer.go .prayer-mark{animation:prayer-mark-in .72s cubic-bezier(.22,.65,.25,1)}
+}
+@keyframes prayer-mark-in{
+ from{opacity:0;transform:translateY(8px) scale(.91)}
+ to{opacity:1;transform:none}
 }
 html:is([data-theme="ice"],[data-theme="warm-parchment"]) #prayer .prayer-mark{background-color:#b47e34}
 html:is([data-theme="ice"],[data-theme="warm-parchment"]) #prayer .prayer-mark::after{
@@ -302,10 +320,3 @@ html:is([data-theme="ice"],[data-theme="warm-parchment"]) #prayer .prayer-mark::
   linear-gradient(117deg,#905b22 3%,#e5b55f 18%,#b37c31 34%,#f6d789 46%,#a36a26 66%,#d7a555 84%,#87521b);
  background-blend-mode:overlay,normal,normal;
 }
-#prayer.entering .prayer-mark::after{animation:prayer-gild .92s var(--prayer-delay) both ease}
-@keyframes prayer-gild{0%,25%{opacity:0}100%{opacity:1}}
-#prayer.entering::before{
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:black;
- animation:prayer-dawn .92s var(--prayer-delay) both cubic-bezier(.42,0,.18,1);
-}
-@keyframes prayer-dawn{from{opacity:1}to{opacity:0}}
