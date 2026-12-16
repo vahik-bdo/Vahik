@@ -48,7 +48,7 @@ addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.al
  if(nativeMotion.matches||document.documentElement.classList.contains('hint-locked'))return;
  stopWheel();
  const a=document.activeElement,tg=a&&a.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||tg==='BUTTON'||(a&&a.isContentEditable))return;
- if(e.target.closest&&e.target.closest('#pfm,#panel,#npanel,#ppanel,#hpanel,#rpanel,#modal,#brSearch,#brHist,#brPop,#brCommentary'))return;
+ if(e.target.closest?.(panels+',#pfm,#vahePremiumHost')||document.querySelector('dialog[open]'))return;
  const h=innerHeight,k=e.key;let d=null,abs=null;
  if(k==='PageDown'||(k===' '&&!e.shiftKey))d=h*.88;else if(k==='PageUp'||(k===' '&&e.shiftKey))d=-h*.88;
  else if(k==='ArrowDown')d=70;else if(k==='ArrowUp')d=-70;else if(k==='Home')abs=0;else if(k==='End')abs=document.documentElement.scrollHeight;else return;

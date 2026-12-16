@@ -15,5 +15,5 @@ function f(t){if(lite){run=0;return}
  if(last){const d=t-last;if(d<300){n++;if(d>28)bad++}}last=t;
  if(n>=45){if(bad/n>.35){if(++strikes>=2){set(true,true);run=0;return}}else strikes=0;n=bad=0}
  requestAnimationFrame(f)}
-addEventListener('scroll',()=>{scrolled=performance.now();if(!run&&performance.now()-t0>3500){run=1;last=0;requestAnimationFrame(f)}},{passive:true});
+addEventListener('scroll',()=>{scrolled=performance.now();if(!lite&&!run&&performance.now()-t0>3500){run=1;last=0;requestAnimationFrame(f)}},{passive:true});
 })();

@@ -2,6 +2,7 @@
 const audioLibrary=(()=>{
  const S={title:['Аудиобиблиотека','Audio library','Ձայնադարան','Audiothek'],back:['Назад','Back','Հետ','Zurück'],close:['Закрыть','Close','Փակել','Schließen'],chapter:['Глава','Chapter','Գլուխ','Kapitel'],homily:['Беседа','Homily','Ճառ','Homilie'],section:['Отдел','Section','Բաժին','Abschnitt'],part:['Часть','Part','Մաս','Teil'],play:['Слушать','Play','Լսել','Abspielen'],pause:['Пауза','Pause','Դադար','Pause'],resume:['Продолжить','Resume','Շարունակել','Fortsetzen'],start:['С начала','From start','Սկզբից','Von Anfang'],history:['История','History','Պատմություն','Verlauf'],clear:['Очистить историю','Clear history','Մաքրել պատմությունը','Verlauf löschen'],previous:['Предыдущая позиция','Previous position','Նախորդ դիրքը','Vorherige Position'],written:['К русскому тексту','Open Russian text','Դեպի ռուսերեն տեքստը','Zum russischen Text'],sleep:['Таймер сна','Sleep timer','Քնի ժամաչափ','Schlaftimer'],off:['Выключен','Off','Անջատված','Aus'],minutes:['мин','min','ր','Min.'],endChapter:['До конца главы','End of chapter','Մինչև գլխի վերջը','Kapitelende'],endUnit:['До конца беседы / отдела','End of unit','Մինչև բաժնի վերջը','Abschnittsende'],endBook:['До конца книги','End of book','Մինչև գրքի վերջը','Buchende'],waiting:['Загрузка…','Loading…','Բեռնվում է…','Laden…'],missingFile:['Прослушивание откроется после подтверждения прав на публикацию.','Playback awaits distribution clearance.','Լսումը հասանելի կլինի իրավունքների հաստատումից հետո։','Wiedergabe nach Freigabe der Rechte.'],missing:['Нет аудио','No audio','Ձայնագրություն չկա','Keine Aufnahme'],partial:['Неполная запись','Partial recording','Մասնակի ձայնագրություն','Unvollständige Aufnahme'],fallback:['Вход с начала раздела, не точная граница главы','Starts at unit, not exact chapter boundary','Բաժնի սկիզբը, ոչ գլխի ճշգրիտ սահմանը','Abschnittsbeginn, keine exakte Kapitelgrenze'],failed:['Не удалось воспроизвести или загрузить','Unable to play or load','Չհաջողվեց բեռնել կամ նվագարկել','Laden oder Wiedergabe fehlgeschlagen'],gesture:['Нажмите ▶ ещё раз','Press ▶ again','Կրկին սեղմեք ▶','Erneut ▶ drücken'],unsupported:['Формат не поддерживается браузером','Format not supported','Ձևաչափը չի աջակցվում','Format nicht unterstützt'],durationMismatch:['Длительность не совпадает с каталогом','Duration differs from catalogue','Տևողությունը չի համապատասխանում','Dauer weicht vom Katalog ab'],sleepDone:['Таймер завершён','Sleep timer ended','Ժամաչափն ավարտվել է','Schlaftimer beendet'],complete:['Прослушивание завершено','Finished','Ավարտված է','Abgeschlossen'],unknown:['Старая позиция не подтверждена; выберите главу','Old position unverified; select a chapter','Հին դիրքը հաստատված չէ. ընտրեք գլուխ','Alte Position ungeprüft; Kapitel wählen'],extra:['Вступления и приложения','Introductions and appendices','Նախաբաններ և հավելվածներ','Einleitungen und Anhänge'],units:['Авторские разделы','Author’s units','Հեղինակային բաժիններ','Autorenabschnitte'],speed:['Скорость','Speed','Արագություն','Tempo'],volume:['Громкость','Volume','Ձայն','Lautstärke'],seek:['Позиция','Position','Դիրք','Position'],prev:['Предыдущая запись','Previous track','Նախորդ ձայնագրություն','Vorherige Aufnahme'],next:['Следующая запись','Next track','Հաջորդ ձայնագրություն','Nächste Aufnahme']};
  Object.assign(S,{collections:['Коллекции','Collections','Հավաքածուներ','Sammlungen'],books:['Книги','Books','Գրքեր','Bücher'],recordings:['записей','recordings','ձայնագրություններ','Aufnahmen'],works:['произведений','works','ստեղծագործություններ','Werke'],group:['коллекций','collections','հավաքածուներ','Sammlungen'],continueListening:['Продолжить слушать','Continue listening','Շարունակել լսել','Weiterhören'],allChapters:['Главы','Chapters','Գլուխներ','Kapitel'],collapse:['Свернуть','Minimize','Փոքրացնել','Minimieren'],theme:['Сменить тему','Switch theme','Փոխել թեման','Design wechseln'],lite:['Облегчённые эффекты','Reduced effects','Թեթև էֆեկտներ','Reduzierte Effekte'],bookScale:['Шкала книги','Book timeline','Գրքի ժամանակագիծ','Buch-Zeitleiste'],chapterScale:['Шкала главы / раздела','Chapter / unit timeline','Գլխի / բաժնի ժամանակագիծ','Kapitel-/Abschnittszeitleiste'],decor:['Декоративная шкала, не анализ звука','Decorative timeline, not audio analysis','Դեկորատիվ ժամանակագիծ','Dekorative Zeitleiste, keine Audioanalyse'],noHistory:['История пока пуста','No listening history yet','Պատմությունը դատարկ է','Noch kein Verlauf'],minus:['Назад на 15 секунд','Back 15 seconds','Հետ 15 վրկ','15 Sekunden zurück'],plus:['Вперёд на 15 секунд','Forward 15 seconds','Առաջ 15 վրկ','15 Sekunden vor'],loading:['Загрузка каталога…','Loading catalogue…','Բեռնվում է…','Katalog wird geladen…']});
+ S.remoteMissing=['Запись отсутствует на сервере. Попробуйте позже.','Recording missing on the server. Try again later.','Ձայնագրությունը սերվերում բացակայում է։ Փորձեք ավելի ուշ։','Aufnahme auf dem Server nicht gefunden. Bitte später erneut versuchen.'];
  const hues={synodal:195,theophylact:42,chrysostom:24,'andrew-caesarea':350,cassian:150,rbo:220};
  const order=['synodal','theophylact','chrysostom','andrew-caesarea','cassian','rbo'];
  let lang=0,player,voice,dialog,host,root,shell,body,scope=[],idx,trigger,request=0,activeView=0,bookScale=false,trayKind='',drag=null,lastWave='',lastActive='',lastTitle='',lastStatus='',lastTray='',currentState=null;
@@ -31,7 +32,7 @@ const audioLibrary=(()=>{
  setIcon($('#th'),shell.dataset.theme==='dark'?'sun':'moon')
 };
 new MutationObserver(syncSite).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});syncSite();shell.classList.toggle('lite',pref('lite','0')==='1');setIcon($('#th'),shell.dataset.theme==='dark'?'sun':'moon');$('#lt').setAttribute('aria-pressed',String(shell.classList.contains('lite')));labels();
-  document.body.append(dialog,host);dialog.addEventListener('close',()=>{activeView++;request++;setO(false);;host.classList.add('floating');document.body.append(host);host.hidden=!player.snapshot().d;updateGradient();trigger?.focus?.({preventScroll:true})});dialog.addEventListener('cancel',e=>{if($('#pl').dataset.o==='1'){e.preventDefault();setO(false)}});
+  document.body.append(dialog,host);dialog.addEventListener('close',()=>{if(dialog.open)return;activeView++;request++;setO(false);host.classList.add('floating');document.body.append(host);host.hidden=!player.snapshot().d;updateGradient();trigger?.focus?.({preventScroll:true})});dialog.addEventListener('cancel',e=>{if($('#pl').dataset.o==='1'){e.preventDefault();setO(false)}});
   root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;const fn={back:()=>{scope.pop();draw(-1)},exit:()=>dialog.close(),open:()=>{if(!dialog.open)open(currentState?.d?[{type:'work',id:currentState.d.work.id}]:[],host);setO(true)},close:()=>setO(false),tog:()=>player.toggle(),prev:()=>player.skip(-1),next:()=>player.skip(1),b15:()=>jump(-15),f15:()=>jump(15),spd:()=>toggleTray('speed'),slp:()=>toggleTray('sleep'),tx:()=>openText(),chs:()=>{if(currentState?.d){scope=[{type:'work',id:currentState.d.work.id}];setO(false);draw()}},previousPosition:returnPrevious,scale:()=>{bookScale=!bookScale;labels();renderPlayer(player.snapshot())},th:()=>{const shade=shell.dataset.theme==='dark'?'day':'night';document.querySelector('#themes [data-shade="'+shade+'"]')?.click();syncSite()},lt:()=>{const on=shell.classList.toggle('lite');voice.sync();updateGradient();savePref('lite',on?'1':'0');$('#lt').setAttribute('aria-pressed',String(on));}}[a];if(fn){e.stopPropagation();Promise.resolve().then(fn).catch(()=>toast(t('failed')))}});
   $('#mini').addEventListener('keydown',e=>{if(e.target===$('#mini')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('#mini').click()}});
   $('#vol').oninput=e=>player.volume(+e.target.value);
@@ -140,23 +141,37 @@ new MutationObserver(syncSite).observe(document.documentElement,{attributes:true
    parent.append(old);old.animate([{opacity:1},{opacity:0,transform:'translateY(-6px)'}],220).onfinish=()=>old.remove();enter(node)
   }
  }
- let switching;
+ let flight=[];
  function setO(on){
-  const pl=$('#pl');if((pl.dataset.o==='1')===on)return;
-  const pair=v=>v?[$('#fc'),$('#wave')]:[$('#mc'),$('.voice')];
-  const apply=()=>{swapO(on);if(on)$('.full').scrollTop=0};
-  if(!dialog.open||!motion()||pl.hidden){apply();return}
-  const before=pair(!on),after=pair(on),rects=before.map(n=>n.getBoundingClientRect());
-  const flip=()=>after.forEach((n,i)=>{
-   const a=rects[i],b=n.getBoundingClientRect();if(!a.width||!b.width)return;
-   n.animate([{transform:'translate('+(a.x-b.x)+'px,'+(a.y-b.y)+'px) scale('+a.width/b.width+','+a.height/b.height+')',transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:410,easing:'cubic-bezier(.21,.86,.23,1.07)'})
+  const pl=$('#pl');
+  if((pl.dataset.o==='1')===on)return;
+  const pair=full=>full?[$('#fc'),$('#wave')]:[$('#mc'),$('.voice')];
+  const animate=dialog.open&&motion()&&!pl.hidden;
+  const before=animate?pair(!on).map(n=>n.getBoundingClientRect()):[];
+  for(const animation of flight)animation.cancel();
+  flight=[];
+  pl.style.overflow='';
+  swapO(on);
+  if(on)$('.full').scrollTop=0;
+  if(!animate)return;
+
+  // The shared elements live inside a shadow root. Measure both before writing transforms.
+  const targets=pair(on),after=targets.map(n=>n.getBoundingClientRect());
+  pl.style.overflow='visible';
+  const current=flight;
+  targets.forEach((node,index)=>{
+   const from=before[index],to=after[index];
+   if(!from.width||!from.height||!to.width||!to.height)return;
+   const move='translate('+(from.x-to.x)+'px,'+(from.y-to.y)+'px)';
+   const scale='scale('+from.width/to.width+','+from.height/to.height+')';
+   current.push(node.animate([
+    {transformOrigin:'top left',transform:move+' '+scale},
+    {transformOrigin:'top left',transform:'none'}
+   ],{duration:410,easing:'cubic-bezier(.21,.86,.23,1.07)'}));
   });
-  if(root!==host||!document.startViewTransition){
- const orig=pl.style.overflow;pl.style.overflow='visible';apply();flip();setTimeout(()=>pl.style.overflow=orig,430);return}
-  switching?.skipTransition();
-  const names=(els,show)=>els.forEach((n,i)=>n.style.viewTransitionName=show?(i?'sound':'art'):'');
-  names(before,true);const vt=switching=document.startViewTransition(()=>{names(before,false);apply();names(after,true)});
-  vt.ready.catch(()=>{if(switching===vt)flip()});vt.finished.finally(()=>{if(switching===vt){names(after,false);switching=null}})
+  Promise.allSettled(current.map(a=>a.finished)).then(()=>{
+   if(flight===current){pl.style.overflow='';flight=[]}
+  });
  }
  function swapO(on){$('#pl').dataset.o=on?'1':'0';voice?.sync();if(!on){trayKind='';$('#tray').classList.remove('on')}else $('#collapse').focus({preventScroll:true})}
  function open(newScope=[],node){init();trigger=node;scope=newScope;host.hidden=false;host.classList.remove('floating');dialog.append(host);if(!dialog.open){dialog.showModal();enter(shell)};updateGradient();draw()}
@@ -166,16 +181,20 @@ new MutationObserver(syncSite).observe(document.documentElement,{attributes:true
   if(s.p)player.seek(audioPremiumRanges.seekWithin(s.d,display(s),globalSec));
  }
  function jump(n){const s=player.snapshot();if(s.p)seekVisible(s.p.globalSec+n)}
+ function updateText(selector,value){
+  const node=$(selector);
+  if(node.textContent!==value)node.textContent=value;
+ }
  function renderPlayer(s){currentState=s;const has=!!s.d&&!!s.p;$('#pl').hidden=!has;if(!dialog.open)host.hidden=!has;document.documentElement.classList.toggle('library-playing',s.playing);shell.toggleAttribute('data-play',s.playing);voice.setPlaying(s.playing&&!s.status);if(!has)return;const {d,p}=s,v=display(s);const q=d.work;const chapter=v.chapter?.chapter,unit=v.unit?.u;const tag=chapter?t('chapter')+' '+chapter:unit?name(unit,d):t('bookScale');const sub=coll(q.collectionKey)+' · '+tag;
   shell.style.setProperty('--hue',hues[q.collectionKey]??195);for(const x of $$('#mc,#fc'))x.style.setProperty('--h',hues[q.collectionKey]??195);
   const titleKey=q.id+'|'+sub+'|'+v.duration;if(titleKey!==lastTitle){titles();lastTitle=titleKey;$('#mt').textContent=$('#ft').textContent=q.title;$('#fs').textContent=sub+' · '+fmt(v.duration)}
-  for(const x of $$('#mplay,#fplay')){setIcon(x,s.desired?'pause':'play');x.setAttribute('aria-label',t(s.desired?'pause':'play'))}$('#bspd').textContent=s.rate+'×';$('#vol').value=s.volume;$('#vol').style.setProperty('--v',s.volume*100+'%');$('#vol').parentElement.hidden=!s.volumeSupported;
+  for(const x of $$('#mplay,#fplay')){setIcon(x,s.desired?'pause':'play');x.setAttribute('aria-label',t(s.desired?'pause':'play'))}updateText('#bspd',s.rate+'×');$('#vol').value=s.volume;$('#vol').style.setProperty('--v',s.volume*100+'%');$('#vol').parentElement.hidden=!s.volumeSupported;
   const key=q.id+'|'+v.start+'|'+v.end;if(key!==lastWave){lastWave=key;voice.resetProgress();$('#wave').replaceChildren(wave(key,72),el('div','knob'));$('#wave').title=t('decor');$('#wave').setAttribute('aria-valuemax',String(v.duration))}
-  $('#ms').textContent=(v.range===v.chapter&&v.chapter?tag:sub)+' · '+fmt(v.elapsed)+' / '+fmt(v.duration);
-  const f=v.duration?v.elapsed/v.duration:0;$('#pl').style.setProperty('--f',f);if(!drag){$('#wave').style.setProperty('--p',f*100+'%');$('#te').textContent=fmt(v.elapsed);$('#tr').textContent='−'+fmt(v.duration-v.elapsed);$('#wave').setAttribute('aria-valuenow',String(Math.floor(v.elapsed)));$('#wave').setAttribute('aria-valuetext',fmt(v.elapsed)+' / '+fmt(v.duration))}
-  $('#book-progress').hidden=!bookScale;$('#book-progress').textContent=t('bookScale')+' · '+fmt(p.globalSec)+' / '+fmt(d.tl.total);
+  updateText('#ms',(v.range===v.chapter&&v.chapter?tag:sub)+' · '+fmt(v.elapsed)+' / '+fmt(v.duration));
+  const f=v.duration?v.elapsed/v.duration:0;$('#pl').style.setProperty('--f',f);if(!drag){$('#wave').style.setProperty('--p',f*100+'%');updateText('#te',fmt(v.elapsed));updateText('#tr','−'+fmt(v.duration-v.elapsed));$('#wave').setAttribute('aria-valuenow',String(Math.floor(v.elapsed)));$('#wave').setAttribute('aria-valuetext',fmt(v.elapsed)+' / '+fmt(v.duration))}
+  $('#book-progress').hidden=!bookScale;updateText('#book-progress',t('bookScale')+' · '+fmt(p.globalSec)+' / '+fmt(d.tl.total));
   const msg=[s.status?t(s.status):'',s.context?.fallback&&Math.abs(p.globalSec-s.context.entryGlobal)<1?t('fallback'):''].filter(Boolean).join(' · ');if(msg!==lastStatus){lastStatus=msg;$('#player-status').textContent=msg}
-  $('#slpl').textContent=s.timer?.kind==='time'?fmt(Math.max(0,(s.timer.deadline-Date.now())/1000)):s.timer?.kind==='boundary'?t('sleep')+' · '+fmt(Math.max(0,s.timer.end-p.globalSec)):t('sleep');$('#bslp').setAttribute('aria-pressed',String(!!s.timer));$('#previousPosition').disabled=!audioProgress.get().history.length;$('[data-a=tx]').disabled=!audioPremiumRanges.textTarget(d,p,s.context);
+  updateText('#slpl',s.timer?.kind==='time'?fmt(Math.max(0,(s.timer.deadline-Date.now())/1000)):s.timer?.kind==='boundary'?t('sleep')+' · '+fmt(Math.max(0,s.timer.end-p.globalSec)):t('sleep'));$('#bslp').setAttribute('aria-pressed',String(!!s.timer));$('#previousPosition').disabled=!audioProgress.get().history.length;$('[data-a=tx]').disabled=!audioPremiumRanges.textTarget(d,p,s.context);
   if(trayKind)renderTray(s);
   markRows();
  }
@@ -216,10 +235,10 @@ new MutationObserver(syncSite).observe(document.documentElement,{attributes:true
    const token=++request;
    try{
     const work=await audioCatalogV2.find(collection,key);
-    if(token!==request)return;
+    if(token!==request||!b.isConnected)return;
     if(!work){open([],b);toast(t('missing'));return}
     const d=await audioCatalogV2.get(work.id);
-    if(token!==request)return;
+    if(token!==request||!b.isConnected)return;
     if(!Object.values(d.files).some(f=>f.available)){open([{type:'work',id:work.id}],b);return}if(mode==='unit'){
      const unit=audioCatalogV2.unitFor(d.work,n);
      if(unit)await activateUnit(d,unit);
@@ -232,10 +251,15 @@ new MutationObserver(syncSite).observe(document.documentElement,{attributes:true
     labels();
     await player.select(d,e.position,{context:{chapter:n,fallback:!!e.fallbackReason,entryGlobal:e.position.globalSec}});
    }catch{
-    if(token===request){open([],b);toast(t('failed'))}
+    if(token===request&&b.isConnected){open([],b);toast(t('failed'))}
    }
   };
   b=inline(node,run,kind);
+  if(b&&kind==='volume'&&collection){
+   audioCatalogV2.find(collection,key).then(work=>{
+    if(!work&&b.isConnected)b.remove();
+   }).catch(()=>{}); // A failed lookup can be retried with the button.
+  }
  }
  function chapter(node,locale,mode,key,n){setLanguage(locale);init();link(node,{cass:'cassian',syn:'synodal',rbo:'rbo'}[mode],key,n,'headphones')}
  function commentary(body,locale,collection,key,n,v,mode){setLanguage(locale);init();link(body.querySelector('.com-auth'),collection,key,n,'volume',mode)}

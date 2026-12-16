@@ -32,12 +32,11 @@ function initTapFeedback(store,audio){
   // A native selector activates on confirmation, including with the keyboard.
   if(e.isTrusted&&e.target.matches('select'))play(e.target);
  },true);
- // Only defer ordinary UI buttons. System actions retain the original user gesture.
+ // Animate in parallel with the native click, preserving focus and the user gesture.
  const safe='#lb,#lm button,#dock button,#panel button,#brRail button,#brPop button,.br-nav button,.br-reflection-cover,#bNew,#brSearchBtn,#brChrysBtn,.br-mode,#bFind';
  const native='#bFs,#tracks,#play,#bgp,#bHelp,[type=submit],form,[data-src],#xsnd';
  const duration=100;
  const enabled=()=>!reduced.matches&&!document.body.classList.contains('calm');
- const pending=new WeakMap();
  let press;
  // A stationary press keeps its original hit area, even near a button edge.
  function pulse(b){
@@ -69,12 +68,6 @@ function initTapFeedback(store,audio){
   release();
   if(!enabled()||!b.matches(safe)||b.closest(native)||!b.animate||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   if(held>=duration)return;
-  e.preventDefault();e.stopImmediatePropagation();
-  if(pending.has(b))return;
   b.animate([{opacity:held ? .72 : 1},{opacity:.72,offset:.45},{opacity:1}],{duration:duration-held});
-  pending.set(b,setTimeout(()=>{
-   pending.delete(b);
-   if(b.isConnected&&!b.disabled&&!b.closest('[inert]')&&b.getClientRects().length)b.click();
-  },duration-held));
  },true);
 }

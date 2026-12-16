@@ -84,10 +84,16 @@ class LightController{
   constructor(st,fx){this.st=st;this.fx=fx;this.el=$('#light');this.vs=$('#veil').style;this.x=this.tx=innerWidth/2;this.y=this.ty=innerHeight/3;this.on=st.d.light!==false;
     addEventListener('pointermove',e=>{this.tx=e.clientX;this.ty=e.clientY;if(this.on){this.el.style.opacity=1;if(Math.random()<.3)fx.spark(e.clientX,e.clientY)}},{passive:true});
     document.documentElement.addEventListener('mouseleave',()=>this.el.style.opacity=0);
-    $('#lt').onclick=()=>this.toggle();this.cd=!!st.d.candle;$('#cd').onclick=()=>{this.cd=!this.cd;this.st.set('candle',this.cd);this.apply()};this.apply();requestAnimationFrame(t=>this.loop(t))}
-  loop(t){this.x+=(this.tx-this.x)*.1;this.y+=(this.ty-this.y)*.1;const f=1+Math.sin(t/230)*.03+Math.sin(t/97)*.02;this.el.style.transform=`translate3d(${this.x}px,${this.y}px,0) translate(-50%,-50%) scale(${f})`;if(this.cd){const V=this.vs;V.setProperty('--lx',this.x+'px');V.setProperty('--ly',this.y+'px');V.setProperty('--lr',(this.st.d.lsize*.8*f)+'px')}requestAnimationFrame(t=>this.loop(t))}
+    $('#lt').onclick=()=>this.toggle();this.cd=!!st.d.candle;$('#cd').onclick=()=>{this.cd=!this.cd;this.st.set('candle',this.cd);this.apply()};this.apply()}
+  syncAnimation(){
+    if(this.cd && !this.frame)this.frame=requestAnimationFrame(t=>this.loop(t));
+    if(!this.cd && this.frame){
+      cancelAnimationFrame(this.frame);
+      this.frame=0;
+    }
+  }
   toggle(){this.on=!this.on;this.st.set('light',this.on);this.apply()}
-  apply(){this.el.style.display=this.on?'block':'none';$('#lt').classList.toggle('on',this.on);$('#lt').textContent=tr('light')+': '+tr(this.on?'on':'off');document.body.classList.toggle('candle',this.cd);$('#cd').classList.toggle('on',this.cd);$('#cd').textContent=lightModeName()+': '+tr(this.cd?'on':'off');$('#lCandle')?.setAttribute('aria-pressed',String(this.cd))}
+  apply(){this.syncAnimation();this.el.style.display=this.on?'block':'none';$('#lt').classList.toggle('on',this.on);$('#lt').textContent=tr('light')+': '+tr(this.on?'on':'off');document.body.classList.toggle('candle',this.cd);$('#cd').classList.toggle('on',this.cd);$('#cd').textContent=lightModeName()+': '+tr(this.cd?'on':'off');$('#lCandle')?.setAttribute('aria-pressed',String(this.cd))}
 }
 
 class SelectionHandler{
@@ -504,7 +510,6 @@ const xp=$$('#xq').parentNode,list=$$('#xl'),mode={m:'find'};
 const close=()=>xp.classList.remove('open'),sync=()=>{try{ui.sync();ui.mark()}catch(e){}};
 [['#lRain',0],['#lFire',1],['#lChoir',2]].forEach(([q,i])=>$$(q).onclick=e=>{e.stopPropagation();audio.playing&&state.d.track===i?audio.stop():audio.load(i);sync()});
 $$('#lSea').onclick=e=>{e.stopPropagation();xSea()};{const bb=$$('#lBell');bb.onpointerdown=e=>{e.stopPropagation();if(e.pointerType==='mouse'&&e.button!==0)return;xBell(bb)};bb.onclick=e=>{e.stopPropagation();if(e.detail===0)xBell(bb)}}
-setInterval(()=>{[['#lRain',0],['#lFire',1],['#lChoir',2]].forEach(([q,i])=>$$(q).classList.toggle('on',!!audio.playing&&state.d.track===i));$$('#lSea').classList.toggle('on',!!XS);$$('#fold').classList.toggle('xon',!!XS||!!audio.playing)},700);
 const go=(el,blk)=>{close();el.scrollIntoView({behavior:'smooth',block:blk});el.classList.add('xf');setTimeout(()=>el.classList.remove('xf'),2600)};
 function find(){const q=$$('#xq').value.trim().toLowerCase();list.textContent='';if(q.length<2)return;let n=0;for(const el of document.querySelectorAll('#bookBody p,#bookBody li,#bookBody blockquote,#bookBody h3,#bookBody td')){const t=el.textContent,i=t.toLowerCase().indexOf(q);if(i<0)continue;const b=document.createElement('button'),s=Math.max(0,i-30);b.className='xi';b.append((s?'…':'')+t.slice(s,i));const m=document.createElement('b');m.textContent=t.slice(i,i+q.length);b.append(m,t.slice(i+q.length,i+q.length+50)+'…');b.onclick=()=>go(el,'center');list.append(b);if(++n>=40)break}if(!n){const d=document.createElement('div');d.className='xe';d.textContent=xl('none');list.append(d)}}
 const open=m=>{if(xp.classList.contains('open')&&mode.m===m){close();return}mode.m=m;['panel','npanel','ppanel','hpanel','rpanel'].forEach(k=>$$('#'+k).classList.remove('open'));$$('#fold').classList.remove('open');xp.classList.add('open');$$('#xq').style.display='block';$$('#xq').value='';list.textContent='';setTimeout(()=>$$('#xq').focus({preventScroll:true}),60)};
@@ -517,13 +522,16 @@ const K='xr_'+state.d.lang;let sv;addEventListener('scroll',()=>{clearTimeout(sv
 let r=0;try{r=+localStorage.getItem(K)||0}catch(e){}
 xLabels()}
 
-LightController.prototype.loop=function(t){if(this.cd&&matchMedia('(pointer:coarse)').matches){this.tx=innerWidth/2;this.ty=innerHeight*.42}
+LightController.prototype.loop=function(t){
+this.frame=0;
+if(!this.cd)return;
+if(matchMedia('(pointer:coarse)').matches){this.tx=innerWidth/2;this.ty=innerHeight*.42}
 this.x+=(this.tx-this.x)*.1;this.y+=(this.ty-this.y)*.1;const f=1+Math.sin(t/230)*.03+Math.sin(t/97)*.02;
 if(this.cd)this.el.style.transform=`translate3d(${this.x}px,${this.y}px,0) translate(-50%,-50%) scale(${f})`;
 if(this.cd&&!document.body.classList.contains('desktop-torch')){if(!this.nt||t>this.nt){this.fT=.9+Math.random()*.16;this.nt=t+70+Math.random()*180}this.fl=(this.fl||1)+(this.fT-(this.fl||1))*.18;
 const V=this.vs;V.setProperty('--lx',this.x+'px');V.setProperty('--ly',this.y+'px');V.setProperty('--lr',(this.st.d.lsize*.8*f*this.fl)+'px');V.setProperty('--vo',(.9+(1-this.fl)*.4).toFixed(3));
 if(!this.wk)this.wk=document.getElementById('wick');if(this.wk)this.wk.style.translate=this.x+'px '+this.y+'px'}
-requestAnimationFrame(t=>this.loop(t))};
+this.syncAnimation()};
 var PN=null,CT=null;
 function pgNoise(){const c=audio.ctx;if(!PN){const n=c.sampleRate*1.2|0;PN=c.createBuffer(1,n,c.sampleRate);const d=PN.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=l*.35+(Math.random()*2-1)*.65;d[i]=l}}return PN}
 function candleSnd(on){clearTimeout(CT);if(!on)return;const tick=()=>{if(audio.ctx&&audio.ctx.state==='running'){const c=audio.ctx,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),d=.015+Math.random()*.03;s.buffer=pgNoise();f.type='highpass';f.frequency.value=2500+Math.random()*3000;g.gain.setValueAtTime(.4*(.05+Math.random()*.1),t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t,Math.random());s.stop(t+d+.02)}CT=setTimeout(tick,300+Math.random()*2200)};tick()}

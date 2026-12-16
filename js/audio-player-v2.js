@@ -1,4 +1,4 @@
-/* One active audio element. Only the local catalog supplies URLs. */
+/* One active audio element. Media URLs come from the validated catalogue. */
 function createAudioPlayerV2(view,navigation,visualizer){
  const media=new Audio();media.crossOrigin='anonymous';media.preload='metadata';media.setAttribute('playsinline','');const session=navigator.mediaSession;
  let d=null,p=null,desired=false,ready=false,status='',epoch=0,lastWrite=0,timer=null,preload=null,finished=false,context=null,pendingHistory=null;
@@ -31,7 +31,13 @@ function createAudioPlayerV2(view,navigation,visualizer){
   }
   if(ctx?.state==='suspended'||ctx?.state==='interrupted')ctx.resume().catch(()=>{});
  }
- for(const event of ['click','keydown','pointerdown'])document.addEventListener(event,unlock,true);
+ // Resume synchronously before a user-requested track needs a network lookup.
+ function onAudioGesture(event){
+  if(event.composedPath().some(node=>node.matches?.('.listen-inline,#vahePremiumHost')))unlock();
+ }
+ for(const event of ['click','keydown','pointerdown']){
+  document.addEventListener(event,onAudioGesture,true);
+ }
  function arm(){
   clearTimeout(pauseJob);fresh=true;held=0;schedule([[0,0]])
  }
@@ -87,7 +93,10 @@ function createAudioPlayerV2(view,navigation,visualizer){
  }
  function positionState(){if(session&&window.librarySessionActive&&d?.tl.total>0&&p)try{const v=sessionClock();session.setPositionState({duration:v.duration,position:v.elapsed,playbackRate:rate})}catch{}}
  function stopPreload(){if(preload){preload.removeAttribute('src');preload.load();preload=null}}
- function prepareNext(){stopPreload();if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;const next=d?.tl.spans[p.queueIndex+1];if(!next||next.fileId===p.fileId)return;const url=d.files[next.fileId]?.url;if(url){preload=new Audio();preload.preload='metadata';preload.src=url}}
+ function prepareNext(){
+  const nextId=d?.tl.spans[p.queueIndex+1]?.fileId;
+  if(preload&&preload.src===d.files[nextId]?.url)return;
+  stopPreload();if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;const next=d?.tl.spans[p.queueIndex+1];if(!next||next.fileId===p.fileId)return;const url=d.files[next.fileId]?.url;if(url){preload=new Audio();preload.crossOrigin='anonymous';preload.preload='metadata';preload.src=url}}
  function pause(reason=''){epoch++;desired=false;pendingHistory=null;soften();status=reason;save(true);release();notify()}
  function timerCheck(){if(!timer)return false;if(timer.kind==='time'&&Date.now()>=timer.deadline||timer.kind==='boundary'&&d?.work.id===timer.workId&&p&&Math.max(p.globalSec,ready?p.globalSec+media.currentTime-p.localSec:0)>=timer.end){timer=null;pause('sleepDone');return true}return false}
  async function play(){if(!d||!p)return;const url=currentURL();if(!url){pause('missingFile');return}const f=d.files[p.fileId];if(!media.canPlayType(f.revision.mimeType)){pause('unsupported');return}if(timerCheck())return;if(finished||p.globalSec>=d.tl.total){await move(d.tl.at(0),true);return}unlock();if(!desired)arm();visualizer?.prepare(media,source,ctx);desired=true;status='waiting';const token=++epoch;claim();positionState();notify();try{media.playbackRate=rate;await media.play();if(token!==epoch)return;if(!desired)media.pause()}catch(e){if(token===epoch)pause(e.name==='NotAllowedError'?'gesture':'failed')}}
@@ -105,8 +114,31 @@ function createAudioPlayerV2(view,navigation,visualizer){
  media.addEventListener('playing',()=>{if(!desired||!ownsSource())return;if(pendingHistory!==null){audioProgress.remember(d,p,pendingHistory,progressFields());pendingHistory=null}status='';if(window.librarySessionActive&&session)try{session.playbackState='playing'}catch{};notify()});
  media.addEventListener('waiting',()=>{if(desired&&ownsSource()){status='waiting';notify()}});
  media.addEventListener('pause',()=>{if(!media.paused||!ready||!ownsSource()||media.ended||status==='waiting')return;if(desired){desired=false;pendingHistory=null;release();save(true);notify()}});
- media.addEventListener('ended',()=>{if(ready&&ownsSource()&&media.ended)advance()});media.addEventListener('error',()=>{if(ownsSource()&&media.error)pause('failed')});
- document.addEventListener('visibilitychange',()=>{timerCheck();if(document.hidden)save(true)});window.addEventListener('pagehide',()=>save(true));setInterval(timerCheck,100);
- function setTimer(kind,value){if(kind==='off')timer=null;else if(kind==='time'&&value>0)timer={kind,deadline:Date.now()+value*60000};else if(kind==='boundary'&&d&&p&&Number.isFinite(value)&&value>p.globalSec)timer={kind,workId:d.work.id,end:value};else return false;shape();notify();return true}
+ media.addEventListener('ended',()=>{if(ready&&ownsSource()&&media.ended)advance()});
+ media.addEventListener('error',async()=>{
+  if(!ownsSource()||!media.error)return;
+  const url=currentURL();
+  pause('failed');
+  const token=epoch;
+  // Only diagnose failed loads. A later retry may succeed after an upload.
+  try{
+   const response=await fetch(url,{method:'HEAD',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(5000)});
+   if(response.status===404&&token===epoch&&currentURL()===url&&status==='failed'){
+    status='remoteMissing';
+    notify();
+   }
+  }catch{}
+ });
+ document.addEventListener('visibilitychange',()=>{timerCheck();if(document.hidden)save(true)});window.addEventListener('pagehide',()=>save(true));
+ let timerJob;
+ function watchTimer(){
+  clearTimeout(timerJob);
+  if(!timer)return;
+  const delay=timer.kind==='time'?Math.max(0,timer.deadline-Date.now()):100;
+  timerJob=setTimeout(()=>{
+   if(!timerCheck())watchTimer();
+  },delay);
+ }
+ function setTimer(kind,value){if(kind==='off')timer=null;else if(kind==='time'&&value>0)timer={kind,deadline:Date.now()+value*60000};else if(kind==='boundary'&&d&&p&&Number.isFinite(value)&&value>p.globalSec)timer={kind,workId:d.work.id,end:value};else return false;watchTimer();shape();notify();return true}
  return {select,seek,skip,toggle,pause,setTimer,snapshot,rates,speed:n=>{if(rates.includes(n)){rate=n;media.defaultPlaybackRate=media.playbackRate=n;audioProgress.settings({rate:n});positionState();notify()}},volume:n=>{if(volumeSupported&&Number.isFinite(n)){volume=Math.max(0,Math.min(1,n));if(userGain)userGain.gain.setValueAtTime(volume,now());else media.volume=volume*level();audioProgress.settings({volume});notify()}}};
 }

@@ -61,6 +61,7 @@ async function start(browser, profile, { clean = false, offline = false, legacy 
     ...(mobile ? {userAgent:'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36'} : {})});
   await context.route(u => !u.href.startsWith('http://127.0.0.1:'), r => r.abort());
   if (!clean) await context.addInitScript(() => {
+    localStorage.setItem('vahik-first-run-reset-20261211','1');
     localStorage.setItem('langChosen','1');
     localStorage.setItem('tourDone','1');
     sessionStorage.setItem('prayed','1');
@@ -68,7 +69,7 @@ async function start(browser, profile, { clean = false, offline = false, legacy 
     if (!localStorage.getItem('theo-reader-v1')) {
       const t=Date.UTC(2026,11,8);
       const notes=Array.from({length:12},(_,i)=>({id:t+i,r:'Ин 3:'+(i+1),q:'Текст стиха',t:'Заметка '+(i+1)}));
-      localStorage.setItem('theo-reader-v1',JSON.stringify({autoTheme:false,theme:'dark-black',notes}));
+      localStorage.setItem('theo-reader-v1',JSON.stringify({lang:'ru',autoMig:1,autoTheme:false,theme:'dark-black',notes}));
       const likes=Array.from({length:18},(_,i)=>({b:'mt',c:1,v:i+1}));
       localStorage.setItem('theo-likes-v1',JSON.stringify(likes));
     }
@@ -275,7 +276,7 @@ const closeTap = async (p, sel) => {
 };
 async function route(p,a) {
   const action='#brRb [data-a="'+a+'"]';
-  await p.locator('#brRail.rc-closing, #brRail.rc-hold').waitFor({state:'detached',timeout:2500}).catch(()=>{});
+  await p.locator('#brRail.rc-closing, #brRail.rc-hold, #brRail.rc-fadein').waitFor({state:'detached',timeout:2500}).catch(()=>{});
   if (!await isOn(p,action)) await tap(p,'#brRt');
   await tap(p,action);
 }
@@ -361,7 +362,7 @@ async function scenario(env) {
     await run('note-scroll',async()=>{
       await more();await tap(p,'#bNotes');await tap(p,'#bNew');
       await wait(p,'#modal.open .nm-card');
-      await p.locator('#mt').fill(Array.from({length:35},(_,i)=>'Проверка строки '+i).join('\n'));
+      await p.locator('#modal #mt').fill(Array.from({length:35},(_,i)=>'Проверка строки '+i).join('\n'));
       await p.waitForTimeout(480);
       const n=scroll.length;
       await measure(env,'note-scroll','#mt');
@@ -369,7 +370,7 @@ async function scenario(env) {
       assert(scroll[n].movement>0,'The textarea did not scroll with touch input');
     },false);
     await closeTap(p,'#modal.open #mc');
-    if(await isOn(p,'#modal.open #mt'))await p.locator('#mt').fill('');
+    if(await isOn(p,'#modal.open #mt'))await p.locator('#modal #mt').fill('');
     await p.keyboard.press('Escape');
   }
 
@@ -439,7 +440,7 @@ async function scenario(env) {
   }
   await run('history',async()=>{await route(p,'hist');await wait(p,'#brHist.open .bh-card');});
   if(await isOn(p,'#brHist.open'))await p.keyboard.press('Escape');
-  await run('translations',async()=>{await goto(p,'jn',3);await tap(p,'#brInfo');await wait(p,'.tri-ov .tri-box');});
+  await run('translations',async()=>{await goto(p,'jn',3);await tap(p,'#brMeta .br-src-l[role=button]');await wait(p,'.tri-ov .tri-box');});
   await closeTap(p,'.tri-ov .tri-x');if(await isOn(p,'.tri-ov'))await p.keyboard.press('Escape');
   for(const label of ['view','atmosphere','sound','offline']) {
     const tab={view:'view',atmosphere:'atm',sound:'snd',offline:'off'}[label];
@@ -452,12 +453,23 @@ async function scenario(env) {
   }
   await run('themes-font',async()=>{
     await settings();await tap(p,'#panel [data-tab=view]');
-    for(const value of await p.locator('#themes [data-th]').evaluateAll(es=>es.map(e=>e.dataset.th))) {
-      await tap(p,'#themes [data-th="'+value+'"]');
-      assert.equal(await p.locator('html').getAttribute('data-theme'),value);
+    for(const shade of ['Day','Night']) {
+      await tap(p,'#themes'+shade);
+      const visible=p.locator('#themes [data-th]:not([hidden])');
+      assert(await visible.count());
+      for(const value of await visible.evaluateAll(es=>es.map(e=>e.dataset.th))) {
+        const swatch='#themes [data-th="'+value+'"]';
+        await tap(p,swatch);
+        assert.equal(await p.locator(swatch).getAttribute('aria-pressed'),'true');
+        if(/^(day|night)-/.test(value)) {
+          assert(await p.locator('html[data-calendar]').count());
+          assert.equal(await p.locator('html').evaluate(e=>e.style.getPropertyValue('--bg')),
+            await p.locator(swatch).evaluate(e=>e.style.getPropertyValue('--sample-bg')));
+        } else assert.equal(await p.locator('html').getAttribute('data-theme'),value);
+      }
     }
     await tap(p,'#themes [data-th=dark-black]');
-    const fs=p.locator('#fs');
+    const fs=p.locator('#panel input#fs');
     const old=await fs.inputValue();await fs.fill(String(Number(old)+1));
     assert.notEqual(await fs.inputValue(),old);
     await fs.fill(old);
@@ -482,8 +494,8 @@ async function scenario(env) {
   await run('notes',async()=>{await more();await tap(p,'#bNotes');await wait(p,'#npanel.open');});
   await run('edit-note',async()=>{
     if(!await isOn(p,'#npanel.open')){await more();await tap(p,'#bNotes');}
-    await tap(p,'#bNew');await p.locator('#mt').fill('Проверка заметки');
-    await tap(p,'#ms');
+    await tap(p,'#bNew');await p.locator('#modal #mt').fill('Проверка заметки');
+    await tap(p,'#modal #ms');
     assert.match(await p.evaluate(()=>localStorage.getItem('theo-reader-v1')),/Проверка заметки/);
   },false);
   await run('favourites',async()=>{await more();await tap(p,'#bHeart');await wait(p,'#hpanel.open');});
@@ -649,7 +661,7 @@ async function desktopProof(env) {
     await activate('#brRb [data-a=hist]');await wait(p,'#brHist.open .bh-card');
   });
   await escape();
-  await run('translations',async()=>{await activate('#brInfo');await wait(p,'.tri-ov .tri-box');});
+  await run('translations',async()=>{await activate('#brMeta .br-src-l[role=button]');await wait(p,'.tri-ov .tri-box');});
   await closeTap(p,'.tri-ov .tri-x');
   await run('parallels',async()=>{
     await p.evaluate(()=>window.__showParallels('jn',3,[35],'Иоанн 3:35'));
