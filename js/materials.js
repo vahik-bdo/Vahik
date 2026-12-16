@@ -27,14 +27,18 @@ const materials = new Map(Object.entries(finishes).map(([theme,values]) => [them
 const fallback = materials.get('dark-black');
 
 export function materialFor(theme, palette) {
+  // Крест матовый, «резная кость» в цветах сайта (на главной и в 3D):
+  // finish — цвет фона в углублениях, edgeTint — цвет выпуклого рисунка.
   const base = materials.get(theme) ?? fallback;
-  // Крест всегда из тёплого светлого золота (и на главной, и в 3D), фон берётся из темы.
   const paper = fromHex(palette?.background);
+  const background = paper ?? base.room;
+  const accent = fromHex(palette?.accent) ?? base.finish;
   const day = paper ? luminance(paper) > .58 : base.daylight;
   const room = paper ? mixColor(paper, day ? [1,1,1] : [.1,.1,.12], day ? .12 : .24) : base.room;
-  const edge = day ? [1,.85,.46] : [1,.93,.72];
-  return finishMaterial(day ? [.90,.62,.22] : [1,.76,.40], edge, room,
-    edge.map(channel => channel*(day ? .055 : .18)), day ? 1.24 : 1.12);
+  const recess = day ? mixColor(accent, [.16,.12,.11], .22) : mixColor(background, accent, .17);
+  const raised = day ? mixColor(background, accent, .10) : mixColor([.90,.88,.84], accent, .16);
+  return finishMaterial(recess, raised, room,
+    accent.map(channel => channel*(day ? .05 : .15)), day ? 1.24 : 1.12);
 }
 
 export const rgb = channels => 'rgb(' + channels.map(c => Math.round(c*255)).join(',') + ')';
