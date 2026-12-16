@@ -643,7 +643,7 @@ function showHomilyCatalog(data,book,verseView){
   preface+'<section class="com-v"><h4 class="com-lem">'+esc(entry.t)+'</h4>'+(data.derived&&entry.r?'<div class="com-hom-ref">'+esc(entry.r)+'</div>':'')+comParas([0,...stripHomilyNotes(entry.p)])+'</section>'+
   (sources?'<details class="com-pre"><summary>Об издании</summary>'+sources+'</details>':'');
  body.scrollTop=0;
- audioLibrary.commentary(body,lang(),'chrysostom',book,entry.n);
+ audioLibrary.commentary(body,lang(),'chrysostom',book,entry.n,null,'unit');
  q('#brComPos').textContent=(index+1)+' / '+data.h.length;
  q('#brComPrev').disabled=index===0;
  q('#brComNext').disabled=index===data.h.length-1;
@@ -711,7 +711,8 @@ function updateCommentary(dir=0){const k=br.book,locale=lang(),names=BRBN[locale
    h+=keys.map(s=>{const e=ch[s],z=e[0]||s;return `<section class="com-v" data-v="${s}"><button type="button" class="com-vn" data-v="${s}">${s}${z>s?'–'+z:''}</button>${comGrp(s,z)}<div class="com-qt">${esc(comVText(s,z))}</div>${comParas(e)}</section>`}).join('')||`<div class="com-none">${esc(T('noCommentary'))}</div>`;
    q('#brComPos').textContent=`${comX('chap')} ${br.chapter}`;q('#brComPrev').disabled=br.chapter<=1;q('#brComNext').disabled=br.chapter>=chapterCount(B())}
   body.innerHTML=h+'</div>';body.scrollTop=0;
-  if(locale==='ru'&&authorKey==='default')audioLibrary.commentary(body,locale,'theophylact',k,br.chapter,vm?br.verse||1:null);
+  if(locale==='ru'&&authorKey==='default')audioLibrary.commentary(body,locale,k==='rev'?'andrew-caesarea':'theophylact',k,br.chapter);
+  else if(locale==='ru'&&authorKey==='chrysostom')audioLibrary.commentary(body,locale,'chrysostom',k,br.chapter);
   if(!vm&&br.verse){const t=[...body.querySelectorAll('.com-v')].filter(s=>+s.dataset.v<=br.verse).pop();if(t){t.classList.add('cur');body.scrollTop=Math.max(0,t.offsetTop-12)}}
   if(searchBook)revealChrysHit(k);
  }).catch(()=>{if(seq!==comSeq)return;foot.hidden=true;body.innerHTML=`<div class="com-empty">${esc(comX('err'))}<br><button type="button" class="com-retry">${esc(comX('retry'))}</button></div>`})}
@@ -1162,6 +1163,18 @@ document.addEventListener('click',e=>{if(!cmp.on||cmp.stat)return;const t=e.targ
  if(a._ct){clearTimeout(a._ct);a._ct=0;return}
  a._ct=setTimeout(()=>{a._ct=0;a.classList.toggle('alt-open')},340)});
 markLikes();
+
+window.vaheAudioOpenText=async function(book,chapter,collection,unit){
+ if(!BOOKS.some(b=>b.k===book))return false;
+ const mode={synodal:'syn',cassian:'cass',rbo:'rbo'}[collection];
+ br.book=book;br.chapter=chapter||1;br.verse=null;
+ if(mode)br.mode=mode;
+ if(lang()!=='ru'){state.set('lang','ru');originalI18n();await mount(false)}else await render();
+ if(!mode){openCommentary(null);selectedComAuthor=collection==='chrysostom'?'chrysostom':'default';
+ if(collection==='chrysostom'&&Number.isInteger(unit)&&CHRYSOSTOM_CATALOGS.has(book)){const data=await comLoad(book,'ru','chrysostom');const index=data.h.findIndex(x=>x.n===unit);if(index>=0)selectedHomilies.set(book,index)}updateCommentary()}
+ return true;
+};
+
 window.readerMounted=Promise.resolve(mount(false));
 document.addEventListener('reader-visible',()=>{
  // Reloading at the end should show the settled illustration without replaying the quake.
