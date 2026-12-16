@@ -1,6 +1,6 @@
 const audioCatalogV2=(()=>{
 
- const base=new URL('audio-v2/',document.baseURI),cache=new Map();let indexPromise,legacyPromise;
+ const base=new URL('audio-v2/',document.baseURI),cache=new Map();let indexPromise,legacyPromise,groupPromise;
  async function read(file){
   const r=await fetch(new URL(file,base),{cache:'no-cache',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
   if(!r.ok)throw Error('catalog '+r.status);
@@ -46,5 +46,8 @@ const audioCatalogV2=(()=>{
   const work={...detail.work,queue:unit.spans,order:[unitId],chapters:[]};
   return {...detail,extra:true,extraUnitId:unitId,work,tl:audioV2Core.timeline(work,detail.files)};
  }
- return {index,get,find,unitNumber,unitFor,extraDetail,legacy:id=>fetchJSON('legacy/'+encodeURIComponent(id))};
+ function groups(){
+  return groupPromise??=read('theophylact-groups.json').catch(error=>{groupPromise=null;throw error});
+ }
+ return {index,get,find,unitNumber,unitFor,extraDetail,groups,legacy:id=>fetchJSON('legacy/'+encodeURIComponent(id))};
 })();

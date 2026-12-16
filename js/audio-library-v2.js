@@ -265,7 +265,57 @@ new MutationObserver(syncSite).observe(document.documentElement,{attributes:true
   }
  }
  function chapter(node,locale,mode,key,n){setLanguage(locale);init();link(node,{cass:'cassian',syn:'synodal',rbo:'rbo'}[mode],key,n,'headphones')}
- function commentary(body,locale,collection,key,n,v,mode){setLanguage(locale);init();link(body.querySelector('.com-auth'),collection,key,n,'volume',mode)}
+ async function verseGroups(body,key,chapter){
+  const sections=Array.from(body.querySelectorAll('.com-v[data-v]'));
+  if(!sections.length)return;
+  try{
+   const [work,groups]=await Promise.all([audioCatalogV2.find('theophylact',key),audioCatalogV2.groups()]);
+   const entries=work&&groups[work.id]?.[chapter];
+   if(!entries||!sections.some(section=>section.isConnected&&body.contains(section)))return;
+   const detail=await audioCatalogV2.get(work.id);
+   const entry=audioV2Core.chapterEntry(detail.work,detail.tl,chapter);
+   if(!entry.position)return;
+   const ranges=new Map();
+   for(const [verse,row] of Object.entries(entries)){
+    if(!Array.isArray(row))continue;
+    const id=JSON.stringify(row);
+    const range=ranges.get(id)||[];
+    range.push(Number(verse));
+    ranges.set(id,range);
+   }
+   const rendered=new Set();
+   for(const section of sections){
+    if(!section.isConnected||!body.contains(section))continue;
+    const row=entries[section.dataset.v];
+    if(!Array.isArray(row))continue;
+    const [fileId,seconds,revisionId]=row;
+    const file=detail.files[fileId];
+    if(!file?.available||file.revision.id!==revisionId)continue;
+    const position=detail.tl.global(fileId,seconds);
+    if(!position||seconds>=detail.tl.spans[position.queueIndex].endSec)continue;
+    const verse=section.querySelector('.com-vn');
+    const id=JSON.stringify(row);
+    if(!verse||rendered.has(id)||section.querySelector('.com-group-listen'))continue;
+    const range=ranges.get(id);
+    const label=range.length>1?range[0]+'–'+range.at(-1):verse.textContent.trim();
+    const button=btn('listen-inline com-group-listen','♫',()=>{
+     request++;
+     bookScale=false;
+     labels();
+     player.select(detail,position,{context:{chapter,fallback:!!entry.fallbackReason,entryGlobal:entry.position.globalSec}});
+    });
+    button.ariaLabel=button.title='Слушать толкование · '+label;
+    verse.after(button);
+    rendered.add(id);
+   }
+  }catch{} // Chapter playback remains available if the additional index cannot load.
+ }
+ function commentary(body,locale,collection,key,n,v,mode){
+  setLanguage(locale);
+  init();
+  link(body.querySelector('.com-auth'),collection,key,n,'volume',mode);
+  if(locale==='ru'&&collection==='theophylact'&&!mode)verseGroups(body,key,n);
+ }
  function books(panel,mode){const c={cass:'cassian',syn:'synodal',rbo:'rbo'}[mode];if(!c)return;audioCatalogV2.index().then(i=>{if(!panel.isConnected)return;for(const b of panel.querySelectorAll('[data-nb]'))if(i.works.some(w=>w.collectionKey===c&&w.bookKey===b.dataset.nb)&&!b.querySelector('.v2-audio-hint')){const x=document.createElement('span');x.className='v2-audio-hint';x.textContent=' ♫';b.append(x)}}).catch(()=>{})}
  return {chapter,commentary,books,open};
 })();

@@ -104,3 +104,5 @@ html.library-playing #brRb [data-a=audio],html.library-playing #brRt{background:
 }
 #audioReturn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #audioReturn[hidden],body:is(.zen,.msel-on,.com-open) #audioReturn,body:has(#audioLibrary[open],#dock.open,#brRail.open,#prayer:not(.off),#brSearch.open,#brHist.open) #audioReturn{display:none}
+
+#brComBody .com-group-listen{margin-inline:8px 0;vertical-align:middle}
