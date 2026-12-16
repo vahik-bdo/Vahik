@@ -38,3 +38,4 @@ html #dm #lm{top:auto;bottom:calc(100% + .6rem);right:0}
  html #dm #lang #lb{width:var(--bs);height:var(--bs);min-width:0;min-height:0}
  html #dm #lb svg{width:calc(var(--bs)*.55);height:calc(var(--bs)*.55)}
 }
+html.cross-reading body > #dn{opacity:0!important;pointer-events:none}
