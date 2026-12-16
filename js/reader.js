@@ -325,7 +325,7 @@ q('#brMeta').innerHTML=`<span class="br-src-l"${m==='cass'?' role="button" tabin
     </svg>
     <span class="br-info-t">${esc(window.TrInfo.label())}</span>
   </button>`:'');
-audioLibrary.chapter(q('#brMeta'),lang(),m,br.book,br.chapter);
+if(COMBK.includes(br.book))audioLibrary.chapter(q('#brMeta'),lang(),m,br.book,br.chapter);
 q('#brReader').innerHTML=body;applyCmp();
 qa('#brModes [data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===m);b.textContent=modeLabel(b.dataset.mode);b.title=modeLabelLong(b.dataset.mode)});
 q('#brPrev').textContent='‹ '+T('prev');q('#brNext').textContent=T('next')+' ›';
