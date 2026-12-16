@@ -12,3 +12,9 @@
 #off-pill{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99999;padding:3px 12px;border-radius:999px;font:600 12px/1.4 system-ui,sans-serif;background:var(--bg,#111);color:var(--fg,#eee);border:1px solid var(--line,rgba(255,255,255,.25));pointer-events:none}
 #off-pill[hidden]{display:none}
 body[data-mode=min] #offSec{display:none!important}
+
+#panel .tabs button[data-tab]{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#offSec .row{flex-wrap:wrap}
+#offSec .row .btn{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#offSec .off-row{overflow-wrap:anywhere}
+#offSec .off-s{max-width:44%}

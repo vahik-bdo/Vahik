@@ -33,7 +33,7 @@ let st=null,busy=0,sizes={},msg='',err='';
 /* вкладка и раздел */
 const nav=panel.querySelector('.tabs'),tabBtn=document.createElement('button');tabBtn.dataset.tab='off';nav.appendChild(tabBtn);
 const sec=document.createElement('section');sec.dataset.s='off';sec.id='offSec';panel.insertBefore(sec,panel.querySelector('div[hidden]')||null);
-tabBtn.onclick=()=>{panel.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',e.dataset.s==='off'));nav.querySelectorAll('button').forEach(e=>e.classList.toggle('on',e===tabBtn));refresh();loadSizes()};
+tabBtn.onclick=()=>{panel.scrollTop=0;panel.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',e.dataset.s==='off'));nav.querySelectorAll('button').forEach(e=>e.classList.toggle('on',e===tabBtn));refresh();loadSizes()};
 const pill=document.createElement('div');pill.id='off-pill';pill.hidden=navigator.onLine;document.body.appendChild(pill);
 const setPill=()=>{pill.textContent=lg().offpill;pill.hidden=navigator.onLine};
 addEventListener('online',()=>{setPill();render()});addEventListener('offline',()=>{setPill();render()});
@@ -58,8 +58,16 @@ async function storage(){
  try{const e=await navigator.storage.estimate(),p=navigator.storage.persisted?await navigator.storage.persisted():false;
   el.textContent=t.used+': '+fmt(e.usage||0)+(e.quota?' / '+fmt(e.quota):'')+'. '+(p?t.persist:t.nopersist)+'.'}catch(_){}
 }
-async function sw(){const r=await navigator.serviceWorker.ready;return r.active}
-async function cmd(o){const a=await sw();if(a)a.postMessage(o);else{err=lg().nosw;render()}}
+async function sw(){
+ const current=navigator.serviceWorker.controller;
+ if(current)return current;
+ let handle;
+ try{
+  const r=await Promise.race([navigator.serviceWorker.ready,new Promise(resolve=>{handle=setTimeout(resolve,8000)})]);
+  return r?.active;
+ }finally{clearTimeout(handle)}
+}
+async function cmd(o){const a=await sw();if(a)a.postMessage(o);else{busy=0;err=lg().nosw;render()}}
 function refresh(){cmd({cmd:'status'}).catch(()=>{})}
 async function loadSizes(){
  if(!navigator.onLine||Object.keys(sizes).length)return;
@@ -71,7 +79,7 @@ async function save(){
  if(!navigator.onLine){err='';msg=lg().offline;render();return}
  err='';msg='';busy=1;render();
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}
- cmd({cmd:'save',groups:gs});
+ try{await cmd({cmd:'save',groups:gs})}catch{busy=0;err=lg().nosw;render()}
 }
 function del(){if(!confirm(lg().confirm))return;msg='';err='';cmd({cmd:'remove',groups:GROUPS})}
 navigator.serviceWorker.addEventListener('message',e=>{

@@ -41,3 +41,57 @@ test('Production uses v2 and uses confirmed R2 keys', () => {
   assert.equal(index.works.length, 136);
   assert.equal(chapters, 1361);
 });
+
+test('Theophylact intro skips preserve chapter, part and resume positions', () => {
+  const starts = require('./theophylact-starts.json');
+  const progress = require('node:vm').runInNewContext(read('js/audio-progress.js') + ';audioProgress', {
+    audioV2Core:core, localStorage:{getItem:()=>null, setItem:()=>{}}
+  });
+  const checked = new Set();
+  const index = JSON.parse(read('audio-v2/manifest.json'));
+  for (const item of index.works.filter(w=>w.collectionKey==='theophylact')) {
+    const d = JSON.parse(read('audio-v2/works/'+item.id+'.json'));
+    const tl = d.tl = core.timeline(d.work,d.files);
+    for (const u of Object.values(d.work.units)) {
+      for (const s of u.spans || []) {
+        if (u.role==='foreword') assert.equal(s.startSec,0);
+        if (u.role!=='chapter_part') continue;
+        const start = starts[s.fileId] || 0;
+        assert.equal(s.startSec,start);
+        const p = core.unitEntry(d.work,tl,u.id);
+        assert.equal(p.localSec,start);
+        if (!start) continue;
+        checked.add(p.fileId);
+        assert.ok(d.files[p.fileId].revision.durationSec>=90);
+        const span = tl.spans[p.queueIndex];
+        assert.equal(span.startSec,start);
+        assert.equal(p.globalSec,span.globalStart);
+        assert.ok(Math.abs(tl.at(p.globalSec).localSec-start)<1e-6);
+        const saved = {fileId:p.fileId,revisionId:d.files[p.fileId].revision.id};
+        assert.equal(progress.resolve(d,{...saved,position:start+3}).localSec,start+3);
+        assert.ok(Math.abs(progress.resolve(d,{...saved,position:0}).localSec-start)<1e-6);
+        assert.equal(progress.resolve(d,{...saved,revisionId:'unknown',position:0}).unknown,true);
+        const next = tl.spans[p.queueIndex+1];
+        if (next) {
+          const at = tl.at(span.globalEnd);
+          assert.equal(at.fileId,next.fileId);
+          assert.ok(Math.abs(at.localSec-next.startSec)<1e-6);
+        }
+      }
+    }
+    const chapters = ranges.get(d).chapterQueue;
+    for (const [i,c] of chapters.entries()) {
+      if (item.bookKey==='mt' && c.chapter===1) {
+        // Matthew 1:18–20 is absent. Never report a complete chapter.
+        assert.equal(c.status,'partial');
+        assert.equal(c.exact,false);
+        assert.equal(c.position.globalSec,0);
+      } else assert.ok(c.exact && c.end>c.start);
+      if (i+1 < chapters.length) {
+        const next = ranges.step(d,c.position,{chapter:c.chapter},1);
+        assert.equal(next.position.globalSec,chapters[i+1].start);
+      }
+    }
+  }
+  assert.equal(checked.size,Object.keys(starts).length);
+});

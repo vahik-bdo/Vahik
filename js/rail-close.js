@@ -22,6 +22,7 @@
     new MutationObserver(function(){
       var now=R.classList.contains('open');
       if(closing){if(!now)R.classList.add('open');return}
+      if(now&&!wasOpen)R.classList.remove('rc-fadein','rc-hold');
       if(wasOpen&&!now){
         /* закрытие: возвращаем .open на время анимации (до отрисовки кадра) */
         closing=true;R.classList.add('rc-closing','open');
@@ -49,9 +50,15 @@
     if(P)P.classList.remove('open');
     if(R&&R.classList.contains('open'))R.classList.remove('open');
   }
+  // A few momentum scroll events can arrive after a tap on the rail.
+  var fromMenu=false;
+  function origin(e){fromMenu=inUI(e.target)}
+  for(const type of ['pointerdown','touchstart','wheel','keydown']){
+    D.addEventListener(type,origin,{capture:true,passive:true});
+  }
   D.addEventListener('scroll',function(e){
     var y=window.scrollY||0,dy=Math.abs(y-Y);Y=y;
-    if(touchScreen.matches&&dy>3&&anyOpen()&&!inUI(e.target&&e.target.nodeType===1?e.target:null))closeAll()
+    if(!fromMenu&&touchScreen.matches&&dy>3&&anyOpen()&&!inUI(e.target&&e.target.nodeType===1?e.target:null))closeAll()
   },{capture:true,passive:true});
   var sx=0,sy=0;
   D.addEventListener('touchstart',function(e){var p=e.touches[0];if(p){sx=p.clientX;sy=p.clientY}},{capture:true,passive:true});

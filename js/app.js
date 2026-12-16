@@ -299,12 +299,6 @@ class UIManager{
         add(key,bg,night);
       }
     }
-    /* для переключателя день/ночь палитра нужна на любой день месяца, даже без образца в списке */
-    for(let day=1;day<=31;day++)for(const night of [false,true]){
-      const key=(night?'night-':'day-')+day;
-      const [bg,fg,head]=UIManager.MONTH[day-1].slice(night?3:0);
-      if(!this.presets.has(key))this.presets.set(key,{day,night,bg,fg,head});
-    }
     const sync=()=>{
       prev.disabled=list.scrollLeft<=1;
       next.disabled=list.scrollLeft+list.clientWidth>=list.scrollWidth-1;

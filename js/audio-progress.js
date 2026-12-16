@@ -48,7 +48,15 @@ const audioProgress=(()=>{
   const file=d.files[s.fileId];
   if(file){
    const m=audioV2Core.migrate(file,s);
-   if(m.position!==null){const p=d.tl.global(s.fileId,m.position);if(p)return p}
+   if(m.position!==null){
+    const p=d.tl.global(s.fileId,m.position);
+    if(p)return p;
+    // A verified resume point may now be inside a skipped intro.
+    if(d.work?.collectionKey==='theophylact'&&!d.extra){
+     const first=d.tl.spans.find(span=>span.fileId===s.fileId);
+     if(first&&m.position>=0&&m.position<first.startSec)return d.tl.at(first.globalStart);
+    }
+   }
   }
   // A future edition can explicitly authorize chapter-clock migration from replaced files.
   if(!d.extra&&s.chapterPosition){
