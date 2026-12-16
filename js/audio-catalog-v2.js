@@ -31,7 +31,11 @@ const audioCatalogV2=(()=>{
    for(const [id,f] of Object.entries(d.files)){
     if(f.id!==id||f.url!==null)throw Error('media URL');
     f.available=f.available===true&&f.publicationApproved===true;
-    if(f.available)f.url=mediaURL(f.objectKey);
+    if(f.available){
+     const url=new URL(mediaURL(f.objectKey));
+     if(f.cacheVersion)url.searchParams.set('rev',f.cacheVersion);
+     f.url=url.href;
+    }
    }
    return {...d,tl:audioV2Core.timeline(d.work,d.files)};
   }).catch(e=>{cache.delete(id);throw e}));
