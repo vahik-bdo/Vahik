@@ -153,7 +153,7 @@ const audioLibrary=(()=>{
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
   svg.innerHTML=chapter
-   ? '<path d="M3.7 15v-3.2a8.3 8.3 0 0 1 16.6 0V15" stroke-width="1.9"/><g fill="currentColor" stroke="none"><rect x="2.6" y="12" width="4" height="8" rx="1.8"/><rect x="17.4" y="12" width="4" height="8" rx="1.8"/><path d="M9.4 10.35a.72.72 0 0 1 1.1-.61l5 3.05a.73.73 0 0 1 0 1.25l-5 3.05a.72.72 0 0 1-1.1-.61z"/></g>'
+   ? '<path fill="currentColor" stroke="none" d="M4.8 4.6a1.15 1.15 0 0 1 1.75-.99l11 7.36a1.22 1.22 0 0 1 0 2.06l-11 7.36a1.15 1.15 0 0 1-1.75-.99z"/><path d="M17.6 8a6 6 0 0 1 0 8m2-10.3a9.3 9.3 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" opacity=".68"/>'
    : '<path fill="currentColor" stroke="none" d="M6 4.6a1.25 1.25 0 0 1 1.88-1.08l12 7.4a1.26 1.26 0 0 1 0 2.16l-12 7.4A1.25 1.25 0 0 1 6 19.4z"/>';
   button.replaceChildren(svg);
   if(!chapter&&(!button.classList.contains('com-group-listen')||button.classList.contains('single'))){

@@ -2,7 +2,7 @@ import {zones} from './zones.js';
 import {pageMatrix,project,shot} from './camera.js';
 export {zones};
 import {createRenderer,flatRenderer,outline} from './relief.js';
-import {engraving} from './engraving.js';
+import {mountPlateMask} from './plate-art.js';
 import {engravedGradient,graphiteFor,rgb} from './materials.js';
 
 export async function mountCross(mount,host){
@@ -38,22 +38,56 @@ face.id='reader-engraving';
 face.setAttribute('viewBox','0 0 380 696');
 face.setAttribute('aria-hidden','true');
 const {x:lightX,y:lightY,mid:lightMid}=engravedGradient;
-// The source path is drawn at 3x plate units, then scaled into the cross.
-face.innerHTML='<defs><linearGradient id="reader-cross-metal" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+lightX*3+'" y2="'+lightY*3+'"><stop stop-color="var(--face-light)"/><stop offset="'+lightMid+'" stop-color="var(--face-mid)"/><stop offset="1" stop-color="var(--face-shade)"/></linearGradient><clipPath id="reader-cross-zone"><path/></clipPath></defs>'+
- '<polygon points="'+outline.map(p=>p.join(',')).join(' ')+'" fill="var(--face-cut)" stroke="var(--face-rim)" stroke-width="2.4" stroke-linejoin="round"/>'+
- '<defs><path id="reader-cross-lines" transform="scale(.333333333333)" fill-rule="evenodd"/></defs><use href="#reader-cross-lines" fill="url(#reader-cross-metal)"/>'+
- '<g id="reader-cross-highlight"><g clip-path="url(#reader-cross-zone)"><use href="#reader-cross-lines" fill="var(--face-glint)"/></g>'+
- '<path fill="none" stroke="var(--face-cut)" stroke-opacity=".88" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+
- '<path fill="none" stroke="var(--face-glint)" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>';
-face.querySelector('#reader-cross-lines').setAttribute('d',engraving);
-// Keep feedback on the same face; changing renderer for a hover produced a flash.
+// Use the master vectors, including the hand-cut corrections in the study.
+// The glass bends a second copy of that same face only inside the hit contour.
+face.innerHTML=`<defs>
+  <linearGradient id="reader-cross-metal" gradientUnits="userSpaceOnUse" x2="${lightX}" y2="${lightY}">
+    <stop stop-color="var(--face-light)"/><stop offset="${lightMid}" stop-color="var(--face-mid)"/><stop offset="1" stop-color="var(--face-shade)"/>
+  </linearGradient>
+  <mask id="reader-plate-ink" x="0" y="0" width="380" height="696" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse"
+    style="mask-type:luminance" fill-rule="evenodd" stroke-linejoin="round" stroke-linecap="round"></mask>
+  <rect id="reader-plate-print" width="380" height="696" mask="url(#reader-plate-ink)"/>
+  <polygon id="reader-plate-outline" points="${outline.map(p=>p.join(',')).join(' ')}"/>
+  <clipPath id="reader-plate-clip"><use href="#reader-plate-outline"/></clipPath>
+  <g id="reader-plate-surface">
+    <use href="#reader-plate-outline" fill="var(--face-cut)" stroke="var(--face-rim)" stroke-width="2.4" stroke-linejoin="round"/>
+    <g clip-path="url(#reader-plate-clip)">
+      <use href="#reader-plate-print" fill="var(--face-glint)" opacity=".34" transform="translate(.18 .58)"/>
+      <use href="#reader-plate-print" fill="url(#reader-cross-metal)"/>
+    </g>
+  </g>
+  <path id="reader-glass-shape"/>
+  <clipPath id="reader-cross-zone"><use href="#reader-glass-shape"/></clipPath>
+  <linearGradient id="reader-glass-tint" x1="0" y1="0" x2=".82" y2="1">
+    <stop stop-color="var(--face-glint)" stop-opacity=".29"/>
+    <stop offset=".27" stop-color="var(--glass-tint)" stop-opacity=".12"/>
+    <stop offset=".58" stop-color="var(--glass-tint)" stop-opacity=".025"/>
+    <stop offset="1" stop-color="var(--face-glint)" stop-opacity=".18"/>
+  </linearGradient>
+  <linearGradient id="reader-glass-bevel" x1="0" y1=".18" x2=".99" y2=".8">
+    <stop stop-color="white" stop-opacity=".88"/><stop offset=".25" stop-color="var(--glass-tint)" stop-opacity=".33"/>
+    <stop offset=".5" stop-color="var(--face-cut)" stop-opacity=".2"/><stop offset=".77" stop-color="var(--face-glint)" stop-opacity=".12"/>
+    <stop offset="1" stop-color="var(--face-glint)" stop-opacity=".72"/>
+  </linearGradient>
+</defs>
+<use href="#reader-plate-surface"/>
+<g id="reader-cross-highlight">
+  <g clip-path="url(#reader-cross-zone)"><use id="reader-refraction" href="#reader-plate-surface" opacity=".84"/></g>
+  <use href="#reader-glass-shape" fill="url(#reader-glass-tint)" stroke="url(#reader-glass-bevel)" stroke-width="1.12" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+</g>`;
+mountPlateMask(face.querySelector('#reader-plate-ink'));
 const highlight=face.querySelector('#reader-cross-highlight');
-const highlightPaths=face.querySelectorAll('clipPath path,#reader-cross-highlight > path');
-let marked=-1;
-function renderHighlight(index,level){
+const glassShape=face.querySelector('#reader-glass-shape'),refraction=face.querySelector('#reader-refraction');
+let marked=-1,glassShift='';
+function renderHighlight(index,level,pressed){
   if(index!==marked){
-    for(const path of highlightPaths)path.setAttribute('d',zones[index]?.p||'');
-    marked=index;
+    glassShape.setAttribute('d',zones[index]?.p||'');marked=index;
+  }
+  if(level>0){
+    // Match the small screen-space bend at the start of the original glass flight.
+    const d=(.62+pressed*.65)/view.scale;
+    const shift='translate('+(-.78*d)+' '+(.54*d)+')';
+    if(shift!==glassShift){refraction.setAttribute('transform',shift);glassShift=shift;}
   }
   highlight.style.opacity=String(level);
 }
@@ -253,7 +287,7 @@ function render(){
     }
   }
   if(dialog.open)renderer(view,width,height,lensState,material);
-  else renderHighlight(lensState.index,Math.min(.82,view.hover*.65+lensState.amount*.48));
+  else renderHighlight(lensState.index,Math.min(1,view.hover*.72+lensState.amount),lensState.amount);
 }
 function finish(){
   motion=null;

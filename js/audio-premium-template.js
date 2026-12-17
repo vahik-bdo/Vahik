@@ -30,22 +30,24 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 .track:has(:focus-visible){outline:1px solid var(--head);border-radius:9px}
 .voice{top:3px;height:20px;stroke:var(--head);stroke-width:3;stroke-linecap:round;fill:none}
 .quiet-bars{opacity:.32}.heard-bars{clip-path:inset(0 calc(100% - var(--f,0)*100%) 0 0);transition:clip-path .24s linear}
-#orb{--core:#060f27;--a:#2e76ff;--b:#87dfff;--c:#c3eaff;--glow:#328aff55;pointer-events:none;position:absolute;left:calc(50% - 27px);bottom:0;width:54px;height:54px;border-radius:50%;background:var(--core);isolation:isolate;box-shadow:0 4px 16px #00102b33,0 0 18px var(--glow);opacity:0;visibility:hidden;transform:scale(.5);transition:opacity .2s,transform .42s var(--spring),visibility 0s .42s;overflow:hidden}
-.shell.light #orb{--core:#fff9f2;--a:#ff8361;--b:#ffb63e;--c:#ff5961;--glow:#ff985830}
+#orb{--orb-tone:var(--head);--core:color-mix(in srgb,var(--bg) 87%,var(--orb-tone));--a:color-mix(in srgb,var(--orb-tone) 62%,var(--bg));--b:color-mix(in srgb,var(--orb-tone) 66%,white);--c:color-mix(in srgb,var(--orb-tone) 32%,white);--glyph:var(--c);--glow:color-mix(in srgb,var(--orb-tone) 23%,transparent);pointer-events:none;position:absolute;left:calc(50% - 27px);bottom:0;width:54px;height:54px;border-radius:50%;background:var(--core);isolation:isolate;box-shadow:0 4px 16px rgb(0 0 0 / .20),0 0 18px var(--glow);opacity:0;visibility:hidden;transform:scale(.5);transition:opacity .2s,transform .42s var(--spring),visibility 0s .42s;overflow:hidden}
+/* The page supplies both the hue and the paper/ink contrast: parchment is
+   champagne, ice is silvery, and a warm night doesn't turn electric blue. */
+.shell.light #orb{--orb-tone:color-mix(in srgb,var(--bg) 38%,var(--fg));--core:color-mix(in srgb,var(--bg) 82%,white);--a:var(--orb-tone);--b:color-mix(in srgb,var(--orb-tone) 40%,var(--bg));--c:color-mix(in srgb,var(--bg) 43%,white);--glyph:color-mix(in srgb,var(--fg) 85%,var(--orb-tone))}
 #orb:before,#orb:after,#orb i{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none}
 #orb:before{background:conic-gradient(from 35deg,var(--a),var(--b),transparent 24%,var(--a),var(--c) 53%,transparent 70%,var(--a));animation:spin 7s linear infinite}
-#orb:after{inset:1.6px;background:radial-gradient(ellipse at 32% 18%,#fff3,transparent 39%),radial-gradient(ellipse,var(--core) 24%,color-mix(in srgb,var(--core) 88%,transparent) 55%,transparent 78%);box-shadow:inset 0 0 6px var(--glow)}
+#orb:after{inset:1.6px;background:radial-gradient(ellipse 31% 8% at 32% 17%,color-mix(in srgb,white 46%,transparent),transparent),radial-gradient(ellipse at 32% 20%,#fff3,transparent 38%),radial-gradient(ellipse,var(--core) 24%,color-mix(in srgb,var(--core) 90%,transparent) 55%,transparent 82%);box-shadow:inset 0 .7px 1px #fff5,inset 0 -1px 1.5px color-mix(in srgb,var(--a) 53%,transparent),inset 0 0 6px var(--glow)}
 #orb i{rotate:calc(22deg * var(--pulse,0));scale:1 calc(1 - .22 * var(--pulse,0));inset:4px 1px;z-index:1;box-shadow:inset 1px 2px 3px var(--a),0 -1px 1px var(--b),0 -3px 8px var(--a);animation:drift 5.6s ease-in-out infinite alternate}
 #orb i+i{rotate:calc(-32deg * var(--pulse,0));animation-delay:-3.7s;animation-direction:alternate-reverse;animation-duration:7.1s;inset:2px 5px;opacity:.8}
 .light #orb i{opacity:.5;filter:blur(1.2px)}
-#orb svg{z-index:2;color:var(--c);width:15px;opacity:.86}
+#orb svg{z-index:2;color:var(--glyph);width:15px;opacity:.96}
 .shell[data-play] #orb svg{display:none}
 .shell:not([data-play]) #orb *,.shell:not([data-play]) #orb:before,.shell:not(.folded) #orb *,.shell:not(.folded) #orb:before{animation-play-state:paused}
 /* Reflections slide along opposite edges instead of circling like a spinner.
    The mask keeps the play mark and the quiet core still. */
-.orb-sheen{--facet:#8e9afb;--catch:var(--c);display:none;position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;overflow:hidden;
+.orb-sheen{--facet:color-mix(in srgb,var(--orb-tone) 64%,var(--c));--catch:var(--c);display:none;position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;overflow:hidden;
  -webkit-mask-image:radial-gradient(circle closest-side,transparent 35%,#000a 58%,#000 78%);mask-image:radial-gradient(circle closest-side,transparent 35%,#000a 58%,#000 78%)}
-.light .orb-sheen{--facet:#ff9f58;--catch:#fff1c5}
+.light .orb-sheen{--facet:var(--a);--catch:color-mix(in srgb,var(--bg) 24%,white)}
 .shell.folded:not(.expanded):not([data-play]) #orb[data-in-view] .orb-sheen{display:var(--orb-rest-display,block)}
 .orb-sheen::before,.orb-sheen::after{content:"";position:absolute;inset:-4px;opacity:.72}
 .orb-sheen::before{background:
@@ -57,13 +59,13 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
  radial-gradient(ellipse 49% 22% at 71% 78%,var(--facet) 3%,transparent 100%);
  transform:translate(2px,-1px) rotate(-19deg)}
 @media(prefers-reduced-motion:no-preference){
- .shell:not(.lite) .orb-sheen::before{animation:orb-waterline 4.8s -2.2s ease-in-out infinite alternate}
- .shell:not(.lite) .orb-sheen::after{animation:orb-undertone 6.3s -1.4s ease-in-out infinite alternate}
+ .shell:not(.lite) .orb-sheen::before{animation:orb-waterline 5.8s -2.2s ease-in-out infinite alternate}
+ .shell:not(.lite) .orb-sheen::after{animation:orb-undertone 7.4s -1.4s ease-in-out infinite alternate}
 }
-@keyframes orb-waterline{from{transform:translate(-5px,5px) rotate(-30deg);opacity:.48}to{transform:translate(6px,-2px) rotate(14deg);opacity:.93}}
+@keyframes orb-waterline{from{transform:translate(-4px,3px) rotate(-24deg);opacity:.46}to{transform:translate(4px,-2px) rotate(12deg);opacity:.86}}
 @keyframes orb-undertone{from{transform:translate(3px,-2px) rotate(-25deg);opacity:.87}to{transform:translate(-6px,3px) rotate(14deg);opacity:.42}}
 .folded #pl{transform:translateY(8px) scale(.08,.57);opacity:0;visibility:hidden;transition:opacity .26s ease,transform .42s var(--spring),visibility 0s .42s;pointer-events:none}
-.folded #orb{scale:calc(1 + .13 * var(--pulse,0));translate:0 calc(-3px * var(--pulse,0));box-shadow:0 4px 16px #00102b33,0 0 calc(14px + 16px * var(--pulse,0)) calc(5px * var(--pulse,0)) var(--glow);opacity:1;visibility:visible;pointer-events:auto;transform:scale(1);}
+.folded #orb{scale:calc(1 + .13 * var(--pulse,0));translate:0 calc(-3px * var(--pulse,0));box-shadow:0 4px 16px rgb(0 0 0 / .20),0 0 calc(14px + 16px * var(--pulse,0)) calc(5px * var(--pulse,0)) var(--glow);opacity:1;visibility:visible;pointer-events:auto;transform:scale(1);}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes drift{0%{transform:rotate(-60deg) scaleY(.92);border-radius:58% 42% 50% 50%}50%{transform:rotate(25deg) scaleY(.52);border-radius:38% 62% 34% 66%}100%{transform:rotate(160deg) scaleY(.85);border-radius:50% 60% 40% 60%}}
 #toast{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--bg);padding:12px;border-radius:16px;opacity:0}
@@ -157,7 +159,7 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
  <div class="track"><span id="elapsed"></span><span id="remaining"></span><svg class="voice" aria-hidden="true" preserveAspectRatio="none"><defs><path id="voice-bars"/></defs><use href="#voice-bars" class="quiet-bars"/><use href="#voice-bars" class="heard-bars"/><use href="#voice-bars" class="focus-bars"/></svg><input id="seek" type="range" min="0" step=".1"></div>
  <button type="button" id="openChapter" hidden></button>
 </aside>
-<button id="orb"><i></i><i></i><span class="orb-sheen" aria-hidden="true"></span><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg></button>
+<button id="orb"><i></i><i></i><span class="orb-sheen" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3v18l15-9z"/></svg></button>
 <span id="orbCaption" aria-hidden="true"></span>
 <div id="toast" role="status"></div>
 </div>`;

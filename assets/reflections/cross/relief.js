@@ -1,6 +1,6 @@
 import {zones} from './zones.js';
 import {camera} from './camera.js';
-import {engraving} from './engraving.js';
+import {paintPlate} from './plate-art.js';
 import {engravedGradient,rgb} from './materials.js';
 import {BASE_EDGE,STUDY_EDGE,STUDY_DENSITY,BORDER,regionFor} from './plate-lod.js';
 export {createRenderer,flatRenderer,outline};
@@ -11,53 +11,13 @@ const outline = [[136,0],[247,0],[247,62],[309,62],[309,166],[247,166],
   [247,582],[247,696],[136,696],[136,548],[95,537],[95,426],[136,437],
   [136,298],[0,298],[0,188],[135,188],[135,166],[71,166],[71,62],[136,62]];
 
-let traced;
 function plate(scale,{left=0,top=0,width=Math.round(380*scale),height=Math.round(696*scale),readback=true}={}) {
   const sheet=document.createElement('canvas');
   sheet.width=width;sheet.height=height;
   const ctx=sheet.getContext('2d',readback?{willReadFrequently:true}:undefined);
   ctx.translate(-left,-top);
-  ctx.scale(scale/3,scale/3);
-  ctx.fillStyle='white';
-  ctx.fill(traced ||= new Path2D(engraving),'evenodd');
-  // Exact arcs keep the two tiny symbols continuous under magnification.
-  ctx.scale(3,3);
-  ctx.clearRect(11.5,199.5,29,28);
-  ctx.clearRect(346.5,199.6,21.1,26.4);
-  ctx.strokeStyle='white';ctx.lineWidth=1.24;
-  ctx.beginPath();ctx.arc(25.8,213,12,0,2*Math.PI);ctx.stroke();
-  ctx.stroke(new Path2D('M349.5 202.2 A11.5 11.5 0 1 1 349.5 223.9 A11.55 11.55 0 0 0 349.5 202.2Z'));
-  // Engraved strokes inside the veil. These fine contours otherwise merge
-  // when tracing the small source mask. Coordinates follow the first JPG.
-  ctx.save();
-  ctx.scale(1/1.62,1/1.62);ctx.translate(-65,-74);
-  const cut=(d,w)=>{
-    ctx.globalCompositeOperation='destination-out';ctx.lineWidth=w;
-    ctx.stroke(new Path2D(d));
-  };
-  const gleam=(d,w)=>{
-    ctx.globalCompositeOperation='source-over';ctx.lineWidth=w;
-    ctx.stroke(new Path2D(d));
-  };
-  ctx.lineJoin='round';ctx.lineCap='round';
-  // Brow, eyes and the short narrow strokes of the nose and moustache.
-  gleam('M363 152H387',9);
-  for(let mirror of [false,true]){
-    ctx.save();
-    if(mirror){ctx.translate(750,0);ctx.scale(-1,1)}
-    cut('M358 149Q363 144.4 370 147Q372 148 372.6 150',1.8);
-    cut('M360.7 151.8 Q365.3 148.8 370.5 152.2 M361 152 Q365 155.6 370.3 152.3',1.08);
-    cut('M365.7 151.2 L365.7 152.8',2.65);
-    cut('M372.8 151.4 Q373.6 157.8 371.3 161.1 Q370.4 162.3 372.6 162.7 L375 163.7',.87);
-    cut('M356.4 144.4Q360 135.4 368.2 133',.9);
-    gleam('M352 145Q353 132 368 126 M349 151Q349 136 358 129 M354 156Q354.5 165 359 170',.93);
-    gleam('M347 169Q349 179 347 183 M352 167Q359 178 351 186 M359 175Q362 181 360 186 M366 183Q367 188 370 190',1.08);
-    cut('M342 169Q344 179 335 188 M337 173Q339 183 331 189',1);
-    ctx.restore();
-  }
-  cut('M370 171Q375 169 380 171 M372 173Q375 174.8 378 173',1);
-  ctx.restore();
-  detailPlate(ctx);
+  ctx.scale(scale,scale);
+  paintPlate(ctx);
   return sheet;
 }
 
@@ -201,6 +161,11 @@ void main(){
 
 // Light reflected from two narrow softboxes, a black flag and a broad key.
 // Keep lighting in object space so it travels over the metal as the eye moves.
+// RG8 stores a linearly filterable 16-bit distance. A single R8 channel
+// terraced the normal of the glass when a wide detail filled the screen.
+const sampleSDF=`float glassSDF(sampler2D field,vec2 q){
+  return dot(textureLod(field,q,0.).rg,vec2(256.,1.)/257.)-.5;
+}`;
 const fragmentShader=`#version 300 es
 precision highp float;
 uniform sampler2D art,grain,selection;
@@ -210,7 +175,7 @@ uniform vec3 studyGrid;
 uniform highp float biasLevel;
 uniform vec4 bounds;
 uniform float accent,hover,phase,roughness,daylight;
-uniform vec3 finish,edgeTint,faceCut,faceGlint,faceInk[3];
+uniform vec3 finish,edgeTint,faceCut,faceGlint,glassTint,faceInk[3];
 uniform vec2 aim;
 uniform vec3 camera;
 uniform float detail,light,scale,exposure;
@@ -219,6 +184,29 @@ in float side,depth;
 out vec4 color;
 float ink(vec2 uv,float lod){return textureLod(art,uv,lod+biasLevel).r;}
 float bell(float v){return exp(-v*v);}
+${sampleSDF}
+float distanceToGlass(vec2 q){
+  float d=glassSDF(selection,q)*min(bounds.z,bounds.w);
+  return d+length(max(abs(q-.5)-.5,0.)*bounds.zw);
+}
+float plateMark(vec2 pos,float lod,float footprint){
+ float mark=ink(pos/vec2(380.,696.),lod);
+ // Sample the actual vector coverage at its pixel footprint, without the
+ // overview's softness floor. Relief/lighting keep their object-space radius.
+ if(detail>0. && side<.5 && studyRect.z>0.){
+   vec2 local=pos*${STUDY_DENSITY.toFixed(8)}-studyRect.xy;
+   vec2 margin=min(local,studyRect.zw-local);
+   float blend=smoothstep(0.,48.,min(margin.x,margin.y))*(1.-smoothstep(.38,.82,footprint));
+   if(blend>0.){
+     vec2 cell=floor(local/studyGrid.xy);
+     vec2 q=(local-cell*studyGrid.xy+${BORDER.toFixed(1)})/(studyGrid.xy+${(BORDER*2).toFixed(1)});
+     float level=clamp(log2(max(.0001,${STUDY_DENSITY.toFixed(8)}*footprint)),0.,3.);
+     float fineMark=textureLod(studyArt,vec3(q,cell.x+cell.y*studyGrid.z),level).r;
+     mark=mix(mark,fineMark,blend);
+   }
+ }
+ return mark;
+}
 void main(){
  vec2 uv=p.xy/vec2(380,696);
  vec2 delta=p.xy-aim;
@@ -232,27 +220,39 @@ void main(){
  vec3 casting=texture(grain,surf/113.).rgb-.5;
  vec3 worn=texture(grain,surf/320.).rgb-.5;
  vec2 irregular=fine.xy*.09+casting.xy*.12+worn.xy*.085;
- float mark=ink(uv,lod);
- // Sample the actual vector coverage at its pixel footprint, without the
- // overview's softness floor. Relief/lighting keep their object-space radius.
- if(detail>0. && side<.5 && studyRect.z>0.){
-   vec2 local=p.xy*${STUDY_DENSITY.toFixed(8)}-studyRect.xy;
-   vec2 margin=min(local,studyRect.zw-local);
-   float blend=smoothstep(0.,48.,min(margin.x,margin.y))*(1.-smoothstep(.38,.82,footprint));
-   if(blend>0.){
-     vec2 cell=floor(local/studyGrid.xy);
-     vec2 q=(local-cell*studyGrid.xy+${BORDER.toFixed(1)})/(studyGrid.xy+${(BORDER*2).toFixed(1)});
-     float level=clamp(log2(max(.0001,${STUDY_DENSITY.toFixed(8)}*footprint)),0.,3.);
-     float fineMark=textureLod(studyArt,vec3(q,cell.x+cell.y*studyGrid.z),level).r;
-     mark=mix(mark,fineMark,blend);
+ float selected=max(accent,hover),sd=1e4,inside=0.,lip=0.;
+ vec2 local=(p.xy-bounds.xy)/bounds.zw,bevelN=vec2(0.);
+ float px=1./scale;
+ vec2 samplePos=p.xy;
+ if(selected>0. && side<.5){
+   sd=distanceToGlass(local);
+   inside=1.-smoothstep(-.52*footprint,.52*footprint,sd);
+   if(inside>0.){
+     vec2 stepUV=max(vec2(.22, .22)/bounds.zw,.8/vec2(textureSize(selection,0)));
+     vec2 normal=vec2(distanceToGlass(local+vec2(stepUV.x,0.))-distanceToGlass(local-vec2(stepUV.x,0.)),
+                      distanceToGlass(local+vec2(0.,stepUV.y))-distanceToGlass(local-vec2(0.,stepUV.y)))/(2.*stepUV*bounds.zw);
+     bevelN=normal/max(length(normal),.0001);
+     lip=exp(min(sd/px,0.)*.43);
+     // Sample the actual graver's cut through the sloped lip; this is not
+     // a coloured selection stroke. The centre remains optically clear.
+     samplePos-=selected*inside*(bevelN*(.48+1.25*lip)+vec2(-.27,.19))*px;
    }
  }
+ float mark=plateMark(samplePos,lod,footprint);
  float groove=ink(uv,max(2.2,lod+.2));
  float broad=ink(uv,max(3.55,lod+.5));
  vec2 dx=vec2(.34/380.,0.),dy=vec2(0.,.34/696.);
  float l=max(2.05,lod);
  vec2 slope=vec2(ink(uv-dx,l)-ink(uv+dx,l),ink(uv-dy,l)-ink(uv+dy,l));
  vec2 roll=vec2(ink(uv-dx*3.,3.)-ink(uv+dx*3.,3.),ink(uv-dy*3.,3.)-ink(uv+dy*3.,3.));
+ // Resolve the narrow bevel from the same coverage as the visible engraving,
+ // including the settled tile, rather than just its softer overview mip.
+ vec2 pxX=dFdx(p.xy),pxY=dFdy(p.xy);
+ float mx=dFdx(mark),my=dFdy(mark),det=pxX.x*pxY.y-pxX.y*pxY.x;
+ if(abs(det)>.000001){
+   vec2 cutSlope=vec2(mx*pxY.y-my*pxX.y,my*pxX.x-mx*pxY.x)/det;
+   slope-=macro*.115*clamp(cutSlope,-2.2,2.2);
+ }
  vec3 N=normalize(n);
  if(side<.5) N=normalize(vec3(n.xy+slope*mix(.42,1.02,macro)+roll*.30+irregular*(.32+.6*macro),1.));
  else N=normalize(N+vec3(irregular,fine.z*.08));
@@ -300,14 +300,7 @@ void main(){
    radiance=satin*grainVar*(wall+.31*bevel+.17*line+.18*strip)*(.63+.37*cone);
  }
  // The same signed distance field drives both the glass and the light on the metal.
- float selected=max(accent,hover);
- float contour=1e4;
  if(selected>0. && side<.5){
-   vec2 local=(p.xy-bounds.xy)/bounds.zw;
-   float sd=(textureLod(selection,local,0.).r-.5)*min(bounds.z,bounds.w);
-   sd+=length(max(abs(local-.5)-.5,0.)*bounds.zw);
-   contour=sd*scale;
-   float inside=1.-smoothstep(-max(.22,.65/scale),0.,sd);
    float halo=inside*smoothstep(.06,.68,mark);
    radiance+=hover*inside*mix(edgeTint,vec3(1.),.4)*(.008+.19*raised);
    float beam=bell((local.x+.26*local.y+ .28-1.82*phase)*4.);
@@ -327,14 +320,18 @@ void main(){
                             : mix(faceInk[1],faceInk[2],(gradient-middle)/(1.-middle));
    vec3 inked=mix(faceCut,etched,mark);
    lighted=mix(inked,lighted,.08+.26*smoothstep(.04,.9,detail));
-   // Trace the selected engraving after blending the metal, not underneath it.
-   // A dark keyline keeps the fine highlight readable over silver strokes.
-   if(selected>0.){
-     float aa=clamp(.55*fwidth(contour),.40,1.1);
-     float cutLine=1.-smoothstep(1.5-aa,1.5+aa,abs(contour));
-     float glintLine=1.-smoothstep(.60-aa,.60+aa,abs(contour));
-     lighted=mix(lighted,faceCut,cutLine*.88*selected);
-     lighted=mix(lighted,faceGlint,glintLine*.96*selected);
+   if(inside>0.){
+     // Directional Fresnel catches and a dim return on the far bevel, as
+     // in the flying lens. No pair of opaque dark/white contour strokes.
+     float keySide=pow(max(0.,dot(bevelN,vec2(-.57,-.8216))),2.6);
+     float bounce=pow(max(0.,dot(bevelN,vec2(.72,.694))),3.);
+     float sheen=clamp(.84-.51*local.x-.38*local.y,0.,1.);
+     vec3 glassLight=mix(glassTint,faceGlint,.66);
+     float fresh=selected*inside;
+     lighted=mix(lighted,glassLight,fresh*(.035+.082*sheen+.038*lip));
+     lighted*=1.-fresh*lip*(.12-.08*keySide);
+     float crest=exp(-abs(sd/px+.78)*.88);
+     lighted+=fresh*glassLight*(crest*(.038+.46*keySide+.24*bounce)+.09*lip*keySide);
    }
  }
  color=vec4(lighted,1.);
@@ -356,6 +353,7 @@ uniform vec4 card;
 in vec2 uv;
 out vec4 color;
 
+${sampleSDF}
 vec3 background(vec2 q){
   vec2 v=q-vec2(.48-.17*detail,.6);
   float light=exp(-dot(v*vec2(2.85,2.25),v*vec2(2.85,2.25)));
@@ -373,7 +371,7 @@ float lensDistance(vec2 pt){
   float rounded=length(max(delta,0.))+min(max(delta.x,delta.y),0.)-radius;
   if(morph>=.24)return rounded;
   vec2 sampleAt=pt/card.zw+.5;
-  float contour=(textureLod(mask,sampleAt,0.).r-.5)*min(card.z,card.w);
+  float contour=glassSDF(mask,sampleAt)*min(card.z,card.w);
   contour+=length(max(abs(pt)-halfSize,0.));
   return mix(contour,rounded,smoothstep(.0,.24,morph));
 }
@@ -471,9 +469,11 @@ function makeMask(zone){
       if(col+sign>=0&&col+sign<cols)visit(i,up+sign,diag);
     }
   }
-  const data=new Uint8Array(dist.length);
-  for(let i=0;i<data.length;i++)
-    data[i]=Math.round(255*(.5+(inside[i]?-1:1)*Math.min(.5,dist[i]/span)));
+  const data=new Uint8Array(2*dist.length);
+  for(let i=0;i<dist.length;i++){
+    const value=Math.round(65535*(.5+(inside[i]?-1:1)*Math.min(.5,dist[i]/span)));
+    data[2*i]=value>>>8;data[2*i+1]=value&255;
+  }
   const mask={cols,rows,data};
   masks.set(zone,mask);
   return mask;
@@ -574,7 +574,7 @@ function createRenderer(canvas){
   gl.uniform1i(gl.getUniformLocation(program,'grain'),1);
   texture(3);
   gl.texParameteri(tex,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-  gl.texImage2D(tex,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([255]));
+  gl.texImage2D(tex,0,gl.RG8,1,1,0,gl.RG,gl.UNSIGNED_BYTE,new Uint8Array([255,255]));
   let maskIndex=-1;
   warmMasks();
   const film=texture(2);
@@ -625,7 +625,7 @@ function createRenderer(canvas){
   });
   let lastW=0,lastH=0,painted;
   const loc={},post={};
-  for(const name of ['daylight','finish','edgeTint','roughness','faceCut','faceGlint','faceInk[0]','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid'])loc[name]=gl.getUniformLocation(program,name);
+  for(const name of ['daylight','finish','edgeTint','roughness','faceCut','faceGlint','glassTint','faceInk[0]','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid'])loc[name]=gl.getUniformLocation(program,name);
   for(const name of ['room','haze','edgeTint','glassBase','daylight','film','density','viewport','focusPoint','focusSlope','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
   canvas.dataset.render='3d';canvas.dataset.baseEdge=String(rows);
   const draw=(v,w,h,lensState,material)=>{
@@ -642,7 +642,7 @@ function createRenderer(canvas){
       gl.activeTexture(gl.TEXTURE3);
       const {cols,rows,data}=makeMask(zones[index]);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-      gl.texImage2D(tex,0,gl.R8,cols,rows,0,gl.RED,gl.UNSIGNED_BYTE,data);
+      gl.texImage2D(tex,0,gl.RG8,cols,rows,0,gl.RG,gl.UNSIGNED_BYTE,data);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
       gl.activeTexture(gl.TEXTURE2);
       maskIndex=index;
@@ -661,6 +661,7 @@ function createRenderer(canvas){
       gl.uniform1f(loc.roughness,roughness);
       gl.uniform3fv(loc.faceCut,cut);
       gl.uniform3fv(loc.faceGlint,glint);
+      gl.uniform3fv(loc.glassTint,material.edgeTint);
       gl.uniform3fv(loc['faceInk[0]'],ink.flat());
       painted=material;
     }
@@ -749,6 +750,74 @@ function flatRenderer(canvas){
     ctx.drawImage(patch.sheet,left/s,top/s,width/s,height/s);
   }
   const regions=zones.map(zone=>new Path2D(zone.p));
+  // The fallback shares the same optical cues: a displaced view of the
+  // engraving, a clear centre and a directional return on the bevel.
+  function glassOnPlate(v,idx,strength,material){
+    const path=regions[idx],[x,y,w,h]=zones[idx].b,px=1/v.scale;
+    ctx.save();ctx.clip(shape);ctx.lineJoin='round';
+    ctx.save();ctx.clip(path);
+    ctx.globalAlpha=strength*.85;
+    ctx.translate(-.78*px,.54*px);
+    ctx.fillStyle=rgb(material.metal.cut);ctx.fill(shape);front(material);
+    ctx.restore();
+    const tint=ctx.createLinearGradient(x,y,x+w*.82,y+h);
+    tint.addColorStop(0,rgb(material.metal.glint,.25));tint.addColorStop(.29,rgb(material.edgeTint,.10));
+    tint.addColorStop(.58,rgb(material.edgeTint,.025));tint.addColorStop(1,rgb(material.metal.glint,.16));
+    ctx.fillStyle=tint;ctx.globalAlpha=strength;ctx.fill(path);
+    const lip=ctx.createLinearGradient(x,y+h*.18,x+w,y+h*.8);
+    for(const [stop,c,a] of [[0,material.metal.glint,.9],[.26,material.edgeTint,.3],[.51,material.metal.cut,.23],[.76,material.metal.glint,.12],[1,material.metal.glint,.72]])
+      lip.addColorStop(stop,rgb(c,a));
+    ctx.lineWidth=1.18*px;ctx.strokeStyle=lip;ctx.stroke(path);ctx.restore();
+  }
+
+  // Reuse the original lens's signed-distance interpolation during travel.
+  // Only a small moving crop is sampled, never a full-screen software filter.
+  const lensTile=document.createElement('canvas');
+  const lensCtx=lensTile.getContext('2d',{willReadFrequently:true});
+  function travellingGlass(v,w,h,box,material){
+    const {cx,cy,width,height,amount,morph,index}=box;
+    if(amount<=0||morph<=0||morph>=.88||width<1||height<1)return;
+    const density=Math.min(1.5,228/Math.max(width,height));
+    const W=Math.max(2,Math.ceil(width*density)),H=Math.max(2,Math.ceil(height*density));
+    if(lensTile.width!==W)lensTile.width=W;
+    if(lensTile.height!==H)lensTile.height=H;
+    const fx=canvas.width/w,fy=canvas.height/h;
+    lensCtx.clearRect(0,0,W,H);
+    lensCtx.drawImage(canvas,(cx-width/2)*fx,(cy-height/2)*fy,width*fx,height*fy,0,0,W,H);
+    const src=lensCtx.getImageData(0,0,W,H).data,image=lensCtx.createImageData(W,H),out=image.data;
+    const mask=morph<.24?makeMask(zones[index]):null;
+    const sat=n=>Math.max(0,Math.min(1,n));
+    const smooth=n=>{const a=sat(n);return a*a*(3-2*a)};
+    const k=smooth(morph/.24),fade=amount*(1-smooth((morph-.40)/.48));
+    const radius=Math.min(34,width/2,height/2);
+    function dist(x,y){
+      const dx=Math.abs(x-width*.5)-width*.5+radius,dy=Math.abs(y-height*.5)-height*.5+radius;
+      const rounded=Math.hypot(Math.max(0,dx),Math.max(0,dy))+Math.min(Math.max(dx,dy),0)-radius;
+      if(!mask)return rounded;
+      const col=Math.max(0,Math.min(mask.cols-1,Math.round(x/width*(mask.cols-1))));
+      const row=Math.max(0,Math.min(mask.rows-1,Math.round(y/height*(mask.rows-1))));
+      const i=2*(row*mask.cols+col);
+      const contour=((mask.data[i]*256+mask.data[i+1])/65535-.5)*Math.min(width,height);
+      return contour+(rounded-contour)*k;
+    }
+    for(let row=0;row<H;row++)for(let col=0;col<W;col++){
+      const x=(col+.5)*width/W,y=(row+.5)*height/H,sd=dist(x,y);
+      if(sd>1/density)continue;
+      const nx=dist(x+1,y)-dist(x-1,y),ny=dist(x,y+1)-dist(x,y-1),len=Math.hypot(nx,ny)||1;
+      const lip=Math.exp(Math.min(sd,0)*.17),refract=(2+5*morph)*density*lip;
+      const u=Math.max(0,Math.min(W-1,Math.round(col-nx/len*refract))),t=Math.max(0,Math.min(H-1,Math.round(row-ny/len*refract)));
+      const a=4*(t*W+u),b=4*(row*W+col),base=src[a+3]/255;
+      const spec=Math.exp(-Math.abs(sd+.9))*(.11+.32*((nx*.57+ny*.82)/len)**4);
+      for(let ch=0;ch<3;ch++){
+        const transmitted=(src[a+ch]/255)*base+material.room[ch]*(1-base);
+        out[b+ch]=255*(transmitted*(.84-.36*morph)+material.glass[ch]*(.16+.36*morph)+spec);
+      }
+      out[b+3]=255*fade*sat(.5-sd*density);
+    }
+    lensCtx.putImageData(image,0,0);
+    ctx.save();ctx.setTransform(fx,0,0,fy,0,0);ctx.globalAlpha=1;
+    ctx.drawImage(lensTile,cx-width/2,cy-height/2,width,height);ctx.restore();
+  }
   const draw=(v,w,h,lensState,material)=>{
     if(painted!==material){
       tint(sheet,baseScale,0,0,material);
@@ -780,12 +849,6 @@ function flatRenderer(canvas){
     ctx.globalAlpha=v.exposure*(1-.12*v.accent);
     front(material);
     const pressed=lensState.morph===0?lensState.amount:0;
-    if(v.hover>0||pressed>0){
-      ctx.save();
-      ctx.globalAlpha=.24*v.hover+.3*pressed;ctx.fillStyle=rgb(material.metal.glint);
-      ctx.fill(regions[lensState.index]);
-      ctx.restore();
-    }
     if(v.accent>0){
       const path=regions[lensState.index];
       const [x,y,width,height]=zones[lensState.index].b;
@@ -803,109 +866,9 @@ function flatRenderer(canvas){
       ctx.restore();
     }
     const selected=Math.max(v.accent,v.hover,pressed*.82);
-    if(selected>0){
-      const path=regions[lensState.index];
-      ctx.save();
-      ctx.clip(shape);
-      ctx.lineJoin='round';
-      ctx.globalAlpha=.88*selected;
-      ctx.lineWidth=3/v.scale;ctx.strokeStyle=rgb(material.metal.cut);
-      ctx.stroke(path);
-      ctx.globalAlpha=.96*selected;
-      ctx.lineWidth=1.2/v.scale;ctx.strokeStyle=rgb(material.metal.glint);
-      ctx.stroke(path);
-      ctx.restore();
-    }
+    if(selected>0)glassOnPlate(v,lensState.index,selected,material);
+    travellingGlass(v,w,h,lensState,material);
   };
   draw.focus=focus;draw.software=true;
   return draw;
-}
-
-// Recut small features in plate coordinates before the height map is sampled.
-function detailPlate(ctx){
-  ctx.save();
-  ctx.lineJoin='round';
-  ctx.lineCap='round';
-  const fill=(path,cut=false)=>{
-    ctx.globalCompositeOperation=cut?'destination-out':'source-over';
-    ctx.fill(new Path2D(path),'evenodd');
-  };
-  const stroke=(path,width,cut=false)=>{
-    ctx.globalCompositeOperation=cut?'destination-out':'source-over';
-    ctx.lineWidth=width;
-    ctx.stroke(new Path2D(path));
-  };
-
-  // Remove isolated pinholes left by the raster trace.
-  for(const [x,y,r] of [[186.6,78.7,1.6],[197.3,83.5,1.4],[210,19.5,1.45],
-      [131.5,133.4,1],[124.9,144,.9],[126.1,140.7,1.4],[127.2,138.5,1.2],[245.6,130.9,1],[111.5,113.2,1.25],[259.2,116,1.1],
-      [272.7,106.7,1],[260,103.8,1],[181.8,242.5,.75]]){
-    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-  }
-
-  // The mount, tablet and four separate titla.
-  ctx.clearRect(162,129.5,56,18);
-  ctx.clearRect(153,148.5,74,41.5);
-  stroke('M155 147.65H169.2V133Q169.2 131.5 170.7 131.5H213Q214.5 131.5 214.5 133V147.65H225',1.45);
-  fill('M171.35 133.8H208V148H171.35Z M209.55 133.8H211.75V148H209.55Z');
-  fill('M154.2 150.15H226V184.2H154.2Z M154.2 186.05H226V188.15H154.2Z');
-  const stem='M166.1 156.7H171.4Q172.2 156.7 171.5 157.5Q170.85 158 170.85 159.55V178.5Q170.85 179.8 171.6 180.45Q172.4 181.2 171.5 181.2H166Q165.1 181.2 165.9 180.45Q166.65 179.8 166.65 178.5V159.55Q166.65 158 166 157.5Q165.3 156.7 166.1 156.7Z';
-  fill(stem,true);
-  ctx.save();ctx.translate(44.4,0);fill(stem,true);ctx.restore();
-  fill('M175 156.7H181Q180.1 157.7 180.1 159.2V160.5C180.1 164 182.2 167.9 184.85 169.5V159.2Q184.85 157.7 183.85 156.7H189.6Q188.65 157.7 188.65 159.2V178.7Q188.65 180.1 189.6 181.2H183.85Q184.85 180.1 184.85 178.7V178C184.85 174.2 182.75 171.1 180.1 169.65V178.7Q180.1 180.1 181.1 181.2H175Q176.1 180.1 176.1 178.7V159.2Q176.1 157.7 175 156.7Z',true);
-  fill('M192 156.7H202Q206.25 156.7 206.25 160.8V163.45Q206.25 166.3 204.35 166.95Q206.35 167.85 206.35 171.2V177Q206.35 181.2 202 181.2H192Q193.15 180.1 193.15 178.7V159.2Q193.15 157.7 192 156.7Z M197.7 158.1V165.1H199.2Q202.2 165.1 202.2 162.4V160.9Q202.2 158.1 199.6 158.1Z M197.7 166.75V179.8H199.5Q202.2 179.8 202.2 176.7V170.7Q202.2 166.75 199.5 166.75Z',true);
-  fill('M165 154.6Q167.3 152 169.5 152.9Q171.4 153.5 173 153.2Q171.7 155.1 169.8 154.9Q167.1 154.4 165 154.6Z M174.5 154.85Q178.6 151.1 182.2 152.65Q186 154 190.2 152.8Q188.5 155.6 183.3 154.9Q178 154.05 174.5 154.85Z M191.8 154.7Q195.2 151.1 199.3 152.7Q202.9 154 205.7 153.05Q204.1 155.8 199.6 154.75Q195.9 153.75 191.8 154.7Z M209.45 154.9Q210.9 152.15 213.7 153.3Q215.4 154 218.5 153.35L215.2 155.64Q212 154.35 209.45 154.9Z',true);
-
-  // Retain the two original outer rims. Cut matching vanes and facial features.
-  for(const left of [false,true]){
-    ctx.save();
-    if(left){ctx.translate(381,0);ctx.scale(-1,1)}
-    fill('M239 103L244 91L274 70H282L283 80L261 103L253 102L250 105L244 104Z',true);
-    stroke('M238 103.5Q240.5 103.4 240.5 103C246 89 261 86 275 74.4Q277.5 72.6 279 75Q282 77.5 279.4 80.3Q276 84 274.5 87.3Q269 96 261 101',1.5);
-    fill('M244.8 103Q248 94.7 258.8 88.7Q268 83.1 276.6 76.6Q277.9 76 277 77.5L273.7 81L277.3 78.8Q279 78 277.6 79.9Q272.4 86 270.5 88.7Q267 94 261.3 98.6L259 98.2L255.1 101L254 100.1L250 105Z');
-    for(const d of [
-      'M273.8 80.5Q266 86.6 260.4 89.7',
-      'M275 82.4Q268 88.7 262 91.9',
-      'M272.5 85.4Q266.4 91.3 262.2 94.1',
-      'M267.8 92Q265 94.4 262.5 96',
-      'M260.4 89.7Q263.5 90.5 262.3 93Q263.9 94 261.4 97.3',
-      'M247 100Q249 97.5 251.8 96.8L250 99.2Q253 97.2 254.5 98.6L252.9 100.7',
-      'M258.7 90L255.9 93.5L260 91.9L258.1 95'
-    ])stroke(d,.76,true);
-    // A downcast eye and short nose within the existing head covering.
-    fill('M237.6 120.5Q242 116.6 247 118.8L247.6 121.3Q247 125 243.2 125.8L240.6 125.1L239.7 123L237.6 122Z');
-    stroke('M240 119.6Q241.3 120.8 242.9 120.2 M239.85 122L240.3 121.35 M241.2 123.2L242.3 123.4',.65,true);
-    ctx.restore();
-  }
-  // Preserve the contours of the feet while replacing the broken hatch marks.
-  fill('M161 471L187 478L183 483L175 490L171 497L156 494Z M198 507L224 505L222 516L198 509Z');
-  for(let i=0;i<4;i++){
-    const y=476+i*4;
-    stroke('M'+(161-i)+' '+y+'l'+(18-i*2)+' '+(4.8-i*.52),.52,true);
-  }
-  stroke('M152 499L222.4 519.2',1.7);
-  // Straighten the stems, retaining the gaps where the robe covers them.
-  for(const [x,y,X,Y] of [[156,312,156.8,329],[157,353,160.5,467],[225.6,306,221.2,482]]){
-    const d='M'+x+' '+y+'L'+X+' '+Y;
-    stroke(d,4,true);stroke(d,1.65);
-  }
-  fill('M223 285Q226 281 229 286L230 297L222 298L220 292Z');
-  stroke('M221.8 291Q225 288 228.6 291M223 294Q225 292 227 294',.68,true);
-  // The three paired inscriptions МЛ / РБ / ГГ.
-  fill('M181 519L198 523V559H181Z');
-  ctx.save();
-  ctx.transform(1,.19,0,1,184,521);
-  stroke('M0 7V0L2.25 4L4.5 0V7 M7 7L9 0H11.6V7 M0 18V11H2.4C5.6 11 5.6 15 2.4 15H0 M11.7 11H7.6V18H10C13 18 13 14.4 10 14.4H7.6 M0 29V22H4 M7.6 29V22H11.6',1.65,true);
-  ctx.restore();
-  // Courses of stone follow the two walls and the slope of the hill.
-  fill('M108 510L126 516L134 528L114 528L108 525Z M244 540L257 536V548L245 555Z M262 529H275V545H262Z M253 561L275 553V578L250 571Z');
-  for(const [x,y,w,slope] of [[108,519,19,4],[245,542,11,-4],[262,534,13,-1],[142,518,16,3]]){
-    for(let i=0;i<2;i++){
-      const h=y+i*5,offset=i?.68:.36;
-      stroke('M'+x+' '+h+'l'+w+' '+slope+'M'+(x+w*offset)+' '+(h+slope*offset)+'v4.8',.55,true);
-    }
-  }
-  fill('M184 590L194 594L194 608L186 615L183 612Z M214 593L219 597L218 609L214 609Z');
-  stroke('M191.6 579.5L186.4 589.3L184 600.8 M198 594L202 601L204 609 M174 602L166 613L161 615',.85,true);
-  ctx.restore();
 }

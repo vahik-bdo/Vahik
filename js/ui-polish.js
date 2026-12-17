@@ -8,6 +8,8 @@ var D=document,PANELS=['panel','npanel','ppanel','hpanel','rpanel'];
 /* ---------- 1. title → aria-label ---------- */
 function strip(el){
   if(!el||el.nodeType!==1||!el.hasAttribute('title'))return;
+  // This icon-only audio action keeps its localized explanation on hover.
+  if(el.matches('#brMeta .chapter-listen'))return;
   var t=el.getAttribute('title');
   if(t&&!el.hasAttribute('aria-label')&&!el.hasAttribute('aria-labelledby'))el.setAttribute('aria-label',t);
   el.removeAttribute('title');
