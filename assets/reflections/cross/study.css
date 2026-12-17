@@ -27,7 +27,11 @@ nav,.top,#parts{display:flex;align-items:center}
 #panel{contain:layout;width:clamp(360px,34vw,480px);padding:20px 24px 22px;border-radius:34px;display:flex;flex-direction:column;gap:14px}
 #scene[data-render="2d"]~#panel{
   background-color:color-mix(in srgb,var(--glass-fill) 94%,transparent);
-  border-radius:34px
+  border-radius:34px;
+  border-color:color-mix(in srgb,var(--glass-tint) 46%,transparent)
+}
+.paper #scene[data-render="2d"]~#panel{
+  border-color:color-mix(in srgb,var(--glass-fill) 48%,#25282f66)
 }
 #copy{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff2b transparent}
 #panel{position:absolute;top:51%;right:6%;transform:translateY(-50%);max-height:calc(100% - 162px);pointer-events:auto}

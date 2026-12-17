@@ -414,6 +414,12 @@ void main(){
       glass+=frost*.056*vec3(.72,.84,1.)*exp(-length((pt/card.zw-vec2(.28,.55))*vec2(5.,13.)));
       vec3 frostedPaper=mix(refracted,glassBase,.86)+vec3(spec*.18);
       glass=mix(glass,frostedPaper,daylight*frost);
+      // Keep a readable hairline on the same contour as the glass itself.
+      // Add it after frosting so light paper doesn't wash it out.
+      float hairline=1.-smoothstep(.25,mix(.95,1.55,frost),-sd);
+      vec3 rimColor=mix(mix(edgeTint,vec3(.96),.46),
+                        mix(glassBase,vec3(.22,.21,.20),.58),daylight*frost);
+      glass=mix(glass,rimColor,hairline*mix(.28,.50,frost));
       float coverage=opacity*amount;
       pixel=mix(pixel,glass,coverage);
       alpha=mix(alpha,1.,coverage);
