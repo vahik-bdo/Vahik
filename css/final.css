@@ -1,9 +1,8 @@
 /* Неподвижный крест в шапке */
 html body .hero .crossw{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 html body .hero .crossw::before,html body .hero .crossw::after{content:none!important}
-html body .hero .cross{background:linear-gradient(115deg,var(--head) 0%,var(--head) 30%,color-mix(in srgb,var(--head) 45%,#fff) 46%,color-mix(in srgb,var(--head) 70%,#ffe9b8) 52%,var(--head) 68%,var(--head) 100%);
- background-size:260% 100%;animation:crShine 5s ease-in-out 1.2s 1 both!important}
-@keyframes crShine{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
+/* Neutral, legible fallback while the vector face loads. */
+html body .hero .cross{background:linear-gradient(140deg,#dedfe0,#c7c9cc 58%,#afb3b8);animation:none!important}
 @media (prefers-reduced-motion:reduce){html body .hero .crossw,html body .hero .crossw::before,html body .hero .cross{animation:none!important}}
 
 

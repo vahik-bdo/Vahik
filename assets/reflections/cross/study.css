@@ -89,10 +89,8 @@ main::before{content:"";position:absolute;inset:0;pointer-events:none;
 main.settled::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 dialog:not([open]) main::before{display:none}
 
-/* Crisp, fixed face on the ordinary reader. The study retains the 3D plate. */
-#reader-engraving{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;transition:opacity .16s ease}
+/* The engraved face remains fixed in the reader, even during hover/press. */
+#reader-engraving{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#reader-cross-highlight{opacity:0}
 dialog[open] #reader-engraving{display:none}
-dialog:not([open]) #scene{opacity:0;transition:opacity .16s ease}
-dialog:not([open]) #scene:has(~ #reader-engraving.is-interacting){opacity:1}
-#reader-engraving.is-interacting{opacity:0}
-@media(prefers-reduced-motion:reduce){#reader-engraving,dialog:not([open]) #scene{transition:none}}
+dialog:not([open]) #scene{visibility:hidden}

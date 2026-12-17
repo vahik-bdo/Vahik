@@ -313,7 +313,17 @@ void main(){
  }
  // Filmic shoulder. Keep fine engraved highlights below white.
  radiance=(radiance*(2.51*radiance+.03))/(radiance*(2.43*radiance+.59)+.14);
- color=vec4(pow(clamp(radiance,0.,1.),vec3(.4545)),1.);
+ vec3 lighted=pow(clamp(radiance,0.,1.),vec3(.4545));
+ if(side<.5){
+   // Coverage from the engraving is the contrast source, not the room light.
+   // Match the neutral reader face at camera start; add relief without washing strokes out.
+   float gradient=clamp(.42*uv.x+.58*uv.y,0.,1.);
+   vec3 cut=vec3(.153,.161,.176);
+   vec3 etched=mix(vec3(.872,.876,.88),vec3(.69,.708,.73),gradient);
+   vec3 inked=mix(cut,etched,mark);
+   lighted=mix(inked,lighted,.08+.26*smoothstep(.04,.9,detail));
+ }
+ color=vec4(lighted,1.);
 }`;
 
 const screenVS=`#version 300 es
@@ -703,7 +713,7 @@ function flatRenderer(canvas){
     const ink=surface.getContext('2d');
     ink.save();ink.setTransform(scale,0,0,scale,-left,-top);
     const gradient=ink.createLinearGradient(0,0,340,650);
-    [.8,1.16,.78,1.04,.76].forEach((k,i)=>gradient.addColorStop(i/4,rgb(material.finish.map(c=>Math.sqrt(c)*k))));
+    ['#dedfe0','#c7c9cc','#afb3b8'].forEach((c,i)=>gradient.addColorStop(i/2,c));
     ink.globalCompositeOperation='source-in';ink.fillStyle=gradient;ink.fillRect(-1,-1,382,698);
     ink.restore();
   }
@@ -743,9 +753,9 @@ function flatRenderer(canvas){
     }
     ctx.transform(m[0],m[3],m[1],m[4],0,0);
     ctx.translate(-v.x,-v.y);
-    ctx.globalAlpha=v.exposure;ctx.fillStyle=rgb(material.finish.map(c=>Math.sqrt(c)*(material.daylight ? .52 : .36)));ctx.strokeStyle='#aaa';ctx.lineWidth=1;
+    ctx.globalAlpha=v.exposure;ctx.fillStyle='#27292d';ctx.strokeStyle='#777c82';ctx.lineWidth=1;
     ctx.stroke(shape);ctx.fill(shape);
-    ctx.globalAlpha=v.exposure*(1-.39*v.accent);
+    ctx.globalAlpha=v.exposure*(1-.12*v.accent);
     front(material);
     const pressed=lensState.morph===0?lensState.amount:0;
     if(v.hover>0||pressed>0){

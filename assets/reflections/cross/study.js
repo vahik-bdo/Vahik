@@ -37,20 +37,23 @@ const face=document.createElementNS('http://www.w3.org/2000/svg','svg');
 face.id='reader-engraving';
 face.setAttribute('viewBox','0 0 380 696');
 face.setAttribute('aria-hidden','true');
-face.innerHTML='<defs><linearGradient id="reader-cross-metal" x1="0%" y1="0%" x2="88%" y2="100%"><stop stop-color="var(--face-light)"/><stop offset=".55" stop-color="var(--face-mid)"/><stop offset="1" stop-color="var(--face-shade)"/></linearGradient></defs>'+
- '<polygon points="'+outline.map(p=>p.join(',')).join(' ')+'" fill="var(--face-plate)" stroke="var(--face-rim)" stroke-width="2.1" stroke-linejoin="round"/>'+
- '<path transform="scale(.333333333333)" fill="url(#reader-cross-metal)" fill-rule="evenodd"/>';
-face.lastElementChild.setAttribute('d',engraving);
-study.append(face);
-function readerFinish(m,host){
-  const gold=!m.daylight&&m.finish[0]-m.finish[2]>.11&&m.finish[1]>m.finish[2]*1.17;
-  const colors=gold&&!['bordeaux'].includes(host.theme)
-    ? ['#f5e1a9','#c5a05d','#a3804b','#2f2313','#a9824d']
-    : m.daylight
-      ? [rgb(m.finish.map(n=>n*.94)),rgb(m.finish.map(n=>n*.83)),rgb(m.finish.map(n=>n*.75)),rgb(m.room.map(n=>n*.90)),rgb(m.finish.map(n=>n*.68))]
-      : [rgb(m.finish.map(n=>n*.26+.70)),rgb(m.finish.map(n=>n*.34+.53)),rgb(m.finish.map(n=>n*.47+.27)),rgb(m.finish.map(n=>n*.14+.035)),rgb(m.finish.map(n=>n*.48+.22))];
-  ['light','mid','shade','plate','rim'].forEach((name,i)=>face.style.setProperty('--face-'+name,colors[i]));
+face.innerHTML='<defs><linearGradient id="reader-cross-metal" x1="0%" y1="0%" x2="88%" y2="100%"><stop stop-color="#dedfe0"/><stop offset=".56" stop-color="#c7c9cc"/><stop offset="1" stop-color="#afb3b8"/></linearGradient><clipPath id="reader-cross-zone"><path/></clipPath></defs>'+
+ '<polygon points="'+outline.map(p=>p.join(',')).join(' ')+'" fill="#27292d" stroke="#777c82" stroke-width="2.4" stroke-linejoin="round"/>'+
+ '<defs><path id="reader-cross-lines" transform="scale(.333333333333)" fill-rule="evenodd"/></defs><use href="#reader-cross-lines" fill="url(#reader-cross-metal)"/>'+
+ '<g id="reader-cross-highlight" clip-path="url(#reader-cross-zone)"><use href="#reader-cross-lines" fill="#fff"/></g>';
+face.querySelector('#reader-cross-lines').setAttribute('d',engraving);
+// Keep feedback on the same face; changing renderer for a hover produced a flash.
+const highlight=face.querySelector('#reader-cross-highlight');
+const highlightPath=face.querySelector('clipPath path');
+let marked=-1;
+function renderHighlight(index,level){
+  if(index!==marked){
+    highlightPath.setAttribute('d',zones[index]?.p||'');
+    marked=index;
+  }
+  highlight.style.opacity=String(level);
 }
+study.append(face);
 const heading=$('#title');
 const less=matchMedia('(prefers-reduced-motion: reduce)');
 const stacked=matchMedia('(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5)');
@@ -69,8 +72,9 @@ function localize(host){
   $('#home').setAttribute('aria-label',ui[5]);
   ['prev','next'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
   pairs=new Map([[1,ui.slice(0,2)],[7,ui.slice(2,4)],[9,['NI','KA']],[16,ui.slice(0,2)]]);
-  material=materialFor(host.theme,host.palette);
-  readerFinish(material,host);
+  const room=materialFor(host.theme,host.palette);
+  // Only the cross finish is fixed; the reading atmosphere and card background keep their theme.
+  material={...room,finish:[.77,.785,.80],edgeTint:[.83,.85,.87],roughness:1.24};
   study.classList.toggle('paper',material.daylight);
   study.style.setProperty('--glass-fill',rgb(material.glass));
   study.style.setProperty('--glass-tint',rgb(material.edgeTint));
@@ -240,11 +244,8 @@ function render(){
       study.classList.toggle('settled',fade===0);
     }
   }
-  const open=dialog.open,interacting=!open&&(view.hover>.02||lensState.amount>.02);
-  face.classList.toggle('is-interacting',interacting);
-  // A still SVG needs no GPU redraw. Hover/press and the native dialog
-  // still get the previous glass feedback and camera scene.
-  if(open||interacting)renderer(view,width,height,lensState,material);
+  if(dialog.open)renderer(view,width,height,lensState,material);
+  else renderHighlight(lensState.index,Math.min(.82,view.hover*.65+lensState.amount*.48));
 }
 function finish(){
   motion=null;
