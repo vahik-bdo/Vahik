@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Bible",
   "short_name": "Bible",
-  "description": "Read the Bible in four languages, with notes and prayers. Works offline.",
+  "description": "Read the Bible in four languages, with notes and prayers. Save translations for offline reading.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

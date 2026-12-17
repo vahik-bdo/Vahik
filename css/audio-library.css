@@ -110,7 +110,10 @@ html.library-playing #brRb [data-a=audio],html.library-playing #brRt{background:
 /* Reserve the last scroll position for the listening controls. */
 html:has(#vahePremiumHost:not([hidden])){scroll-padding-bottom:var(--listen-gap)}
 body:has(#vahePremiumHost:not([hidden])) #brRoot{padding-bottom:var(--listen-gap)}
-body:has(#vahePremiumHost:not([hidden])) #brCommentary #brComBody{padding-bottom:var(--listen-gap);scroll-padding-bottom:var(--listen-gap)}
+body:has(#vahePremiumHost:not([hidden])) #brCommentary #brComBody{padding-bottom:0;scroll-padding-bottom:var(--listen-gap)}
+/* Put the extra scroll space inside the content. Large bottom padding on a
+   short flex item pushes the chapter navigation off the screen. */
+body:has(#vahePremiumHost:not([hidden])) #brCommentary #brComBody::after{content:"";display:block;height:var(--listen-gap,0px);pointer-events:none}
 
 /* Keep a generous hit area around the smaller listening glyphs. */
 #brMeta .listen-inline,#brComBody .listen-inline{

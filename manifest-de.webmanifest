@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Bibel",
   "short_name": "Bibel",
-  "description": "Lesen Sie die Bibel in vier Sprachen, mit Notizen und Gebeten. Auch offline verfügbar.",
+  "description": "Lesen Sie die Bibel in vier Sprachen, mit Notizen und Gebeten. Speichern Sie Übersetzungen zum Offline-Lesen.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

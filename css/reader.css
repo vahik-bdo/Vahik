@@ -44,6 +44,13 @@ body.br-mode .hero h1{font-size:clamp(2.05rem,5vw,3.7rem)}
 .br-syn-fn{margin:.5em 1em .9em 3.1rem;color:var(--dim);font-size:.82em;line-height:1.5;padding-left:.8em;border-left:2px solid var(--line)}
 .br-syn-legend{margin:1.8rem 1em 0;padding-top:.9rem;border-top:1px solid var(--line);color:var(--dim);font-size:.82em;line-height:1.55}
 .br-syn-legend i,.br-vtext i{font-style:italic}
+/* Editorial apparatus belongs to the edition, not the words of the verse. */
+.br-ed-mark{font:.65em/0 Manrope,sans-serif;color:var(--dim)}
+.br-ed-mark::before{content:attr(data-note)}
+.br-ed-mark+.br-ed-mark{margin-left:.16em}
+.br-ed-notes{display:block;margin:.45em 0 .1em;padding-inline-start:.65em;border-inline-start:2px solid var(--line);font:400 .83em/1.55 var(--ff);color:color-mix(in srgb,var(--fg) 68%,var(--dim));white-space:normal}
+.br-ed-item sup{font:.75em/0 Manrope,sans-serif}
+
 @media(max-width:560px){.br-reader .br-syn-h,.br-syn-title,.br-syn-fn{margin-inline-start:2.6rem!important;margin-inline-end:.55rem}.br-syn-legend{margin-inline:.55rem}.br-syn-extra{margin-inline-start:2.6rem;margin-inline-end:.55rem}}
 
 .br-vnum.rng{font-size:.56rem;letter-spacing:-.02em;white-space:nowrap;left:.1rem;width:2.35rem}

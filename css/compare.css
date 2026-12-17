@@ -7,7 +7,6 @@
 .br-alt-no{color:var(--dim)}
 .br-verse.alt-open>.br-alt{grid-template-rows:1fr;opacity:1}
 body.br-cmp:not(.br-cmp-static) .br-verse.has-alt{cursor:pointer}
-body.br-cmp:not(.br-cmp-static) .br-verse.has-alt:not(.alt-open)>.br-vtext::after{content:" \21C5";color:var(--dim);opacity:.5;font-size:.85em;white-space:nowrap}
 body.br-cmp-static .br-alt{grid-template-rows:1fr;opacity:1;transition:none}
 .br-rb.on{color:var(--head);background:color-mix(in srgb,var(--head) 12%,transparent)}
 @media(min-width:900px){

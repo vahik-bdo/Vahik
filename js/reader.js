@@ -49,6 +49,35 @@ if(!BOOKS.some(b=>b.k===br.book))br.book='mt';
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const txt=s=>esc(String(s??'')).replace(/\n+/g,' ').replace(/&lt;(\/?)i&gt;/g,'<$1i>');
+/* Only Elberfelder's balanced braces mark editorial notes; leave malformed source untouched. */
+const ELB_NOTE=/\{([^{}]*)\}/g;
+function formatElbNotes(source,textPart,notePart){
+ let html='',last=0;
+ for(const m of source.matchAll(ELB_NOTE)){
+  const before=source.slice(last,m.index);
+  last=m.index+m[0].length;
+  html+=textPart(before.trimEnd())+notePart(m[1]);
+  // Preserve the gap between surrounding words if the source only spaced the note on its left.
+  if(/\s$/.test(before)&&/[\p{L}\p{N}]/u.test(source[last]||''))html+=' ';
+ }
+ return html+textPart(source.slice(last));
+}
+function verseSearchText(raw,kind){
+ const text=String(raw??'').replace(/<[^>]*>/g,'');
+ return kind==='elb'&&text.includes('{')?formatElbNotes(text,s=>s,()=>''):text;
+}
+function verseMarkup(raw,kind){
+ const source=String(raw??'');
+ if(kind!=='elb'||!source.includes('{'))return txt(source);
+ const notes=[];
+ const html=formatElbNotes(source,txt,n=>'<sup class="br-ed-mark" aria-hidden="true" data-note="'+notes.push(n)+'"></sup>');
+ if(!notes.length)return html;
+ const label=notes.length===1?'Anmerkung':'Anmerkungen';
+ return '<span class="br-ed-text">'+html+'</span>'+
+  '<span class="br-ed-notes" role="note" lang="de"><b>'+label+':</b> '+
+  notes.map((n,i)=>'<span class="br-ed-item"><sup>'+(i+1)+'</sup> '+txt(n)+'</span>').join(' ')+'</span>';
+}
+const displayedVerse=el=>(el?.querySelector('.br-ed-text')||el)?.textContent||'';
 const lang=()=>['ru','en','hy','de'].includes(state.d.lang)?state.d.lang:'ru';
 const NR={};
 const BRX={"ru":{"cass":"Кассиан","rbo":"РБО","arar":"Нор Арарат 2018","nasb":"NASB","elb":"Elberfelder 1905","subtitle":"Библия · переводы на четырёх языках","sourcesText":"Русский — Кассиан, Синодальный перевод (77 книг) и РБО · English — NASB · Հայերեն — Նոր Արարատ 2018 · Deutsch — Elberfelder 1905. Тексты переводов входят в состав сайта. Толкования: Феофилакт Болгарский (Евангелия, Деяния, послания), Андрей Кесарийский (Откровение), Иоанн Златоуст (беседы на Матфея, Иоанна, Деяния и послания апостола Павла).","modeHelp":"Кассиан — только Новый Завет. Синодальный перевод (77 книг, в том числе неканонические) и РБО включают также Ветхий Завет.","sourceLanguage":"Основной перевод","commentary":"Толкования","commentaryTitle":"Толкования к тексту","commentaryChapter":"К главе","commentaryVerse":"К выбранному стиху","commentaryIntro":"","noCommentary":"К этой книге толкование пока не добавлено.","prefaceTitle":"Перед чтением","prefaceBody":"# Что перед вами\n\nНовый Завет — 27 небольших книг, написанных почти две тысячи лет назад. Все они об одном: об Иисусе Христе. Слово «Христос» греческое, оно передаёт еврейское «Мессия» и значит «Помазанник». Христиане верят, что Иисус — Сын Божий, ставший человеком: Он учил, был распят, умер и воскрес. Эта книга собрала то, что рассказали о Нём Его ученики и первые христиане.\n\n# Из чего состоит книга\n\nЧетыре Евангелия — от Матфея, Марка, Луки и Иоанна. Слово «евангелие» значит «добрая весть»: это четыре рассказа об одном — об Иисусе, Его словах, смерти и воскресении, и каждый смотрит на Него со своей стороны.\n\nДеяния апостолов — продолжение Евангелия от Луки: как весть о Христе вышла за пределы Иудеи и дошла до Рима.\n\nДвадцать одно послание — письма апостолов церквам и отдельным людям. Тринадцать написал Павел (Римлянам, Коринфянам, Галатам и другим), остальные — Иаков, Пётр, Иоанн и Иуда; автор послания к Евреям в самом тексте не назван.\n\nОткровение Иоанна — последняя книга: видения о конце времён и о победе Христа.\n\n# Кто писал\n\nПо церковному преданию, среди авторов — ученики Иисуса (Матфей, Иоанн, Пётр), Его брат Иаков, бывший гонитель христиан Павел и врач Лука, спутник Павла. По общему мнению историков, самые ранние тексты — письма Павла середины I века; Евангелия записаны позже.\n\n# С чего начать\n\nНеобязательно идти от первой страницы к последней. Самое простое начало — Евангелие от Марка: оно самое короткое и стремительное. Евангелие от Иоанна — для медленного, созерцательного чтения. Евангелие от Луки хорошо читать вместе с Деяниями: это одна история в двух частях. Главное из учения Иисуса — в Нагорной проповеди (Мф 5–7). Из посланий — послание к Римлянам, самое цельное изложение мысли Павла.\n\n# Как читать\n\nЧитайте не торопясь, по одной главе. Если что-то кажется странным, это нормально: книга написана давно, в другой культуре и на другом языке. Нажмите на номер стиха — откроется толкование. Кнопка поиска найдёт слово или фразу, а язык, тему, размер текста, заметки и избранные стихи вы найдёте в меню сайта.\n\nРядом с названием перевода — кнопка «О переводе»: там рассказано, кто и как его сделал. Слева — вкладка «История»: как Писание пришло к вашему народу. Помните: любой перевод — это ответ переводчика на вопрос, как сказать на родном языке то, что сказано по-гречески, поэтому ни один перевод не тождествен греческому тексту.","blessing":"Пусть Господь Иисус Христос благословит каждого, кто открывает эти страницы, даст разумение Его слова, мир сердцу и любовь к истине. Аминь.","synBooks":"Дополнительные книги Ветхого Завета","syn":"Синодальный перевод"},"en":{"cass":"Cassian","rbo":"RBO","arar":"New Ararat 2018","nasb":"NASB","elb":"Elberfelder 1905","subtitle":"Bible · translations in four languages","sourcesText":"Russian — Cassian · English — NASB · Armenian — New Ararat 2018 · German — Elberfelder 1905. The translation texts are part of this site. New Testament commentaries by Theophylact of Ohrid and Andrew of Caesarea.","modeHelp":"Each language version shows one primary translation. It renders the Greek text in the means of its own language and is not identical to the original.","sourceLanguage":"Primary translation","commentary":"Commentaries","commentaryTitle":"Commentaries on the text","commentaryChapter":"On the chapter","commentaryVerse":"On the selected verse","commentaryIntro":"","noCommentary":"No commentary has been added for this book yet.","prefaceTitle":"Before you read","prefaceBody":"# What you’re about to read\n\nThe New Testament is 27 short books written nearly two thousand years ago. They are all about one person: Jesus Christ. “Christ” is a Greek word that renders the Hebrew “Messiah” and means “the Anointed One.” Christians believe that Jesus is the Son of God who became man: He taught, was crucified, died and rose again. This book gathers what His disciples and the first Christians said about Him.\n\n# What’s in the book\n\nFour Gospels — Matthew, Mark, Luke and John. “Gospel” means “good news”: these are four accounts of Jesus, His words, His death and resurrection, each told from a different point of view.\n\nThe Acts of the Apostles continues Luke’s Gospel: how the news of Christ left Judea and reached Rome.\n\nTwenty-one epistles — letters of the apostles to churches and to individuals. Thirteen were written by Paul (to the Romans, Corinthians, Galatians and others); the rest by James, Peter, John and Jude. The author of Hebrews is not named in the text itself.\n\nThe Revelation of John is the last book: visions of the end of time and the victory of Christ.\n\n# Who wrote it\n\nAccording to church tradition, the authors include disciples of Jesus (Matthew, John, Peter), His brother James, Paul, a former persecutor of Christians, and Luke, a physician and Paul’s companion. Historians generally agree that the earliest writings are Paul’s letters from the middle of the first century; the Gospels were written down later.\n\n# Where to begin\n\nThere is no need to read from the first page to the last. The simplest start is the Gospel of Mark: it’s short and moves quickly. John is for slow, contemplative reading. Luke is best read together with Acts, as one story in two parts. The heart of Jesus’ teaching is in the Sermon on the Mount (Matthew 5–7). Of the letters, Romans is Paul’s most complete exposition of his thought.\n\n# How to read\n\nRead unhurriedly, a chapter at a time. If something seems strange, that is normal: the book was written long ago, in another culture and another language. Select a verse number to open its commentary. The search button finds a word or phrase, and language, theme, text size, notes and favorite verses are in the site menu.\n\nWhere available, the “About this translation” button next to the translation’s name explains who made it and how. On the left is the “History” tab: how the Bible came into English. Remember that any translation is the translator’s answer to the question of how to say in one’s own language what is said in Greek, so no translation is identical to the Greek text.","blessing":"May the Lord Jesus Christ bless everyone who opens these pages, grant understanding of His word, peace to the heart and love of the truth. Amen.","synBooks":"Additional Old Testament books"},"hy":{"cass":"Կասիան","rbo":"ՌԲՕ","arar":"Նոր Արարատ 2018","nasb":"NASB","elb":"Elberfelder 1905","subtitle":"Աստվածաշունչ · թարգմանություններ չորս լեզուներով","sourcesText":"Русский — Կասիան · English — NASB · Հայերեն — Նոր Արարատ 2018 · Deutsch — Elberfelder 1905։ Թարգմանությունների տեքստերը կայքի մաս են կազմում։ Նոր Կտակարանի մեկնություններ՝ Թեոփիլակտ Բուլղարացի և Անդրեաս Կեսարացի։","modeHelp":"Յուրաքանչյուր լեզվական տարբերակում ցուցադրվում է մեկ հիմնական թարգմանություն։ Այն հունարեն տեքստը փոխանցում է իր լեզվի միջոցներով և նույնական չէ բնագրին։","sourceLanguage":"Հիմնական թարգմանություն","commentary":"Մեկնություններ","commentaryTitle":"Տեքստի մեկնություններ","commentaryChapter":"Ամբողջ գլխի","commentaryVerse":"Ընտրված համարի","commentaryIntro":"","noCommentary":"Այս գրքի համար մեկնություն դեռ չկա։","prefaceTitle":"Ընթերցելուց առաջ","prefaceBody":"# Ի՞նչ գիրք է սա\n\nՆոր Կտակարանը բաղկացած է 27 փոքր գրքից, որոնք գրվել են մոտ երկու հազար տարի առաջ։ Բոլորը մեկ անձի մասին են՝ Հիսուս Քրիստոսի։ «Քրիստոս» բառը հունարեն է, փոխանցում է եբրայերեն «Մեսիա» բառը և նշանակում է «Օծյալ»։ Քրիստոնյաները հավատում են, որ Հիսուսը Աստծու Որդին է, ով մարդ դարձավ. Նա ուսուցանեց, խաչվեց, մահացավ և հարություն առավ։ Այս գիրքն ամփոփում է այն, ինչ Նրա մասին պատմել են Նրա աշակերտները և առաջին քրիստոնյաները։\n\n# Ինչից է բաղկացած գիրքը\n\nՉորս Ավետարան՝ Մատթեոսի, Մարկոսի, Ղուկասի և Հովհաննեսի։ «Ավետարան» նշանակում է «բարի լուր». սրանք Հիսուսի, Նրա խոսքերի, մահվան ու հարության մասին չորս պատմություններ են՝ տարբեր տեսանկյուններից։\n\nԳործք Առաքելոց՝ Ղուկասի Ավետարանի շարունակությունը. ինչպես Քրիստոսի լուրը դուրս եկավ Հրեաստանի սահմաններից և հասավ Հռոմ։\n\nՔսանմեկ թուղթ՝ առաքյալների նամակները եկեղեցիներին և առանձին մարդկանց։ Տասներեքը գրել է Պողոսը (Հռոմեացիներին, Կորնթացիներին, Գաղատացիներին և այլն), մնացածը՝ Հակոբոսը, Պետրոսը, Հովհաննեսը և Հուդան. Եբրայեցիներին ուղղված թղթի հեղինակի անունը հենց տեքստում չի նշվում։\n\nՀովհաննեսի Հայտնությունը վերջին գիրքն է. տեսիլքներ ժամանակների վախճանի և Քրիստոսի հաղթանակի մասին։\n\n# Ով է գրել\n\nԸստ եկեղեցական ավանդության՝ հեղինակների թվում են Հիսուսի աշակերտները (Մատթեոս, Հովհաննես, Պետրոս), Նրա եղբայր Հակոբոսը, քրիստոնյաների նախկին հալածիչ Պողոսը և Պողոսի ուղեկից բժիշկ Ղուկասը։ Պատմաբանների ընդհանուր կարծիքով՝ ամենավաղ գրվածքները Պողոսի թղթերն են՝ I դարի կեսերից, իսկ Ավետարանները գրի են առնվել ավելի ուշ։\n\n# Ինչից սկսել\n\nՊարտադիր չէ գիրքը կարդալ առաջին էջից մինչև վերջինը։ Ամենապարզ սկիզբը Մարկոսի Ավետարանն է՝ ամենակարճը և ամենաարագ ընթացողը։ Հովհաննեսի Ավետարանը հարմար է դանդաղ ու մտորելով կարդալու համար։ Ղուկասի Ավետարանը լավ է կարդալ Գործքի հետ՝ որպես երկու մասից բաղկացած մեկ պատմություն։ Հիսուսի ուսմունքի գլխավորը Լեռան քարոզում է (Մատթ. 5–7)։ Թղթերից՝ Հռոմեացիներին ուղղված թուղթը Պողոսի մտքի ամենաամբողջական շարադրանքն է։\n\n# Ինչպես կարդալ\n\nԿարդացեք չշտապելով՝ մեկական գլուխ։ Եթե ինչ-որ բան տարօրինակ թվա, դա նորմալ է. գիրքը գրվել է վաղուց, այլ մշակույթում և այլ լեզվով։ Սեղմեք համարի վրա, և կբացվի մեկնությունը։ Որոնման կոճակը գտնում է բառ կամ արտահայտություն, իսկ լեզուն, թեման, տառաչափը, նշումները և ընտրյալ համարները կայքի ցանկում են։\n\nԵթե թարգմանության անվան կողքին կա «Թարգմանության մասին» կոճակը, այնտեղ կարող եք կարդալ, թե ով և ինչպես է կատարել թարգմանությունը։ Ձախ կողմի «Պատմություն» ներդիրը պատմում է, թե ինչպես է Աստվածաշունչը թարգմանվել հայերեն։ Հիշեք. ցանկացած թարգմանություն թարգմանչի պատասխանն է այն հարցին, թե ինչպես ասել մայրենի լեզվով այն, ինչ ասված է հունարեն, ուստի ոչ մի թարգմանություն նույնական չէ հունարեն բնագրին։","blessing":"Թող Տեր Հիսուս Քրիստոսը օրհնի յուրաքանչյուրին, ով բացում է այս էջերը, տա Իր խոսքի հասկացողություն, սրտի խաղաղություն և սեր ճշմարտության հանդեպ։ Ամեն։","synBooks":"Հին Կտակարանի հավելյալ գրքեր"},"de":{"cass":"Kassian","rbo":"RBO","arar":"Neuer Ararat 2018","nasb":"NASB","elb":"Elberfelder 1905","subtitle":"Bibel · Übersetzungen in vier Sprachen","sourcesText":"Russisch — Kassian · English — NASB · Armenisch — Նոր Արարատ 2018 · Deutsch — Elberfelder 1905. Die Übersetzungstexte sind Teil dieser Website. Auslegungen zum Neuen Testament von Theophylakt von Ohrid und Andreas von Caesarea.","modeHelp":"Jede Sprachversion zeigt eine Hauptübersetzung. Sie gibt den griechischen Text mit den Mitteln ihrer eigenen Sprache wieder und ist nicht mit dem Original identisch.","sourceLanguage":"Hauptübersetzung","commentary":"Auslegungen","commentaryTitle":"Auslegungen zum Text","commentaryChapter":"Zum Kapitel","commentaryVerse":"Zum ausgewählten Vers","commentaryIntro":"","noCommentary":"Zu diesem Buch wurde noch keine Auslegung hinzugefügt.","prefaceTitle":"Vor dem Lesen","prefaceBody":"# Was Sie hier lesen\n\nDas Neue Testament besteht aus 27 kleinen Büchern, geschrieben vor fast zweitausend Jahren. Sie handeln alle von einem: von Jesus Christus. „Christus“ ist ein griechisches Wort, es gibt das hebräische „Messias“ wieder und bedeutet „der Gesalbte“. Christen glauben, dass Jesus der Sohn Gottes ist, der Mensch wurde: Er lehrte, wurde gekreuzigt, starb und ist auferstanden. Dieses Buch sammelt, was seine Jünger und die ersten Christen von ihm erzählt haben.\n\n# Woraus das Buch besteht\n\nVier Evangelien — nach Matthäus, Markus, Lukas und Johannes. „Evangelium“ heißt „gute Nachricht“: vier Berichte über denselben Menschen, seine Worte, seinen Tod und seine Auferstehung, aus vier verschiedenen Blickwinkeln.\n\nDie Apostelgeschichte setzt das Lukasevangelium fort: wie die Nachricht von Christus Judäa verließ und Rom erreichte.\n\nEinundzwanzig Briefe — Schreiben der Apostel an Gemeinden und einzelne Menschen. Dreizehn stammen von Paulus (an die Römer, Korinther, Galater und andere), die übrigen von Jakobus, Petrus, Johannes und Judas; der Verfasser des Hebräerbriefs wird im Text selbst nicht genannt.\n\nDie Offenbarung des Johannes ist das letzte Buch: Visionen vom Ende der Zeit und vom Sieg Christi.\n\n# Wer geschrieben hat\n\nNach kirchlicher Überlieferung gehören zu den Verfassern Jünger Jesu (Matthäus, Johannes, Petrus), sein Bruder Jakobus, der frühere Christenverfolger Paulus und der Arzt Lukas, ein Begleiter des Paulus. Nach allgemeiner Ansicht der Historiker sind die ältesten Schriften die Briefe des Paulus aus der Mitte des 1. Jahrhunderts; die Evangelien wurden später aufgezeichnet.\n\n# Womit man beginnen kann\n\nMan muss nicht von der ersten bis zur letzten Seite lesen. Der einfachste Anfang ist das Markusevangelium: es ist das kürzeste und erzählt in raschem Tempo. Das Johannesevangelium ist für langsames, betrachtendes Lesen. Das Lukasevangelium liest man gut zusammen mit der Apostelgeschichte: eine Geschichte in zwei Teilen. Das Wichtigste aus der Lehre Jesu steht in der Bergpredigt (Matthäus 5–7). Von den Briefen ist der Römerbrief die geschlossenste Darstellung des Denkens von Paulus.\n\n# Wie man liest\n\nLesen Sie ohne Eile, Kapitel für Kapitel. Wenn Ihnen etwas fremd vorkommt, ist das normal: Das Buch wurde vor langer Zeit in einer anderen Kultur und einer anderen Sprache geschrieben. Wählen Sie die Nummer eines Verses, um die Auslegung zu öffnen. Die Suche findet ein Wort oder eine Wendung; Sprache, Thema, Schriftgröße, Notizen und Lieblingsverse finden Sie im Menü der Seite.\n\nFalls neben dem Namen die Schaltfläche „Über diese Übersetzung“ erscheint, erfahren Sie dort, wer die Übersetzung erstellt hat und wie. Links finden Sie den Tab „Geschichte“: wie die Bibel ins Deutsche kam. Bedenken Sie: Jede Übersetzung ist die Antwort des Übersetzers auf die Frage, wie man in der eigenen Sprache sagt, was griechisch gesagt ist; keine Übersetzung ist deshalb mit dem griechischen Text gleichzusetzen.","blessing":"Der Herr Jesus Christus segne jeden, der diese Seiten aufschlägt, schenke Einsicht in sein Wort, Frieden dem Herzen und Liebe zur Wahrheit. Amen.","synBooks":"Weitere Bücher des Alten Testaments"}};
@@ -71,8 +100,8 @@ function versesForRef(ref){let a=String(ref).match(/\d+/g)||[];if(!a.length)retu
 function ensureOverlays(){
  if(q('#brScrim'))return;
  document.body.insertAdjacentHTML('beforeend',`<div id="brScrim"></div>
- <aside id="brCommentary" role="dialog" aria-modal="true" aria-labelledby="brComTitle" aria-hidden="true"><div class="br-com-head"><div class="br-com-titles"><div class="br-com-title" id="brComTitle"></div><div class="br-com-ref" id="brComRef"></div></div><div class="br-com-fs"><button type="button" id="brComFsM">A−</button><button type="button" id="brComFsP">A+</button></div><button class="br-search-close" id="brComClose" type="button">×</button></div><div class="br-com-tabs"><button id="brComVerse"></button><button id="brComChapter"></button></div><div class="br-com-body" id="brComBody"></div><button type="button" id="brComTop" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></button><div class="br-com-foot"><button type="button" id="brComPrev">‹</button><span id="brComPos"></span><button type="button" id="brComNext">›</button></div></aside>
- <section id="brSearch" class="ui" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1" inert><div class="br-search-head"><div class="br-search-field"><input id="brSearchInput" type="search" autocomplete="off"><button type="button" id="brSearchClear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><button type="button" class="br-search-close" id="brSearchClose">×</button></div><div class="br-search-results" id="brSearchResults"></div></section>
+ <aside id="brCommentary" inert role="dialog" aria-modal="true" aria-labelledby="brComTitle" aria-hidden="true"><div class="br-com-head"><div class="br-com-titles"><div class="br-com-title" id="brComTitle"></div><div class="br-com-ref" id="brComRef"></div></div><div class="br-com-fs"><button type="button" id="brComFsM">A−</button><button type="button" id="brComFsP">A+</button></div><button class="br-search-close" id="brComClose" type="button">×</button></div><div class="br-com-tabs"><button id="brComVerse"></button><button id="brComChapter"></button></div><div class="br-com-body" id="brComBody"></div><button type="button" id="brComTop" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></button><div class="br-com-foot"><button type="button" id="brComPrev">‹</button><span id="brComPos"></span><button type="button" id="brComNext">›</button></div></aside>
+ <section id="brSearch" class="ui" role="dialog" aria-label="Search" aria-modal="true" aria-hidden="true" tabindex="-1" inert><div class="br-search-head"><div class="br-search-field"><input id="brSearchInput" type="search" autocomplete="off"><button type="button" id="brSearchClear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><button type="button" class="br-search-close" id="brSearchClose">×</button></div><div class="br-search-results" id="brSearchResults"></div></section>
 `);
  q('#brScrim').onclick=closeOverlays;q('#brComClose').onclick=closeCommentary;comInit();q('#brSearchClose').onclick=closeSearch;
  q('#brComChapter').onclick=()=>{clearComSearch();br.comMode='chapter';updateCommentary()};q('#brComVerse').onclick=()=>{clearComSearch();if(!br.verse)br.verse=1;br.comMode='verse';updateCommentary()};
@@ -299,7 +328,7 @@ function buildChapters(){const n=chapterCount(B());br.chapter=Math.max(1,Math.mi
  select.dataset.options=key;
  select.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${esc(T('chapter'))} ${i+1}</option>`).join('');q('#brChapter').value=br.chapter}
 function renderCass(){const ch=(CASSIAN[br.book]||{})[br.chapter]||{},nums=Object.keys(ch).map(Number).sort((a,b)=>a-b);if(!nums.length)return `<div class="br-empty">${esc(T('nothing'))}</div>`;return nums.map(v=>`<article class="br-verse" id="brv-${v}"><button class="br-vnum" data-v="${v}">${v}</button><div class="br-src cass">${esc(sourceLabel('cass'))}</div><div class="br-vtext">${txt(ch[v])}</div></article>`).join('')}
-function renderVerseMap(data,kind,notes=()=>'' ){const ch=(data[br.book]||{})[br.chapter]||{},nums=Object.keys(ch).map(Number).sort((a,b)=>a-b);if(!nums.length)return `<div class="br-empty">${esc(T('nothing'))}</div>`;return notes(0)+nums.map(v=>{const rl=kind==='rbo'?((RBO_RANGES[br.book]||{})[br.chapter]||{})[v]:null;return `<article class="br-verse" id="brv-${v}"><button class="br-vnum${rl?' rng':''}" data-v="${v}">${rl||v}</button><div class="br-src ${kind}">${esc(sourceLabel(kind))}</div><div class="br-vtext">${txt(ch[v])}</div></article>${notes(v)}`}).join('')}
+function renderVerseMap(data,kind,notes=()=>'' ){const ch=(data[br.book]||{})[br.chapter]||{},nums=Object.keys(ch).map(Number).sort((a,b)=>a-b);if(!nums.length)return `<div class="br-empty">${esc(T('nothing'))}</div>`;return notes(0)+nums.map(v=>{const rl=kind==='rbo'?((RBO_RANGES[br.book]||{})[br.chapter]||{})[v]:null;return `<article class="br-verse" id="brv-${v}"><button class="br-vnum${rl?' rng':''}" data-v="${v}">${rl||v}</button><div class="br-src ${kind}">${esc(sourceLabel(kind))}</div><div class="br-vtext">${verseMarkup(ch[v],kind)}</div></article>${notes(v)}`}).join('')}
 const RBO_RANGES={"mt":{"1":{"1":"1–6а","6":"6б–11","12":"12–16"}},"mk":{"3":{"14":"14–16"}},"lk":{"5":{"9":"9–10"},"23":{"50":"50–51"}},"acts":{"5":{"12":"12–15"}},"2cor":{"8":{"3":"3–4"}},"eph":{"3":{"6":"6–7"}},"phil":{"1":{"3":"3–4"}},"tit":{"1":{"1":"1–4"}},"jas":{"1":{"7":"7–8"}}},RBO_GAPS={"mt":{"17":"21","18":"11","21":"44","23":"14"},"mk":{"7":"16","9":"44, 46","11":"26","15":"28"},"lk":{"17":"36","23":"17"},"jn":{"5":"4"},"acts":{"8":"37","15":"34","24":"7","28":"29"},"rom":{"16":"24"}};
 const RBO_OT_RANGES={"gen":{"18":{"2":"2–3"},"19":{"1":"1–2"},"23":{"5":"5–6","17":"17–18"},"24":{"2":"2–3","26":"26–27","29":"29–30"},"26":{"2":"2–3"},"38":{"3":"3–4"},"40":{"7":"7–8"}},"ex":{"10":{"4":"4–5"}},"num":{"16":{"1":"1–2","4":"4–5"},"32":{"24":"24–25"},"34":{"4":"4–5"}},"deut":{"1":{"34":"34–35"},"28":{"36":"36–37"}},"judg":{"4":{"4":"4–5"},"16":{"24":"24–25"}},"1sam":{"1":{"9":"9–10"},"13":{"4":"4–5"}},"2sam":{"1":{"8":"8–9"},"13":{"8":"8–9"},"20":{"7":"7–8"},"21":{"8":"8–9"}},"1kgs":{"15":{"6":"6–7"},"6":{"4":"4–5"},"10":{"1":"1–2"},"11":{"4":"4–5"}},"2kgs":{"4":{"6":"6–7"},"18":{"6":"6–7"}},"1chr":{"28":{"11":"11–12"},"12":{"5":"5–6"}},"2chr":{"8":{"4":"4–5"},"36":{"7":"7–8"}},"job":{"36":{"27":"27–28"},"39":{"24":"24–25"}},"ps":{"17":{"1":"1–2"},"50":{"1":"1–2"},"51":{"1":"1–2"},"53":{"1":"1–2"}},"prov":{"13":{"13":"13–14"},"18":{"7":"7–8"}},"isa":{"30":{"5":"5–10"}},"ezek":{"40":{"8":"8–9","14":"14–15","30":"30–31"},"47":{"7":"7–8"}},"hag":{"1":{"9":"9–10"}}};for(const _b in RBO_OT_RANGES)RBO_RANGES[_b]=RBO_OT_RANGES[_b];
 const ARARAT_GAPS={lk:{17:'36'},acts:{24:'7',28:'29'},rom:{16:'24'}},NASB_GAPS={rev:{12:'18'}},ELB_GAPS={lk:{17:'37'},acts:{15:'34'}};
@@ -367,14 +396,22 @@ q('#brMeta').innerHTML=`<span class="br-src-l"${m==='cass'?' role="button" tabin
   </button>`:'');
 if(COMBK.includes(br.book))audioLibrary.chapter(q('#brMeta'),lang(),m,br.book,br.chapter);
 if(NTBK[mode+'/'+book]?.err){
- showRetry(q('#brReader'),()=>{delete NTBK[mode+'/'+book];render()});
+ const container=q('#brReader');showRetry(container,()=>{delete NTBK[mode+'/'+book];render()});
+ if(!navigator.onLine){
+  const hints={ru:'Этой книги нет на устройстве. Подключитесь к интернету или заранее сохраните перевод в разделе «Настройки → Офлайн».',en:'This book is not saved on this device. Connect to the internet or save its translation in Settings → Offline beforehand.',hy:'Այս գիրքը սարքում պահված չէ։ Միացեք համացանցին կամ նախապես պահեք թարգմանությունը «Կարգավորումներ → Անցանց» բաժնում։',de:'Dieses Buch ist nicht auf diesem Gerät gespeichert. Stellen Sie die Internetverbindung wieder her oder speichern Sie die Übersetzung vorab unter „Einstellungen → Offline“.'};
+  const hint=document.createElement('p');hint.className='br-empty';hint.textContent=hints[lang()];container.append(hint);
+ }
 }else{
  q('#brReader').innerHTML=body;
  applyCmp();
 }
 qa('#brModes [data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===m);b.textContent=modeLabel(b.dataset.mode);b.title=modeLabelLong(b.dataset.mode)});
 q('#brPrev').textContent='‹ '+T('prev');q('#brNext').textContent=T('next')+' ›';
-qa('#brReader .br-vnum').forEach(b=>b.onclick=()=>openCommentary(+b.dataset.v));
+syncChapterControls();
+qa('#brReader .br-vnum').forEach(b=>{
+  b.setAttribute('aria-label',T('commentary')+' · '+NV('verse')+' '+b.textContent.trim());
+  b.setAttribute('aria-haspopup','dialog');b.onclick=()=>openCommentary(+b.dataset.v);
+});
 save();railSync();markLikes();
 if(br.verse)focusVerse(br.verse,false);
 const c=q('#brCommentary');if(c&&c.classList.contains('open'))updateCommentary()}
@@ -385,6 +422,13 @@ function toTop(){readingScroll(0)}
 function fitTitle(){const h=q('#brChapterTitle');if(!h)return;const box=h.parentElement;h.style.fontSize='';h.style.whiteSpace='nowrap';const cs=getComputedStyle(box),avail=box.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);if(avail<=0)return;const w=h.scrollWidth;if(w>avail+1){const fs=parseFloat(getComputedStyle(h).fontSize),nf=Math.floor(fs*avail/w*10)/10;if(nf>=18)h.style.fontSize=nf+'px';else{h.style.fontSize='18px';h.style.whiteSpace='normal'}}}
 {let ft;const refit=()=>{clearTimeout(ft);ft=setTimeout(fitTitle,60)};addEventListener('resize',refit);addEventListener('orientationchange',refit);if(document.fonts){if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',refit);if(document.fonts.ready)document.fonts.ready.then(refit)}const mo=new MutationObserver(refit);mo.observe(document.documentElement,{attributes:true,attributeFilter:['style','lang','data-theme']});if(document.body)mo.observe(document.body,{attributes:true,attributeFilter:['style']})}
 function wire(){q('#brBook').onchange=e=>{br.book=e.target.value;br.chapter=1;br.verse=null;buildChapters();render();toTop()};q('#brChapter').onchange=e=>{br.chapter=+e.target.value;br.verse=null;render();toTop()};q('#brModes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;br.mode=b.dataset.mode;render()};q('#brPrev').onclick=()=>stepChapter(-1);q('#brNext').onclick=()=>stepChapter(1);q('#brSearchBtn').onclick=openSearch;q('#brChrysBtn').onclick=()=>openCommentary(null)}
+function syncChapterControls(){
+ const books=BOOKS.filter(bookOk),i=books.findIndex(b=>b.k===br.book);
+ const prev=i<=0&&br.chapter<=1;
+ const next=i>=books.length-1&&br.chapter>=chapterCount(B());
+ for(const b of qa('#brPrev,#brRb [data-a="prev"]'))b.disabled=prev;
+ for(const b of qa('#brNext,#brRb [data-a="next"]'))b.disabled=next;
+}
 function stepChapter(d){
  const books=BOOKS.filter(bookOk),i=books.findIndex(b=>b.k===br.book);
  let ch=br.chapter+d;
@@ -498,7 +542,7 @@ function comVerses(){return qa('#brReader .br-verse').map(e=>+e.id.slice(4))}
 function comVText(a,z){
  const verses=br.mode==='arar'?(ARARAT[br.book]?.[br.chapter]||{}):null,s=[];
  for(let v=a;v<=(z||a);v++){
-  const text=verses?verses[v]:q('#brv-'+v+' .br-vtext')?.textContent;
+  const text=verses?verses[v]:displayedVerse(q('#brv-'+v+' .br-vtext'));
   if(text)s.push(text.trim().replace(/\s+/g,' '))
  }
  return s.join(' ')
@@ -798,13 +842,13 @@ function openSearch(){
  results.scrollTop=0;
  input.value='';
  syncSearchViewport();
- search.focus({preventScroll:true});
+ search.setAttribute('aria-label',T('search'));
+ input.focus({preventScroll:true});
 }
 function closeSearch(){
  searchGeneration++;
  const search=q('#brSearch');
  if(search){
-  if(search.contains(document.activeElement))document.activeElement.blur();
   search.classList.remove('open');
   search.inert=true;
   search.setAttribute('aria-hidden','true');
@@ -853,7 +897,7 @@ async function buildIndex(kind,data,L,HL){const key=kind+(HL?'/L':''),old=SIDX[k
  let deadline=performance.now()+9;
  for(const b of BOOKS){const bd=data[b.k];if(!bd)continue;for(const ch of Object.keys(bd)){
   if(performance.now()>deadline){await yieldSearch();deadline=performance.now()+9}
-  const vv=bd[ch];for(const v of Object.keys(vv)){let t=String(vv[v]).replace(/<[^>]*>/g,'');if(HL)t=String(HyLatin.conv(t));const w=toks(t);verses.push({bk:b.k,ch,v,t,w});const seen=new Set(w);seen.forEach(x=>{df.set(x,(df.get(x)||0)+1)})}}}
+  const vv=bd[ch];for(const v of Object.keys(vv)){let t=verseSearchText(vv[v],kind);if(HL)t=String(HyLatin.conv(t));const w=toks(t);verses.push({bk:b.k,ch,v,t,w});const seen=new Set(w);seen.forEach(x=>{df.set(x,(df.get(x)||0)+1)})}}}
  for(const w of df.keys()){
   if(stems.size%128===0&&performance.now()>deadline){await yieldSearch();deadline=performance.now()+9}
   stems.set(w,stemW(w,L,HL));
@@ -874,8 +918,29 @@ rom:'рим римлянам rom romans röm',  '1cor':'1кор 1коринфя�
 let ALIAS=null;
 function aliasMap(){if(ALIAS)return ALIAS;ALIAS={};const norm=s=>nz(s).replace(/[\s.\-]/g,'');for(const k in ABBR)ABBR[k].split(' ').forEach(a=>{ALIAS[norm(a)]=k});BOOKS.forEach(b=>{ALIAS[norm(b.k)]=ALIAS[norm(b.k)]||b.k});const fullRevelation=norm(REVELATION_FULL_RU);ALIAS[fullRevelation]='rev';ALIAS._names=[[fullRevelation,'rev']];BOOKS.forEach(b=>{for(const L of Object.keys(BRBN)){const n=(BRBN[L]||{})[b.k];if(n){const nn=norm(n);ALIAS[nn]=ALIAS[nn]||b.k;ALIAS._names.push([nn,b.k])}}});return ALIAS}
 function resolveBook(s){const A=aliasMap(),n=nz(s).replace(/[\s.\-]/g,'');if(!n)return null;if(A[n]&&n!=='_names')return A[n];if(n.length>=3){const hit=A._names.find(([nn])=>nn.startsWith(n));if(hit)return hit[1]}return null}
-function parseRef(raw){const m=raw.trim().match(/^((?:[1-3]\s*[.\s]?\s*)?[\p{L}][\p{L}.\s]*?)\s*[.,]?\s*(\d{1,3})(?:\s*[:.,\s]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?)?\s*$/u);if(!m)return null;const bk=resolveBook(m[1]);if(!bk)return null;const bo=BOOKS.find(b=>b.k===bk);const ch=+m[2];if(!bo||ch<1||ch>chapterCount(bo))return null;return {bk,ch,v1:m[3]?+m[3]:null,v2:m[4]?+m[4]:(m[3]?+m[3]:null)}}
-function refVerses(data,r){const cd=(data[r.bk]||{})[r.ch]||{},out=[];for(const key of Object.keys(cd)){const mm=String(key).match(/\d+/g)||[];const a=+mm[0],z=+(mm[mm.length-1]);if(r.v1==null||(z>=r.v1&&a<=r.v2))out.push({v:key,a,t:String(cd[key]).replace(/<[^>]*>/g,'')})}out.sort((x,y)=>x.a-y.a);return out}
+function parseRef(raw){
+ const m=raw.trim().match(/^((?:[1-5]\s*\.?\s*)?[\p{L}][\p{L}.\s]*?)\s*[.,]?\s*(\d+)(?:\s*[:։.,\s]\s*(\d+)(?:\s*[-–—]\s*(\d+))?)?\s*$/u);
+ if(!m)return null;
+ const bk=resolveBook(m[1]);
+ return bk?{bk,ch:+m[2],v1:m[3]?+m[3]:null,v2:m[4]?+m[4]:(m[3]?+m[3]:null)}:null;
+}
+function refVerses(data,kind,r){
+ const chapter=data[r.bk]?.[r.ch]||{},out=[];
+ const labels=kind==='rbo'?RBO_RANGES[r.bk]?.[r.ch]:null;
+ let foundStart=r.v1===null,foundEnd=foundStart;
+ for(const key of Object.keys(chapter)){
+  const label=labels?.[key]||key,nums=String(label).match(/\d+/g);
+  if(!nums)continue;
+  const a=+nums[0],z=+nums[nums.length-1];
+  if(r.v1!==null){
+   if(z<r.v1||a>r.v2)continue;
+   if(a<=r.v1&&r.v1<=z)foundStart=true;
+   if(a<=r.v2&&r.v2<=z)foundEnd=true;
+  }
+  out.push({v:label,a:parseInt(key,10),t:verseSearchText(chapter[key],kind)});
+ }
+ return foundStart&&foundEnd?out.sort((x,y)=>x.a-y.a):[];
+}
 /* ---------- поиск ---------- */
 const SRCH_I18N={ru:{found:'Найдено',full:'Совпадают все слова',partial:'Совпадают не все слова',of:'из',words:'слов',none:'Точных совпадений нет — показаны близкие',more:'Показаны первые',ref:'Открыть главу',book:'Книга'},en:{found:'Found',full:'All words match',partial:'Not all words match',of:'of',words:'words',none:'No exact matches — showing close ones',more:'Showing the first',ref:'Open chapter',book:'Book'},hy:{found:'Գտնվել է',full:'Բոլոր բառերը համընկնում են',partial:'Ոչ բոլոր բառերն են համընկնում',of:'՝',words:'բառից',none:'Ճշգրիտ համընկնում չկա․ ցուցադրված են մոտավորները',more:'Ցուցադրված են առաջին',ref:'Բացել գլուխը',book:'Գիրք'},de:{found:'Gefunden',full:'Alle Wörter stimmen überein',partial:'Nicht alle Wörter stimmen überein',of:'von',words:'Wörtern',none:'Keine exakten Treffer — ähnliche werden angezeigt',more:'Angezeigt werden die ersten',ref:'Kapitel öffnen',book:'Buch'}};
 function runSearch(raw,ix){const phrases=[];let rest=raw.replace(/["«“„]([^"»”“]+)["»”]/g,(_,p)=>{phrases.push(toks(p));return' '});const L=ix.L,stop=STOPSET[L]||STOPSET.en;let tk=toks(rest);const nonStop=tk.filter(w=>!stop.has(w));const need=nonStop.length?nonStop:tk;const optional=tk.filter(w=>!need.includes(w));
@@ -900,36 +965,65 @@ function runSearch(raw,ix){const phrases=[];let rest=raw.replace(/["«“„]([^
 function snippetOf(vs,pos){const t=vs.t;let idx=0,c=0;TOK.lastIndex=0;let m,at=0;while((m=TOK.exec(t))){if(c===pos){at=m.index;break}c++}const a0=Math.max(0,at-55),z=Math.min(t.length,at+110);let a=a0;if(a>0){const sp=t.indexOf(' ',a);if(sp>=0&&sp<at)a=sp+1}return (a?'…':'')+t.slice(a,z)+(z<t.length?'…':'')}
 function hl2(sn,hl){let out='',last=0,m;TOK.lastIndex=0;while((m=TOK.exec(sn))){out+=esc(sn.slice(last,m.index));out+=hl.has(nz(m[0]))?'<mark>'+esc(m[0])+'</mark>':esc(m[0]);last=m.index+m[0].length}return out+esc(sn.slice(last))}
 
+function showSearchItems(out,items){
+ const hits=items.filter(x=>!x.head);
+ let i=0;
+ out.innerHTML=hits.length?items.map(x=>x.head?x.html:`<button class="br-result${x.part?' part':' full'}" data-ri="${i++}">${x.html}</button>`).join(''):`<div class="br-empty" style="padding:1rem">${esc(T('nothing'))}</div>`;
+ qa('#brSearchResults [data-ri]').forEach(btn=>btn.onclick=()=>{const x=hits[+btn.dataset.ri];br.book=x.bk;br.chapter=+x.ch;br.mode=x.kind;br.verse=x.a||1;mount(false);closeSearch();setTimeout(()=>focusVerse(br.verse),100)});
+}
+function referenceItems(data,kind,ref,names,SI){
+ const vs=refVerses(data,kind,ref);if(!vs.length)return [];
+ const nm=names[ref.bk]||BRBN.ru[ref.bk],chapterOnly=ref.v1===null;
+ const addr=nm+' '+ref.ch+(chapterOnly?'':':'+ref.v1+(ref.v2===ref.v1?'':'–'+ref.v2));
+ const items=[{head:true,html:`<div class="br-sect">${esc(addr)}</div>`}];
+ for(const x of chapterOnly?vs.slice(0,6):vs){
+  items.push({bk:ref.bk,ch:ref.ch,a:x.a,kind,html:`<b>${esc(nm)} ${ref.ch}:${esc(x.v)} · ${esc(sourceLabel(kind))}</b><span>${esc(x.t.length>240?x.t.slice(0,240)+'…':x.t)}</span>`});
+ }
+ if(chapterOnly&&vs.length>6)items.push({bk:ref.bk,ch:ref.ch,a:vs[0].a,kind,html:`<b>${esc(SI.ref)}: ${esc(nm)} ${ref.ch}</b><span>${vs.length} …</span>`});
+ return items;
+}
 async function doSearch(){
  const generation=++searchGeneration;
  if(!q('#brSearch.open'))return;
- const inp=q('#brSearchInput'),out=q('#brSearchResults');if(!inp||!out)return;const raw0=inp.value.trim(),HL=window.HyLatin&&HyLatin.on(),raw=HL?String(HyLatin.conv(raw0)):raw0;if(raw.replace(/[^\p{L}\p{N}]/gu,'').length<2){out.innerHTML='';return}const Lg=lang(),SI=SRCH_I18N[Lg]||SRCH_I18N.ru;const need=br.mode;if(!NTLOADED[need]){out.innerHTML='<div class="br-empty">'+esc(NTWAIT[Lg]||NTWAIT.ru)+'</div>';await loadBible(need);
- if(generation!==searchGeneration||br.mode!==need||inp.value.trim()!==raw0)return;
- if(!NTLOADED[need]){
-  showRetry(out,()=>{
-   for(const book of ntBooks(need)){
-    if(NTBK[need+'/'+book]?.err)delete NTBK[need+'/'+book];
-   }
-   doSearch();
-  });
-  return;
- }
-}
- const kind=need,data=dataOf(kind),names=BRBN[Lg]||BRBN.ru,SL=['ru','en','de','hy'].includes(Lg)?Lg:'en';
- const ix=await searchIndex(kind,data,SL,!!HL);
- if(generation!==searchGeneration||br.mode!==need||inp.value.trim()!==raw0||!q('#brSearch.open'))return;
- const items=[];
+ const inp=q('#brSearchInput'),out=q('#brSearchResults');if(!inp||!out)return;
+ const raw0=inp.value.trim(),HL=window.HyLatin&&HyLatin.on(),raw=HL?String(HyLatin.conv(raw0)):raw0;
+ if(raw.replace(/[^\p{L}\p{N}]/gu,'').length<2){out.innerHTML='';return}
+ const Lg=lang(),SI=SRCH_I18N[Lg]||SRCH_I18N.ru,kind=br.mode,data=dataOf(kind),names=BRBN[Lg]||BRBN.ru;
+ const current=()=>generation===searchGeneration&&br.mode===kind&&inp.value.trim()===raw0&&!!q('#brSearch.open');
  const ref=parseRef(raw0);
- if(ref){const vs=refVerses(data,ref);const nm=names[ref.bk]||BRBN.ru[ref.bk];if(vs.length){items.push({head:true,html:`<div class="br-sect">${esc(nm)} ${ref.ch}${ref.v1?':'+ref.v1+(ref.v2>ref.v1?'–'+ref.v2:''):''}</div>`});vs.slice(0,ref.v1?40:6).forEach(x=>{items.push({bk:ref.bk,ch:ref.ch,v:x.v,a:x.a,kind,html:`<b>${esc(nm)} ${ref.ch}:${esc(x.v)} · ${esc(sourceLabel(kind))}</b><span>${esc(x.t.length>240?x.t.slice(0,240)+'…':x.t)}</span>`})});if(!ref.v1&&vs.length>6)items.push({bk:ref.bk,ch:ref.ch,v:vs[0].v,a:1,kind,html:`<b>${esc(SI.ref)}: ${esc(nm)} ${ref.ch}</b><span>${vs.length} …</span>`})}}
- else{const bk=resolveBook(raw0);if(bk&&nz(raw0).replace(/[\s.]/g,'').length>=3){const bo=BOOKS.find(b=>b.k===bk),nm=names[bk]||BRBN.ru[bk];if(bo&&data[bk])items.push({bk,ch:1,v:'1',a:1,kind,html:`<b>${esc(SI.book)}: ${esc(nm)}</b><span>${chapterCount(bo)} · ${esc(SI.ref)} 1</span>`})}}
+ if(ref){
+  const book=BOOKS.find(b=>b.k===ref.bk);
+  if(!bookAvailable(book,kind)||ref.ch<1||ref.ch>chapterCount(book,kind)||(ref.v1!==null&&(ref.v1<1||ref.v2<ref.v1))){
+   showSearchItems(out,[]);return;
+  }
+ }
+ // A reference is an address in one book, not a text query for the book name and numbers.
+ const key=ref?kind+'/'+ref.bk:'',ready=()=>ref?NTBK[key]===true:NTLOADED[kind];
+ if(!ready()){
+  out.innerHTML='<div class="br-empty">'+esc(NTWAIT[Lg]||NTWAIT.ru)+'</div>';
+  await loadBible(kind,ref?.bk);
+  if(!current())return;
+  if(!ready()){
+   showRetry(out,()=>{
+    for(const book of ref?[ref.bk]:ntBooks(kind))if(NTBK[kind+'/'+book]?.err)delete NTBK[kind+'/'+book];
+    doSearch();
+   });
+   return;
+  }
+ }
+ if(ref){showSearchItems(out,referenceItems(data,kind,ref,names,SI));return}
+ const ix=await searchIndex(kind,data,Lg,!!HL);
+ if(!current())return;
+ const items=[];
+ const bk=resolveBook(raw0);
+ if(bk&&nz(raw0).replace(/[\s.]/g,'').length>=3){const bo=BOOKS.find(b=>b.k===bk),nm=names[bk]||BRBN.ru[bk];if(bo&&data[bk])items.push({bk,ch:1,v:'1',a:1,kind,html:`<b>${esc(SI.book)}: ${esc(nm)}</b><span>${chapterCount(bo)} · ${esc(SI.ref)} 1</span>`})}
  const R=runSearch(raw,ix);const cmp=(x,y)=>y.score-x.score;R.full.sort(cmp);R.part.sort(cmp);
  const total=R.full.length;const mk=(x,part)=>{const sn=snippetOf(x.vs,x.pos),nm=names[x.vs.bk]||BRBN.ru[x.vs.bk];const chip=part&&x.n?`<i class="br-chip">${x.hit} ${esc(SI.of)} ${x.n} ${esc(SI.words)}</i>`:'';return {bk:x.vs.bk,ch:x.vs.ch,v:x.vs.v,a:+(String(x.vs.v).match(/\d+/)||[1])[0],kind,part:!!part,html:`<b>${esc(nm)} ${x.vs.ch}:${esc(x.vs.v)} · ${esc(sourceLabel(kind))}${chip}</b><span>${hl2(sn,R.hl)}</span>`}};
  const sect=(cls,label,cnt,sub)=>({head:true,html:`<div class="br-sect ${cls}"><span class="br-sect-i" aria-hidden="true"></span><span class="br-sect-t">${esc(label)}</span><span class="br-sect-n">${cnt}</span></div>${sub?`<div class="br-sect-sub">${esc(sub)}</div>`:''}`});
  if(total){items.push(sect('full',SI.full,total));R.full.slice(0,150).forEach(x=>items.push(mk(x,false)))}
  if(R.part.length&&total<12){const shown=Math.min(R.part.length,40);items.push(sect('part',SI.partial,R.part.length,total?'':SI.none));R.part.slice(0,40).forEach(x=>items.push(mk(x,true)));if(R.part.length>shown)items.push({head:true,html:`<div class="br-sect-sub br-sect-more">${esc(SI.more)} ${shown} ${esc(SI.of)} ${R.part.length}</div>`})}
- const hits=items.filter(x=>!x.head);
- out.innerHTML=hits.length?items.map(x=>x.head?x.html:`<button class="br-result${x.part?' part':' full'}" data-ri="${hits.indexOf(x)}">${x.html}</button>`).join(''):`<div class="br-empty" style="padding:1rem">${esc(T('nothing'))}</div>`;
- qa('#brSearchResults [data-ri]').forEach(btn=>btn.onclick=()=>{const x=hits[+btn.dataset.ri];br.book=x.bk;br.chapter=+x.ch;br.mode=x.kind;br.verse=x.a||1;mount(false);closeSearch();setTimeout(()=>focusVerse(br.verse),100)})}
+ showSearchItems(out,items);
+}
 function hookDockSearch(){const f=q('#bFind');if(f){f.onclick=e=>{e.stopPropagation();openSearch()};f.title=f.ariaLabel=T('search')}}
 function mount(scroll=false){ensureOverlays();updateHero();const body=q('#bookBody');if(!body)return;body.innerHTML=shell();
  q('#brReflectionCards').innerHTML=reflections();
@@ -947,10 +1041,10 @@ const HIST={"ru":["Для славян Евангелие зазвучало н�
 const IC={book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',chap:'<path d="M5 7h14M5 12h14M5 17h9"/>',tr:'<path d="M4 6h8M8 4v2M6 6c0 4 3 7 6 8M11 6c0 3-2 6-6 8M13 20l4-9 4 9M14.5 17h5"/>',find:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',hist:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',com:'<path d="M5 5h14v10h-8l-4 4v-4H5z"/>'};
 function fire(s,v){const e=q(s);e.value=v;e.dispatchEvent(new Event('change'))}
 function closePop(){const p=q('#brPop');p&&p.classList.remove('open')}
-function openHist(){q('#brHb').innerHTML='<div class="bh-orn">✦</div><h3>'+esc(hl('hit'))+'</h3>'+(HIST[lang()]||HIST.ru).map((t,i)=>`<p style="--i:${i}">${t}</p>`).join('');q('#brHist').classList.add('open')}
+function openHist(){q('#brHb').innerHTML='<div class="bh-orn">✦</div><h3 id="brHistTitle">'+esc(hl('hit'))+'</h3>'+(HIST[lang()]||HIST.ru).map((t,i)=>`<p style="--i:${i}">${t}</p>`).join('');q('#brHist').classList.add('open')}
 function closeHist(){const h=q('#brHist');h&&h.classList.remove('open')}
 function ensureRail(){if(q('#brRail'))return;
-document.body.insertAdjacentHTML('beforeend','<nav id="brRail" class="ui"><button id="brRt" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><div id="brRb"></div></nav><div id="brPop" class="ui"></div><div id="brHist"><div class="bh-card"><button class="br-search-close" id="brHx" type="button">×</button><div id="brHb"></div></div></div>');
+document.body.insertAdjacentHTML('beforeend','<nav id="brRail" class="ui"><button id="brRt" type="button" aria-label="Menu" aria-controls="brRb" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><div id="brRb"></div></nav><div id="brPop" class="ui" inert></div><div id="brHist" role="dialog" aria-modal="true" aria-labelledby="brHistTitle" inert><div class="bh-card"><button class="br-search-close" id="brHx" type="button">×</button><div id="brHb"></div></div></div>');
 for(const event of ['pointerdown','wheel','keydown']){
  q('#brPop').addEventListener(event,stopNavScroll,{passive:true,capture:true});
 }
@@ -995,15 +1089,16 @@ document.addEventListener('click',e=>{if(Date.now()-swallow<500&&e.isTrusted){e.
 document.addEventListener('scroll',()=>{n=0},{passive:true,capture:true})})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('dialog[open]')&&document.body.classList.contains('zen'))zenOff()});
 function buildRail(){const b=q('#brRb');if(!b)return;{const t=q('#brRt');if(t)t.setAttribute('aria-label',tr('a_menu'))}const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['nav',svg(IC.book),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en]];
+const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const XL={ru:'Детали креста',en:'Cross details',hy:'Խաչի մանրամասները',de:'Details zum Kreuz'};const it=[['nav',svg(IC.book),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['cross',svg('<path d="M12 3v18M8 6h8M5 10h14M8 15l8 3"/>'),XL[lang()]],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en]];
 b.innerHTML='<div id="brRpos"></div>'+it.map(([a,i,l])=>`<button type="button" class="br-rb" data-a="${a}">${i}<span>${esc(l)}</span></button>`).join('')+`<div class="br-rpn"><button type="button" data-a="prev" aria-label="${esc(T('prev'))}">‹</button><button type="button" data-a="next" aria-label="${esc(T('next'))}">›</button></div>`;
-b.onclick=e=>{const x=e.target.closest('[data-a]');if(!x)return;e.stopPropagation();rail(x.dataset.a)};railSync();cmpRail();actSync();const pp=q('#brPop');if(pp&&!pp._ao){pp._ao=1;new MutationObserver(actSync).observe(pp,{attributes:true,attributeFilter:['class','data-k']})}}
+b.onclick=e=>{const x=e.target.closest('[data-a]');if(!x)return;e.stopPropagation();rail(x.dataset.a)};railSync();cmpRail();actSync();syncChapterControls();const pp=q('#brPop');if(pp&&!pp._ao){pp._ao=1;new MutationObserver(actSync).observe(pp,{attributes:true,attributeFilter:['class','data-k']})}}
 function actSync(){const p=q('#brPop'),k=p&&p.classList.contains('open')?p.dataset.k:'';document.querySelectorAll('#brRb .br-rb').forEach(b=>b.classList.toggle('act',!!k&&b.dataset.a===k))}
 function rail(a){const R=q('#brRail');
 if(a==='zen'){closePop();R.classList.remove('open');zenOn();return}
+if(a==='cross'){closePop();q('#brRt')?.focus({preventScroll:true});R.classList.remove('open');window.__openCrossDetails?.();return}
 if(a==='prev'){q('#brPrev').click();return}if(a==='next'){q('#brNext').click();return}
 if(a==='notes'){closePop();R.classList.remove('open');const d=document.getElementById('dock');if(d&&!d.classList.contains('open'))document.getElementById('dt').click();document.getElementById('bNotes').click();return}
-if(a==='find'||a==='hist'){closePop();R.classList.remove('open');a==='find'?q('#brSearchBtn').click():openHist();return}
+if(a==='find'||a==='hist'){closePop();R.classList.remove('open');a==='find'?openSearch():openHist();return}
 popToggle(a)}
 /* Единая вкладка «Перейти»: книга → глава → стих одним потоком (как в мобильных читалках) */
 const NVL={go:{ru:'Книги',en:'Books',hy:'Գրքեր',de:'Bücher'},verse:{ru:'Стих',en:'Verse',hy:'Համար',de:'Vers'},all:{ru:'Вся глава',en:'Whole chapter',hy:'Ամբողջ գլուխը',de:'Ganzes Kapitel'}};
@@ -1098,6 +1193,7 @@ function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>name
   body=`<button type="button" class="nv-all" data-all="1">${esc(NV('all'))}${single?'':' '+nav.ch}</button><div class="bp-grid nv-v">`+nav.vs.map(v=>`<button type="button" class="bp-n${nav.book===br.book&&nav.ch===br.chapter&&v===br.verse?' on':''}" data-nv="${v}">${v}</button>`).join('')+'</div>'}
  const header=nav.step==='book'?'':`<div class="nv-top">${cr}</div>`;
  showNavStep(p,header+`<div class="nv-step">${body}</div>`,dir);
+ if(dir)p.querySelector('.nv-step button.on,.nv-step button')?.focus({preventScroll:true});
 }
 function popToggle(k){const p=q('#brPop');if(p.classList.contains('open')&&p.dataset.k===k){closePop();return}
 navResize?.cancel();
@@ -1107,13 +1203,15 @@ else if(k==='chap'){h=`<h5>${esc(names[br.book]||BRBN.ru[br.book])}</h5><div cla
 else if(k==='cmp')h=cmpPop();
 else h=`<h5>${esc(T('translation'))}</h5><div class="bp-list">`+modeOptions().map(([m])=>`<button type="button" class="bp-i${br.mode===m?' on':''}" data-m="${m}">${esc(modeLabel(m))}</button>`).join('')+`</div>`;
 p.innerHTML=h;p.classList.add('open');
-p.onclick=e=>{const x=e.target.closest('button');if(!x)return;e.stopPropagation();if(x.dataset.x){cmpAct(x.dataset.x,x.dataset.v);p.innerHTML=cmpPop();return}
+p.onclick=e=>{const x=e.target.closest('button');if(!x)return;e.stopPropagation();if(x.dataset.x){cmpAct(x.dataset.x,x.dataset.v);p.innerHTML=cmpPop();
+ const replacement=[...p.querySelectorAll('[data-x]')].find(y=>y.dataset.x===x.dataset.x&&y.dataset.v===x.dataset.v);
+ (replacement||p.querySelector('button'))?.focus({preventScroll:true});return}
 if(x.dataset.b)fire('#brBook',x.dataset.b);else if(x.dataset.c)fire('#brChapter',x.dataset.c);else if(x.dataset.m)q('#brModes [data-mode="'+x.dataset.m+'"]').click();
 closePop();q('#brRail').classList.remove('open')};
 positionNav(p,p,!reducedNav.matches&&!document.body.classList.contains('calm'))}
 function railSync(){const p=q('#brRpos');if(!p)return;const n=(BRBN[lang()]||BRBN.ru)[br.book]||'';p.innerHTML=`<b>${br.chapter}</b><small>${esc(n)}</small>`;const r=q('#brReader');if(r){r.classList.remove('swap');void r.offsetWidth;r.classList.add('swap')}shareBtns()}
 function shareBtns(){const sl={ru:'Поделиться',en:'Share',hy:'Կիսվել',de:'Teilen'}[lang()]||'Share';
-qa('#brReader .br-verse').forEach(a=>{const n=a.querySelector('.br-vnum'),t=a.querySelector('.br-vtext');if(n&&t)addShare(a,n.textContent.trim(),t.textContent,a.querySelector('.br-src'),sl)});
+qa('#brReader .br-verse').forEach(a=>{const n=a.querySelector('.br-vnum'),t=a.querySelector('.br-vtext');if(n&&t)addShare(a,n.textContent.trim(),displayedVerse(t),a.querySelector('.br-src'),sl)});
 qa('#brReader .br-cassv').forEach(p=>{const b=p.querySelector('b');if(b)addShare(p,b.textContent.trim(),p.textContent.slice(b.textContent.length),null,sl)});try{window.__markNotes&&window.__markNotes()}catch(e){}}
 function addShare(el,ref,text,src,label){if(el.querySelector('.br-share'))return;const b=document.createElement('button');b.type='button';b.className='br-share';b.title=label;b.setAttribute('aria-label',label);
 b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>';
@@ -1132,10 +1230,10 @@ const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;const f
 if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:`${nm} ${br.chapter}:${ref}`});return}catch(e){if(e&&e.name==='AbortError')return}}
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 window.__shareVerse=shareVerse;
-window.__verseInfo=a=>{const v=a.id.slice(4),n=a.querySelector('.br-vnum'),t=a.querySelector('.br-vtext'),nm=(BRBN[lang()]||BRBN.ru)[br.book]||'';return{k:br.book+'.'+br.chapter+'.'+v,ref:`${nm} ${br.chapter}:${n?n.textContent.trim():v}`,text:(t||a).textContent.trim()}};
+window.__verseInfo=a=>{const v=a.id.slice(4),n=a.querySelector('.br-vnum'),t=a.querySelector('.br-vtext'),nm=(BRBN[lang()]||BRBN.ru)[br.book]||'';return{k:br.book+'.'+br.chapter+'.'+v,ref:`${nm} ${br.chapter}:${n?n.textContent.trim():v}`,text:displayedVerse(t||a).trim()}};
 window.__bookNames=()=>BRBN[lang()]||BRBN.ru;
 /* текст места (в выбранном переводе; если книги в нём нет — синодальный) для окна «Параллельные места» */
-window.__verseText=async(b,c1,v1,c2,v2)=>{let k=br.mode;if(!NTDATA[k]||!bookAvailable(BOOKS.find(x=>x.k===b)||{},k))k='syn';await loadBook(k,b);let d=(NTDATA[k]||{})[b];if(!d||!d[c1]){k='syn';await loadBook(k,b);d=(NTDATA.syn||{})[b]}if(!d)return'';const out=[];for(let c=c1;c<=c2;c++){const ch=d[c]||{};const nums=Object.keys(ch).map(Number).sort((x,y)=>x-y);for(const n of nums){if(c===c1&&n<v1)continue;if(c===c2&&n>v2)continue;out.push(ch[n])}}return out.join(' ')};
+window.__verseText=async(b,c1,v1,c2,v2)=>{let k=br.mode;if(!NTDATA[k]||!bookAvailable(BOOKS.find(x=>x.k===b)||{},k))k='syn';await loadBook(k,b);let d=(NTDATA[k]||{})[b];if(!d||!d[c1]){k='syn';await loadBook(k,b);d=(NTDATA.syn||{})[b]}if(!d)return'';const out=[];for(let c=c1;c<=c2;c++){const ch=d[c]||{};const nums=Object.keys(ch).map(Number).sort((x,y)=>x-y);for(const n of nums){if(c===c1&&n<v1)continue;if(c===c2&&n>v2)continue;out.push(k==='elb'?verseSearchText(ch[n],k):ch[n])}}return out.join(' ')};
 window.__readerNav=(b,c,v)=>{br.book=b;br.chapter=c;br.verse=v||null;closePop();const rl=q('#brRail');rl&&rl.classList.remove('open');render();if(v)setTimeout(()=>focusVerse(v,true),260);else toTop()};
 window.__markNotes=()=>{let m={};try{m=window.__noteKeys?window.__noteKeys():{}}catch(e){}qa('#brReader .br-verse').forEach(a=>a.classList.toggle('has-note',!!m[br.book+'.'+br.chapter+'.'+a.id.slice(4)]))};
 // Replace the original content after the original interface has initialized.
@@ -1170,13 +1268,14 @@ const saveL=()=>{try{localStorage.setItem(LKEY,JSON.stringify(likes))}catch(e){}
 const isL=(b,c,v)=>likes.some(x=>x.b===b&&x.c===c&&x.v===v);
 const LT={ru:{t:'Избранные стихи',rm:'Убрать',save:'Сохранить стих в избранном'},en:{t:'Favorite verses',rm:'Remove',save:'Save verse to favorites'},hy:{t:'Ընտրյալ համարներ',rm:'Հեռացնել',save:'Պահել համարն ընտրյալներում'},de:{t:'Lieblingsverse',rm:'Entfernen',save:'Vers als Favoriten speichern'}};
 const lt=()=>LT[lang()]||LT.en;
-function verseText(b,c,v){const book=BOOKS.find(item=>item.k===b),m=bookAvailable(book,br.mode)?br.mode:book?.synOnly?'syn':book?.ot?'rbo':modeOptions()[0][0];if(!bookReady(m,b))loadBible(m,b).then(()=>{try{renderLikes()}catch(e){}});const data=dataOf(m)||{},raw=((data[b]||{})[c]||{})[v];if(raw==null)return '';const d=document.createElement('div');d.innerHTML=txt(raw);return d.textContent.trim()}
+function verseText(b,c,v){const book=BOOKS.find(item=>item.k===b),m=bookAvailable(book,br.mode)?br.mode:book?.synOnly?'syn':book?.ot?'rbo':modeOptions()[0][0];if(!bookReady(m,b))loadBible(m,b).then(()=>{try{renderLikes()}catch(e){}});const data=dataOf(m)||{},raw=((data[b]||{})[c]||{})[v];if(raw==null)return '';if(m==='elb')return verseSearchText(raw,m);const d=document.createElement('div');d.innerHTML=txt(raw);return d.textContent.trim()}
 function likeRef(x){const names=BRBN[lang()]||BRBN.ru;return (names[x.b]||BRBN.ru[x.b]||x.b)+' '+x.c+':'+x.v}
 function ensureLikeBtn(a){if(a.querySelector('.br-like'))return;const b=document.createElement('button');b.type='button';b.className='br-like';b.innerHTML='<svg viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5.1 1.4-6.6 3.6C15.5 1.4 13.1 0 10.4 0 4.7 0 .5 4.4.5 9.9c0 7.6 8.4 12.4 14.2 18.5.4.4 1.1.4 1.5 0C22 22.3 31.5 17.5 31.5 9.9 31.5 4.4 27.3 0 23.6 0z"/></svg>';b.onclick=e=>{e.stopPropagation();const r=b.getBoundingClientRect();b.classList.remove('pop');void b.offsetWidth;toggleLike(a,r.left+r.width/2,r.top+r.height/2);b.classList.add('pop')};a.append(b)}
 function markLikes(){qa('#brReader .br-verse').forEach(a=>{ensureLikeBtn(a);const on=isL(br.book,+br.chapter,+a.id.slice(4));a.classList.toggle('liked',on);const lb=a.querySelector('.br-like');if(lb){lb.ariaLabel=lt().save;lb.setAttribute('aria-pressed',on)}});
  const n=document.getElementById('hc'),h=document.getElementById('bHeart');if(n){n.textContent=likes.length;n.style.display=likes.length?'':'none'}if(h){h.classList.toggle('has',likes.length>0);h.title=h.ariaLabel=lt().t}}
 function renderLikes(){const box=document.getElementById('hlist');if(!box)return;
- box.innerHTML='<h4>'+esc(lt().t)+'</h4>'+likes.map((x,i)=>`<div class="note hv"><button type="button" class="hv-go" data-i="${i}"><b>${esc(likeRef(x))}</b><span>${esc(verseText(x.b,x.c,x.v))}</span></button><button type="button" class="hv-del" data-i="${i}" aria-label="${esc(lt().rm)}" title="${esc(lt().rm)}">×</button></div>`).join('')}
+ const empty={ru:'Чтобы добавить стих, нажмите на сердечко рядом с ним.',en:'To add a verse, select the heart next to it.',hy:'Համար ավելացնելու համար սեղմեք դրա կողքի սրտիկը։',de:'Wählen Sie das Herz neben einem Vers, um ihn hinzuzufügen.'};
+ box.innerHTML='<h4>'+esc(lt().t)+'</h4>'+(!likes.length?'<p class="br-likes-empty">'+esc(empty[lang()])+'</p>':'')+likes.map((x,i)=>`<div class="note hv"><button type="button" class="hv-go" data-i="${i}"><b>${esc(likeRef(x))}</b><span>${esc(verseText(x.b,x.c,x.v))}</span></button><button type="button" class="hv-del" data-i="${i}" aria-label="${esc(lt().rm)}" title="${esc(lt().rm)}">×</button></div>`).join('')}
 document.addEventListener('click',e=>{const box=e.target.closest&&e.target.closest('#hlist');if(!box)return;
  const del=e.target.closest('.hv-del'),go=e.target.closest('.hv-go');
  if(del){likes.splice(+del.dataset.i,1);saveL();renderLikes();markLikes();return}
@@ -1223,27 +1322,53 @@ function cmpKey(){
 }
 function saveCmp(){try{localStorage.setItem(CMPKEY,JSON.stringify(cmp))}catch(e){}}
 function cmpRail(){const b=q('#brRb [data-a="cmp"]');if(b)b.classList.toggle('on',!!cmp.on)}
+function toggleAlt(a){
+ const d=a.querySelector(':scope>.br-alt'),button=a.querySelector('.br-alt-toggle');
+ if(!d||!button||cmp.stat)return;
+ const expanded=a.classList.toggle('alt-open');
+ button.setAttribute('aria-expanded',String(expanded));
+ d.inert=!expanded;
+}
 function applyCmp(){const r=q('#brReader');if(!r)return;
  document.body.classList.toggle('br-cmp',!!cmp.on);document.body.classList.toggle('br-cmp-static',!!(cmp.on&&cmp.stat));cmpRail();
+ r.querySelector('.br-compare-labels')?.remove();
  const k=cmpKey();
- if(!cmp.on||!k){qa('#brReader .br-alt').forEach(x=>x.remove());qa('#brReader .has-alt,#brReader .alt-open').forEach(x=>x.classList.remove('has-alt','alt-open'));return}
+ qa('#brReader .br-alt,#brReader .br-alt-toggle').forEach(x=>x.remove());
+ qa('#brReader .has-alt,#brReader .alt-open').forEach(x=>x.classList.remove('has-alt','alt-open'));
+ if(!cmp.on||!k)return;
  const b=br.book,c=br.chapter;
  if(!bookReady(k,b)){loadBible(k,b).then(()=>{if(cmp.on&&cmpKey()===k&&br.book===b&&br.chapter===c)applyCmp()});return}
  const ch=(dataOf(k)[br.book]||{})[br.chapter]||{},lg=CMPLANG[k],nm=cmpName(k);
- qa('#brReader .br-verse').forEach(a=>{const old=a.querySelector(':scope>.br-alt');if(old)old.remove();const v=+a.id.slice(4),t=ch[v];
-  const d=document.createElement('div');d.className='br-alt';
-  d.innerHTML='<div class="br-alt-in"><div class="br-alt-box"><div class="br-src alt">'+esc(nm)+'</div><div class="br-vtext" lang="'+lg+'">'+(t?txt(t):'<i class="br-alt-no">\u2014</i>')+'</div></div></div>';
-  a.appendChild(d);a.classList.add('has-alt')})}
+ if(cmp.stat&&r.querySelector('.br-verse')){
+  const labels=document.createElement('div');labels.className='br-compare-labels';
+  labels.innerHTML='<span>'+esc(cmpName(br.mode))+'</span><span>'+esc(nm)+'</span>';
+  r.prepend(labels);
+ }
+ qa('#brReader .br-verse').forEach(a=>{const v=+a.id.slice(4),t=ch[v];
+  const d=document.createElement('div');d.className='br-alt';d.id='br-alt-'+v;d.inert=!cmp.stat;
+  d.innerHTML='<div class="br-alt-in"><div class="br-alt-box"><div class="br-src alt">'+esc(nm)+'</div><div class="br-vtext" lang="'+lg+'">'+(t?verseMarkup(t,k):'<i class="br-alt-no">—</i>')+'</div></div></div>';
+  a.appendChild(d);a.classList.add('has-alt');
+  if(!cmp.stat){
+   const button=document.createElement('button');
+   button.type='button';button.className='br-alt-toggle';
+   button.setAttribute('aria-label',CL('second')+': '+nm+' · '+NV('verse')+' '+v);
+   button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',d.id);
+   button.innerHTML='<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M5 2v12m-3-3 3 3 3-3M11 14V2m-3 3 3-3 3 3"/></svg>';
+   button.onclick=()=>toggleAlt(a);
+   a.querySelector(':scope>.br-vtext')?.appendChild(button);
+  }
+ })
+}
 function cmpPop(){const k=cmpKey();
- let h='<h5>'+esc(CL('title'))+'</h5><div class="bp-list"><button type="button" class="bp-i'+(cmp.on?' on':'')+'" data-x="on">'+(cmp.on?'\u2713 ':'')+esc(CL('on'))+'</button></div>';
- if(cmp.on&&k){h+='<h5>'+esc(CL('second'))+'</h5><div class="bp-list">'+cmpOptions().map(x=>'<button type="button" class="bp-i'+(x===k?' on':'')+'" data-x="lang" data-v="'+x+'">'+esc(cmpName(x))+'</button>').join('')+'</div><div class="bp-list"><button type="button" class="bp-i'+(cmp.stat?' on':'')+'" data-x="stat">'+(cmp.stat?'\u2713 ':'')+esc(CL('always'))+'</button></div><p class="bp-h">'+esc(cmp.stat?CL('hintStat'):CL('hintTap'))+'</p>'}
+ let h='<h5>'+esc(CL('title'))+'</h5><div class="bp-list"><button type="button" class="bp-i'+(cmp.on?' on':'')+'" data-x="on" aria-pressed="'+cmp.on+'">'+(cmp.on?'\u2713 ':'')+esc(CL('on'))+'</button></div>';
+ if(cmp.on&&k){h+='<h5>'+esc(CL('second'))+'</h5><div class="bp-list">'+cmpOptions().map(x=>'<button type="button" class="bp-i'+(x===k?' on':'')+'" data-x="lang" aria-pressed="'+(x===k)+'" data-v="'+x+'">'+esc(cmpName(x))+'</button>').join('')+'</div><div class="bp-list"><button type="button" class="bp-i'+(cmp.stat?' on':'')+'" data-x="stat" aria-pressed="'+cmp.stat+'">'+(cmp.stat?'\u2713 ':'')+esc(CL('always'))+'</button></div><p class="bp-h">'+esc(cmp.stat?CL('hintStat'):CL('hintTap'))+'</p>'}
  return h}
 function cmpAct(a,v){if(a==='on')cmp.on=!cmp.on;else if(a==='lang')cmp.k=v;else if(a==='stat')cmp.stat=!cmp.stat;saveCmp();applyCmp()}
 /* tap on a verse toggles the second translation; delayed so a double-tap (like) does not flicker it */
 document.addEventListener('click',e=>{if(!cmp.on||cmp.stat)return;const t=e.target;if(!t.closest)return;const a=t.closest('#brReader .br-verse');if(!a||t.closest('button,a'))return;
  try{if(String(getSelection()).length)return}catch(x){}
  if(a._ct){clearTimeout(a._ct);a._ct=0;return}
- a._ct=setTimeout(()=>{a._ct=0;a.classList.toggle('alt-open')},340)});
+ a._ct=setTimeout(()=>{a._ct=0;toggleAlt(a)},340)});
 markLikes();
 
 window.vaheAudioOpenText=async function(book,chapter,collection,unit){

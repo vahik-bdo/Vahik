@@ -14,7 +14,9 @@ const manifests = fs.readdirSync(root).filter(file => /^manifest(?:-[a-z]{2})?\.
 const files = [...manifests, ...walk('css'), ...walk('js'), ...walk('icons'), ...walk('assets/torch'), ...walk('assets/reflections')].sort();
 
 /* списки файлов для service worker */
-const CORE = ['index.html', ...files];
+// Reflection covers are not needed to open the reader or finish SW installation.
+const optionalCovers = new Set(['assets/reflections/dttw-cover.jpg', 'assets/reflections/theosis-cover.jpg']);
+const CORE = ['index.html', ...files.filter(f => !optionalCovers.has(f))];
 const TFILES = {};
 if (fs.existsSync(path.join(root, 'data'))) for (const d of fs.readdirSync(path.join(root, 'data'), {withFileTypes: true}))
   if (d.isDirectory()) TFILES[d.name] = walk('data/' + d.name).sort();

@@ -109,13 +109,22 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 #pl:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#fff1,transparent 38%,transparent 70%,#fff1);border-radius:inherit}
 #pl{position:relative;overflow:hidden}.expanded #pl{overflow:auto}.glint{pointer-events:none;position:absolute;inset:0;opacity:0;background:linear-gradient(110deg,transparent 32%,#fff5 47%,transparent 56%);border-radius:inherit}
 @media(prefers-reduced-motion:reduce){.shell.folded #orb.moving{transition:none}}
+.label{height:auto;min-height:44px;justify-items:stretch}
+.label>small,.label>b{width:100%;max-width:100%}
+#msource{color:var(--head);font-size:12px;font-weight:600}
+.expanded #msource{white-space:normal}
+#openChapter{display:none}
+.expanded #openChapter{grid-area:5/1;display:inline-flex;align-items:center;justify-content:center;justify-self:center;width:auto;min-height:44px;height:auto;padding:4px 14px;border-radius:14px;color:var(--head);font:600 13px/1.3 Manrope,system-ui,sans-serif}
+#orbCaption{display:none;pointer-events:none;position:absolute;left:50%;bottom:59px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 8px);padding:3px 9px;border:1px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--fg);font:600 12px/1.35 Manrope,system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.folded #orbCaption{display:block}
+.folded #orb.dragging+#orbCaption{visibility:hidden}
 </style>
 <div class="shell">
 <aside id="pl" hidden><span class="glint" aria-hidden="true"></span>
  <button id="handle"></button>
  <div class="row">
  <button id="fold"><svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 3v24M8 7h8M4 12h16M8 22l8-4"/></svg></button>
- <button class="label" aria-expanded="false"><b id="mt"></b><small id="ms"></small></button>
+ <button class="label" aria-expanded="false" aria-describedby="ms"><small id="msource"></small><b id="mt"></b><small id="ms"></small></button>
  <div class="transport"><button id="prev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm13 0v14L9 12z"/></svg></button>
  <button class="jump" id="rewind"><svg viewBox="0 0 28 28"><path d="M5 9a11 11 0 1 1-1.5 8M5 3v6h6"/><text x="14" y="18">15</text></svg></button>
  <button id="mplay"><svg viewBox="0 0 24 24"><path class="play" d="M6 3v18l15-9z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
@@ -124,7 +133,9 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
  </div>
  </div>
  <div class="track"><span id="elapsed"></span><span id="remaining"></span><svg class="voice" aria-hidden="true" preserveAspectRatio="none"><defs><path id="voice-bars"/></defs><use href="#voice-bars" class="quiet-bars"/><use href="#voice-bars" class="heard-bars"/><use href="#voice-bars" class="focus-bars"/></svg><input id="seek" type="range" min="0" step=".1"></div>
+ <button type="button" id="openChapter" hidden></button>
 </aside>
 <button id="orb"><i></i><i></i><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg></button>
+<span id="orbCaption" aria-hidden="true"></span>
 <div id="toast" role="status"></div>
 </div>`;

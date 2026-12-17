@@ -333,6 +333,13 @@ function step(direction) {
   showCard(target, true);
 }
 
+// A full-size rail action also opens the study; tapping a tiny engraving is optional.
+window.__openCrossDetails=()=>{
+ const first=sequence[0];
+ if(scene){scene.open(first);return;}
+ showCard(first);
+ close.focus({preventScroll:true});
+};
 previous.addEventListener('click', () => step(-1));
 next.addEventListener('click', () => step(1));
 close.addEventListener('click', () => hideCard());

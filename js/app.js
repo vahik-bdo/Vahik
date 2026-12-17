@@ -546,7 +546,7 @@ function xBellLoad(){const c=audio.c;if(!XBELLP)XBELLP=fetch('assets/audio/bell.
 async function xBell(btn){const c=audio.c;if(c.state==='suspended')c.resume();btn.classList.add('on');clearTimeout(XBELLT);XBELLT=setTimeout(()=>btn.classList.remove('on'),160);if(!XBELL)await xBellLoad();if(!XBELL)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=XBELL;g.gain.value=1;s.connect(g);g.connect(c.destination);s.start()}
 function xInit(){const $$=s=>document.querySelector(s);
 $$('#bSet').insertAdjacentHTML('beforebegin','<button class="btn rnd" id="bFind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>');
-document.body.insertAdjacentHTML('beforeend','<aside id="xp" class="xp ui"><input id="xq" type="search" autocomplete="off"><div id="xl"></div></aside>');
+document.body.insertAdjacentHTML('beforeend','<aside id="xp" class="xp ui" inert><input id="xq" type="search" autocomplete="off"><div id="xl"></div></aside>');
 $$('#fm').insertAdjacentHTML('beforeend','<button class="btn rnd" id="lRain" style="--i:3">\u{1F327}</button><button class="btn rnd" id="lFire" style="--i:4">\u{1F525}</button><button class="btn rnd" id="lChoir" style="--i:5">\u{1F3B6}</button><button class="btn rnd" id="lSea" style="--i:6">\u{1F30A}</button><button class="btn rnd" id="lBell" style="--i:7">\u{1F514}</button>');
 const xp=$$('#xq').parentNode,list=$$('#xl'),mode={m:'find'};
 const close=()=>xp.classList.remove('open'),sync=()=>{try{ui.sync();ui.mark()}catch(e){}};
@@ -605,7 +605,7 @@ $$('#bFind').classList.add('rnd');$$('#npanel').prepend($$('#bNew'));
 const de=document.documentElement,rq=de.requestFullscreen||de.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen;
 if(rq){$$('#dm').insertAdjacentHTML('afterbegin','<button class="btn rnd" id="bFs"></button>');const b=$$('#bFs'),E=ic('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),X=ic('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'),up=()=>{b.innerHTML=(document.fullscreenElement||document.webkitFullscreenElement)?X:E};up();
 b.onclick=()=>{try{(document.fullscreenElement||document.webkitFullscreenElement)?ex.call(document):rq.call(de,{navigationUI:'hide'})}catch(e){}};document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up)}
-const pr=$$('#prayer'),lock=on=>{[...document.body.children].forEach(e=>{if(e.id==='prayer'||e.id==='lpk'||e.id==='pfm'||e.id==='tq'||e.id==='tr'||e.id==='tb'||e.tagName==='SCRIPT')return;on?e.setAttribute('inert',''):e.removeAttribute('inert')});de.style.overflow=document.body.style.overflow=on?'hidden':''},st=()=>{lock(!pr.classList.contains('off'));if(pr.classList.contains('go')&&!pr.classList.contains('ready'))setTimeout(()=>pr.classList.add('ready'),4700)};
+const pr=$$('#prayer'),st=()=>{const on=!pr.classList.contains('off');de.style.overflow=document.body.style.overflow=on?'hidden':'';if(pr.classList.contains('go')&&!pr.classList.contains('ready'))setTimeout(()=>pr.classList.add('ready'),4700)};
 new MutationObserver(st).observe(pr,{attributes:true,attributeFilter:['class']});st();
 const tt=(i,k)=>{const e=$$('#'+i);if(e)e.title=e.ariaLabel=xl(k)};tt('bNotes','notes');tt('bPr','prayers');tt('bSet','settings');tt('bNew','newnote');tt('bFs','fs');tt('bFind','find')}
 const state=new State(),fx=new ParticleEngine($('#fx')),audio=new AudioController(state),ui=new UIManager(state,fx,audio);

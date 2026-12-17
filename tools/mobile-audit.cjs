@@ -569,9 +569,7 @@ async function offlineRun(browser) {
         return [names,[...new Set(versions)]];
       });
       assert.equal(check[1].length,1);assert(check[0].includes('nz-core-'+check[1][0]));
-      // The first navigation can finish before the worker takes control.
-      await p.reload({waitUntil:'domcontentloaded'});
-      await p.locator('#brReader .br-verse').first().waitFor({timeout:15000});
+      // Do not warm the book with an extra online reload: this checks the first visit before the worker claims it.
       await p.waitForFunction(async()=>!!await (await caches.open('nz-data-v1')).match('data/cass/mt.js'));
       await context.setOffline(true);
       try{
@@ -687,6 +685,110 @@ async function desktopProof(env) {
   await closeTap(p,'#ctm.open .ct-x');
   await run('install',async()=>{await activate('#bInst');await wait(p,'#instBox');});
 }
+// Targeted regression pass for fixes to the public reader. Use AUDIT_FIX_REGRESSION=1.
+async function auditFixRegression(browser) {
+  const clean=await start(browser,['1440',1440,900],{clean:true});
+  try{
+    const {p}=clean;
+    await wait(p,'#lpk button');
+    for(let i=0;i<7;i++){
+      await p.keyboard.press('Tab');
+      assert.equal(await p.evaluate(()=>document.activeElement.closest('#lpk')?.id),'lpk');
+    }
+    await p.locator('#lpk button').first().click();
+    await p.locator('#pb:not([inert])').waitFor({timeout:10000});
+    await p.locator('#pb').click();
+    await wait(p,'#brReader .br-verse');
+    rows.push(['1440','first-visit focus','ok']);
+  }finally{await clean.context.close();}
+  for(const [name,w,h] of [['1440',1440,900],['1920',1920,1080],['320',320,568],['390',390,844],['412',412,915]]){
+    const context=await browser.newContext({viewport:{width:w,height:h},isMobile:w<560,hasTouch:w<560,
+      locale:'ru-RU',reducedMotion:'reduce',serviceWorkers:'block'});
+    try{
+      await context.route(u=>!u.href.startsWith('http://127.0.0.1:'),r=>r.abort());
+      await context.addInitScript(()=>{
+        localStorage.setItem('vahik-first-run-reset-20261211','1');localStorage.setItem('langChosen','1');
+        localStorage.setItem('tourDone','1');localStorage.setItem('pfAck','1');sessionStorage.setItem('prayed','1');
+        localStorage.setItem('theo-reader-v1',JSON.stringify({lang:'ru',autoMig:1,autoTheme:false,theme:'dark-black'}));
+      });
+      const p=await context.newPage();
+      await p.goto(url,{waitUntil:'domcontentloaded'});
+      await wait(p,'#brv-1');
+      await p.evaluate(()=>document.fonts.ready.then(()=>null));
+      await p.waitForFunction(()=>document.querySelector('#brRt').checkVisibility({visibilityProperty:true,opacityProperty:true}));
+      const key=async selector=>{await p.locator(selector).focus();await p.keyboard.press('Enter');};
+      const active=()=>p.evaluate(()=>document.activeElement.id);
+      if(w<560){
+        const viewport=await p.evaluate(()=>{
+          const r=document.querySelector('#brv-1').getBoundingClientRect();
+          return {w:innerWidth,doc:document.documentElement.scrollWidth,top:Math.round(r.top),bottom:Math.round(r.bottom)};
+        });
+        assert.equal(viewport.doc,viewport.w);assert(viewport.bottom<=h);
+        await p.locator('#brRt').tap();
+        await p.waitForFunction(()=>document.querySelector('#brRail.open #brRb')?.checkVisibility({opacityProperty:true,visibilityProperty:true}));
+        const n=p.locator('#brv-1 .br-vnum');
+        await n.tap();
+        await wait(p,'#brCommentary.open');
+        await p.keyboard.press('Escape');
+        await p.locator('#brCommentary:not(.open)').waitFor({state:'attached'});
+        await p.locator('#brRt').tap();
+        await p.locator('#brRb [data-a=cross]').tap();
+        await p.waitForFunction(()=>document.querySelector('.hero .crossw .cross-stage')?.shadowRoot?.querySelector('dialog[open]')
+          ||[...document.querySelector('.hero .crossw').children].some(e=>e.shadowRoot?.querySelector('dialog[open]'))
+          ||document.querySelector('#crossTip.on'));
+        rows.push([name,'verse with rail open and cross detail shortcut','ok',viewport]);
+        continue;
+      }
+      await key('#brRt');
+      await wait(p,'#brRb [data-a=find]');
+      await key('#brRb [data-a=find]');
+      await p.waitForFunction(()=>document.activeElement.id==='brSearchInput');
+      await p.keyboard.type('abc');assert.equal(await p.locator('#brSearchInput').inputValue(),'abc');
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(()=>document.activeElement.id==='brRt');
+      await key('#brv-1 .br-vnum');
+      await wait(p,'#brCommentary.open');
+      for(let i=0;i<10;i++){
+        await p.keyboard.press('Tab');
+        assert.equal(await p.evaluate(()=>document.activeElement.closest('#brCommentary')?.id),'brCommentary');
+      }
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(()=>document.activeElement.classList.contains('br-vnum'));
+      if(w===1440){
+        const verse=p.locator('#brv-1 > .br-vtext');
+        await verse.scrollIntoViewIfNeeded();
+        const bounds=await verse.boundingBox();
+        await p.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+        await p.mouse.down();await p.waitForTimeout(1550);await p.mouse.up();
+        const imagePromise=p.waitForEvent('download');
+        await p.locator('#msShare:not(:disabled)').click();
+        const image=await imagePromise;assert.match(image.suggestedFilename(),/\.png$/);
+        assert.equal(await image.failure(),null);
+        rows.push([name,'long press shares verse as PNG','ok']);
+      }
+      await key('#dt');await key('#bSet');
+      const range=p.locator('#panel input[type=range]').first();
+      await range.focus();const value=await range.inputValue();
+      await p.keyboard.press('Escape');await p.keyboard.press('ArrowRight');
+      assert.equal(await range.inputValue(),value);assert.equal(await active(),'bSet');
+      await key('#brRt');await key('#brRb [data-a=cmp]');
+      await p.locator('#brPop [data-x=on]').click();await p.locator('#brPop [data-v=syn]').click();
+      await p.locator('#brPop [data-x=stat]').click();await p.keyboard.press('Escape');
+      await wait(p,'.br-compare-labels');
+      assert.match(await p.locator('.br-compare-labels').innerText(),/Кассиан[\s\S]*Синодальный/);
+      if(!await p.locator('#brRail').evaluate(e=>e.classList.contains('open')))await key('#brRt');
+      await key('#brRb [data-a=cmp]');await p.locator('#brPop [data-x=stat]').click();await p.keyboard.press('Escape');
+      const toggle=p.locator('#brv-1 .br-alt-toggle');
+      assert(await p.locator('#br-alt-1').evaluate(e=>e.inert));
+      await toggle.focus();await p.keyboard.press('Space');assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+      assert(!(await p.locator('#br-alt-1').evaluate(e=>e.inert)));
+      await p.evaluate(()=>window.__readerNav('rev',22,null));
+      await p.locator('#brNext:disabled').waitFor({state:'attached'});
+      assert(await p.locator('#brRb [data-a=next]').isDisabled());
+      rows.push([name,'keyboard, comparison, chapter boundary','ok']);
+    }finally{await context.close();}
+  }
+}
 function differences() {
   const baseline=process.env.AUDIT_BASELINE;
   if(!baseline)return;
@@ -712,6 +814,7 @@ function persist() {
     const args=['--no-proxy-server','--autoplay-policy=no-user-gesture-required'];
     if(process.env.AUDIT_DESKTOP_PROOF)args.push('--disable-gpu','--force-color-profile=srgb');
     browser=await chromium.launch({executablePath:chrome||undefined,args});
+    if(process.env.AUDIT_FIX_REGRESSION){await auditFixRegression(browser);console.log(rows.length+' audit regressions passed');return;}
     if(process.env.AUDIT_EXTRAS) {
       await cleanStart(browser);
       await offlineRun(browser);

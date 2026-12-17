@@ -3,6 +3,21 @@ const audioLibrary=(()=>{
  const S={title:['Аудиобиблиотека','Audio library','Ձայնադարան','Audiothek'],back:['Назад','Back','Հետ','Zurück'],close:['Закрыть','Close','Փակել','Schließen'],chapter:['Глава','Chapter','Գլուխ','Kapitel'],homily:['Беседа','Homily','Ճառ','Homilie'],section:['Отдел','Section','Բաժին','Abschnitt'],part:['Часть','Part','Մաս','Teil'],play:['Слушать','Play','Լսել','Abspielen'],pause:['Пауза','Pause','Դադար','Pause'],resume:['Продолжить','Resume','Շարունակել','Fortsetzen'],start:['С начала','From start','Սկզբից','Von Anfang'],history:['История','History','Պատմություն','Verlauf'],clear:['Очистить историю','Clear history','Մաքրել պատմությունը','Verlauf löschen'],previous:['Предыдущая позиция','Previous position','Նախորդ դիրքը','Vorherige Position'],written:['К русскому тексту','Open Russian text','Դեպի ռուսերեն տեքստը','Zum russischen Text'],sleep:['Таймер сна','Sleep timer','Քնի ժամաչափ','Schlaftimer'],off:['Выключен','Off','Անջատված','Aus'],minutes:['мин','min','ր','Min.'],endChapter:['До конца главы','End of chapter','Մինչև գլխի վերջը','Kapitelende'],endUnit:['До конца беседы / отдела','End of unit','Մինչև բաժնի վերջը','Abschnittsende'],endBook:['До конца книги','End of book','Մինչև գրքի վերջը','Buchende'],waiting:['Загрузка…','Loading…','Բեռնվում է…','Laden…'],missingFile:['Прослушивание откроется после подтверждения прав на публикацию.','Playback awaits distribution clearance.','Լսումը հասանելի կլինի իրավունքների հաստատումից հետո։','Wiedergabe nach Freigabe der Rechte.'],missing:['Нет аудио','No audio','Ձայնագրություն չկա','Keine Aufnahme'],partial:['Неполная запись','Partial recording','Մասնակի ձայնագրություն','Unvollständige Aufnahme'],fallback:['Вход с начала раздела, не точная граница главы','Starts at unit, not exact chapter boundary','Բաժնի սկիզբը, ոչ գլխի ճշգրիտ սահմանը','Abschnittsbeginn, keine exakte Kapitelgrenze'],failed:['Не удалось воспроизвести или загрузить','Unable to play or load','Չհաջողվեց բեռնել կամ նվագարկել','Laden oder Wiedergabe fehlgeschlagen'],gesture:['Нажмите ▶ ещё раз','Press ▶ again','Կրկին սեղմեք ▶','Erneut ▶ drücken'],unsupported:['Формат не поддерживается браузером','Format not supported','Ձևաչափը չի աջակցվում','Format nicht unterstützt'],durationMismatch:['Длительность не совпадает с каталогом','Duration differs from catalogue','Տևողությունը չի համապատասխանում','Dauer weicht vom Katalog ab'],sleepDone:['Таймер завершён','Sleep timer ended','Ժամաչափն ավարտվել է','Schlaftimer beendet'],complete:['Прослушивание завершено','Finished','Ավարտված է','Abgeschlossen'],unknown:['Старая позиция не подтверждена; выберите главу','Old position unverified; select a chapter','Հին դիրքը հաստատված չէ. ընտրեք գլուխ','Alte Position ungeprüft; Kapitel wählen'],extra:['Вступления и приложения','Introductions and appendices','Նախաբաններ և հավելվածներ','Einleitungen und Anhänge'],units:['Авторские разделы','Author’s units','Հեղինակային բաժիններ','Autorenabschnitte'],speed:['Скорость','Speed','Արագություն','Tempo'],volume:['Громкость','Volume','Ձայն','Lautstärke'],seek:['Позиция','Position','Դիրք','Position'],prev:['Предыдущая запись','Previous track','Նախորդ ձայնագրություն','Vorherige Aufnahme'],next:['Следующая запись','Next track','Հաջորդ ձայնագրություն','Nächste Aufnahme']};
  Object.assign(S,{collections:['Коллекции','Collections','Հավաքածուներ','Sammlungen'],books:['Книги','Books','Գրքեր','Bücher'],recordings:['записей','recordings','ձայնագրություններ','Aufnahmen'],works:['произведений','works','ստեղծագործություններ','Werke'],group:['коллекций','collections','հավաքածուներ','Sammlungen'],continueListening:['Продолжить слушать','Continue listening','Շարունակել լսել','Weiterhören'],allChapters:['Главы','Chapters','Գլուխներ','Kapitel'],collapse:['Свернуть','Minimize','Փոքրացնել','Minimieren'],theme:['Сменить тему','Switch theme','Փոխել թեման','Design wechseln'],lite:['Облегчённые эффекты','Reduced effects','Թեթև էֆեկտներ','Reduzierte Effekte'],bookScale:['Шкала книги','Book timeline','Գրքի ժամանակագիծ','Buch-Zeitleiste'],chapterScale:['Шкала главы / раздела','Chapter / unit timeline','Գլխի / բաժնի ժամանակագիծ','Kapitel-/Abschnittszeitleiste'],decor:['Декоративная шкала, не анализ звука','Decorative timeline, not audio analysis','Դեկորատիվ ժամանակագիծ','Dekorative Zeitleiste, keine Audioanalyse'],noHistory:['История пока пуста','No listening history yet','Պատմությունը դատարկ է','Noch kein Verlauf'],minus:['Назад на 15 секунд','Back 15 seconds','Հետ 15 վրկ','15 Sekunden zurück'],plus:['Вперёд на 15 секунд','Forward 15 seconds','Առաջ 15 վրկ','15 Sekunden vor'],loading:['Загрузка каталога…','Loading catalogue…','Բեռնվում է…','Katalog wird geladen…']});
  S.remoteMissing=['Запись отсутствует на сервере. Попробуйте позже.','Recording missing on the server. Try again later.','Ձայնագրությունը սերվերում բացակայում է։ Փորձեք ավելի ուշ։','Aufnahme auf dem Server nicht gefunden. Bitte später erneut versuchen.'];
+ Object.assign(S,{
+  openPlayer:['Открыть плеер','Open player','Բացել նվագարկիչը','Player öffnen'],
+  readChapter:['Открыть текст главы','Read this chapter','Կարդալ այս գլուխը','Kapitel lesen'],
+  fromVerse:['от ст.','from v.','համարից՝','ab Vers'],
+  commentary:['толкование','commentary','մեկնություն','Auslegung']
+ });
+ const sources={
+  cassian:['Кассиан','Cassian','Կասիան','Kassian'],
+  synodal:['Синодальный перевод','Synodal translation','Սինոդական թարգմանություն','Synodalübersetzung'],
+  rbo:['РБО','RBO','ՌԲՕ','RBO'],
+  theophylact:['Феофилакт Болгарский','Theophylact of Ohrid','Թեոփիլակտ Բուլղարացի','Theophylakt von Ohrid'],
+  chrysostom:['Иоанн Златоуст','John Chrysostom','Հովհան Ոսկեբերան','Johannes Chrysostomus'],
+  'andrew-caesarea':['Андрей Кесарийский','Andrew of Caesarea','Անդրեաս Կեսարացի','Andreas von Caesarea']
+ };
+ const scriptureMode={cassian:'cass',synodal:'syn',rbo:'rbo'};
  let lang=0,player,voice,host,root,shell,request=0,lastWave='',lastTitle='',currentState=null;
  const t=k=>S[k]?.[lang]||k;
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
@@ -15,7 +30,7 @@ const audioLibrary=(()=>{
  function setLanguage(l){const n=Math.max(0,['ru','en','hy','de'].indexOf(l));if(n!==lang){lang=n;if(root){labels();if(currentState)renderPlayer(currentState)}}}
  function labels(){
   for(const [id,key] of Object.entries({prev:'prev',next:'next',rewind:'minus',forward:'plus',handle:'collapse',fold:'collapse',orb:'resume',seek:'seek',pl:'title'})){
-   const x=$('#'+id); x.ariaLabel=id==='orb'?['Открыть плеер','Open player','Բացել նվագարկիչը','Player öffnen'][lang]:t(key);
+   const x=$('#'+id); if(id!=='orb'||!currentState?.p)x.ariaLabel=id==='orb'?t('openPlayer'):t(key);
   }
  }
  let seekKey,preview=null,hover=null;
@@ -144,8 +159,14 @@ const audioLibrary=(()=>{
  function bindSheet(){
   const handle=$('#handle'),seek=$('#seek');
   $('.label').onclick=()=>expand(true);
+  $('#openChapter').onclick=openPlayingChapter;
   let suppress=false;handle.onclick=e=>{if(!suppress||!e.detail)expand(false);suppress=false};
-  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&shell.classList.contains('expanded')){e.stopPropagation();handle.click()}});
+  root.addEventListener('keydown',e=>{
+   // In the commentary panel, its own left/right shortcuts must not also
+   // turn the page when an arrow key is adjusting the playback position.
+   if(e.target===seek&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))e.stopPropagation();
+   if(e.key==='Escape'&&shell.classList.contains('expanded')){e.stopPropagation();handle.click()}
+  });
   let start=null;
   handle.onpointerdown=e=>{suppress=false;start=e.clientY;handle.setPointerCapture(e.pointerId)};
   handle.onpointermove=e=>{
@@ -213,7 +234,7 @@ const audioLibrary=(()=>{
     bottom=Math.max(bottom,Math.ceil(innerHeight-r.top)+10);
   }
   host.style.setProperty('--lift',bottom+'px');
-  document.documentElement.style.setProperty('--listen-gap',(bottom+(compact?70:$('#pl').offsetHeight+16))+'px');
+  document.documentElement.style.setProperty('--listen-gap',(bottom+(compact?$('#orb').offsetHeight+$('#orbCaption').offsetHeight+18:$('#pl').offsetHeight+16))+'px');
  }
  function init(){
   if(player)return;
@@ -385,6 +406,37 @@ const audioLibrary=(()=>{
   const node=$(selector);
   if(node.textContent!==value)node.textContent=value;
  }
+ // Only offer a chapter the current recording can identify. A homily can span
+ // several chapters, and an approximate catalogue entry is not a chapter clock.
+ function readerTarget(s,v){
+  const api=window.__planAPI;
+  if(!api||s.d.extra)return null;
+  let chapter=v.chapter?.exact?v.chapter.chapter:null;
+  if(chapter==null&&v.unit&&!v.chapter?.fallbackReason){
+   const linked=s.d.work.chapters.filter(c=>c.links.some(l=>l.unitId===v.unit.id&&l.access!=='unavailable'));
+   if(linked.length===1)chapter=linked[0].number;
+  }
+  if(chapter==null)return null;
+  const book=s.d.work.bookKey,mode=scriptureMode[s.d.work.collectionKey];
+  // Prefer the recording's edition if it belongs to the current UI language.
+  // Otherwise keep the reader's translation; never change the language silently.
+  const selected=api.localModes().includes(mode)?mode:api.mode();
+  return api.books(selected).some(b=>b.k===book&&chapter<=b.n)?{book,chapter,mode:selected}:null;
+ }
+ function openPlayingChapter(){
+  const s=player.snapshot(),target=s.p&&readerTarget(s,display(s));
+  if(!target)return;
+  document.querySelector('#brCommentary.open #brComClose')?.click();
+  window.__planAPI.go(target.book,target.chapter,target.mode);
+  expand(false,0,true);
+  requestAnimationFrame(()=>{
+   const heading=document.getElementById('brChapterTitle');
+   if(heading){
+    heading.tabIndex=-1;heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start',behavior:motion()?'smooth':'instant'});
+   }
+  });
+ }
  function renderPlayer(s){
   currentState=s;
   const has=!!s.d&&!!s.p,first=host.hidden&&has;
@@ -397,13 +449,26 @@ const audioLibrary=(()=>{
   const {d,p}=s,v=display(s),q=d.work,chapter=v.chapter?.chapter,unit=v.unit?.u;
   const tag=chapter?t('chapter')+' '+chapter:unit?name(unit,d):t('bookScale');
   const cue=s.context?.verseCues?.findLast(c=>c.at<=p.globalSec+.015);
-  const positionTag=cue?'Гл. '+s.context.chapter+' · от ст. '+cue.label:tag;
-  const titleKey=q.id+'|'+positionTag+'|'+v.duration;
-  if(titleKey!==lastTitle){titles();lastTitle=titleKey;$('#mt').textContent=q.title}
+  const positionTag=cue?t('chapter')+' '+s.context.chapter+' · '+t('fromVerse')+' '+cue.label:tag;
+  const titleKey=[q.id,lang,positionTag,v.duration,window.__planAPI?.mode()].join('|');
+  if(titleKey!==lastTitle){
+   titles();lastTitle=titleKey;
+   const book=window.__bookNames?.()[q.bookKey]||q.title;
+   const source=sources[q.collectionKey]?.[lang]||q.collectionKey;
+   const fullSource=sources[q.collectionKey]&&!scriptureMode[q.collectionKey]?source+' · '+t('commentary'):source;
+   const summary=fullSource+' · '+book+' · '+positionTag;
+   updateText('#mt',lang?book:q.title);
+   updateText('#msource',fullSource);
+   updateText('#orbCaption',source+' · '+(chapter?book+' '+chapter:tag));
+   $('.label').ariaLabel=summary;
+   $('#orb').title=$('#orb').ariaLabel=t('openPlayer')+' · '+summary;
+   const target=readerTarget(s,v),action=$('#openChapter');
+   action.hidden=!target;
+   if(target){action.textContent=t('readChapter');action.ariaLabel=t('readChapter')+': '+book+' '+target.chapter}
+  }
   const play=$('#mplay');
   play.dataset.icon=s.desired?'pause':'play';
   play.ariaLabel=t(play.dataset.icon);
-  $('#orb').ariaLabel=['Открыть плеер','Open player','Բացել նվագարկիչը','Player öffnen'][lang]+' · '+q.title+' · '+positionTag;
   const key=q.id+'|'+v.start+'|'+v.end;
   if(key!==lastWave){lastWave=key;voice.resetProgress();
    if(motion())$('.voice').animate([{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'none'}],240)

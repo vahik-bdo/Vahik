@@ -4,8 +4,8 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 const NAMES={ru:'Русский',en:'English',hy:'Հայերեն',de:'Deutsch'};
 function picker(){
  if(LS('langChosen'))return;
- const m=document.createElement('div');m.id='lpk';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
- m.innerHTML='<div class="lpc"><div class="lpt">Выберите язык<small>Choose your language · Ընտրեք լեզուն · Sprache wählen</small></div><div class="lpl"></div></div>';
+ const m=document.createElement('div');m.id='lpk';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','lpkTitle');
+ m.innerHTML='<div class="lpc"><div class="lpt" id="lpkTitle">Выберите язык<small>Choose your language · Ընտրեք լեզուն · Sprache wählen</small></div><div class="lpl"></div></div>';
  const box=m.querySelector('.lpl');
  Object.keys(NAMES).forEach(l=>{const b=document.createElement('button');b.type='button';b.textContent=NAMES[l];
   const lit=(e)=>{const r=b.getBoundingClientRect();b.style.setProperty('--mx',(e.clientX-r.left)+'px');b.style.setProperty('--my',(e.clientY-r.top)+'px');b.classList.add('lit')},unlit=()=>b.classList.remove('lit');
