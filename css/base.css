@@ -369,3 +369,19 @@ body.idle #panel.open,body.idle #npanel.open,body.idle #ppanel.open,body.idle #x
 #panel #themes{scroll-snap-type:x mandatory}
 #panel #themes button{width:var(--swatch-width,40px)}
 #panel #themes button::before{box-sizing:border-box;max-width:calc(100% - 4px);height:auto;aspect-ratio:1}
+
+/* Single day / automatic / night control. */
+#panel .theme-heading{margin-top:18px}
+#panel .theme-filter{position:relative;isolation:isolate;touch-action:pan-y;--slot:36px;--ix:0;overflow:visible}
+#panel .theme-filter:is([data-mode=auto]:not([data-preview]),[data-preview=auto]){--ix:1}
+#panel .theme-filter:is([data-mode=night]:not([data-preview]),[data-preview=night]){--ix:2}
+#panel .theme-filter:before{content:"";position:absolute;inset:3px auto 3px 3px;width:var(--slot);border-radius:99px;background:var(--head);box-shadow:inset 0 1px 1px #fff4,0 2px 6px #0002;transform:translateX(calc(var(--ix)*(var(--slot) + 2px)));transition:transform .4s cubic-bezier(.2,.84,.22,1.09),background .3s;pointer-events:none}
+#panel .theme-filter button{position:relative;background:none;width:var(--slot);height:32px;color:var(--fg);transition:color .24s}
+#panel .theme-filter:not([data-preview]) [aria-pressed=true],#panel .theme-filter[data-preview=day] #themesDay,#panel .theme-filter[data-preview=auto] #themesAuto,#panel .theme-filter[data-preview=night] #themesNight{color:var(--bg)}
+#themesAuto:before{content:"";height:15px;width:2px;background:currentColor;border-radius:2px}
+#themesAuto span{position:absolute;top:-17px;color:var(--head);font:600 9px/1.1 Manrope,system-ui;letter-spacing:.14em;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .34s;pointer-events:none}
+#panel .theme-filter:is([data-mode=auto]:not([data-preview]),[data-preview=auto]) #themesAuto span{opacity:.86;transform:none}
+#panel .theme-picker>button{display:grid}
+#panel .theme-picker{gap:2px}
+#panel .theme-picker>button:disabled{opacity:.38}
+@media(prefers-reduced-motion:reduce){#panel .theme-filter:before,#themesAuto span{transition:none}}

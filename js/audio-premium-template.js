@@ -90,7 +90,7 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 
 .jump{display:none}
 .expanded .jump{display:grid}
-.expanded .transport{gap:clamp(0px,2.6vw,20px)}
+.expanded .transport{gap:clamp(0px,min(2.6vw,calc((100vw - 290px)/4)),20px)}
 .jump svg{width:24px;height:24px;overflow:visible}
 .jump path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .jump text{font:700 10px system-ui;text-anchor:middle}
@@ -100,9 +100,18 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 .shell.folded #pl{transform:translateY(10px) scale(.085,.6);transition:opacity .22s .09s,transform .46s cubic-bezier(.45,0,.17,1),visibility 0s .46s}
 @media(prefers-reduced-motion:reduce){.shell.folded #orb,.shell.folded #orb.dragging,.shell.folded #pl{transition:none}}
 .shell.lite.folded #orb,.shell.lite.folded #pl{transition:none}
+
+.shell #pl,.shell.folded #pl{transition:none}
+.shell.folded #pl{opacity:0;visibility:hidden;transform:none}
+.shell #orb,.shell.folded #orb{transition:none}
+.shell.folded #orb.moving{transition:scale .28s cubic-bezier(.15,.86,.19,1.18);will-change:transform,translate,scale}
+.shell.folded #orb.moving.dragging{scale:1.85;translate:none;transform:none;transition:scale .34s cubic-bezier(.16,.84,.25,1.15)}
+#pl:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#fff1,transparent 38%,transparent 70%,#fff1);border-radius:inherit}
+#pl{position:relative;overflow:hidden}.expanded #pl{overflow:auto}.glint{pointer-events:none;position:absolute;inset:0;opacity:0;background:linear-gradient(110deg,transparent 32%,#fff5 47%,transparent 56%);border-radius:inherit}
+@media(prefers-reduced-motion:reduce){.shell.folded #orb.moving{transition:none}}
 </style>
 <div class="shell">
-<aside id="pl" hidden>
+<aside id="pl" hidden><span class="glint" aria-hidden="true"></span>
  <button id="handle"></button>
  <div class="row">
  <button id="fold"><svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 3v24M8 7h8M4 12h16M8 22l8-4"/></svg></button>

@@ -121,3 +121,13 @@ body:has(#vahePremiumHost:not([hidden])) #brCommentary #brComBody{padding-bottom
 #brComBody .com-group-listen{margin-inline:2px}
 @media(pointer:coarse){#brMeta .listen-inline,#brComBody .listen-inline{width:42px;height:42px}}
 @media(hover:hover){#brMeta .listen-inline:hover,#brComBody .listen-inline:hover{background:var(--ed-field)}}
+
+#brMeta .listen-inline,#brComBody .listen-inline{
+ width:auto;height:auto;min-height:36px;padding:0 11px;gap:5px;display:inline-flex;align-items:center;justify-content:center;
+ background:color-mix(in srgb,var(--head) 9%,transparent);color:var(--head);border:1px solid color-mix(in srgb,var(--head) 18%,transparent);
+ font:600 .79rem/1.15 Manrope,system-ui,sans-serif;border-radius:24px;white-space:nowrap
+}
+#brMeta .listen-inline svg,#brComBody .listen-inline svg{width:14px;height:14px}
+#brComBody .com-group-listen:not(.single){width:32px;min-height:32px;padding:0;margin:0 6px}
+#brComBody .com-auth:has(.listen-inline){flex-wrap:wrap}
+@media(hover:hover){#brMeta .listen-inline:hover,#brComBody .listen-inline:hover{background:color-mix(in srgb,var(--head) 17%,transparent)}}

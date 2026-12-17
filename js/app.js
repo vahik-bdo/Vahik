@@ -128,12 +128,7 @@ class UIManager{
   init(){
     const d=this.st.d,R=document.documentElement;
     this.initThemes();
-    $('#autoTh').onclick=()=>{
-      this.st.set('autoTheme',!d.autoTheme);
-      this.applyTheme();
-    };
     const checkTheme=()=>{
-      this.atHand();
       if(d.autoTheme)this.applyTheme();
     };
     document.addEventListener('visibilitychange',()=>{
@@ -231,7 +226,7 @@ class UIManager{
     $('#themesPrev').ariaLabel=labels[0];
     $('#themesNext').ariaLabel=labels[1];
     $('#themesDay').ariaLabel=labels[2];
-    $('#themesNight').ariaLabel=labels[3];
+    $('#themesNight').ariaLabel=labels[3];$('#themesAuto').ariaLabel=tr('autoth');
     for(const swatch of $('#themes').children){
       const key=swatch.dataset.th;
       const preset=this.presets.get(key);
@@ -306,15 +301,56 @@ class UIManager{
     const dayFilter=$('#themesDay'),nightFilter=$('#themesNight');
     const saved=list.querySelector('[data-th="'+CSS.escape(String(this.st.d.theme))+'"]');
     this.filterThemes=shade=>{
-      dayFilter.setAttribute('aria-pressed',shade==='day');
-      nightFilter.setAttribute('aria-pressed',shade==='night');
+      const mode=this.st.d.autoTheme?'auto':shade;
+      const toggle=dayFilter.parentElement;
+      toggle.dataset.mode=mode;
+      [dayFilter,$('#themesAuto'),nightFilter].forEach((b,i)=>b.setAttribute('aria-pressed',String(['day','auto','night'][i]===mode)));
+      if(list.dataset.shade===shade)return;
+      list.dataset.shade=shade;
       for(const swatch of list.children)swatch.hidden=swatch.dataset.shade!==shade;
       list.scrollTo({left:0,behavior:'instant'});
       this.markThemeSelection();
       sync();
     };
-    dayFilter.onclick=()=>this.filterThemes('day');
-    nightFilter.onclick=()=>this.filterThemes('night');
+    const auto=$('#themesAuto'),toggle=auto.parentElement;
+    const choose=mode=>{
+      if(mode==='auto'){
+        this.st.set('autoTheme',true);
+        this.applyTheme();
+        return;
+      }
+      const swatches=Array.from(list.children).filter(b=>b.dataset.shade===mode);
+      const target=swatches.find(b=>b.dataset.th===this.st.d.theme)||swatches.find(b=>b.dataset.th===list.dataset[mode])||swatches[0];
+      if(target)target.click();
+    };
+    const modes=['day','auto','night'];
+    let gesture;
+    const indexAt=x=>{const r=toggle.getBoundingClientRect();return Math.max(0,Math.min(2,Math.floor(3*(x-r.left)/r.width)))};
+    [dayFilter,auto,nightFilter].forEach((b,i)=>{
+      b.onclick=()=>choose(modes[i]);
+      b.onkeydown=e=>{
+        if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
+        e.preventDefault();const j=Math.max(0,Math.min(2,i+(e.key==='ArrowRight'?1:-1)));
+        toggle.children[j].focus();choose(modes[j]);
+      };
+    });
+    toggle.onpointerdown=e=>{
+      if(e.isPrimary&&e.button===0)gesture={x:e.clientX,id:e.pointerId};
+    };
+    toggle.onpointermove=e=>{
+      if(!gesture||gesture.id!==e.pointerId)return;
+      if(!gesture.drag&&Math.abs(e.clientX-gesture.x)>5){
+        gesture.drag=true;toggle.setPointerCapture(e.pointerId);
+      }
+      if(gesture.drag)toggle.dataset.preview=modes[indexAt(e.clientX)];
+    };
+    toggle.onpointerup=e=>{
+      if(!gesture||gesture.id!==e.pointerId)return;
+      if(gesture.drag)choose(modes[indexAt(e.clientX)]);
+      gesture=null;delete toggle.dataset.preview;
+    };
+    toggle.onpointercancel=()=>{gesture=null;delete toggle.dataset.preview};
+
     const behavior=()=>this.st.d.calm||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
     this.revealTheme=button=>{
       const left=button.offsetLeft;
@@ -329,7 +365,7 @@ class UIManager{
     list.addEventListener('scroll',sync,{passive:true});
     new ResizeObserver(()=>{
       if(list.clientWidth){
-        const slots=Math.max(1,Math.floor(list.clientWidth/40));
+        const slots=Math.max(1,Math.min(5,Math.floor(list.clientWidth/36)));
         list.style.setProperty('--swatch-width',list.clientWidth/slots+'px');
       }
       const selected=list.querySelector('[aria-pressed=true]:not([hidden])');
@@ -349,6 +385,7 @@ class UIManager{
     list.onclick=e=>{
       const theme=e.target.dataset.th;
       if(!theme)return;
+      list.dataset[e.target.dataset.shade]=theme;
       Object.assign(this.st.d,{autoTheme:false,theme,color:'',head:''});
       this.st.save();
       this.applyTheme();
@@ -379,6 +416,8 @@ class UIManager{
     const [bg,fg,head]=d.autoTheme ? UIManager.MONTH[day].slice(night?3:0)
       : manual ? [manual.bg,manual.fg,manual.head] : [UIManager.BAR[d.theme],'',UIManager.HEAD[d.theme]];
     const dark=d.autoTheme?night:manual?.night;
+    const chosen=$('#themes').querySelector('[data-th="'+CSS.escape(d.theme)+'"]');
+    this.filterThemes?.(d.autoTheme?(night?'night':'day'):chosen?.dataset.shade||'night');
     const lightBase=parseInt(bg.slice(1,3),16)>parseInt(bg.slice(5,7),16)?'warm-parchment':'ice';
     root.dataset.theme=palette ? (dark?'blue-dark':lightBase) : d.theme;
     root.toggleAttribute('data-calendar',palette);
@@ -399,11 +438,10 @@ class UIManager{
     }
     this.mark();
   }
-  atHand(){const a=$('#autoTh');if(!a)return;const n=new Date();a.style.setProperty('--h',((n.getHours()+n.getMinutes()/60)-12)*15+'deg')}
   font(f){if(!['Optima','Literata','Lora','EB Garamond','PT Serif','Montserrat'].includes(f))f='Literata';loadFont(f);document.documentElement.style.setProperty('--ff',FONTS[f]);document.body.style.fontFamily=FONTS[f];this.st.set('font',f);this.mark()}
   size(n){document.documentElement.style.setProperty('--base-font-size',n+'px');$('#fs').value=n;$('#fsv').textContent=n;this.st.set('size',n)}
   part(p){this.fx.setMode(p);this.st.set('particles',p);this.mark()}
-  mark(){const d=this.st.d;const a=$('#autoTh');if(a){a.classList.toggle('on',!!d.autoTheme);a.setAttribute('aria-checked',!!d.autoTheme);const t=a.querySelector('.at-t');if(t)t.textContent=tr('autoth');this.atHand()}
+  mark(){const d=this.st.d;
     document.querySelectorAll('[data-font]').forEach(e=>e.classList.toggle('on',e.dataset.font===d.font));
     document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('on',e.dataset.p===d.particles));
     document.querySelectorAll('[data-i]').forEach(e=>e.classList.toggle('on',+e.dataset.i===d.track));

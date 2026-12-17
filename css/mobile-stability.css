@@ -78,3 +78,7 @@ html body :is(#panel,#npanel,#hpanel,#ppanel,#rpanel,#brPop,#brSearch,#brComment
   backdrop-filter:none!important;
  }
 }
+
+#panel > .tabs{background:transparent;position:relative;top:auto}
+#panel > .tabs button[data-tab]{background:transparent;color:color-mix(in srgb,var(--fg) 80%,transparent)}
+#panel > .tabs button[data-tab].on{color:var(--head)}
