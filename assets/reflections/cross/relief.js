@@ -3,7 +3,7 @@ import {camera} from './camera.js';
 import {engraving} from './engraving.js';
 import {rgb} from './materials.js';
 import {BASE_EDGE,STUDY_EDGE,STUDY_DENSITY,BORDER,regionFor} from './plate-lod.js';
-export {createRenderer,flatRenderer};
+export {createRenderer,flatRenderer,outline};
 'use strict';
 // All distances are in the reader's 380 x 696 coordinate system, +Z toward the eye.
 const outline = [[136,0],[247,0],[247,62],[309,62],[309,166],[247,166],
