@@ -111,3 +111,13 @@ html.library-playing #brRb [data-a=audio],html.library-playing #brRt{background:
 html:has(#vahePremiumHost:not([hidden])){scroll-padding-bottom:var(--listen-gap)}
 body:has(#vahePremiumHost:not([hidden])) #brRoot{padding-bottom:var(--listen-gap)}
 body:has(#vahePremiumHost:not([hidden])) #brCommentary #brComBody{padding-bottom:var(--listen-gap);scroll-padding-bottom:var(--listen-gap)}
+
+/* Keep a generous hit area around the smaller listening glyphs. */
+#brMeta .listen-inline,#brComBody .listen-inline{
+ width:36px;height:36px;background:transparent;border:0;vertical-align:middle;
+}
+#brMeta .listen-inline svg{width:18px;height:18px}
+#brComBody .listen-inline svg{width:16px;height:16px}
+#brComBody .com-group-listen{margin-inline:2px}
+@media(pointer:coarse){#brMeta .listen-inline,#brComBody .listen-inline{width:42px;height:42px}}
+@media(hover:hover){#brMeta .listen-inline:hover,#brComBody .listen-inline:hover{background:var(--ed-field)}}

@@ -87,6 +87,19 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
  .expanded #pl{grid-template-columns:1fr;padding:0 16px 10px}
 }
 @media(prefers-reduced-motion:reduce){#mplay path,.track .focus-bars{transition:none}}
+
+.jump{display:none}
+.expanded .jump{display:grid}
+.expanded .transport{gap:clamp(0px,2.6vw,20px)}
+.jump svg{width:24px;height:24px;overflow:visible}
+.jump path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.jump text{font:700 10px system-ui;text-anchor:middle}
+#orb{touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.shell.folded #orb{transition:opacity .26s .14s,transform .5s cubic-bezier(.18,.9,.27,1.18) .1s,translate .56s cubic-bezier(.22,.85,.3,1.12),visibility 0s}
+.shell.folded #orb.dragging{translate:var(--dx,0) var(--dy,0);transform:scale(1.55);cursor:grabbing;transition:translate 70ms linear,transform .29s cubic-bezier(.18,.9,.27,1.2),opacity .15s}
+.shell.folded #pl{transform:translateY(10px) scale(.085,.6);transition:opacity .22s .09s,transform .46s cubic-bezier(.45,0,.17,1),visibility 0s .46s}
+@media(prefers-reduced-motion:reduce){.shell.folded #orb,.shell.folded #orb.dragging,.shell.folded #pl{transition:none}}
+.shell.lite.folded #orb,.shell.lite.folded #pl{transition:none}
 </style>
 <div class="shell">
 <aside id="pl" hidden>
@@ -95,7 +108,9 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
  <button id="fold"><svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 3v24M8 7h8M4 12h16M8 22l8-4"/></svg></button>
  <button class="label" aria-expanded="false"><b id="mt"></b><small id="ms"></small></button>
  <div class="transport"><button id="prev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm13 0v14L9 12z"/></svg></button>
+ <button class="jump" id="rewind"><svg viewBox="0 0 28 28"><path d="M5 9a11 11 0 1 1-1.5 8M5 3v6h6"/><text x="14" y="18">15</text></svg></button>
  <button id="mplay"><svg viewBox="0 0 24 24"><path class="play" d="M6 3v18l15-9z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+ <button class="jump" id="forward"><svg viewBox="0 0 28 28"><path transform="translate(28 0) scale(-1 1)" d="M5 9a11 11 0 1 1-1.5 8M5 3v6h6"/><text x="14" y="18">15</text></svg></button>
  <button id="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button>
  </div>
  </div>

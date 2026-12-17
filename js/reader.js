@@ -1044,7 +1044,6 @@ function showNavStep(panel,html,dir){
  const previousHeight=dir ? panel.offsetHeight : 0;
  navResize?.cancel();
  panel.innerHTML=html;
- audioLibrary.books(panel,br.mode);
  const step=panel.querySelector('.nv-step');
  positionNav(panel,step,animate&&!dir);
  if(!animate)return;

@@ -14,8 +14,8 @@ const audioLibrary=(()=>{
  function pref(k,f){try{return localStorage.getItem('vahe-premium-'+k)??f}catch{return f}}
  function setLanguage(l){const n=Math.max(0,['ru','en','hy','de'].indexOf(l));if(n!==lang){lang=n;if(root){labels();if(currentState)renderPlayer(currentState)}}}
  function labels(){
-  for(const [id,key] of Object.entries({prev:'prev',next:'next',handle:'collapse',fold:'collapse',orb:'resume',seek:'seek',pl:'title'})){
-   const x=$('#'+id); x.title=x.ariaLabel=id==='orb'?['Открыть плеер','Open player','Բացել նվագարկիչը','Player öffnen'][lang]:t(key);
+  for(const [id,key] of Object.entries({prev:'prev',next:'next',rewind:'minus',forward:'plus',handle:'collapse',fold:'collapse',orb:'resume',seek:'seek',pl:'title'})){
+   const x=$('#'+id); x.ariaLabel=id==='orb'?['Открыть плеер','Open player','Բացել նվագարկիչը','Player öffnen'][lang]:t(key);
   }
  }
  let seekKey,preview=null,hover=null;
@@ -43,6 +43,50 @@ const audioLibrary=(()=>{
    const after=pl.getBoundingClientRect().height;
    pl.animate([{transform:'translateY('+Math.min(22,Math.abs(after-before)*.16)+'px) scale(.97)',opacity:.64},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
   }
+ }
+ function bindOrb(){
+  const orb=$('#orb');
+  let press=null,block=false;
+  function move(e){
+   if(!press||press.id!==e.pointerId)return;
+   press.x=e.clientX;press.y=e.clientY;
+   if(!press.active)return;
+   const clamp=(x,max)=>Math.max(50,Math.min(max-50,x));
+   orb.style.setProperty('--dx',clamp(press.x,innerWidth)-press.cx+'px');
+   orb.style.setProperty('--dy',clamp(press.y,innerHeight)-press.cy+'px');
+  }
+  function finish(e){
+   if(!press||(e.pointerId!=null&&e.pointerId!==press.id))return;
+   clearTimeout(press.timer);
+   block=press.active;
+   press=null;
+   orb.classList.remove('dragging');
+   orb.style.removeProperty('--dx');orb.style.removeProperty('--dy');
+  }
+  orb.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||press)return;
+   block=false;
+   const r=orb.getBoundingClientRect();
+   press={id:e.pointerId,cx:r.left+r.width/2,cy:r.top+r.height/2,x:e.clientX,y:e.clientY};
+   orb.setPointerCapture(e.pointerId);
+   press.timer=setTimeout(()=>{
+    press.active=true;
+    orb.classList.add('dragging');
+    move({pointerId:press.id,clientX:press.x,clientY:press.y});
+   },300);
+  };
+  orb.onpointermove=move;
+  orb.onpointerup=orb.onpointercancel=orb.onlostpointercapture=finish;
+  orb.oncontextmenu=e=>e.preventDefault();
+  window.addEventListener('blur',finish);
+  window.addEventListener('resize',finish);
+  orb.onclick=e=>{if(!block||!e.detail)fold(false);block=false};
+ }
+ function listenIcon(button,group){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  svg.innerHTML=group?'<path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/>':'<path d="M3 14v-2a9 9 0 0 1 18 0v2M3 14a2 2 0 0 1 2-2h2v8H5a2 2 0 0 1-2-2zM21 14a2 2 0 0 0-2-2h-2v8h2a2 2 0 0 0 2-2z"/>';
+  button.replaceChildren(svg);
  }
  function bindSheet(){
   const handle=$('#handle'),seek=$('#seek');
@@ -82,7 +126,12 @@ const audioLibrary=(()=>{
  function armIdle(){
   clearTimeout(idle);
   if(!holding&&!host.hidden&&!shell.classList.contains('folded'))
-   idle=setTimeout(()=>fold(true),20000);
+   idle=setTimeout(()=>{
+    if(shell.classList.contains('expanded')){
+     expand(false);clearTimeout(idle);
+     idle=setTimeout(()=>fold(true),1500);
+    }else fold(true);
+   },20000);
  }
  function fold(on){
   const hadFocus=root.activeElement;if(on)expand(false);
@@ -130,7 +179,10 @@ const audioLibrary=(()=>{
   const panel=document.getElementById('brCommentary');
   if(panel)new MutationObserver(place).observe(panel,{attributes:true,attributeFilter:['class']});
   $('#fold').onclick=()=>fold(true);
-  $('#orb').onclick=()=>fold(false);
+  bindOrb();
+  for(const [id,seconds] of [['rewind',-15],['forward',15]]){
+   $('#'+id).onclick=()=>{const s=player.snapshot();if(s.p)seekVisible(s.p.globalSec+seconds)};
+  }
   $('#mplay').onclick=()=>player.toggle();
   $('#prev').onclick=()=>player.skip(-1);
   $('#next').onclick=()=>player.skip(1);
@@ -296,7 +348,7 @@ const audioLibrary=(()=>{
   const play=$('#mplay');
   play.dataset.icon=s.desired?'pause':'play';
   play.ariaLabel=t(play.dataset.icon);
-  $('#orb').ariaLabel=$('#orb').title+' · '+q.title+' · '+positionTag;
+  $('#orb').ariaLabel=['Открыть плеер','Open player','Բացել նվագարկիչը','Player öffnen'][lang]+' · '+q.title+' · '+positionTag;
   const key=q.id+'|'+v.start+'|'+v.end;
   if(key!==lastWave){lastWave=key;voice.resetProgress();
    if(motion())$('.voice').animate([{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'none'}],240)
@@ -312,7 +364,7 @@ const audioLibrary=(()=>{
  }
  async function activate(id,resolve,opts={},unitId=null){const n=++request;try{const work=await audioCatalogV2.get(id);if(n!==request)return;const d=unitId?audioCatalogV2.extraDetail(work,unitId):work;const target=d&&resolve(d);if(!target){toast(t('missing'));return}if(!d.files[target.fileId]?.available){toast(t("missingFile"));return}fold(false);await player.select(d,target,opts);}catch{toast(t('failed'))}}
  async function activateUnit(d,u){const p=audioV2Core.unitEntry(d.work,d.tl,u.id);if(p)return activate(d.work.id,()=>p,{context:{unitId:u.id}});if(u.spans?.length)return activate(d.work.id,extra=>{const saved=audioProgress.resolve(extra);return saved&&!saved.unknown?saved:extra.tl.at(0)},{},u.id)}
- function inline(node,action,kind='headphones'){if(!node)return;node.querySelector('.listen-inline')?.remove();const b=btn('listen-inline','♫',action);b.title=b.ariaLabel=t('title');if(kind==='headphones'&&node.querySelector('.br-src-l'))node.querySelector('.br-src-l').after(b);else node.append(b);return b}
+ function inline(node,action,kind='headphones'){if(!node)return;node.querySelector('.listen-inline')?.remove();const b=btn('listen-inline','',action);listenIcon(b,kind!=='headphones');b.ariaLabel=t('play');if(kind==='headphones'&&node.querySelector('.br-src-l'))node.querySelector('.br-src-l').after(b);else node.append(b);return b}
  function link(node,collection,key,n,kind,mode){
   let b;
   const run=async()=>{
@@ -394,13 +446,13 @@ const audioLibrary=(()=>{
     if(!verse||rendered.has(id)||section.querySelector('.com-group-listen'))continue;
     const range=ranges.get(id);
     const label=range.length>1?range[0]+'–'+range.at(-1):verse.textContent.trim();
-    const button=btn('listen-inline com-group-listen','♫',()=>{
+    const button=btn('listen-inline com-group-listen','',()=>{
      request++;
      fold(false);
      labels();
      player.select(detail,position,{context:{chapter,verseCues,fallback:false,entryGlobal:position.globalSec}});
     });
-    button.ariaLabel=button.title='Слушать толкование · '+label;
+    listenIcon(button,true);button.ariaLabel='Слушать толкование · '+label;
     if(single)section.append(button);
     else verse.after(button);
     rendered.add(id);
@@ -414,6 +466,5 @@ const audioLibrary=(()=>{
   if(!grouped||v==null)link(body.querySelector('.com-auth'),collection,key,n,'volume',mode);
   if(grouped&&v!==0)verseGroups(body,key,n,v);
  }
- function books(panel,mode){const c={cass:'cassian',syn:'synodal',rbo:'rbo'}[mode];if(!c)return;audioCatalogV2.index().then(i=>{if(!panel.isConnected)return;for(const b of panel.querySelectorAll('[data-nb]'))if(i.works.some(w=>w.collectionKey===c&&w.bookKey===b.dataset.nb)&&!b.querySelector('.v2-audio-hint')){const x=document.createElement('span');x.className='v2-audio-hint';x.textContent=' ♫';b.append(x)}}).catch(()=>{})}
- return {chapter,commentary,books};
+ return {chapter,commentary};
 })();

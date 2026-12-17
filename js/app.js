@@ -323,11 +323,15 @@ class UIManager{
         list.scrollTo({left:left-(list.clientWidth-button.offsetWidth)/2,behavior:behavior()});
       }
     };
-    const page=direction=>list.scrollBy({left:direction*(list.clientWidth-40),behavior:behavior()});
+    const page=direction=>list.scrollBy({left:direction*Math.max(1,list.clientWidth-(list.querySelector('button:not([hidden])')?.offsetWidth||40)),behavior:behavior()});
     prev.onclick=()=>page(-1);
     next.onclick=()=>page(1);
     list.addEventListener('scroll',sync,{passive:true});
     new ResizeObserver(()=>{
+      if(list.clientWidth){
+        const slots=Math.max(1,Math.floor(list.clientWidth/40));
+        list.style.setProperty('--swatch-width',list.clientWidth/slots+'px');
+      }
       const selected=list.querySelector('[aria-pressed=true]:not([hidden])');
       if(selected&&list.clientWidth)list.scrollLeft=selected.offsetLeft-(list.clientWidth-selected.offsetWidth)/2;
       sync();
