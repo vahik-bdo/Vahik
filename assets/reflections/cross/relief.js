@@ -210,7 +210,7 @@ uniform vec3 studyGrid;
 uniform highp float biasLevel;
 uniform vec4 bounds;
 uniform float accent,hover,phase,roughness,daylight;
-uniform vec3 finish,edgeTint,faceCut,faceInk[3];
+uniform vec3 finish,edgeTint,faceCut,faceGlint,faceInk[3];
 uniform vec2 aim;
 uniform vec3 camera;
 uniform float detail,light,scale,exposure;
@@ -300,10 +300,13 @@ void main(){
    radiance=satin*grainVar*(wall+.31*bevel+.17*line+.18*strip)*(.63+.37*cone);
  }
  // The same signed distance field drives both the glass and the light on the metal.
- if((accent>0. || hover>0.) && side<.5){
+ float selected=max(accent,hover);
+ float contour=1e4;
+ if(selected>0. && side<.5){
    vec2 local=(p.xy-bounds.xy)/bounds.zw;
    float sd=(textureLod(selection,local,0.).r-.5)*min(bounds.z,bounds.w);
    sd+=length(max(abs(local-.5)-.5,0.)*bounds.zw);
+   contour=sd*scale;
    float inside=1.-smoothstep(-max(.22,.65/scale),0.,sd);
    float halo=inside*smoothstep(.06,.68,mark);
    radiance+=hover*inside*mix(edgeTint,vec3(1.),.4)*(.008+.19*raised);
@@ -324,6 +327,15 @@ void main(){
                             : mix(faceInk[1],faceInk[2],(gradient-middle)/(1.-middle));
    vec3 inked=mix(faceCut,etched,mark);
    lighted=mix(inked,lighted,.08+.26*smoothstep(.04,.9,detail));
+   // Trace the selected engraving after blending the metal, not underneath it.
+   // A dark keyline keeps the fine highlight readable over silver strokes.
+   if(selected>0.){
+     float aa=clamp(.55*fwidth(contour),.40,1.1);
+     float cutLine=1.-smoothstep(1.5-aa,1.5+aa,abs(contour));
+     float glintLine=1.-smoothstep(.60-aa,.60+aa,abs(contour));
+     lighted=mix(lighted,faceCut,cutLine*.88*selected);
+     lighted=mix(lighted,faceGlint,glintLine*.96*selected);
+   }
  }
  color=vec4(lighted,1.);
 }`;
@@ -414,12 +426,6 @@ void main(){
       glass+=frost*.056*vec3(.72,.84,1.)*exp(-length((pt/card.zw-vec2(.28,.55))*vec2(5.,13.)));
       vec3 frostedPaper=mix(refracted,glassBase,.86)+vec3(spec*.18);
       glass=mix(glass,frostedPaper,daylight*frost);
-      // Keep a readable hairline on the same contour as the glass itself.
-      // Add it after frosting so light paper doesn't wash it out.
-      float hairline=1.-smoothstep(.25,mix(.95,1.55,frost),-sd);
-      vec3 rimColor=mix(mix(edgeTint,vec3(.96),.46),
-                        mix(glassBase,vec3(.22,.21,.20),.58),daylight*frost);
-      glass=mix(glass,rimColor,hairline*mix(.28,.50,frost));
       float coverage=opacity*amount;
       pixel=mix(pixel,glass,coverage);
       alpha=mix(alpha,1.,coverage);
@@ -619,7 +625,7 @@ function createRenderer(canvas){
   });
   let lastW=0,lastH=0,painted;
   const loc={},post={};
-  for(const name of ['daylight','finish','edgeTint','roughness','faceCut','faceInk[0]','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid'])loc[name]=gl.getUniformLocation(program,name);
+  for(const name of ['daylight','finish','edgeTint','roughness','faceCut','faceGlint','faceInk[0]','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid'])loc[name]=gl.getUniformLocation(program,name);
   for(const name of ['room','haze','edgeTint','glassBase','daylight','film','density','viewport','focusPoint','focusSlope','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
   canvas.dataset.render='3d';canvas.dataset.baseEdge=String(rows);
   const draw=(v,w,h,lensState,material)=>{
@@ -648,12 +654,13 @@ function createRenderer(canvas){
       gl.uniform3f(loc.studyGrid,stepX,stepY,cols);
     }else gl.uniform4f(loc.studyRect,0,0,0,0);
     if(painted!==material){
-      const {cut,ink,finish,edgeTint,roughness}=material.metal;
+      const {cut,ink,glint,finish,edgeTint,roughness}=material.metal;
       gl.uniform1f(loc.daylight,material.daylight?1:0);
       gl.uniform3fv(loc.finish,finish);
       gl.uniform3fv(loc.edgeTint,edgeTint);
       gl.uniform1f(loc.roughness,roughness);
       gl.uniform3fv(loc.faceCut,cut);
+      gl.uniform3fv(loc.faceGlint,glint);
       gl.uniform3fv(loc['faceInk[0]'],ink.flat());
       painted=material;
     }
@@ -793,6 +800,20 @@ function flatRenderer(canvas){
       glint.addColorStop(1,'#ffffff00');
       ctx.fillStyle=glint;
       ctx.fillRect(x,y,width,height);
+      ctx.restore();
+    }
+    const selected=Math.max(v.accent,v.hover,pressed*.82);
+    if(selected>0){
+      const path=regions[lensState.index];
+      ctx.save();
+      ctx.clip(shape);
+      ctx.lineJoin='round';
+      ctx.globalAlpha=.88*selected;
+      ctx.lineWidth=3/v.scale;ctx.strokeStyle=rgb(material.metal.cut);
+      ctx.stroke(path);
+      ctx.globalAlpha=.96*selected;
+      ctx.lineWidth=1.2/v.scale;ctx.strokeStyle=rgb(material.metal.glint);
+      ctx.stroke(path);
       ctx.restore();
     }
   };

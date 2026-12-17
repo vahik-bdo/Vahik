@@ -42,15 +42,17 @@ const {x:lightX,y:lightY,mid:lightMid}=engravedGradient;
 face.innerHTML='<defs><linearGradient id="reader-cross-metal" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+lightX*3+'" y2="'+lightY*3+'"><stop stop-color="var(--face-light)"/><stop offset="'+lightMid+'" stop-color="var(--face-mid)"/><stop offset="1" stop-color="var(--face-shade)"/></linearGradient><clipPath id="reader-cross-zone"><path/></clipPath></defs>'+
  '<polygon points="'+outline.map(p=>p.join(',')).join(' ')+'" fill="var(--face-cut)" stroke="var(--face-rim)" stroke-width="2.4" stroke-linejoin="round"/>'+
  '<defs><path id="reader-cross-lines" transform="scale(.333333333333)" fill-rule="evenodd"/></defs><use href="#reader-cross-lines" fill="url(#reader-cross-metal)"/>'+
- '<g id="reader-cross-highlight" clip-path="url(#reader-cross-zone)"><use href="#reader-cross-lines" fill="var(--face-glint)"/></g>';
+ '<g id="reader-cross-highlight"><g clip-path="url(#reader-cross-zone)"><use href="#reader-cross-lines" fill="var(--face-glint)"/></g>'+
+ '<path fill="none" stroke="var(--face-cut)" stroke-opacity=".88" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+
+ '<path fill="none" stroke="var(--face-glint)" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>';
 face.querySelector('#reader-cross-lines').setAttribute('d',engraving);
 // Keep feedback on the same face; changing renderer for a hover produced a flash.
 const highlight=face.querySelector('#reader-cross-highlight');
-const highlightPath=face.querySelector('clipPath path');
+const highlightPaths=face.querySelectorAll('clipPath path,#reader-cross-highlight > path');
 let marked=-1;
 function renderHighlight(index,level){
   if(index!==marked){
-    highlightPath.setAttribute('d',zones[index]?.p||'');
+    for(const path of highlightPaths)path.setAttribute('d',zones[index]?.p||'');
     marked=index;
   }
   highlight.style.opacity=String(level);
