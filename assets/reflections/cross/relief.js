@@ -2,6 +2,7 @@ import {zones} from './zones.js';
 import {camera} from './camera.js';
 import {engraving} from './engraving.js';
 import {rgb} from './materials.js';
+import {BASE_EDGE,STUDY_EDGE,STUDY_DENSITY,BORDER,regionFor} from './plate-lod.js';
 export {createRenderer,flatRenderer};
 'use strict';
 // All distances are in the reader's 380 x 696 coordinate system, +Z toward the eye.
@@ -10,14 +11,15 @@ const outline = [[136,0],[247,0],[247,62],[309,62],[309,166],[247,166],
   [247,582],[247,696],[136,696],[136,548],[95,537],[95,426],[136,437],
   [136,298],[0,298],[0,188],[135,188],[135,166],[71,166],[71,62],[136,62]];
 
-function plate(scale,top=0,rows=Math.floor(696*scale)) {
+let traced;
+function plate(scale,{left=0,top=0,width=Math.round(380*scale),height=Math.round(696*scale),readback=true}={}) {
   const sheet=document.createElement('canvas');
-  sheet.width=380*scale;sheet.height=rows;
-  const ctx=sheet.getContext('2d');
-  ctx.translate(0,-top);
+  sheet.width=width;sheet.height=height;
+  const ctx=sheet.getContext('2d',readback?{willReadFrequently:true}:undefined);
+  ctx.translate(-left,-top);
   ctx.scale(scale/3,scale/3);
   ctx.fillStyle='white';
-  ctx.fill(new Path2D(engraving),'evenodd');
+  ctx.fill(traced ||= new Path2D(engraving),'evenodd');
   // Exact arcs keep the two tiny symbols continuous under magnification.
   ctx.scale(3,3);
   ctx.clearRect(11.5,199.5,29,28);
@@ -57,6 +59,49 @@ function plate(scale,top=0,rows=Math.floor(696*scale)) {
   ctx.restore();
   detailPlate(ctx);
   return sheet;
+}
+
+function coverage(sheet){
+  const {width,height}=sheet;
+  const rgba=sheet.getContext('2d').getImageData(0,0,width,height).data;
+  const alpha=new Uint8Array(width*height);
+  for(let i=0;i<alpha.length;i++)alpha[i]=rgba[i*4+3];
+  sheet.width=0;
+  return alpha;
+}
+
+// The base relief can be shown immediately. Refine a settled shot one tile per
+// idle task, cancel superseded work and discard the detail on return to reading.
+function makeFocus(canvas,{start,write,complete,clear}){
+  let index=-1,pending=0;
+  const idle='requestIdleCallback' in window;
+  const later=f=>idle?window.requestIdleCallback(f,{timeout:180}):setTimeout(f,16);
+  return (next,redraw)=>{
+    if(next===index)return;
+    if(pending){if(idle)window.cancelIdleCallback(pending);else clearTimeout(pending);pending=0;}
+    clear();
+    delete canvas.dataset.detailEdge;
+    index=next;
+    if(next<0)return;
+    const region=regionFor(zones[next].b);
+    let i=0;
+    const run=()=>{
+      pending=0;
+      try{
+        if(i===0)start(region);
+        const tile=region.tiles[i];
+        write(i,tile,plate(STUDY_DENSITY,tile));
+        if(++i<region.tiles.length){pending=later(run);return;}
+        complete(region);
+        canvas.dataset.detailEdge=String(STUDY_EDGE);
+        redraw();
+      }catch(error){
+        clear(); // Keep the overview plate usable if the browser cannot allocate a detail.
+        console.warn('Cross detail kept at overview resolution',error);
+      }
+    };
+    pending=later(run);
+  };
 }
 
 function mesh() {
@@ -159,6 +204,9 @@ void main(){
 const fragmentShader=`#version 300 es
 precision highp float;
 uniform sampler2D art,grain,selection;
+uniform highp sampler2DArray studyArt;
+uniform vec4 studyRect;
+uniform vec3 studyGrid;
 uniform highp float biasLevel;
 uniform vec4 bounds;
 uniform float accent,hover,phase,roughness,daylight;
@@ -185,6 +233,20 @@ void main(){
  vec3 worn=texture(grain,surf/320.).rgb-.5;
  vec2 irregular=fine.xy*.09+casting.xy*.12+worn.xy*.085;
  float mark=ink(uv,lod);
+ // Sample the actual vector coverage at its pixel footprint, without the
+ // overview's softness floor. Relief/lighting keep their object-space radius.
+ if(detail>0. && side<.5 && studyRect.z>0.){
+   vec2 local=p.xy*${STUDY_DENSITY.toFixed(8)}-studyRect.xy;
+   vec2 margin=min(local,studyRect.zw-local);
+   float blend=smoothstep(0.,48.,min(margin.x,margin.y))*(1.-smoothstep(.38,.82,footprint));
+   if(blend>0.){
+     vec2 cell=floor(local/studyGrid.xy);
+     vec2 q=(local-cell*studyGrid.xy+${BORDER.toFixed(1)})/(studyGrid.xy+${(BORDER*2).toFixed(1)});
+     float level=clamp(log2(max(.0001,${STUDY_DENSITY.toFixed(8)}*footprint)),0.,3.);
+     float fineMark=textureLod(studyArt,vec3(q,cell.x+cell.y*studyGrid.z),level).r;
+     mark=mix(mark,fineMark,blend);
+   }
+ }
  float groove=ink(uv,max(2.2,lod+.2));
  float broad=ink(uv,max(3.55,lod+.5));
  vec2 dx=vec2(.34/380.,0.),dy=vec2(0.,.34/696.);
@@ -431,7 +493,7 @@ function metalGrain(){
 }
 function createRenderer(canvas){
   const gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});
-  if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<4096)return flatRenderer(canvas);
+  if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<BASE_EDGE)return flatRenderer(canvas);
   // A software context has orders of magnitude less fill rate. Keep the
   // full-quality rest frame, and only limit pixels during travel.
   const info=gl.getExtension('WEBGL_debug_renderer_info');
@@ -469,21 +531,17 @@ function createRenderer(canvas){
     return handle;
   }
   texture(0);
-  // Rasterise vector strokes in narrow bands. Only coverage is stored on the GPU.
-  const hi=gl.getParameter(gl.MAX_TEXTURE_SIZE)>=8192 && matchMedia('(pointer:fine)').matches;
-  const rows=hi?8192:4096,cols=Math.floor(380*rows/696);
+  // The small overview already supersamples the reader's displayed cross.
+  // Only the inspected area ever needs an 8K-density plate, including on touch.
+  const rows=BASE_EDGE,cols=Math.round(380*rows/696);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   gl.texImage2D(tex,0,gl.R8,cols,rows,0,gl.RED,gl.UNSIGNED_BYTE,null);
-  const band=new Uint8Array(cols*512);
   for(let top=0;top<rows;top+=512){
-    const sheet=plate(rows/696,top,512);
-    const rgba=sheet.getContext('2d').getImageData(0,0,cols,512).data;
-    for(let i=0;i<band.length;i++)band[i]=rgba[i*4+3];
-    gl.texSubImage2D(tex,0,0,top,cols,512,gl.RED,gl.UNSIGNED_BYTE,band);
-    sheet.width=0;
+    const sheet=plate(rows/696,{top,width:cols,height:512});
+    gl.texSubImage2D(tex,0,0,top,cols,512,gl.RED,gl.UNSIGNED_BYTE,coverage(sheet));
   }
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
-  gl.uniform1f(gl.getUniformLocation(program,'biasLevel'),hi?1:0);
+  gl.uniform1f(gl.getUniformLocation(program,'biasLevel'),Math.log2(rows/4096));
   gl.uniform1i(gl.getUniformLocation(program,'selection'),3);
   gl.generateMipmap(tex);
   texture(1,true);
@@ -501,11 +559,51 @@ function createRenderer(canvas){
   gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,tex,film,0);
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+  const array=gl.TEXTURE_2D_ARRAY;
+  function bindArray(handle){gl.activeTexture(gl.TEXTURE4);gl.bindTexture(array,handle);}
+  function newArray(w,h,layers){
+    const handle=gl.createTexture();
+    bindArray(handle);
+    gl.texParameteri(array,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(array,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(array,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(array,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texImage3D(array,0,gl.R8,w,h,layers,0,gl.RED,gl.UNSIGNED_BYTE,null);
+    gl.activeTexture(gl.TEXTURE2);
+    return handle;
+  }
+  // Always bind a complete sampler. The larger array exists for one shot only.
+  const blank=newArray(1,1,1);
+  let target=blank,activeRegion=null;
+  gl.uniform1i(gl.getUniformLocation(program,'studyArt'),4);
+  const focus=makeFocus(canvas,{
+    clear(){
+      activeRegion=null;
+      if(target!==blank){gl.deleteTexture(target);target=blank;bindArray(blank);gl.activeTexture(gl.TEXTURE2);}
+    },
+    start(r){const t=r.tiles[0];target=newArray(t.width,t.height,r.tiles.length);},
+    write(i,t,sheet){
+      const alpha=coverage(sheet);
+      bindArray(target);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+      gl.texSubImage3D(array,0,0,0,i,t.width,t.height,1,gl.RED,gl.UNSIGNED_BYTE,alpha);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+      gl.activeTexture(gl.TEXTURE2);
+    },
+    complete(r){
+      bindArray(target);
+      gl.generateMipmap(array);
+      gl.texParameteri(array,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.activeTexture(gl.TEXTURE2);
+      if(gl.getError()!==gl.NO_ERROR)throw new Error('Study texture allocation failed');
+      activeRegion=r;
+    }
+  });
   let lastW=0,lastH=0;
   const loc={},post={};
-  for(const name of ['daylight','finish','edgeTint','roughness','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure'])loc[name]=gl.getUniformLocation(program,name);
+  for(const name of ['daylight','finish','edgeTint','roughness','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid'])loc[name]=gl.getUniformLocation(program,name);
   for(const name of ['room','haze','edgeTint','glassBase','daylight','film','density','viewport','focusPoint','focusSlope','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
-  canvas.dataset.render='3d';
+  canvas.dataset.render='3d';canvas.dataset.baseEdge=String(rows);
   const draw=(v,w,h,lensState,material)=>{
     const W=canvas.width,H=canvas.height;
     const overview=v.detail===0 && lensState.amount===0;
@@ -526,6 +624,11 @@ function createRenderer(canvas){
       maskIndex=index;
     }
     gl.useProgram(program);
+    if(activeRegion){
+      const {left,top,width,height,stepX,stepY,cols}=activeRegion;
+      gl.uniform4f(loc.studyRect,left,top,width,height);
+      gl.uniform3f(loc.studyGrid,stepX,stepY,cols);
+    }else gl.uniform4f(loc.studyRect,0,0,0,0);
     gl.uniform1f(loc.daylight,material.daylight?1:0);
     gl.uniform3fv(loc.finish,material.finish);
     gl.uniform3fv(loc.edgeTint,material.edgeTint);
@@ -566,6 +669,9 @@ function createRenderer(canvas){
     gl.drawArrays(gl.TRIANGLES,0,3);
   };
   draw.software=software;
+  draw.maxSide=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
+    ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+  draw.focus=focus;
   return draw;
 }
 // A separate, lightweight reader for browsers without hardware acceleration.
@@ -573,17 +679,47 @@ function flatRenderer(canvas){
   if(!canvas.getContext('2d')){
     const copy=canvas.cloneNode();canvas.replaceWith(copy);canvas=copy;
   }
-  canvas.dataset.render='2d';
-  const ctx=canvas.getContext('2d'),sheet=plate(4),ink=sheet.getContext('2d');
+  const baseScale=4; // Keep the existing Canvas2D overview's coverage and downsampling.
+  canvas.dataset.render='2d';canvas.dataset.baseEdge=String(baseScale*696);
+  const ctx=canvas.getContext('2d'),sheet=plate(baseScale,{readback:false});
   const shape=new Path2D();
   outline.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
-  let painted;
+  let painted,patch=null,ready=false;
+  const focus=makeFocus(canvas,{
+    clear(){if(patch)patch.sheet.width=0;patch=null;ready=false;},
+    start(r){
+      const image=document.createElement('canvas');image.width=r.width;image.height=r.height;
+      patch={sheet:image,r,ink:image.getContext('2d')};
+    },
+    write(i,t,tile){
+      const {r,ink}=patch;
+      ink.drawImage(tile,BORDER,BORDER,t.innerWidth,t.innerHeight,
+        t.left+BORDER-r.left,t.top+BORDER-r.top,t.innerWidth,t.innerHeight);
+      tile.width=0;
+    },
+    complete(){ready=true;}
+  });
+  function tint(surface,scale,left,top,material){
+    const ink=surface.getContext('2d');
+    ink.save();ink.setTransform(scale,0,0,scale,-left,-top);
+    const gradient=ink.createLinearGradient(0,0,340,650);
+    [.8,1.16,.78,1.04,.76].forEach((k,i)=>gradient.addColorStop(i/4,rgb(material.finish.map(c=>Math.sqrt(c)*k))));
+    ink.globalCompositeOperation='source-in';ink.fillStyle=gradient;ink.fillRect(-1,-1,382,698);
+    ink.restore();
+  }
+  function front(material){
+    if(!ready){ctx.drawImage(sheet,0,0,380,696);return;}
+    const {left,top,width,height}=patch.r,s=STUDY_DENSITY;
+    if(patch.material!==material){tint(patch.sheet,s,left,top,material);patch.material=material;}
+    // Replace, don't overprint, the coarse coverage under antialiased incisions.
+    ctx.save();ctx.beginPath();ctx.rect(-1,-1,382,698);ctx.rect(left/s,top/s,width/s,height/s);
+    ctx.clip('evenodd');ctx.drawImage(sheet,0,0,380,696);ctx.restore();
+    ctx.drawImage(patch.sheet,left/s,top/s,width/s,height/s);
+  }
   const regions=zones.map(zone=>new Path2D(zone.p));
-  return (v,w,h,lensState,material)=>{
+  const draw=(v,w,h,lensState,material)=>{
     if(painted!==material){
-      const gradient=ink.createLinearGradient(0,0,340,650);
-      [.8,1.16,.78,1.04,.76].forEach((k,i)=>gradient.addColorStop(i/4,rgb(material.finish.map(c=>Math.sqrt(c)*k))));
-      ink.globalCompositeOperation='source-in';ink.fillStyle=gradient;ink.fillRect(0,0,380,696);
+      tint(sheet,baseScale,0,0,material);
       painted=material;
     }
     ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
@@ -610,7 +746,7 @@ function flatRenderer(canvas){
     ctx.globalAlpha=v.exposure;ctx.fillStyle=rgb(material.finish.map(c=>Math.sqrt(c)*(material.daylight ? .52 : .36)));ctx.strokeStyle='#aaa';ctx.lineWidth=1;
     ctx.stroke(shape);ctx.fill(shape);
     ctx.globalAlpha=v.exposure*(1-.39*v.accent);
-    ctx.drawImage(sheet,0,0,380,696);
+    front(material);
     const pressed=lensState.morph===0?lensState.amount:0;
     if(v.hover>0||pressed>0){
       ctx.save();
@@ -624,7 +760,7 @@ function flatRenderer(canvas){
       ctx.save();
       ctx.globalAlpha=v.accent;
       ctx.clip(path);
-      ctx.drawImage(sheet,0,0,380,696);
+      front(material);
       const pos=x+width*(1.6*v.phase-.3);
       const glint=ctx.createLinearGradient(pos-width*.24,y,pos+width*.24,y);
       glint.addColorStop(0,'#ffffff00');
@@ -635,6 +771,8 @@ function flatRenderer(canvas){
       ctx.restore();
     }
   };
+  draw.focus=focus;draw.software=true;
+  return draw;
 }
 
 // Recut small features in plate coordinates before the height map is sampled.

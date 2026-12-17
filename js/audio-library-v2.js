@@ -5,6 +5,7 @@ const audioLibrary=(()=>{
  S.remoteMissing=['Запись отсутствует на сервере. Попробуйте позже.','Recording missing on the server. Try again later.','Ձայնագրությունը սերվերում բացակայում է։ Փորձեք ավելի ուշ։','Aufnahme auf dem Server nicht gefunden. Bitte später erneut versuchen.'];
  Object.assign(S,{
   openPlayer:['Открыть плеер','Open player','Բացել նվագարկիչը','Player öffnen'],
+  listenChapter:['Слушать главу','Listen to chapter','Լսել գլուխը','Kapitel anhören'],
   readChapter:['Открыть текст главы','Read this chapter','Կարդալ այս գլուխը','Kapitel lesen'],
   fromVerse:['от ст.','from v.','համարից՝','ab Vers'],
   commentary:['толкование','commentary','մեկնություն','Auslegung']
@@ -92,6 +93,7 @@ const audioLibrary=(()=>{
  }
  function bindOrb(){
   const orb=$('#orb');
+  bindOrbVisibility(orb);
   let press=null,block=false,frame=0,time=0;
   let x=0,y=0,vx=0,vy=0,targetX=0,targetY=0;
   function spring(now){
@@ -147,12 +149,14 @@ const audioLibrary=(()=>{
   window.addEventListener('resize',finish);
   orb.onclick=e=>{if(!block||!e.detail)fold(false);block=false};
  }
- function listenIcon(button){
+ function listenIcon(button,chapter=false){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
-  svg.innerHTML='<path fill="currentColor" stroke="none" d="M6 4.6a1.25 1.25 0 0 1 1.88-1.08l12 7.4a1.26 1.26 0 0 1 0 2.16l-12 7.4A1.25 1.25 0 0 1 6 19.4z"/>';
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+  svg.innerHTML=chapter
+   ? '<path d="M3.7 15v-3.2a8.3 8.3 0 0 1 16.6 0V15" stroke-width="1.9"/><g fill="currentColor" stroke="none"><rect x="2.6" y="12" width="4" height="8" rx="1.8"/><rect x="17.4" y="12" width="4" height="8" rx="1.8"/><path d="M9.4 10.35a.72.72 0 0 1 1.1-.61l5 3.05a.73.73 0 0 1 0 1.25l-5 3.05a.72.72 0 0 1-1.1-.61z"/></g>'
+   : '<path fill="currentColor" stroke="none" d="M6 4.6a1.25 1.25 0 0 1 1.88-1.08l12 7.4a1.26 1.26 0 0 1 0 2.16l-12 7.4A1.25 1.25 0 0 1 6 19.4z"/>';
   button.replaceChildren(svg);
-  if(!button.classList.contains('com-group-listen')||button.classList.contains('single')){
+  if(!chapter&&(!button.classList.contains('com-group-listen')||button.classList.contains('single'))){
    button.append(el('span',null,['Слушать','Listen','Լսել','Anhören'][lang]));
   }
  }
@@ -484,12 +488,25 @@ const audioLibrary=(()=>{
  }
  async function activate(id,resolve,opts={},unitId=null){const n=++request;try{const work=await audioCatalogV2.get(id);if(n!==request)return;const d=unitId?audioCatalogV2.extraDetail(work,unitId):work;const target=d&&resolve(d);if(!target){toast(t('missing'));return}if(!d.files[target.fileId]?.available){toast(t("missingFile"));return}fold(false);await player.select(d,target,opts);}catch{toast(t('failed'))}}
  async function activateUnit(d,u){const p=audioV2Core.unitEntry(d.work,d.tl,u.id);if(p)return activate(d.work.id,()=>p,{context:{unitId:u.id}});if(u.spans?.length)return activate(d.work.id,extra=>{const saved=audioProgress.resolve(extra);return saved&&!saved.unknown?saved:extra.tl.at(0)},{},u.id)}
- function inline(node,action,kind='headphones'){if(!node)return;node.querySelector('.listen-inline')?.remove();const b=btn('listen-inline','',action);listenIcon(b);b.ariaLabel=t('play');if(kind==='headphones'&&node.querySelector('.br-src-l'))node.querySelector('.br-src-l').after(b);else node.append(b);return b}
+ function inline(node,action,kind){
+  if(!node)return;
+  node.querySelector('.listen-inline')?.remove();
+  const chapter=kind==='chapter',source=node.querySelector('.br-src-l');
+  const b=btn(chapter?'listen-inline chapter-listen':'listen-inline','',action);
+  listenIcon(b,chapter);
+  if(chapter){
+   const heading=document.getElementById('brChapterTitle')?.textContent.trim();
+   b.title=b.ariaLabel=[t('listenChapter'),heading,source?.textContent.trim()].filter(Boolean).join(' · ');
+  }else b.ariaLabel=t('play');
+  if(chapter&&source)source.after(b);else node.append(b);
+  return b;
+ }
  function link(node,collection,key,n,kind,mode){
-  let b;
+  let b,pending;
   const run=async()=>{
    if(!collection)return;
    const token=++request;
+   if(kind==='chapter'){pending=token;b.setAttribute('aria-busy','true')}
    try{
     const work=await audioCatalogV2.find(collection,key);
     if(token!==request||!b.isConnected)return;
@@ -509,16 +526,18 @@ const audioLibrary=(()=>{
     await player.select(d,e.position,{context:{chapter:n,fallback:!!e.fallbackReason,entryGlobal:e.position.globalSec}});
    }catch{
     if(token===request&&b.isConnected){toast(t('failed'))}
+   }finally{
+    if(pending===token)b.removeAttribute('aria-busy');
    }
   };
   b=inline(node,run,kind);
-  if(b&&kind==='volume'&&collection){
+  if(b&&kind==='commentary'&&collection){
    audioCatalogV2.find(collection,key).then(work=>{
     if(!work&&b.isConnected)b.remove();
    }).catch(()=>{}); // A failed lookup can be retried with the button.
   }
  }
- function chapter(node,locale,mode,key,n){setLanguage(locale);init();const c={cass:'cassian',syn:'synodal',rbo:'rbo'}[mode];if(c)link(node,c,key,n,'headphones')}
+ function chapter(node,locale,mode,key,n){setLanguage(locale);init();const c={cass:'cassian',syn:'synodal',rbo:'rbo'}[mode];if(c)link(node,c,key,n,'chapter')}
  async function verseGroups(body,key,chapter,selected=null){
   const single=selected!=null;
   const sections=Array.from(body.querySelectorAll(single?'.com-auth':'.com-v[data-v]'));
@@ -583,7 +602,7 @@ const audioLibrary=(()=>{
   setLanguage(locale);
   init();
   const grouped=locale==='ru'&&collection==='theophylact'&&!mode;
-  if(!grouped||v==null)link(body.querySelector('.com-auth'),collection,key,n,'volume',mode);
+  if(!grouped||v==null)link(body.querySelector('.com-auth'),collection,key,n,'commentary',mode);
   if(grouped&&v!==0)verseGroups(body,key,n,v);
  }
  return {chapter,commentary};

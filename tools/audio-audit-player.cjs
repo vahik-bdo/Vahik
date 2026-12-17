@@ -79,7 +79,15 @@ async function check(browser,source,width) {
   }
   await p.goto(site);await p.locator('#brv-1 .br-vnum').waitFor();
   assert.equal(await title(),'Иоанн 3');
-  if(source==='synodal')await p.locator('#brMeta .listen-inline').click();
+  if(source==='synodal'){
+   const launch=p.locator('#brMeta .listen-inline');
+   assert.match(await launch.getAttribute('aria-label'),/Слушать главу.*Иоанн 3.*Синодальный перевод/);
+   assert.equal(await launch.innerText(),'');
+   assert.equal(await launch.locator('svg[aria-hidden=true]').count(),1);
+   const target=await launch.boundingBox();
+   assert.ok(target&&target.width>=44&&target.height>=44,'Chapter icon needs a 44px touch target');
+   await launch.focus();await launch.press('Enter');
+  }
   else {await p.locator('#brv-1 .br-vnum').click();await p.locator('#brComBody .com-group-listen.single').click()}
   const label=source==='synodal'?'Синодальный перевод':'Феофилакт Болгарский';
   await textIs('#msource',label);assert.ok(await el('#msource').isVisible());
@@ -111,6 +119,17 @@ async function check(browser,source,width) {
   assert.ok(Math.abs((await media())-position)<.1);
   await el('#fold').click();await el('#orbCaption').waitFor();
   await visibleSource('#orbCaption','folded');
+  const sheen=el('#orb .orb-sheen');
+  await sheen.waitFor({state:'visible'});
+  const motion=await sheen.evaluate(e=>{
+   const s=getComputedStyle(e,'::before');
+   return {name:s.animationName,transform:s.transform};
+  });
+  assert.equal(motion.name,width===320?'none':'orb-waterline');
+  if(width!==320){
+   await p.waitForTimeout(350);
+   assert.notEqual(await sheen.evaluate(e=>getComputedStyle(e,'::before').transform),motion.transform);
+  }
   assert.ok((await el('#orb').getAttribute('aria-label')).includes(label));
   assert.ok((await el('#orbCaption').textContent()).includes(label));
   await p.reload();await el('#orbCaption').waitFor();

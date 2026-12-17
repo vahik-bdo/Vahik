@@ -3,6 +3,7 @@ const vahePremiumTemplate=`<style>
 :host([hidden]),[hidden]{display:none!important}
 :host(.panel){z-index:295;left:max(12px,calc(100% - var(--panel-width) + 12px))}
 :host-context(body:is(.msel-on,.zen)),:host-context(body:has(#brSearch.open,#brHist.open,#brPop.open,#rpanel.open,#prayer:not(.off),#dock.open,#brRail.open,dialog[open])){visibility:hidden}
+:host([inert]){--orb-rest-display:none}
 *{box-sizing:border-box}
 
 .shell.folded #orb{transition:opacity .26s .14s,transform .52s cubic-bezier(.17,.9,.29,1.24) .12s,visibility 0s}
@@ -40,6 +41,27 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 #orb svg{z-index:2;color:var(--c);width:15px;opacity:.86}
 .shell[data-play] #orb svg{display:none}
 .shell:not([data-play]) #orb *,.shell:not([data-play]) #orb:before,.shell:not(.folded) #orb *,.shell:not(.folded) #orb:before{animation-play-state:paused}
+/* Reflections slide along opposite edges instead of circling like a spinner.
+   The mask keeps the play mark and the quiet core still. */
+.orb-sheen{--facet:#8e9afb;--catch:var(--c);display:none;position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;overflow:hidden;
+ -webkit-mask-image:radial-gradient(circle closest-side,transparent 35%,#000a 58%,#000 78%);mask-image:radial-gradient(circle closest-side,transparent 35%,#000a 58%,#000 78%)}
+.light .orb-sheen{--facet:#ff9f58;--catch:#fff1c5}
+.shell.folded:not(.expanded):not([data-play]) #orb[data-in-view] .orb-sheen{display:var(--orb-rest-display,block)}
+.orb-sheen::before,.orb-sheen::after{content:"";position:absolute;inset:-4px;opacity:.72}
+.orb-sheen::before{background:
+ radial-gradient(ellipse 26% 6% at 31% 22%,var(--catch),transparent 97%),
+ radial-gradient(ellipse 43% 21% at 35% 24%,var(--b) 4%,transparent 100%);
+ transform:translate(-2px,2px) rotate(-16deg)}
+.orb-sheen::after{background:
+ radial-gradient(ellipse 28% 9% at 69% 78%,color-mix(in srgb,var(--facet) 47%,var(--b)),transparent 100%),
+ radial-gradient(ellipse 49% 22% at 71% 78%,var(--facet) 3%,transparent 100%);
+ transform:translate(2px,-1px) rotate(-19deg)}
+@media(prefers-reduced-motion:no-preference){
+ .shell:not(.lite) .orb-sheen::before{animation:orb-waterline 4.8s -2.2s ease-in-out infinite alternate}
+ .shell:not(.lite) .orb-sheen::after{animation:orb-undertone 6.3s -1.4s ease-in-out infinite alternate}
+}
+@keyframes orb-waterline{from{transform:translate(-5px,5px) rotate(-30deg);opacity:.48}to{transform:translate(6px,-2px) rotate(14deg);opacity:.93}}
+@keyframes orb-undertone{from{transform:translate(3px,-2px) rotate(-25deg);opacity:.87}to{transform:translate(-6px,3px) rotate(14deg);opacity:.42}}
 .folded #pl{transform:translateY(8px) scale(.08,.57);opacity:0;visibility:hidden;transition:opacity .26s ease,transform .42s var(--spring),visibility 0s .42s;pointer-events:none}
 .folded #orb{scale:calc(1 + .13 * var(--pulse,0));translate:0 calc(-3px * var(--pulse,0));box-shadow:0 4px 16px #00102b33,0 0 calc(14px + 16px * var(--pulse,0)) calc(5px * var(--pulse,0)) var(--glow);opacity:1;visibility:visible;pointer-events:auto;transform:scale(1);}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -135,7 +157,22 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
  <div class="track"><span id="elapsed"></span><span id="remaining"></span><svg class="voice" aria-hidden="true" preserveAspectRatio="none"><defs><path id="voice-bars"/></defs><use href="#voice-bars" class="quiet-bars"/><use href="#voice-bars" class="heard-bars"/><use href="#voice-bars" class="focus-bars"/></svg><input id="seek" type="range" min="0" step=".1"></div>
  <button type="button" id="openChapter" hidden></button>
 </aside>
-<button id="orb"><i></i><i></i><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg></button>
+<button id="orb"><i></i><i></i><span class="orb-sheen" aria-hidden="true"></span><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg></button>
 <span id="orbCaption" aria-hidden="true"></span>
 <div id="toast" role="status"></div>
 </div>`;
+
+// The player host lives for the page lifetime. Watch visibility changes, not
+// animation frames; gradients are static and only two tiny surfaces move.
+function bindOrbVisibility(orb){
+ const canObserve=typeof IntersectionObserver==='function';
+ let inView=!canObserve;
+ const sync=()=>orb.toggleAttribute('data-in-view',inView&&!document.hidden);
+ if(canObserve)new IntersectionObserver(entries=>{
+  const {isIntersecting,intersectionRect:r}=entries[entries.length-1];
+  inView=isIntersecting&&r.width>0&&r.height>0;
+  sync();
+ }).observe(orb);
+ document.addEventListener('visibilitychange',sync);
+ sync();
+}

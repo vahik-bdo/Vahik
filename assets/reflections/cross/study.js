@@ -74,7 +74,7 @@ function setup(){
 }
 setup();
 const scene=$('#scene');
-scene.addEventListener('webglcontextlost',event=>event.preventDefault());
+scene.addEventListener('webglcontextlost',event=>{event.preventDefault();renderer.focus(-1)});
 scene.addEventListener('webglcontextrestored',()=>{setup();size()});
 
 function fillPanel(index){
@@ -196,7 +196,10 @@ function layout(index,glass){
   const [x,y,w,h]=zones[index].b;
   const right=stacked.matches?width:glass.cx-glass.width*.5;
   const bottom=stacked.matches?glass.cy-glass.height*.5:height;
-  const scale=Math.min(right/Math.max(166,w*1.18),bottom/Math.max(162,h*1.26),4.4);
+  // Keep the surroundings of an inscription visible without leaving a small
+  // seal or face stranded in a distant shot. Long inscriptions still fit whole.
+  const span=Math.max(w,h),context=Math.min(150,Math.max(64,56+span*.55));
+  const scale=Math.min(right/Math.max(context,w*1.18),bottom/Math.max(context,h*1.26),span<64?8.2:6.4);
   return {...v,...shot(index),x:x+w*.5,y:y+h*.5,cx:right*(.51+(x+w/2-190)*.00056),
     cy:bottom*(.49+(y+h/2-348)*.00029),scale,accent:1,detail:1};
 }
@@ -226,6 +229,7 @@ function finish(){
   panel.style.transform='';
   panel.style.height='';
   panel.style.opacity=panel.hidden?0:1;
+  renderer.focus(selected,render);
   if(selected<0&&dialog.open){
     releasePage();
     dialog.close();
@@ -288,7 +292,7 @@ function animate(time){
     view=to;lensState=exit?glassAt(to,box):box;
     finish();
     if(dialog.open){
-      if(renderer.software)measure();
+      measure();
       render();
     }
   }
@@ -299,7 +303,7 @@ function transition(index,enter,exit,opacity){
   const to=layout(index,box);
   if(less.matches){
     view=to;lensState=exit?glassAt(to,box):box;
-    finish();if(dialog.open)render();return;
+    finish();if(dialog.open){measure();render();}return;
   }
   if(!enter&&renderer.software)measure(true);
   const distance=Math.hypot(to.x-view.x,to.y-view.y);
@@ -312,11 +316,14 @@ function transition(index,enter,exit,opacity){
 function measure(moving=false){
   width=study.clientWidth;height=study.clientHeight;
   if(!width||!height)return false;
-  // Keep GPU buffers stable between shots so the last frame never pops into
-  // focus. Only the software rasterizer needs a smaller buffer during travel.
+  // Keep motion economical; restore a native-density detail frame on capable
+  // displays. 8K describes the engraving, not a compulsory 33 MP framebuffer.
   const preview=moving&&renderer.software;
-  const limit=preview?165000:stacked.matches?2100000:2450000;
-  const density=Math.min(Math.max(1.5,devicePixelRatio),2.25,Math.sqrt(limit/(width*height)));
+  const native=dialog.open&&!moving&&!renderer.software;
+  const limit=preview?165000:native?(stacked.matches?4200000:8300000):stacked.matches?2100000:2450000;
+  const maxSide=renderer.maxSide||4096;
+  const density=Math.min(Math.max(1.5,devicePixelRatio),native?3:2.25,Math.sqrt(limit/(width*height)),
+    maxSide/Math.max(width,height));
   const w=Math.round(width*density),h=Math.round(height*density);
   if(scene.width!==w)scene.width=w;
   if(scene.height!==h)scene.height=h;
@@ -335,6 +342,7 @@ function size(){
 }
 function openDetail(index){
   if(index===selected)return;
+  renderer.focus(-1);
   const enter=selected<0,exit=index<0;
   if(enter&&!dialog.open){
     document.documentElement.classList.add('cross-reading');
