@@ -136,7 +136,7 @@ new MutationObserver(syncSite).observe(document.documentElement,{attributes:true
   if(!lastTitle||!motion())return;
   for(const node of $$('#mt,#ms,#ft,#fs')){
    if(!node.offsetWidth)continue;
-   const old=node.cloneNode(true);old.removeAttribute('id');const r=node.getBoundingClientRect(),parent=node.parentNode;
+   const old=node.cloneNode(true);old.removeAttribute('id');old.setAttribute('aria-hidden','true');const r=node.getBoundingClientRect(),parent=node.parentNode;
    old.style.cssText='position:absolute;pointer-events:none;margin:0;width:'+r.width+'px;top:'+node.offsetTop+'px;left:'+node.offsetLeft+'px;font:'+getComputedStyle(node).font+';color:'+getComputedStyle(node).color;
    parent.append(old);old.animate([{opacity:1},{opacity:0,transform:'translateY(-6px)'}],220).onfinish=()=>old.remove();enter(node)
   }
@@ -185,13 +185,17 @@ new MutationObserver(syncSite).observe(document.documentElement,{attributes:true
   const node=$(selector);
   if(node.textContent!==value)node.textContent=value;
  }
- function renderPlayer(s){currentState=s;const has=!!s.d&&!!s.p;$('#pl').hidden=!has;if(!dialog.open)host.hidden=!has;document.documentElement.classList.toggle('library-playing',s.playing);shell.toggleAttribute('data-play',s.playing);voice.setPlaying(s.playing&&!s.status);if(!has)return;const {d,p}=s,v=display(s);const q=d.work;const chapter=v.chapter?.chapter,unit=v.unit?.u;const tag=chapter?t('chapter')+' '+chapter:unit?name(unit,d):t('bookScale');const sub=coll(q.collectionKey)+' · '+tag;
+ function renderPlayer(s){currentState=s;const has=!!s.d&&!!s.p;$('#pl').hidden=!has;if(!dialog.open)host.hidden=!has;document.documentElement.classList.toggle('library-playing',s.playing);shell.toggleAttribute('data-play',s.playing);voice.setPlaying(s.playing&&!s.status);if(!has)return;const {d,p}=s,v=display(s);const q=d.work;const chapter=v.chapter?.chapter,unit=v.unit?.u;const tag=chapter?t('chapter')+' '+chapter:unit?name(unit,d):t('bookScale');const cue=s.context?.verseCues?.findLast(c=>c.at<=p.globalSec+.015);
+  const positionTag=cue?'Гл. '+s.context.chapter+' · от ст. '+cue.label:tag;
+  const sub=coll(q.collectionKey)+' · '+positionTag;
   shell.style.setProperty('--hue',hues[q.collectionKey]??195);for(const x of $$('#mc,#fc'))x.style.setProperty('--h',hues[q.collectionKey]??195);
   const titleKey=q.id+'|'+sub+'|'+v.duration;if(titleKey!==lastTitle){titles();lastTitle=titleKey;$('#mt').textContent=$('#ft').textContent=q.title;$('#fs').textContent=sub+' · '+fmt(v.duration)}
   for(const x of $$('#mplay,#fplay')){setIcon(x,s.desired?'pause':'play');x.setAttribute('aria-label',t(s.desired?'pause':'play'))}updateText('#bspd',s.rate+'×');$('#vol').value=s.volume;$('#vol').style.setProperty('--v',s.volume*100+'%');$('#vol').parentElement.hidden=!s.volumeSupported;
-  const key=q.id+'|'+v.start+'|'+v.end;if(key!==lastWave){lastWave=key;voice.resetProgress();$('#wave').replaceChildren(wave(key,72),el('div','knob'));$('#wave').title=t('decor');$('#wave').setAttribute('aria-valuemax',String(v.duration))}
+  const key=q.id+'|'+v.start+'|'+v.end;if(key!==lastWave){lastWave=key;voice.resetProgress();$('#wave').replaceChildren(wave(key,72),el('div','knob'));$('#wave').title=t('decor');$('#wave').setAttribute('aria-valuemax',String(v.duration));
+   if(motion())$('#wave').animate([{opacity:.4,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+  }
   const failed=['failed','remoteMissing','unsupported','durationMismatch','gesture'].includes(s.status);
-  updateText('#ms',failed?t(s.status):(v.range===v.chapter&&v.chapter?tag:sub)+' · '+fmt(v.elapsed)+' / '+fmt(v.duration));
+  updateText('#ms',failed?t(s.status):(v.range===v.chapter&&v.chapter?positionTag:sub)+' · '+fmt(v.elapsed)+' / '+fmt(v.duration));
   if(failed)$('#ms').setAttribute('title',t(s.status));
   else $('#ms').removeAttribute('title');
   const f=v.duration?v.elapsed/v.duration:0;$('#pl').style.setProperty('--f',f);if(!drag){$('#wave').style.setProperty('--p',f*100+'%');updateText('#te',fmt(v.elapsed));updateText('#tr','−'+fmt(v.duration-v.elapsed));$('#wave').setAttribute('aria-valuenow',String(Math.floor(v.elapsed)));$('#wave').setAttribute('aria-valuetext',fmt(v.elapsed)+' / '+fmt(v.duration))}
@@ -284,6 +288,19 @@ new MutationObserver(syncSite).observe(document.documentElement,{attributes:true
     range.push(Number(verse));
     ranges.set(id,range);
    }
+   const verseCues=[];
+   for(const [key,verses] of ranges){
+    const [fileId,seconds,revisionId]=JSON.parse(key);
+    const file=detail.files[fileId];
+    const cue=detail.tl.global(fileId,seconds);
+    if(!cue||!file?.available||file.revision.id!==revisionId||
+       seconds>=detail.tl.spans[cue.queueIndex].endSec)continue;
+    verses.sort((a,b)=>a-b);
+    const consecutive=verses.every((v,i)=>v===verses[0]+i);
+    const label=consecutive&&verses.length>1?verses[0]+'–'+verses.at(-1):String(verses[0]);
+    verseCues.push({at:cue.globalSec,label});
+   }
+   verseCues.sort((a,b)=>a.at-b.at);
    const rendered=new Set();
    for(const section of sections){
     if(!section.isConnected||!body.contains(section))continue;
@@ -303,7 +320,7 @@ new MutationObserver(syncSite).observe(document.documentElement,{attributes:true
      request++;
      bookScale=false;
      labels();
-     player.select(detail,position,{context:{chapter,fallback:!!entry.fallbackReason,entryGlobal:entry.position.globalSec}});
+     player.select(detail,position,{context:{chapter,verseCues,fallback:false,entryGlobal:position.globalSec}});
     });
     button.ariaLabel=button.title='Слушать толкование · '+label;
     if(single)section.append(button);

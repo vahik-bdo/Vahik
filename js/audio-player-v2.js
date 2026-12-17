@@ -53,9 +53,16 @@ function createAudioPlayerV2(view,navigation,visualizer){
   for(const b of [...ends].sort((a,b)=>a-b)){
    if(b<=pos){a=b;continue}
    const end=(b-pos)/rate,L=Math.min(1,(b-a)/rate/2),left=end-begin;
-   let rise=begin||fresh?Math.min(left/2,L):0;
+   // Verse entry can sit a fraction of a second before the first word.
+   // Keep the fade inside that lead-in and leave continuous verse audio intact.
+   const verseEntry=fresh&&!begin&&context?.verseCues?.some(c=>Math.abs(c.at-pos)<.2);
+   let rise=begin||fresh?Math.min(left/2,L,verseEntry ? .18 : 1):0;
    if(!rise&&left>L&&points[0][1]<1)rise=Math.min(left-L,.05);
-   if(rise)points.push([begin+rise,1]);
+   if(rise){
+    // Bring speech forward quickly, then ease into full volume.
+    if(rise>.04)points.push([begin+.02,.9]);
+    points.push([begin+rise,1]);
+   }
    if(end-L>begin+rise+1e-6)points.push([end-L,1]);
    points.push([end,0]);begin=end;a=b;if(b>=stop)break
   }
