@@ -4,14 +4,16 @@ const vahePremiumTemplate=`<style>
 :host(.panel){z-index:295;left:max(12px,calc(100% - var(--panel-width) + 12px))}
 :host-context(body:is(.msel-on,.zen)),:host-context(body:has(#brSearch.open,#brHist.open,#brPop.open,#rpanel.open,#prayer:not(.off),#dock.open,#brRail.open,dialog[open])){visibility:hidden}
 *{box-sizing:border-box}
-:host(:not(.panel)) .shell.folded #orb{right:min(0px,calc(50% - 50vw + 24px))}
+
+.shell.folded #orb{transition:opacity .26s .14s,transform .52s cubic-bezier(.17,.9,.29,1.24) .12s,visibility 0s}
+
 .shell{--spring:cubic-bezier(.21,.85,.23,1);--edge:color-mix(in srgb,var(--head) 24%,transparent);max-width:700px;margin:auto;position:relative}
 button,input{appearance:none;cursor:pointer;border:0;padding:0;background:none;color:inherit;touch-action:manipulation}
 button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;transition:transform .2s,background-color .24s}
 button:active{transform:scale(.91)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--head);outline-offset:2px}
 svg{width:20px;height:20px;fill:currentColor;display:block}
-#pl{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);border:1px solid var(--edge);border-radius:32px;box-shadow:0 10px 36px -12px #0006,inset 0 1px 1px #fff2;pointer-events:auto;padding:8px 12px 4px;transform-origin:100% 64%;transition:opacity .24s,transform .46s var(--spring),visibility 0s}
+#pl{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);border:1px solid var(--edge);border-radius:32px;box-shadow:0 10px 36px -12px #0006,inset 0 1px 1px #fff2;pointer-events:auto;padding:8px 12px 4px;transform-origin:50% 80%;transition:opacity .24s,transform .46s var(--spring),visibility 0s}
 .row{display:flex;align-items:center}
 .label{flex:1;min-width:0;position:relative;padding:0 8px}
 .label>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -27,19 +29,19 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 .track:has(:focus-visible){outline:1px solid var(--head);border-radius:9px}
 .voice{top:3px;height:20px;stroke:var(--head);stroke-width:3;stroke-linecap:round;fill:none}
 .quiet-bars{opacity:.32}.heard-bars{clip-path:inset(0 calc(100% - var(--f,0)*100%) 0 0);transition:clip-path .24s linear}
-#orb{--core:#060f27;--a:#2e76ff;--b:#87dfff;--c:#c3eaff;--glow:#328aff55;pointer-events:none;position:absolute;right:2px;bottom:2px;width:54px;height:54px;border-radius:50%;background:var(--core);isolation:isolate;box-shadow:0 4px 16px #00102b33,0 0 18px var(--glow);opacity:0;visibility:hidden;transform:scale(.5);transition:opacity .2s,transform .42s var(--spring),visibility 0s .42s;overflow:hidden}
+#orb{--core:#060f27;--a:#2e76ff;--b:#87dfff;--c:#c3eaff;--glow:#328aff55;pointer-events:none;position:absolute;left:calc(50% - 27px);bottom:0;width:54px;height:54px;border-radius:50%;background:var(--core);isolation:isolate;box-shadow:0 4px 16px #00102b33,0 0 18px var(--glow);opacity:0;visibility:hidden;transform:scale(.5);transition:opacity .2s,transform .42s var(--spring),visibility 0s .42s;overflow:hidden}
 .shell.light #orb{--core:#fff9f2;--a:#ff8361;--b:#ffb63e;--c:#ff5961;--glow:#ff985830}
 #orb:before,#orb:after,#orb i{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none}
 #orb:before{background:conic-gradient(from 35deg,var(--a),var(--b),transparent 24%,var(--a),var(--c) 53%,transparent 70%,var(--a));animation:spin 7s linear infinite}
 #orb:after{inset:1.6px;background:radial-gradient(ellipse at 32% 18%,#fff3,transparent 39%),radial-gradient(ellipse,var(--core) 24%,color-mix(in srgb,var(--core) 88%,transparent) 55%,transparent 78%);box-shadow:inset 0 0 6px var(--glow)}
-#orb i{inset:4px 1px;z-index:1;box-shadow:inset 1px 2px 3px var(--a),0 -1px 1px var(--b),0 -3px 8px var(--a);animation:drift 5.6s ease-in-out infinite alternate}
-#orb i+i{animation-delay:-3.7s;animation-direction:alternate-reverse;animation-duration:7.1s;inset:2px 5px;opacity:.8}
+#orb i{rotate:calc(22deg * var(--pulse,0));scale:1 calc(1 - .22 * var(--pulse,0));inset:4px 1px;z-index:1;box-shadow:inset 1px 2px 3px var(--a),0 -1px 1px var(--b),0 -3px 8px var(--a);animation:drift 5.6s ease-in-out infinite alternate}
+#orb i+i{rotate:calc(-32deg * var(--pulse,0));animation-delay:-3.7s;animation-direction:alternate-reverse;animation-duration:7.1s;inset:2px 5px;opacity:.8}
 .light #orb i{opacity:.5;filter:blur(1.2px)}
 #orb svg{z-index:2;color:var(--c);width:15px;opacity:.86}
 .shell[data-play] #orb svg{display:none}
 .shell:not([data-play]) #orb *,.shell:not([data-play]) #orb:before,.shell:not(.folded) #orb *,.shell:not(.folded) #orb:before{animation-play-state:paused}
-.folded #pl{transform:translateY(8px) scale(.12,.65);opacity:0;visibility:hidden;transition:opacity .26s ease,transform .42s var(--spring),visibility 0s .42s;pointer-events:none}
-.folded #orb{opacity:1;visibility:visible;pointer-events:auto;transform:scale(1);transition:opacity .26s .13s,transform .44s var(--spring) .08s,visibility 0s}
+.folded #pl{transform:translateY(8px) scale(.08,.57);opacity:0;visibility:hidden;transition:opacity .26s ease,transform .42s var(--spring),visibility 0s .42s;pointer-events:none}
+.folded #orb{scale:calc(1 + .13 * var(--pulse,0));translate:0 calc(-3px * var(--pulse,0));box-shadow:0 4px 16px #00102b33,0 0 calc(14px + 16px * var(--pulse,0)) calc(5px * var(--pulse,0)) var(--glow);opacity:1;visibility:visible;pointer-events:auto;transform:scale(1);}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes drift{0%{transform:rotate(-60deg) scaleY(.92);border-radius:58% 42% 50% 50%}50%{transform:rotate(25deg) scaleY(.52);border-radius:38% 62% 34% 66%}100%{transform:rotate(160deg) scaleY(.85);border-radius:50% 60% 40% 60%}}
 #toast{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--bg);padding:12px;border-radius:16px;opacity:0}
@@ -58,44 +60,37 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 #mplay[data-icon=play]:before{transform:scale(.94)}
 .label{width:auto;height:44px;display:block;text-align:left;color:inherit;font:inherit;border-radius:10px;cursor:pointer}
 .label:hover,.label:active{transform:none}
-#handle,#cover,.ruler,#elapsed,#remaining{display:none}
+#handle,#elapsed,#remaining{display:none}
 #handle{width:100%;height:32px;touch-action:none;cursor:grab;transform:none}
 #handle:before{content:"";display:block;width:48px;height:4px;border-radius:8px;background:currentColor;opacity:.38}
-.expanded #pl{display:grid;grid-template-columns:32% 1fr;grid-template-rows:auto auto auto auto;column-gap:24px;padding:0 24px 18px;align-items:center;max-height:calc(100dvh - var(--lift,12px) - 16px);overflow:auto}
+.expanded #pl{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:24px;padding:0 24px 18px;align-items:center;max-height:calc(100dvh - var(--lift,12px) - 16px);overflow:auto}
 .expanded #handle{display:grid;grid-column:1/-1}
-.expanded #cover{display:grid;align-content:center;grid-column:1;grid-row:2/5;aspect-ratio:1;width:100%;padding:12px;border-radius:22px;background:linear-gradient(150deg,var(--edge),transparent),color-mix(in srgb,var(--fg) 5%,var(--bg));box-shadow:inset 0 1px 1px #fff4,0 8px 20px -12px #0006;color:var(--fg);text-align:center;font:500 22px/1.35 Literata,Georgia,serif;white-space:pre-line;overflow-wrap:anywhere;text-wrap:balance}
-.expanded #cover.long{font-size:16px}
 .expanded .row{display:contents}
-.expanded #fold,.expanded .voice{display:none}
-.expanded .label{grid-area:2/2;text-align:center;height:auto;cursor:default;padding:4px}
+.expanded #fold{display:none}
+.expanded .label{grid-area:2/1;text-align:center;height:auto;cursor:default;padding:4px}
 .expanded #mt{font:500 22px/1.35 Literata,Georgia,serif;white-space:normal;text-wrap:balance}
 .expanded #ms{font-size:13px}
 .transport{display:flex;align-items:center}
-.expanded .transport{grid-area:4/2;justify-content:center;gap:22px}
+.expanded .transport{grid-area:4/1;justify-content:center;gap:22px}
 .expanded #prev{display:grid}
 .expanded #mplay{width:54px;height:54px}
 .expanded #mplay svg{width:20px;height:20px}
-.expanded .track{grid-area:3/2;height:68px;display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0}
+.expanded .track{grid-area:3/1;height:68px;display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0}
+.expanded .voice{top:0;height:48px;stroke:var(--fg);stroke-width:3.5}
+.track .focus-bars{stroke:var(--fg);opacity:0;transition:opacity .18s;clip-path:inset(0 0 0 0)}
+.track.aim .focus-bars{opacity:.95;clip-path:inset(0 max(0%,calc(100% - var(--aim) - 9px)) 0 max(0%,calc(var(--aim) - 9px)))}
+.track.aim .heard-bars{transition:none}
 .expanded #seek{height:48px;cursor:ew-resize}
 .expanded #elapsed,.expanded #remaining{display:block;font-size:12px;opacity:.8;font-variant-numeric:tabular-nums}
-.expanded .ruler{position:absolute;inset:0 0 auto;height:48px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-.ruler i{width:2.5px;height:34px;border-radius:4px;background:var(--fg);opacity:calc(.27 + .7*var(--near,0));transform:scaleY(calc(var(--base,.27) + .67*var(--near,0)));transition:opacity .11s,transform .11s ease-out}
-.ruler i:nth-child(5n+1){--base:.38}
 #seek::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
 @media(max-width:600px),(max-height:450px){
  .expanded #pl{grid-template-columns:1fr;padding:0 16px 10px}
- .expanded #cover{grid-area:2/1;aspect-ratio:auto;white-space:pre-line;font-size:18px;box-shadow:none;background:none;padding:2px}
- .expanded .label{grid-area:3/1}
- .expanded #mt{display:none}
- .expanded .track{grid-area:4/1}
- .expanded .transport{grid-area:5/1}
 }
-@media(max-height:520px){.expanded #cover{white-space:normal;font-size:16px}}
-@media(prefers-reduced-motion:reduce){#mplay path,.ruler i{transition:none}}
+@media(prefers-reduced-motion:reduce){#mplay path,.track .focus-bars{transition:none}}
 </style>
 <div class="shell">
 <aside id="pl" hidden>
- <button id="handle"></button><div id="cover" aria-hidden="true"></div>
+ <button id="handle"></button>
  <div class="row">
  <button id="fold"><svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 3v24M8 7h8M4 12h16M8 22l8-4"/></svg></button>
  <button class="label" aria-expanded="false"><b id="mt"></b><small id="ms"></small></button>
@@ -104,7 +99,7 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
  <button id="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button>
  </div>
  </div>
- <div class="track"><span class="ruler" aria-hidden="true"></span><span id="elapsed"></span><span id="remaining"></span><svg class="voice" aria-hidden="true" preserveAspectRatio="none"><defs><path id="voice-bars"/></defs><use href="#voice-bars" class="quiet-bars"/><use href="#voice-bars" class="heard-bars"/></svg><input id="seek" type="range" min="0" step=".1"></div>
+ <div class="track"><span id="elapsed"></span><span id="remaining"></span><svg class="voice" aria-hidden="true" preserveAspectRatio="none"><defs><path id="voice-bars"/></defs><use href="#voice-bars" class="quiet-bars"/><use href="#voice-bars" class="heard-bars"/><use href="#voice-bars" class="focus-bars"/></svg><input id="seek" type="range" min="0" step=".1"></div>
 </aside>
 <button id="orb"><i></i><i></i><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg></button>
 <div id="toast" role="status"></div>
