@@ -3,7 +3,7 @@ import {pageMatrix,project,shot} from './camera.js';
 export {zones};
 import {createRenderer,flatRenderer,outline} from './relief.js';
 import {engraving} from './engraving.js';
-import {materialFor,rgb} from './materials.js';
+import {engravedGradient,graphiteFor,rgb} from './materials.js';
 
 export async function mountCross(mount,host){
 const root=mount.attachShadow({mode:'open'});
@@ -37,10 +37,12 @@ const face=document.createElementNS('http://www.w3.org/2000/svg','svg');
 face.id='reader-engraving';
 face.setAttribute('viewBox','0 0 380 696');
 face.setAttribute('aria-hidden','true');
-face.innerHTML='<defs><linearGradient id="reader-cross-metal" x1="0%" y1="0%" x2="88%" y2="100%"><stop stop-color="#dedfe0"/><stop offset=".56" stop-color="#c7c9cc"/><stop offset="1" stop-color="#afb3b8"/></linearGradient><clipPath id="reader-cross-zone"><path/></clipPath></defs>'+
- '<polygon points="'+outline.map(p=>p.join(',')).join(' ')+'" fill="#27292d" stroke="#777c82" stroke-width="2.4" stroke-linejoin="round"/>'+
+const {x:lightX,y:lightY,mid:lightMid}=engravedGradient;
+// The source path is drawn at 3x plate units, then scaled into the cross.
+face.innerHTML='<defs><linearGradient id="reader-cross-metal" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+lightX*3+'" y2="'+lightY*3+'"><stop stop-color="var(--face-light)"/><stop offset="'+lightMid+'" stop-color="var(--face-mid)"/><stop offset="1" stop-color="var(--face-shade)"/></linearGradient><clipPath id="reader-cross-zone"><path/></clipPath></defs>'+
+ '<polygon points="'+outline.map(p=>p.join(',')).join(' ')+'" fill="var(--face-cut)" stroke="var(--face-rim)" stroke-width="2.4" stroke-linejoin="round"/>'+
  '<defs><path id="reader-cross-lines" transform="scale(.333333333333)" fill-rule="evenodd"/></defs><use href="#reader-cross-lines" fill="url(#reader-cross-metal)"/>'+
- '<g id="reader-cross-highlight" clip-path="url(#reader-cross-zone)"><use href="#reader-cross-lines" fill="#fff"/></g>';
+ '<g id="reader-cross-highlight" clip-path="url(#reader-cross-zone)"><use href="#reader-cross-lines" fill="var(--face-glint)"/></g>';
 face.querySelector('#reader-cross-lines').setAttribute('d',engraving);
 // Keep feedback on the same face; changing renderer for a hover produced a flash.
 const highlight=face.querySelector('#reader-cross-highlight');
@@ -72,9 +74,13 @@ function localize(host){
   $('#home').setAttribute('aria-label',ui[5]);
   ['prev','next'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
   pairs=new Map([[1,ui.slice(0,2)],[7,ui.slice(2,4)],[9,['NI','KA']],[16,ui.slice(0,2)]]);
-  const room=materialFor(host.theme,host.palette);
-  // Only the cross finish is fixed; the reading atmosphere and card background keep their theme.
-  material={...room,finish:[.77,.785,.80],edgeTint:[.83,.85,.87],roughness:1.24};
+  const accent=getComputedStyle(mount).getPropertyValue('--head').trim();
+  material=graphiteFor(host.theme,host.palette,accent);
+  const {cut,rim,ink,glint}=material.metal;
+  ['cut','rim','light','mid','shade','glint'].forEach((name,i)=>{
+    face.style.setProperty('--face-'+name,rgb([cut,rim,...ink,glint][i]));
+  });
+  // Glass uses the theme's room light, not the muted metal's edge tint.
   study.classList.toggle('paper',material.daylight);
   study.style.setProperty('--glass-fill',rgb(material.glass));
   study.style.setProperty('--glass-tint',rgb(material.edgeTint));

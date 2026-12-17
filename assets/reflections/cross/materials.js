@@ -46,4 +46,30 @@ export function materialFor(theme, palette) {
   return finishMaterial(finish,edgeTint,room,haze,light ? 1.24 : 1.10);
 }
 
-export const rgb = channels => 'rgb(' + channels.map(c => Math.round(c*255)).join(',') + ')';
+// The same diagonal and middle stop are used by the SVG and both study renderers.
+export const engravedGradient = {x:340, y:650, mid:.56};
+
+export function graphiteFor(theme, palette, heading) {
+  const room = materialFor(theme, palette);
+  const source = fromHex(heading) ?? room.edgeTint;
+  const neutral = luminance(source);
+  // Borrow the reader's hue, not its saturation or brightness. Even an
+  // amber accent leaves a charcoal plate and readable silver engraving.
+  const hue = source.map(channel => Math.max(-.13, Math.min(.13, channel-neutral)));
+  const tone = (gray, tint) => hue.map(channel => gray + channel*tint);
+  const metal = {
+    cut:tone(.155,.17),
+    rim:tone(.445,.31),
+    ink:[tone(room.daylight ? .845 : .828,.30), tone(.751,.33), tone(.661,.36)],
+    glint:tone(.956,.18),
+    finish:tone(.775,.26),
+    edgeTint:tone(.853,.30),
+    roughness:1.24
+  };
+  return {...room, metal};
+}
+
+export const rgb = (channels, alpha) => {
+  const values = channels.map(c => Math.round(c*255)).join(',');
+  return alpha === undefined ? 'rgb(' + values + ')' : 'rgba(' + values + ',' + alpha + ')';
+};

@@ -1,7 +1,7 @@
 import {zones} from './zones.js';
 import {camera} from './camera.js';
 import {engraving} from './engraving.js';
-import {rgb} from './materials.js';
+import {engravedGradient,rgb} from './materials.js';
 import {BASE_EDGE,STUDY_EDGE,STUDY_DENSITY,BORDER,regionFor} from './plate-lod.js';
 export {createRenderer,flatRenderer,outline};
 'use strict';
@@ -210,7 +210,7 @@ uniform vec3 studyGrid;
 uniform highp float biasLevel;
 uniform vec4 bounds;
 uniform float accent,hover,phase,roughness,daylight;
-uniform vec3 finish,edgeTint;
+uniform vec3 finish,edgeTint,faceCut,faceInk[3];
 uniform vec2 aim;
 uniform vec3 camera;
 uniform float detail,light,scale,exposure;
@@ -316,11 +316,13 @@ void main(){
  vec3 lighted=pow(clamp(radiance,0.,1.),vec3(.4545));
  if(side<.5){
    // Coverage from the engraving is the contrast source, not the room light.
-   // Match the neutral reader face at camera start; add relief without washing strokes out.
-   float gradient=clamp(.42*uv.x+.58*uv.y,0.,1.);
-   vec3 cut=vec3(.153,.161,.176);
-   vec3 etched=mix(vec3(.872,.876,.88),vec3(.69,.708,.73),gradient);
-   vec3 inked=mix(cut,etched,mark);
+   // Match the reader face at camera start; add relief without washing strokes out.
+   vec2 lightAxis=vec2(${engravedGradient.x.toFixed(1)},${engravedGradient.y.toFixed(1)});
+   float gradient=clamp(dot(p.xy,lightAxis)/dot(lightAxis,lightAxis),0.,1.);
+   float middle=${engravedGradient.mid};
+   vec3 etched=gradient<middle ? mix(faceInk[0],faceInk[1],gradient/middle)
+                            : mix(faceInk[1],faceInk[2],(gradient-middle)/(1.-middle));
+   vec3 inked=mix(faceCut,etched,mark);
    lighted=mix(inked,lighted,.08+.26*smoothstep(.04,.9,detail));
  }
  color=vec4(lighted,1.);
@@ -609,9 +611,9 @@ function createRenderer(canvas){
       activeRegion=r;
     }
   });
-  let lastW=0,lastH=0;
+  let lastW=0,lastH=0,painted;
   const loc={},post={};
-  for(const name of ['daylight','finish','edgeTint','roughness','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid'])loc[name]=gl.getUniformLocation(program,name);
+  for(const name of ['daylight','finish','edgeTint','roughness','faceCut','faceInk[0]','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid'])loc[name]=gl.getUniformLocation(program,name);
   for(const name of ['room','haze','edgeTint','glassBase','daylight','film','density','viewport','focusPoint','focusSlope','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
   canvas.dataset.render='3d';canvas.dataset.baseEdge=String(rows);
   const draw=(v,w,h,lensState,material)=>{
@@ -639,10 +641,16 @@ function createRenderer(canvas){
       gl.uniform4f(loc.studyRect,left,top,width,height);
       gl.uniform3f(loc.studyGrid,stepX,stepY,cols);
     }else gl.uniform4f(loc.studyRect,0,0,0,0);
-    gl.uniform1f(loc.daylight,material.daylight?1:0);
-    gl.uniform3fv(loc.finish,material.finish);
-    gl.uniform3fv(loc.edgeTint,material.edgeTint);
-    gl.uniform1f(loc.roughness,material.roughness);
+    if(painted!==material){
+      const {cut,ink,finish,edgeTint,roughness}=material.metal;
+      gl.uniform1f(loc.daylight,material.daylight?1:0);
+      gl.uniform3fv(loc.finish,finish);
+      gl.uniform3fv(loc.edgeTint,edgeTint);
+      gl.uniform1f(loc.roughness,roughness);
+      gl.uniform3fv(loc.faceCut,cut);
+      gl.uniform3fv(loc['faceInk[0]'],ink.flat());
+      painted=material;
+    }
     gl.uniform4fv(loc.bounds,zones[index].b);
     gl.uniform1f(loc.accent,v.accent);
     gl.uniform1f(loc.hover,v.hover);
@@ -712,8 +720,9 @@ function flatRenderer(canvas){
   function tint(surface,scale,left,top,material){
     const ink=surface.getContext('2d');
     ink.save();ink.setTransform(scale,0,0,scale,-left,-top);
-    const gradient=ink.createLinearGradient(0,0,340,650);
-    ['#dedfe0','#c7c9cc','#afb3b8'].forEach((c,i)=>gradient.addColorStop(i/2,c));
+    const {x,y,mid}=engravedGradient;
+    const gradient=ink.createLinearGradient(0,0,x,y);
+    material.metal.ink.forEach((c,i)=>gradient.addColorStop([0,mid,1][i],rgb(c)));
     ink.globalCompositeOperation='source-in';ink.fillStyle=gradient;ink.fillRect(-1,-1,382,698);
     ink.restore();
   }
@@ -740,7 +749,7 @@ function flatRenderer(canvas){
     if(v.detail>0){
       ctx.save();
       ctx.globalAlpha=1;
-      ctx.fillStyle=rgb(material.finish.map(c=>Math.sqrt(c)*.25));
+      ctx.fillStyle=rgb(material.metal.finish.map(c=>Math.sqrt(c)*.25));
       for(let z=-17;z<0;z+=2){
         ctx.save();
         ctx.translate(z*m[2],z*m[5]);
@@ -753,14 +762,14 @@ function flatRenderer(canvas){
     }
     ctx.transform(m[0],m[3],m[1],m[4],0,0);
     ctx.translate(-v.x,-v.y);
-    ctx.globalAlpha=v.exposure;ctx.fillStyle='#27292d';ctx.strokeStyle='#777c82';ctx.lineWidth=1;
+    ctx.globalAlpha=v.exposure;ctx.fillStyle=rgb(material.metal.cut);ctx.strokeStyle=rgb(material.metal.rim);ctx.lineWidth=1;
     ctx.stroke(shape);ctx.fill(shape);
     ctx.globalAlpha=v.exposure*(1-.12*v.accent);
     front(material);
     const pressed=lensState.morph===0?lensState.amount:0;
     if(v.hover>0||pressed>0){
       ctx.save();
-      ctx.globalAlpha=.24*v.hover+.3*pressed;ctx.fillStyle='#fff';
+      ctx.globalAlpha=.24*v.hover+.3*pressed;ctx.fillStyle=rgb(material.metal.glint);
       ctx.fill(regions[lensState.index]);
       ctx.restore();
     }
@@ -774,7 +783,7 @@ function flatRenderer(canvas){
       const pos=x+width*(1.6*v.phase-.3);
       const glint=ctx.createLinearGradient(pos-width*.24,y,pos+width*.24,y);
       glint.addColorStop(0,'#ffffff00');
-      glint.addColorStop(.5,'#dceeff7a');
+      glint.addColorStop(.5,rgb(material.metal.glint,.48));
       glint.addColorStop(1,'#ffffff00');
       ctx.fillStyle=glint;
       ctx.fillRect(x,y,width,height);
