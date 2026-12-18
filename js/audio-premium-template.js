@@ -175,20 +175,27 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 #curtain{display:none;position:absolute;left:calc(50% - 56px);bottom:0;width:112px;height:44px;z-index:3;border-radius:22px;pointer-events:auto;touch-action:manipulation}
 .shell.folded.curtain #curtain{display:block}
 .shell.folded.curtain #orb{opacity:0;visibility:hidden;pointer-events:none}
-#curtain .bar{--k1:color-mix(in srgb,var(--head) 55%,#5fd0ff);--k2:color-mix(in srgb,var(--head) 55%,#c08cff);--k3:color-mix(in srgb,var(--head) 55%,#ff8f78);--k4:color-mix(in srgb,var(--head) 55%,#9dff9a);
- position:absolute;left:0;right:0;bottom:7px;height:9px;border-radius:9px;overflow:hidden;transform-origin:50% 100%;
- box-shadow:0 0 14px color-mix(in srgb,var(--head) 38%,transparent),0 2px 6px rgb(0 0 0 / .25),inset 0 1px 0 rgb(255 255 255 / .35);animation:cur-in .55s cubic-bezier(.2,.9,.25,1.2) .1s both}
-#curtain .bar i{position:absolute;top:0;bottom:0;left:0;width:200%;background:linear-gradient(90deg,var(--k1),var(--k2),var(--k3),var(--k4),var(--k1) 50%,var(--k2),var(--k3),var(--k4),var(--k1))}
-#curtain .bar:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(rgb(255 255 255 / .38),transparent 55%)}
-@media(prefers-reduced-motion:no-preference){.shell:not(.lite) #curtain .bar i{animation:cur-flow 7s linear infinite}}
+#curtain .bar{position:absolute;left:0;right:0;bottom:7px;height:9px;border-radius:9px;background:#fff;transform-origin:50% 100%;
+ box-shadow:0 0 12px rgb(255 255 255 / .38),0 1px 5px rgb(0 0 0 / .35);animation:cur-in .55s cubic-bezier(.2,.9,.25,1.2) .1s both}
+.light #curtain .bar{box-shadow:0 0 0 1px rgb(0 0 0 / .16),0 1px 5px rgb(0 0 0 / .25)}
+#curtain .bar i{display:none}
 @media(hover:hover){#curtain:hover .bar{transform:scaleY(1.45)}}
 #curtain:active .bar{transform:scaleY(1.9)}
 #curtain .bar{transition:transform .2s}
 #curtain:focus-visible{outline:2px solid var(--head);outline-offset:-2px}
 @keyframes cur-flow{to{transform:translateX(-50%)}}
 @keyframes cur-in{0%{opacity:0;transform:scale(.25,2.6)}55%{opacity:1;transform:scale(1.1,.8)}100%{opacity:1;transform:none}}
+/* Drag zone: a soft symmetric pad that fades in while the orb is held. */
+#zone{position:fixed;pointer-events:none;opacity:0;border-radius:30px 30px 0 0;transition:opacity .28s;z-index:0;
+ background:linear-gradient(to top,rgb(255 255 255 / .15),rgb(255 255 255 / .06) 60%,transparent);
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / .16),inset 1px 0 0 rgb(255 255 255 / .07),inset -1px 0 0 rgb(255 255 255 / .07);
+ -webkit-mask:linear-gradient(to top,#000 55%,transparent);mask:linear-gradient(to top,#000 55%,transparent)}
+.light #zone{background:linear-gradient(to top,rgb(0 0 0 / .08),rgb(0 0 0 / .025) 55%,transparent);box-shadow:inset 0 1px 0 rgb(0 0 0 / .1)}
+.shell.zone-on #zone{opacity:1}
+.shell.zone-armed #zone{background:linear-gradient(to top,rgb(255 255 255 / .24),rgb(255 255 255 / .05) 60%,transparent)}
 </style>
 <div class="shell">
+<div id="zone" aria-hidden="true"></div>
 <aside id="pl" hidden><span class="glint" aria-hidden="true"></span>
  <button id="handle"></button>
  <div class="row">

@@ -110,19 +110,31 @@ const audioLibrary=(()=>{
    const speed=Math.hypot(vx,vy);
    const stretch=motion()?Math.min(.36,speed/5200):0;
    const ar=held&&motion()?Math.max(0,Math.min(1,(targetY-6)/22)):0;
-   if(held&&targetY>=28&&!press.armed){press.armed=true;try{navigator.vibrate?.(8)}catch{}}else if(held&&targetY<18)press.armed=false;
+   if(held&&targetY>=28&&!press.armed){press.armed=true;shell.classList.add('zone-armed');try{navigator.vibrate?.(8)}catch{}}else if(held&&targetY<18){press.armed=false;shell.classList.remove('zone-armed')}
    const angle=Math.atan2(vy,vx);
    orb.style.translate=x+'px '+y+'px';
    orb.style.transform='scale('+(1+ar*.16)+','+(1-ar*.24)+') rotate('+angle+'rad) scale('+(1+stretch)+','+(1-stretch*.68)+') rotate('+(-angle)+'rad)';
    if(Math.hypot(targetX-x,targetY-y)>.08||speed>.6)frame=requestAnimationFrame(spring);
    else if(!held){x=y=vx=vy=0;orb.style.translate=orb.style.transform='';orb.classList.remove('moving')}
   }
+  // Symmetric drag pad centred on the orb's home: ~400px wide, ~250px tall, down to the screen edge.
+  const soft=(v,lo,hi)=>v<lo?lo-Math.min(22,(lo-v)*.25):v>hi?hi+Math.min(22,(v-hi)*.25):v;
+  function pad(){const w=Math.min(400,innerWidth-24),h=Math.min(250,innerHeight*.5);return{w,h,l:press.cx-w/2,t:innerHeight-h}}
+  function showZone(){
+   const z=pad(),e=$('#zone');
+   e.style.cssText='left:'+z.l+'px;top:'+z.t+'px;width:'+z.w+'px;height:'+z.h+'px';
+   shell.classList.add('zone-on');
+  }
+  function aim(){
+   const z=pad(),r=27;
+   targetX=soft(press.x,z.l+r,z.l+z.w-r)-press.cx;
+   targetY=soft(press.y,z.t+r,innerHeight-8)-press.cy;
+  }
   function pickUp(){
    if(!press||press.active)return;
    clearTimeout(press.timer);clearTimeout(curTimer);
    press.active=true;orb.classList.add('moving','dragging');
-   const clamp=(v,max)=>Math.max(55,Math.min(max-55,v));
-   targetX=clamp(press.x,innerWidth)-press.cx;targetY=Math.max(55,Math.min(innerHeight-8,press.y))-press.cy;chase();
+   showZone();aim();chase();
   }
   // Orb -> curtain. sx/sy: where the orb currently is, relative to its home.
   function melt(sx,sy){
@@ -184,12 +196,11 @@ const audioLibrary=(()=>{
    if(!press||press.id!==e.pointerId)return;
    press.x=e.clientX;press.y=e.clientY;
    if(!press.active){if(Math.hypot(press.x-press.sx,press.y-press.sy)>7)pickUp();else return}
-   const clamp=(v,max)=>Math.max(55,Math.min(max-55,v));
-   targetX=clamp(press.x,innerWidth)-press.cx;targetY=Math.max(55,Math.min(innerHeight-8,press.y))-press.cy;
-   chase();
+   aim();chase();
   }
   function finish(e){
    if(!press||(e.pointerId!=null&&e.pointerId!==press.id))return;
+   shell.classList.remove('zone-on','zone-armed');
    clearTimeout(press.timer);block=press.active;const armed=press.active&&press.armed;press=null;
    orb.classList.remove('dragging');
    if(armed){melt(x,y);return}
