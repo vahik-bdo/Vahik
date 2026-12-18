@@ -2,8 +2,9 @@ import {zones} from './zones.js';
 import {pageMatrix,project,shot} from './camera.js';
 export {zones};
 import {createRenderer,flatRenderer,outline} from './relief.js';
-import {settledDensity} from './plate-lod.js';
+import {settledDensity,travelDensity} from './plate-lod.js';
 import {mountPlateMask} from './plate-art.js';
+import {makeReplayLight} from './replay-light.js';
 import {engravedGradient,graphiteFor,rgb} from './materials.js';
 
 export async function mountCross(mount,host){
@@ -79,7 +80,7 @@ face.innerHTML=`<defs>
 mountPlateMask(face.querySelector('#reader-plate-ink'));
 const highlight=face.querySelector('#reader-cross-highlight');
 const glassShape=face.querySelector('#reader-glass-shape'),refraction=face.querySelector('#reader-refraction');
-let marked=-1,glassShift='';
+let marked=-1,glassShift='',hoverFlight;
 function renderHighlight(index,level,pressed){
   if(index!==marked){
     glassShape.setAttribute('d',zones[index]?.p||'');marked=index;
@@ -90,7 +91,7 @@ function renderHighlight(index,level,pressed){
     const shift='translate('+(-.78*d)+' '+(.54*d)+')';
     if(shift!==glassShift){refraction.setAttribute('transform',shift);glassShift=shift;}
   }
-  highlight.style.opacity=String(level);
+  if(highlight.style.opacity!==String(level))highlight.style.opacity=String(level);
 }
 study.append(face);
 const heading=$('#title');
@@ -134,9 +135,10 @@ function interpolate(a,b,t){
   for(const key of Object.keys(b))result[key]=mix(a[key],b[key],t);
   return result;
 }
-let selected=-1,view,motion,frame,width,height;
+let selected=-1,view,motion,frame,width,height,sweeping=false;
 let lensState={cx:0,cy:0,width:1,height:1,index:0,amount:0,morph:1};
 let renderer,hovered=-1;
+const replayLight=makeReplayLight(study,zones);
 function setup(){
   try{renderer=createRenderer($('#scene'))}
   catch(error){console.error(error);renderer=flatRenderer($('#scene'))}
@@ -172,13 +174,19 @@ function fillPanel(index){
 
 // Show the pressed glass in place while the pointer is held. A scroll or
 // a cancelled tap releases it without moving the reader or the camera.
+function takeHover(){
+  if(!hoverFlight)return;
+  const {start,from,to,animation}=hoverFlight;
+  view.hover=mix(from,to,ease(clamp((performance.now()-start)/155)));
+  animation.cancel();hoverFlight=null;
+}
 function press(index){
   if(dialog.open||!view)return;
-  if(index<0){
-    if(!lensState.amount)return;
-    lensState.amount=0;
-  }else{
-    cancelAnimationFrame(frame);
+  if(index<0&&!lensState.amount)return;
+  takeHover();
+  if(index>=0)renderer.warm(index);
+  if(index<0)lensState.amount=0;
+  else{
     lensState=glassAt(view,{index},0);
     lensState.amount=.82;
   }
@@ -186,20 +194,22 @@ function press(index){
 }
 function hover(index){
   if(dialog.open||hovered===index||!view)return;
-  hovered=index;
-  cancelAnimationFrame(frame);
+  takeHover();hovered=index;
+  if(index>=0)renderer.warm(index);
   if(index>=0&&index!==lensState.index){
-    lensState.index=index;
-    view.hover=0;
+    lensState.index=index;view.hover=0;
   }
-  const start=performance.now(),from=view.hover,to=index<0?0:1;
-  function tick(now){
-    const t=less.matches?1:clamp((now-start)/155);
-    view.hover=mix(from,to,ease(t));
-    render();
-    if(t<1)frame=requestAnimationFrame(tick);
-  }
-  frame=requestAnimationFrame(tick);
+  const from=view.hover,to=index<0?0:1;
+  const startLevel=Math.min(1,from*.72+lensState.amount);
+  view.hover=to;render();
+  if(less.matches||from===to)return;
+  // The mask, refracted engraving and contour are static during a hover.
+  // Let the browser animate just opacity instead of repainting JS each RAF.
+  // With evenly spaced x controls this cubic is the original smoothstep.
+  const animation=highlight.animate([{opacity:startLevel},{opacity:Math.min(1,to*.72+lensState.amount)}],
+    {duration:155,easing:'cubic-bezier(.3333333333,0,.6666666667,1)'});
+  hoverFlight={animation,start:performance.now(),from,to};
+  animation.onfinish=()=>{if(hoverFlight?.animation===animation)hoverFlight=null;};
 }
 let home;
 const layers=[];
@@ -315,6 +325,7 @@ function animate(time){
     frame=requestAnimationFrame(animate);
     return;
   }
+  adaptTravel(time);
   const t=clamp((time-start)/duration);
   // One continuous sweep with the long, soft landing of VAHE-Engraved.
   const u=1-(1-t)**3*(1+3*t);
@@ -362,57 +373,77 @@ function animate(time){
   }else{
     view=to;lensState=exit?glassAt(to,box):box;
     finish();
-    if(dialog.open){
-      measure();
-      render();
-    }
+    if(dialog.open)settleFrame();
   }
+}
+function settleFrame(){
+  // Land at native density immediately; the worker refines only engraving
+  // coverage at that same size, without a second canvas resize or camera cut.
+  measure();render();
 }
 function resolveDensity(){
   return settledDensity(width,height,devicePixelRatio,stacked.matches,renderer.software,renderer.maxSide||4096);
 }
-function prepare(index,target){
+function prepare(index,target,betweenDetails=false){
   // Start the final camera window during the flight. A previous window is
   // cancelled on selection change; idle work never changes the reader view.
-  renderer.focus(index,()=>{if(dialog.open&&!motion)render();},target,width,height,resolveDensity());
+  renderer.focus(index,(ok=true)=>{
+    if(dialog.open&&!motion){if(ok)settleFrame();else{measure();render();}}
+  },target,width,height,resolveDensity(),()=>betweenDetails||(!motion&&!sweeping),betweenDetails);
 }
 function transition(index,enter,exit,opacity){
-  cancelAnimationFrame(frame);
+  replayLight.clear();cancelAnimationFrame(frame);sweeping=false;
   const box=panelLens(exit?lensState.index:index);
   const to=layout(index,box);
-  if(!exit)prepare(index,to);
+  // The page is already behind the card on detail-to-detail moves. Stream
+  // one original on-thread tile per idle slot during this flight; as in the
+  // original study, the next sharp frame can already be ready at landing.
+  if(!exit)prepare(index,to,!enter);
   if(less.matches){
     view=to;lensState=exit?glassAt(to,box):box;
-    finish();if(dialog.open){measure();render();}return;
+    finish();if(dialog.open)settleFrame();return;
   }
-  if(!enter&&renderer.software)measure(true);
+  if(!enter)measure(true);
   const distance=Math.hypot(to.x-view.x,to.y-view.y);
   motion={from:view,to,source:lensState,box,opacity,start:performance.now(),enter,exit,
-    duration:enter?1120:exit?Math.max(180,860*Math.sqrt(view.detail)):Math.min(1240,560+distance*1.34)};
+    lastFrame:0,misses:0,resized:false,duration:enter?1120:exit?Math.max(180,860*Math.sqrt(view.detail)):Math.min(1240,560+distance*1.34)};
   study.classList.add('moving');
   panel.inert=enter||exit;
-  animate(motion.start);
+  frame=requestAnimationFrame(animate);
+}
+let travelFactor=1,fastRefresh=false;
+function adaptTravel(time){
+  const m=motion,last=m.lastFrame;m.lastFrame=time;
+  if(!last||m.resized)return;
+  const dt=time-last;
+  if(dt>4&&dt<12)fastRefresh=true;
+  // A steady 60 Hz screen must not be mistaken for a struggling 120 Hz one.
+  // Learn for the next flight. Never reallocate buffers or lower resolution
+  // halfway through a visible camera move.
+  if(dt<=(fastRefresh?12.5:22)){m.misses=0;return;}
+  if(++m.misses>=3&&time-m.start>125&&time-m.start<m.duration*.72&&travelFactor>.64){
+    travelFactor=Math.max(.64,travelFactor*.82);m.resized=true;
+  }
 }
 function measure(moving=false){
   width=study.clientWidth;height=study.clientHeight;
   if(!width||!height)return false;
   // Keep motion economical; restore a native-density detail frame on capable
   // displays. 8K describes the engraving, not a compulsory 33 MP framebuffer.
-  const preview=moving&&renderer.software;
-  const limit=preview?165000:stacked.matches?2100000:2450000;
   const maxSide=renderer.maxSide||4096;
-  const density=dialog.open&&!moving?resolveDensity():Math.min(Math.max(1.5,devicePixelRatio),2.25,Math.sqrt(limit/(width*height)),
-    maxSide/Math.max(width,height));
-  const w=Math.round(width*density),h=Math.round(height*density);
+  const density=dialog.open
+    ? moving?travelDensity(width,height,devicePixelRatio,renderer.software,maxSide,travelFactor):resolveDensity()
+    : 0; // hidden scene; the reader is the native SVG
+  const w=Math.max(1,Math.round(width*density)),h=Math.max(1,Math.round(height*density));
   if(scene.width!==w)scene.width=w;
   if(scene.height!==h)scene.height=h;
   return true;
 }
 function size(){
   if(!measure())return;
-  cancelAnimationFrame(frame);
+  replayLight.clear();cancelAnimationFrame(frame);sweeping=false;
 
-  hovered=-1;
+  takeHover();hovered=-1;
   if(dialog.open)capturePage();
   if(selected>=0)panel.hidden=false;
   lensState=selected<0?{...lensState,amount:0}:panelLens(selected);
@@ -422,8 +453,10 @@ function size(){
 function openDetail(index){
   if(index===selected)return;
   renderer.focus(-1);
+  if(index>=0)renderer.warm(index);
   const enter=selected<0,exit=index<0;
   if(enter&&!dialog.open){
+    takeHover();
     document.documentElement.classList.add('cross-reading');
     dialog.showModal();
     measure(!less.matches);
@@ -479,12 +512,16 @@ handle.onpointerup=e=>{
 };
 function replay(){
   if(selected<0||motion||less.matches)return;
-  cancelAnimationFrame(frame);
+  // The relief, glass, environment and card are stationary. Move just the
+  // engraving's light, keeping the actual high-resolution frame on screen.
+  if(replayLight.play(selected,view,material,renderer.software||travelFactor<1||scene.width*scene.height>1500000))return;
+  cancelAnimationFrame(frame);sweeping=true;
   const start=performance.now();
   function tick(now){
     view.phase=ease(clamp((now-start)/900));
     render();
     if(view.phase<1)frame=requestAnimationFrame(tick);
+    else{sweeping=false;prepare(selected,view);}
   }
   frame=requestAnimationFrame(tick);
 }

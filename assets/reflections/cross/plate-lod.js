@@ -30,6 +30,15 @@ export function settledDensity(w,h,dpr,portable,software,maxSide){
   return Math.min(native<1.5&&2*native<=budget?2*native:native,budget);
 }
 
+// Budget for *travel*, never a limit on the device's animation refresh.
+// Every shot (also detail → detail) starts on its movement surface; the
+// stationary renderer still uses settledDensity() and the original vectors.
+export function travelDensity(w,h,dpr,software,maxSide,factor=1){
+  const target=Math.max(1,Math.min(1.5,dpr));
+  const budget=software?165000:1500000;
+  return Math.min(target,Math.sqrt(budget/(w*h)),maxSide/Math.max(w,h))*factor;
+}
+
 // Inverse-project the frame at both ends of the face's shallow relief.
 // Sampling the camera window, not the selected hot spot, also resolves the
 // adjacent stems, letters and the engraved border visible around that spot.

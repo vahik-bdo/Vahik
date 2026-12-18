@@ -1,5 +1,6 @@
 import {zones} from './zones.js';
 import {camera} from './camera.js';
+import {maskField} from './mask-field.js';
 import {paintPlate} from './plate-art.js';
 import {engravedGradient,rgb} from './materials.js';
 import {BASE_EDGE,PLATE_HEIGHT,STUDY_DENSITY,BORDER,studyRegion} from './plate-lod.js';
@@ -32,41 +33,79 @@ function coverage(sheet){
 
 // Register an idle tile job to the destination camera, even while it is
 // approaching. Resize/rotation invalidates the window, not just a zone index.
-function makeFocus(canvas,{start,write,complete,clear}){
-  let key='',pending=0;
+export function makeFocus(canvas,{start,write,complete,clear}){
+  let key='',pending=0,job=null,busy=null,worker=null,workerDisabled=false,retire=0;
   const idle='requestIdleCallback' in window;
   const later=f=>idle?window.requestIdleCallback(f,{timeout:90}):setTimeout(f,12);
-  return (index,redraw,v,w,h,dpr)=>{
+  function schedule(){
+    if(!job||pending||busy||((job.alpha||workerDisabled)&&!job.installable()))return;
+    pending=later(run);
+  }
+  function failed(error){
+    const failed=job;job=null;clear();
+    console.warn('Cross detail kept at overview resolution',error);
+    failed?.redraw(false);
+  }
+  function fallback(){
+    worker?.terminate();worker=null;workerDisabled=true;busy=null;schedule();
+  }
+  function readyWorker(){
+    if(workerDisabled||worker)return worker;
+    if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'){workerDisabled=true;return null;}
+    try{
+      worker=new Worker(new URL('./plate-worker.js',import.meta.url),{type:'module'});
+      worker.onmessage=e=>{
+        const sent=busy;busy=null;
+        if(!e.data?.alpha){fallback();return;}
+        if(sent&&sent===job)job.alpha=e.data.alpha;
+        schedule();
+      };
+      worker.onerror=e=>{e.preventDefault();fallback();};
+      worker.onmessageerror=fallback;
+    }catch{fallback();}
+    return worker;
+  }
+  function run(){
+    pending=0;
+    const j=job;if(!j)return;
+    try{
+      const [part,slot]=j.parts[j.part],tile=part.tiles[j.tile];
+      if(!j.direct&&!j.alpha&&readyWorker()){
+        busy=j;worker.postMessage({density:part.density,tile});return;
+      }
+      // First entry can prepare one worker tile during the flight. The direct
+      // detail-to-detail path retains its measured original idle schedule.
+      // finish() calls focus with the same key to resume; no polling RAF.
+      if(!j.installable())return;
+      const alpha=j.alpha||coverage(plate(part.density,tile));
+      j.alpha=null;
+      if(j.tile===0)start(part,slot);
+      write(j.tile,tile,alpha,slot);
+      if(++j.tile===part.tiles.length){
+        complete(part,slot);j.tile=0;
+        if(++j.part===j.parts.length){
+          canvas.dataset.detailEdge=String(Math.round(PLATE_HEIGHT*(j.region.inset?.density||j.region.density)));
+          canvas.dataset.windowEdge=String(Math.round(PLATE_HEIGHT*j.region.density));
+          canvas.dataset.detailSource='camera-window';
+          job=null;j.redraw();return;
+        }
+      }
+      schedule();
+    }catch(error){if(busy===j){fallback();}else failed(error);}
+  }
+  return (index,redraw,v,w,h,dpr,installable=()=>true,direct=false)=>{
     const r=index>=0?studyRegion(v,w,h,dpr,zones[index].b):null;
     const next=r?[index,r.left,r.top,r.width,r.height,r.density].join(':'):'';
-    if(key===next)return;
+    if(key===next){schedule();return;}
     if(pending){if(idle)window.cancelIdleCallback(pending);else clearTimeout(pending);pending=0;}
-    clear();key=next;
+    clearTimeout(retire);clear();key=next;job=null;
     delete canvas.dataset.detailEdge;delete canvas.dataset.detailSource;delete canvas.dataset.windowEdge;
-    if(!r)return;
-    const jobs=r.inset?[[r.inset,1],[r,0]]:[[r,0]];
-    let i=0,j=0;
-    const run=()=>{
-      pending=0;
-      if(key!==next)return;
-      try{
-        const [part,slot]=jobs[j];
-        if(i===0)start(part,slot);
-        const tile=part.tiles[i];
-        write(i,tile,plate(part.density,tile),slot);
-        if(++i<part.tiles.length){pending=later(run);return;}
-        complete(part,slot);
-        if(++j<jobs.length){i=0;pending=later(run);return;}
-        canvas.dataset.detailEdge=String(Math.round(PLATE_HEIGHT*(r.inset?.density||r.density)));
-        canvas.dataset.windowEdge=String(Math.round(PLATE_HEIGHT*r.density));
-        canvas.dataset.detailSource='camera-window';
-        redraw();
-      }catch(error){
-        clear(); // Keep the overview usable after memory pressure/context loss.
-        console.warn('Cross detail kept at overview resolution',error);
-      }
-    };
-    pending=later(run);
+    if(!r){
+      if(worker)retire=setTimeout(()=>{worker?.terminate();worker=null;busy=null;},15000);
+      return;
+    }
+    job={region:r,parts:r.inset?[[r.inset,1],[r,0]]:[[r,0]],part:0,tile:0,alpha:null,redraw,installable,direct};
+    schedule();
   };
 }
 
@@ -452,59 +491,38 @@ void main(){
 // Use extra samples along long inscriptions and narrow vertical details.
 const masks=new Map();
 function makeMask(zone){
-  if(masks.has(zone))return masks.get(zone);
-  const [x,y,w,h]=zone.b,span=Math.min(w,h);
-  const cols=Math.min(768,Math.round(192*w/span)),rows=Math.min(768,Math.round(192*h/span));
-  const surface=document.createElement('canvas');
-  surface.width=cols;surface.height=rows;
-  const ctx=surface.getContext('2d');
-  ctx.scale(cols/w,rows/h);ctx.translate(-x,-y);
-  ctx.fill(new Path2D(zone.p));
-  const pixels=ctx.getImageData(0,0,cols,rows).data;
-  const inside=new Uint8Array(cols*rows),dist=new Float32Array(cols*rows);
-  const dx=w/cols,dy=h/rows,diag=Math.hypot(dx,dy);
-  for(let i=0;i<inside.length;i++)inside[i]=Number(pixels[i*4+3]>127);
-  dist.fill(span);
-  function visit(i,j,step){
-    dist[i]=Math.min(dist[i],inside[i]===inside[j]?dist[j]+step:step*.5);
-  }
-  for(const sign of [1,-1]){
-    for(let k=0;k<inside.length;k++){
-      const i=sign>0?k:inside.length-1-k;
-      const col=i%cols,row=Math.floor(i/cols);
-      if(col===0||col===cols-1||row===0||row===rows-1){
-        if(inside[i])dist[i]=(col===0||col===cols-1?dx:dy)*.5;
-      }
-      const left=col-sign>=0&&col-sign<cols;
-      if(left)visit(i,i-sign,dx);
-      if(row-sign<0||row-sign>=rows)continue;
-      const up=i-sign*cols;
-      visit(i,up,dy);
-      if(left)visit(i,up-sign,diag);
-      if(col+sign>=0&&col+sign<cols)visit(i,up+sign,diag);
-    }
-  }
-  const data=new Uint8Array(2*dist.length);
-  for(let i=0;i<dist.length;i++){
-    const value=Math.round(65535*(.5+(inside[i]?-1:1)*Math.min(.5,dist[i]/span)));
-    data[2*i]=value>>>8;data[2*i+1]=value&255;
-  }
-  const mask={cols,rows,data};
-  masks.set(zone,mask);
-  return mask;
+  if(!masks.has(zone))masks.set(zone,maskField(zone,document.createElement('canvas')));
+  return masks.get(zone);
 }
-function warmMasks(){
-  const pending=zones.filter(zone=>!masks.has(zone));
-  function schedule(){
-    if(!pending.length)return;
-    if(window.requestIdleCallback)window.requestIdleCallback(next);
-    else setTimeout(next,80);
+let maskWorker=null,maskBusy=-1,maskNext=-1,maskTimer=0,noMaskWorker=false;
+function warmMask(index){
+  if(index<0||masks.has(zones[index])||noMaskWorker||typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined')return;
+  clearTimeout(maskTimer);
+  if(maskBusy===index)return;
+  // Prepare the contour the person is actually approaching, not twenty
+  // speculative jobs competing with the reader or camera on small CPUs.
+  maskNext=index;
+  function stop(){maskWorker?.terminate();maskWorker=null;maskBusy=-1;}
+  function pump(){
+    if(maskBusy>=0)return;
+    if(maskNext<0){maskTimer=setTimeout(stop,12000);return;}
+    const id=maskNext;maskNext=-1;
+    if(masks.has(zones[id])){pump();return;}
+    const {b,p}=zones[id];maskBusy=id;maskWorker.postMessage({id,b,p});
   }
-  function next(){
-    makeMask(pending.shift());
-    schedule();
-  }
-  schedule();
+  function fail(){stop();noMaskWorker=true;maskNext=-1;}
+  try{
+    if(!maskWorker){
+      maskWorker=new Worker(new URL('./mask-worker.js',import.meta.url),{type:'module'});
+      maskWorker.onmessage=({data:{id,cols,rows,data,error}})=>{
+        if(error){fail();return;}
+        if(!masks.has(zones[id]))masks.set(zones[id],{cols,rows,data});
+        maskBusy=-1;pump();
+      };
+      maskWorker.onerror=e=>{e.preventDefault();fail();};maskWorker.onmessageerror=fail;
+    }
+    pump();
+  }catch{fail();} // Synchronous maskField is always available for first touch/CSP.
 }
 // A repeatable, seamless field for brushed metal, tiny pits and worn highlights.
 function metalGrain(){
@@ -591,7 +609,6 @@ function createRenderer(canvas){
   gl.texParameteri(tex,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
   gl.texImage2D(tex,0,gl.RG8,1,1,0,gl.RG,gl.UNSIGNED_BYTE,new Uint8Array([255,255]));
   let maskIndex=-1;
-  warmMasks();
   const film=texture(2);
   const fbo=gl.createFramebuffer(),depth=gl.createRenderbuffer();
   gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
@@ -607,6 +624,8 @@ function createRenderer(canvas){
     gl.texParameteri(array,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     gl.texParameteri(array,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(array,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    // The camera window samples levels 0…3 only.
+    gl.texParameteri(array,gl.TEXTURE_MAX_LEVEL,Math.min(3,Math.floor(Math.log2(Math.max(w,h)))));
     gl.texImage3D(array,0,gl.R8,w,h,layers,0,gl.RED,gl.UNSIGNED_BYTE,null);
     gl.activeTexture(gl.TEXTURE2);
     return handle;
@@ -628,8 +647,7 @@ function createRenderer(canvas){
       gl.activeTexture(gl.TEXTURE2);
     },
     start(r,slot){const t=r.tiles[0];targets[slot]=newArray(t.width,t.height,r.tiles.length,slot);},
-    write(i,t,sheet,slot){
-      const alpha=coverage(sheet);
+    write(i,t,alpha,slot){
       bindArray(targets[slot],slot);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
       gl.texSubImage3D(array,0,0,0,i,t.width,t.height,1,gl.RED,gl.UNSIGNED_BYTE,alpha);
@@ -655,6 +673,10 @@ function createRenderer(canvas){
     const overview=v.detail===0 && lensState.amount===0;
     gl.bindFramebuffer(gl.FRAMEBUFFER,overview?null:fbo);
     if(!overview&&(W!==lastW||H!==lastH)){
+      // The optical card needs at most log2(21 * density) and the rim
+      // needs level 1. Never allocate/regenerate the unused mip tail.
+      gl.texParameteri(tex,gl.TEXTURE_MAX_LEVEL,Math.min(Math.floor(Math.log2(Math.max(W,H))),
+        Math.max(1,Math.ceil(Math.log2(21*W/w)))));
       gl.texImage2D(tex,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
       gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,W,H);
       lastW=W;lastH=H;
@@ -726,7 +748,7 @@ function createRenderer(canvas){
     gl.uniform2f(post.focusSlope,axes[2]/axes[8],-axes[5]/axes[8]);
     gl.drawArrays(gl.TRIANGLES,0,3);
   };
-  draw.software=software;
+  draw.warm=warmMask;draw.software=software;
   draw.maxSide=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
     ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
   draw.focus=focus;
@@ -822,10 +844,15 @@ function flatRenderer(canvas){
   // Only a small moving crop is sampled, never a full-screen software filter.
   const lensTile=document.createElement('canvas');
   const lensCtx=lensTile.getContext('2d',{willReadFrequently:true});
+  // Only the transient lens is sampled below native resolution. The contour
+  // and refraction keep the same signed-distance function; the 2D native
+  // vector engraving and the stationary card never pass through this buffer.
+  let lensEdge=176;
   function travellingGlass(v,w,h,box,material){
     const {cx,cy,width,height,amount,morph,index}=box;
     if(amount<=0||morph<=0||morph>=.88||width<1||height<1)return;
-    const density=Math.min(1.5,228/Math.max(width,height));
+    const begin=performance.now();
+    const density=Math.min(1.5,lensEdge/Math.max(width,height));
     const W=Math.max(2,Math.ceil(width*density)),H=Math.max(2,Math.ceil(height*density));
     if(lensTile.width!==W)lensTile.width=W;
     if(lensTile.height!==H)lensTile.height=H;
@@ -838,35 +865,90 @@ function flatRenderer(canvas){
     const smooth=n=>{const a=sat(n);return a*a*(3-2*a)};
     const k=smooth(morph/.24),fade=amount*(1-smooth((morph-.40)/.48));
     const radius=Math.min(34,width/2,height/2);
-    function dist(x,y){
-      const dx=Math.abs(x-width*.5)-width*.5+radius,dy=Math.abs(y-height*.5)-height*.5+radius;
-      const rounded=Math.hypot(Math.max(0,dx),Math.max(0,dy))+Math.min(Math.max(dx,dy),0)-radius;
-      if(!mask)return rounded;
-      const col=Math.max(0,Math.min(mask.cols-1,Math.round(x/width*(mask.cols-1))));
-      const row=Math.max(0,Math.min(mask.rows-1,Math.round(y/height*(mask.rows-1))));
-      const i=2*(row*mask.cols+col);
-      const contour=((mask.data[i]*256+mask.data[i+1])/65535-.5)*Math.min(width,height);
-      return contour+(rounded-contour)*k;
-    }
-    for(let row=0;row<H;row++)for(let col=0;col<W;col++){
-      const x=(col+.5)*width/W,y=(row+.5)*height/H,sd=dist(x,y);
-      if(sd>1/density)continue;
-      const nx=dist(x+1,y)-dist(x-1,y),ny=dist(x,y+1)-dist(x,y-1),len=Math.hypot(nx,ny)||1;
-      const lip=Math.exp(Math.min(sd,0)*.17),refract=(2+5*morph)*density*lip;
-      const u=Math.max(0,Math.min(W-1,Math.round(col-nx/len*refract))),t=Math.max(0,Math.min(H-1,Math.round(row-ny/len*refract)));
-      const a=4*(t*W+u),b=4*(row*W+col),base=src[a+3]/255;
-      const spec=Math.exp(-Math.abs(sd+.9))*(.11+.32*((nx*.57+ny*.82)/len)**4);
-      for(let ch=0;ch<3;ch++){
-        const transmitted=(src[a+ch]/255)*base+material.room[ch]*(1-base);
-        out[b+ch]=255*(transmitted*(.84-.36*morph)+material.glass[ch]*(.16+.36*morph)+spec);
+    // A rectangle and its SDF probe the same x for every row. Precompute
+    // all three x samples; y depends only on the row. In the flat part of
+    // the card, rounded() is just a max, without expensive hypot calls.
+    const sx=width/W,sy=height/H,span=Math.min(width,height);
+    const xx=new Float64Array(3*W),mx=mask?new Int32Array(3*W):null;
+    const maxCol=mask?mask.cols-1:0,maxRow=mask?mask.rows-1:0;
+    for(let c=0;c<W;c++){
+      const x=(c+.5)*sx,j=c*3;
+      for(let k=0;k<3;k++){
+        const a=x+(k===1?1:k===2?-1:0);
+        xx[j+k]=Math.abs(a-width*.5)-width*.5+radius;
+        if(mask)mx[j+k]=2*Math.min(maxCol,Math.max(0,Math.round(a/width*maxCol)));
       }
-      out[b+3]=255*fade*sat(.5-sd*density);
+    }
+    function rounded(dx,dy){
+      if(dx<=0||dy<=0)return Math.max(dx,dy)-radius;
+      return Math.sqrt(dx*dx+dy*dy)-radius;
+    }
+    function mixContour(d,n){
+      const field=((mask.data[n]*256+mask.data[n+1])/65535-.5)*span;
+      return field+(d-field)*k;
+    }
+    const mul=.84-.36*morph,t0=material.glass[0]*(1-mul),t1=material.glass[1]*(1-mul),t2=material.glass[2]*(1-mul);
+    const [r0,r1,r2]=material.room;
+    for(let row=0;row<H;row++){
+      const y=(row+.5)*sy;
+      const rowAt=a=>2*mask.cols*Math.max(0,Math.min(maxRow,Math.round(a/height*maxRow)));
+      const i0=mask?rowAt(y):0,ip=mask?rowAt(y+1):0,im=mask?rowAt(y-1):0;
+      const dy=Math.abs(y-height*.5)-height*.5+radius;
+      const dyp=Math.abs(y+1-height*.5)-height*.5+radius,dym=Math.abs(y-1-height*.5)-height*.5+radius;
+      for(let col=0;col<W;col++){
+        const j=col*3,dx=xx[j];
+        let sd=rounded(dx,dy);
+        if(mask)sd=mixContour(sd,i0+mx[j]);
+        if(sd>1/density)continue;
+        let u=col,t=row,spec=0;
+        if(sd>=-24){
+          // At this depth the largest refraction is <.16 of a source pixel,
+          // too small to change the nearest sample, and the glint is invisible.
+          let nx,ny;
+          if(!mask){
+            // Exact analytic normal of the rounded rectangle.
+            if(dx>0&&dy>0){
+              const inv=1/Math.sqrt(dx*dx+dy*dy);
+              nx=(col+.5<W*.5?-dx:dx)*inv;ny=(row+.5<H*.5?-dy:dy)*inv;
+            }else if(dx>dy){nx=col+.5<W*.5?-1:1;ny=0;}
+            else{nx=0;ny=row+.5<H*.5?-1:1;}
+          }else{
+            const xp=mixContour(rounded(xx[j+1],dy),i0+mx[j+1]),xm=mixContour(rounded(xx[j+2],dy),i0+mx[j+2]);
+            const yp=mixContour(rounded(dx,dyp),ip+mx[j]),ym=mixContour(rounded(dx,dym),im+mx[j]);
+            const X=xp-xm,Y=yp-ym,inv=1/(Math.sqrt(X*X+Y*Y)||1);
+            nx=X*inv;ny=Y*inv;
+          }
+          const shift=(2+5*morph)*density*Math.exp(Math.min(sd,0)*.17);
+          u=Math.min(W-1,Math.max(0,Math.round(col-nx*shift)));t=Math.min(H-1,Math.max(0,Math.round(row-ny*shift)));
+          const dot=nx*.57+ny*.82,dot2=dot*dot;
+          spec=Math.exp(-Math.abs(sd+.9))*(.11+.32*dot2*dot2);
+        }
+        const a=4*(t*W+u),b=4*(row*W+col),alpha=src[a+3]/255;
+        const on=alpha*mul,off=255*(1-alpha)*mul;
+        out[b]=src[a]*on+r0*off+255*(t0+spec);
+        out[b+1]=src[a+1]*on+r1*off+255*(t1+spec);
+        out[b+2]=src[a+2]*on+r2*off+255*(t2+spec);
+        out[b+3]=255*fade*sat(.5-sd*density);
+      }
     }
     lensCtx.putImageData(image,0,0);
     ctx.save();ctx.setTransform(fx,0,0,fy,0,0);ctx.globalAlpha=1;
     ctx.drawImage(lensTile,cx-width/2,cy-height/2,width,height);ctx.restore();
+    // A 120 Hz frame has 8.33 ms for *all* work. Adapt only this small
+    // moving glass sample, not the backing store or the final engraving.
+    const cost=performance.now()-begin;
+    if(cost>4&&W*H>1600)lensEdge=Math.max(92,Math.min(lensEdge,Math.round(Math.max(W,H)*Math.sqrt(3/cost))));
   }
+  let lastView,lastBox,lastMaterial,lastW,lastH;
   const draw=(v,w,h,lensState,material,settled)=>{
+    // Replaying the light moves only inside the selected contour. Canvas2D
+    // retains its pixels: repaint a padded dirty rectangle in plate space,
+    // not the whole native-DPR engraving for each frame of the sweep.
+    const partial=settled&&v===lastView&&lensState===lastBox&&material===lastMaterial&&canvas.width===lastW&&canvas.height===lastH;
+    if(partial){
+      const [x,y,width,height]=zones[lensState.index].b,pad=3/v.scale+1;
+      ctx.save();ctx.beginPath();ctx.rect(x-pad,y-pad,width+2*pad,height+2*pad);ctx.clip();
+    }
     if(painted!==material){
       tint(sheet,baseScale,material);
       painted=material;
@@ -917,7 +999,9 @@ function flatRenderer(canvas){
     const selected=Math.max(v.accent,v.hover,pressed*.82);
     if(selected>0)glassOnPlate(v,lensState.index,selected,material);
     travellingGlass(v,w,h,lensState,material);
+    if(partial)ctx.restore();
+    lastView=settled&&nativeLayer?v:null;lastBox=lensState;lastMaterial=material;lastW=canvas.width;lastH=canvas.height;
   };
-  draw.focus=focus;draw.software=true;
+  draw.warm=warmMask;draw.focus=focus;draw.software=true;
   return draw;
 }

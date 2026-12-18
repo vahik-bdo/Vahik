@@ -94,3 +94,12 @@ dialog:not([open]) main::before{display:none}
 #reader-cross-highlight{opacity:0}
 dialog[open] #reader-engraving{display:none}
 dialog:not([open]) #scene{visibility:hidden}
+
+
+#replay-light{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;overflow:hidden;
+  mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}
+.replay-beam{position:absolute;inset:0;will-change:transform;transform-origin:center;
+  background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,currentColor 10%,transparent) 12.5%,
+    color-mix(in srgb,currentColor 37%,transparent) 25%,color-mix(in srgb,currentColor 78%,transparent) 37.5%,
+    currentColor 50%,color-mix(in srgb,currentColor 78%,transparent) 62.5%,color-mix(in srgb,currentColor 37%,transparent) 75%,
+    color-mix(in srgb,currentColor 10%,transparent) 87.5%,transparent 100%)}
