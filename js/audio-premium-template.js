@@ -170,6 +170,23 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
  background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);
  color:color-mix(in srgb,var(--fg) 90%,transparent);font:600 11.5px/1.35 Manrope,system-ui,sans-serif;letter-spacing:.015em;
  box-shadow:0 2px 12px rgb(0 0 0 / .22)}
+
+/* Curtain: after 30s the orb melts into a thin colour-shifting bar. */
+#curtain{display:none;position:absolute;left:calc(50% - 56px);bottom:0;width:112px;height:44px;z-index:3;border-radius:22px;pointer-events:auto;touch-action:manipulation}
+.shell.folded.curtain #curtain{display:block}
+.shell.folded.curtain #orb{opacity:0;visibility:hidden;pointer-events:none}
+#curtain .bar{--k1:color-mix(in srgb,var(--head) 55%,#5fd0ff);--k2:color-mix(in srgb,var(--head) 55%,#c08cff);--k3:color-mix(in srgb,var(--head) 55%,#ff8f78);--k4:color-mix(in srgb,var(--head) 55%,#9dff9a);
+ position:absolute;left:0;right:0;bottom:7px;height:9px;border-radius:9px;overflow:hidden;transform-origin:50% 100%;
+ box-shadow:0 0 14px color-mix(in srgb,var(--head) 38%,transparent),0 2px 6px rgb(0 0 0 / .25),inset 0 1px 0 rgb(255 255 255 / .35);animation:cur-in .55s cubic-bezier(.2,.9,.25,1.2) .1s both}
+#curtain .bar i{position:absolute;top:0;bottom:0;left:0;width:200%;background:linear-gradient(90deg,var(--k1),var(--k2),var(--k3),var(--k4),var(--k1) 50%,var(--k2),var(--k3),var(--k4),var(--k1))}
+#curtain .bar:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(rgb(255 255 255 / .38),transparent 55%)}
+@media(prefers-reduced-motion:no-preference){.shell:not(.lite) #curtain .bar i{animation:cur-flow 7s linear infinite}}
+@media(hover:hover){#curtain:hover .bar{transform:scaleY(1.45)}}
+#curtain:active .bar{transform:scaleY(1.9)}
+#curtain .bar{transition:transform .2s}
+#curtain:focus-visible{outline:2px solid var(--head);outline-offset:-2px}
+@keyframes cur-flow{to{transform:translateX(-50%)}}
+@keyframes cur-in{0%{opacity:0;transform:scale(.25,2.6)}55%{opacity:1;transform:scale(1.1,.8)}100%{opacity:1;transform:none}}
 </style>
 <div class="shell">
 <aside id="pl" hidden><span class="glint" aria-hidden="true"></span>
@@ -189,6 +206,7 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 </aside>
 <button id="orb"><i></i><i></i><span class="orb-sheen" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3v18l15-9z"/></svg></button>
 <span id="orbCaption" aria-hidden="true"></span>
+<button id="curtain" type="button" inert><span class="bar"><i></i></span></button>
 <div id="toast" role="status"></div>
 </div>`;
 

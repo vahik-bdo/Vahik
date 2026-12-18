@@ -19,7 +19,7 @@ const audioLibrary=(()=>{
   'andrew-caesarea':['Андрей Кесарийский','Andrew of Caesarea','Անդրեաս Կեսարացի','Andreas von Caesarea']
  };
  const scriptureMode={cassian:'cass',synodal:'syn',rbo:'rbo'};
- let lang=0,player,voice,host,root,shell,request=0,lastWave='',lastTitle='',currentState=null;
+ let curtainCtl,lang=0,player,voice,host,root,shell,request=0,lastWave='',lastTitle='',currentState=null;
  const t=k=>S[k]?.[lang]||k;
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
  const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x};
@@ -33,6 +33,7 @@ const audioLibrary=(()=>{
   for(const [id,key] of Object.entries({prev:'prev',next:'next',rewind:'minus',forward:'plus',handle:'collapse',fold:'collapse',orb:'resume',seek:'seek',pl:'title'})){
    const x=$('#'+id); if(id!=='orb'||!currentState?.p)x.ariaLabel=id==='orb'?t('openPlayer'):t(key);
   }
+  $('#curtain').ariaLabel=['Показать плеер','Show player','Ցույց տալ նվագարկիչը','Player zeigen'][lang];
  }
  let seekKey,preview=null,hover=null;
  function aim(fraction){
@@ -100,20 +101,81 @@ const audioLibrary=(()=>{
    frame=0;
    const dt=Math.min(.032,(now-time)/1000||.016);time=now;
    const held=press?.active;
-   const k=held?380:185,d=held?30:21;
+   const k=held?250:150,d=held?18:10;
    for(let t=dt;t>0;t-=.005){
     const step=Math.min(.005,t);
     vx+=((targetX-x)*k-vx*d)*step;vy+=((targetY-y)*k-vy*d)*step;
     x+=vx*step;y+=vy*step;
    }
    const speed=Math.hypot(vx,vy);
-   const stretch=motion()?Math.min(.22,speed/8500):0;
+   const stretch=motion()?Math.min(.36,speed/5200):0;
+   const ar=held&&motion()?Math.max(0,Math.min(1,(targetY-6)/22)):0;
+   if(held&&targetY>=28&&!press.armed){press.armed=true;try{navigator.vibrate?.(8)}catch{}}else if(held&&targetY<18)press.armed=false;
    const angle=Math.atan2(vy,vx);
    orb.style.translate=x+'px '+y+'px';
-   orb.style.transform='rotate('+angle+'rad) scale('+(1+stretch)+','+(1-stretch*.68)+') rotate('+(-angle)+'rad)';
+   orb.style.transform='scale('+(1+ar*.16)+','+(1-ar*.24)+') rotate('+angle+'rad) scale('+(1+stretch)+','+(1-stretch*.68)+') rotate('+(-angle)+'rad)';
    if(Math.hypot(targetX-x,targetY-y)>.08||speed>.6)frame=requestAnimationFrame(spring);
    else if(!held){x=y=vx=vy=0;orb.style.translate=orb.style.transform='';orb.classList.remove('moving')}
   }
+  function pickUp(){
+   if(!press||press.active)return;
+   clearTimeout(press.timer);clearTimeout(curTimer);
+   press.active=true;orb.classList.add('moving','dragging');
+   const clamp=(v,max)=>Math.max(55,Math.min(max-55,v));
+   targetX=clamp(press.x,innerWidth)-press.cx;targetY=Math.max(55,Math.min(innerHeight-8,press.y))-press.cy;chase();
+  }
+  // Orb -> curtain. sx/sy: where the orb currently is, relative to its home.
+  function melt(sx,sy){
+   cancelAnimationFrame(frame);frame=0;x=y=vx=vy=targetX=targetY=0;
+   orb.style.translate=orb.style.transform='';orb.classList.remove('moving','dragging');
+   setCurtain(true);
+   if(!motion())return;
+   orb.animate([
+    {translate:sx+'px '+sy+'px',scale:sy?'1.5':'1',transform:'scale(1.12,.72)',opacity:1,offset:0},
+    {translate:'0px 20px',scale:'1',transform:'scale(1.55,.28)',opacity:1,offset:.6},
+    {translate:'0px 24px',scale:'1',transform:'scale(2.2,.08)',opacity:0,offset:1}
+   ].map(f=>({...f,visibility:'visible',transformOrigin:'50% 100%'})),{duration:430,easing:'cubic-bezier(.45,0,.2,1)'});
+  }
+  function emerge(){
+   if(!motion())return;
+   orb.animate([
+    {transform:'translateY(26px) scale(2.1,.08)',opacity:0,offset:0},
+    {transform:'translateY(0) scale(.78,1.3)',opacity:1,offset:.5},
+    {transform:'translateY(-5px) scale(1.12,.9)',offset:.72},
+    {transform:'translateY(0) scale(.97,1.03)',offset:.88},
+    {transform:'none',opacity:1,offset:1}
+   ].map(f=>({...f,visibility:'visible',transformOrigin:'50% 100%'})),{duration:600,easing:'cubic-bezier(.2,.8,.25,1)'});
+  }
+  let curTimer=0;
+  const folded=()=>shell.classList.contains('folded');
+  const isCurtain=()=>shell.classList.contains('curtain');
+  function arm(){
+   clearTimeout(curTimer);
+   if(!folded()||isCurtain())return;
+   curTimer=setTimeout(()=>{if(press?.active||!folded()||isCurtain())return arm();setCurtain(true);melt(0,0)},30000);
+  }
+  function setCurtain(on){
+   if(on===isCurtain())return;
+   if(on&&!folded())return;
+   clearTimeout(curTimer);
+   const focus=root.activeElement;
+   shell.classList.toggle('curtain',on);
+   orb.inert=on;$('#curtain').inert=!on;
+   if(focus)(on?$('#curtain'):orb).focus({preventScroll:true});
+   if(!on){emerge();arm()}
+   place();
+  }
+  // Called by fold(): a fresh orb always restarts from the orb state.
+  function sync(){
+   clearTimeout(curTimer);shell.classList.remove('curtain');
+   $('#curtain').inert=true;orb.inert=!folded();arm();
+  }
+  curtainCtl={arm,sync,isCurtain};
+  const cur=$('#curtain');let cy0=null;
+  cur.onclick=()=>setCurtain(false);
+  cur.onpointerdown=e=>{cy0=e.clientY};
+  cur.onpointermove=e=>{if(cy0!=null&&cy0-e.clientY>12){cy0=null;setCurtain(false)}};
+  cur.onpointerup=cur.onpointercancel=()=>{cy0=null};
   function chase(){
    if(!motion()){x=targetX;y=targetY;orb.style.translate=x+'px '+y+'px';if(!press){orb.style.translate='';orb.classList.remove('moving')}return}
    if(!frame){time=performance.now();frame=requestAnimationFrame(spring)}
@@ -121,27 +183,25 @@ const audioLibrary=(()=>{
   function move(e){
    if(!press||press.id!==e.pointerId)return;
    press.x=e.clientX;press.y=e.clientY;
-   if(!press.active)return;
+   if(!press.active){if(Math.hypot(press.x-press.sx,press.y-press.sy)>7)pickUp();else return}
    const clamp=(v,max)=>Math.max(55,Math.min(max-55,v));
-   targetX=clamp(press.x,innerWidth)-press.cx;targetY=clamp(press.y,innerHeight)-press.cy;
+   targetX=clamp(press.x,innerWidth)-press.cx;targetY=Math.max(55,Math.min(innerHeight-8,press.y))-press.cy;
    chase();
   }
   function finish(e){
    if(!press||(e.pointerId!=null&&e.pointerId!==press.id))return;
-   clearTimeout(press.timer);block=press.active;press=null;
+   clearTimeout(press.timer);block=press.active;const armed=press.active&&press.armed;press=null;
    orb.classList.remove('dragging');
-   if(block){targetX=targetY=0;chase()}
+   if(armed){melt(x,y);return}
+   if(block){targetX=targetY=0;chase();curtainCtl.arm()}
   }
   orb.onpointerdown=e=>{
    if(!e.isPrimary||e.button!==0||press)return;
    block=false;
    const r=orb.getBoundingClientRect();
-   press={id:e.pointerId,cx:r.left+r.width/2-x,cy:r.top+r.height/2-y,x:e.clientX,y:e.clientY};
+   press={id:e.pointerId,cx:r.left+r.width/2-x,cy:r.top+r.height/2-y,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};
    orb.setPointerCapture(e.pointerId);
-   press.timer=setTimeout(()=>{
-    press.active=true;orb.classList.add('moving','dragging');
-    move({pointerId:press.id,clientX:press.x,clientY:press.y});
-   },210);
+   press.timer=setTimeout(pickUp,210);
   };  orb.onpointermove=move;
   orb.onpointerup=orb.onpointercancel=orb.onlostpointercapture=finish;
   orb.oncontextmenu=e=>e.preventDefault();
@@ -217,7 +277,8 @@ const audioLibrary=(()=>{
   if(change)morph(on);
   shell.classList.toggle('folded',on);
   $('#pl').inert=on;
-  $('#orb').inert=!on;
+  $('#orb').inert=!on||!!curtainCtl?.isCurtain();
+  if(change)curtainCtl?.sync();
   if(hadFocus)(on?$('#orb'):$('#mplay')).focus({preventScroll:true});
   voice?.sync();place();armIdle();
  }
@@ -234,12 +295,12 @@ const audioLibrary=(()=>{
    const e=document.getElementById(id);
    if(!e||!e.offsetWidth||getComputedStyle(e).visibility==='hidden')continue;
    const r=e.getBoundingClientRect();
-   if((panel||r.top>innerHeight*.55)&&r.top<innerHeight&&(panel||r.right>(compact?center-40:rect.left-10)&&r.left<(compact?center+40:rect.right+10)))
+   if((panel||r.top>innerHeight*.55)&&r.top<innerHeight&&(panel||r.right>(compact?center-58:rect.left-10)&&r.left<(compact?center+58:rect.right+10)))
     bottom=Math.max(bottom,Math.ceil(innerHeight-r.top)+10);
   }
   host.style.setProperty('--lift',bottom+'px');
   const lift=innerHeight-host.getBoundingClientRect().bottom;
-  document.documentElement.style.setProperty('--listen-gap',(lift+(compact?$('#orb').offsetHeight+$('#orbCaption').offsetHeight+18:$('#pl').offsetHeight+16))+'px');
+  document.documentElement.style.setProperty('--listen-gap',(lift+(compact?(shell.classList.contains('curtain')?$('#curtain').offsetHeight+6:$('#orb').offsetHeight+18):$('#pl').offsetHeight+16))+'px');
  }
  function init(){
   if(player)return;
@@ -251,7 +312,7 @@ const audioLibrary=(()=>{
    shell.classList.toggle('lite',document.documentElement.classList.contains('lite')||pref('lite','0')==='1');
    voice?.sync();
   };
-  syncSite();labels();$('#orb').inert=true;
+  syncSite();labels();$('#orb').inert=true;$('#curtain').inert=true;
   new MutationObserver(syncSite).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
   const resize=new ResizeObserver(place);
   for(const x of document.querySelectorAll('#dock,#dt,#brComTop,.br-com-foot,#brCommentary,#brRt,#vahePremiumHost'))resize.observe(x);
