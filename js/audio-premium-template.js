@@ -139,7 +139,7 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 #openChapter{display:none}
 .expanded #openChapter{grid-area:5/1;display:inline-flex;align-items:center;justify-content:center;justify-self:center;width:auto;min-height:44px;height:auto;padding:4px 14px;border-radius:14px;color:var(--head);font:600 13px/1.3 Manrope,system-ui,sans-serif}
 #orbCaption{display:none;pointer-events:none;position:absolute;left:50%;bottom:59px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 8px);padding:3px 9px;border:1px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--fg);font:600 12px/1.35 Manrope,system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.folded #orbCaption{display:block}
+/* Caption above the folded orb is intentionally not shown. */
 .folded #orb.dragging+#orbCaption{visibility:hidden}
 
 /* Resting orb: a calm glass pearl instead of swirling bands. The audio-reactive
