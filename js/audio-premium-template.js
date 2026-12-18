@@ -141,6 +141,35 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 #orbCaption{display:none;pointer-events:none;position:absolute;left:50%;bottom:59px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 8px);padding:3px 9px;border:1px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--fg);font:600 12px/1.35 Manrope,system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .folded #orbCaption{display:block}
 .folded #orb.dragging+#orbCaption{visibility:hidden}
+
+/* Resting orb: a calm glass pearl instead of swirling bands. The audio-reactive
+   liquid (#orb i, --pulse) is kept for playback only, and dragging/folding
+   behaviour is untouched. */
+.shell:not([data-play]) #orb{
+ background:
+  radial-gradient(circle at 50% 112%,color-mix(in srgb,var(--orb-tone) 46%,transparent),transparent 58%),
+  radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--core) 88%,var(--orb-tone)),var(--core) 78%);
+ box-shadow:0 6px 18px rgb(0 0 0 / .34),0 0 22px var(--glow),inset 0 0 0 1px color-mix(in srgb,var(--orb-tone) 22%,transparent)}
+.shell:not([data-play]) #orb i{display:none}
+.shell:not([data-play]) #orb:before{
+ animation:none;inset:0;background:linear-gradient(158deg,color-mix(in srgb,var(--b) 92%,white) 0,color-mix(in srgb,var(--a) 28%,transparent) 42%,color-mix(in srgb,var(--a) 70%,transparent) 100%);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 1.6px),#000 calc(100% - 1.1px));mask:radial-gradient(farthest-side,transparent calc(100% - 1.6px),#000 calc(100% - 1.1px));opacity:.85}
+.shell:not([data-play]) #orb:after{
+ inset:1.6px;box-shadow:inset 0 1px 1px rgb(255 255 255 / .22),inset 0 -6px 12px -4px color-mix(in srgb,var(--a) 55%,transparent);
+ background:radial-gradient(ellipse 46% 24% at 36% 17%,rgb(255 255 255 / .34),transparent 100%),radial-gradient(circle at 50% 50%,transparent 58%,color-mix(in srgb,var(--orb-tone) 14%,transparent))}
+.shell:not([data-play]) #orb .orb-sheen{-webkit-mask:none;mask:none;overflow:hidden}
+.shell:not([data-play]) #orb .orb-sheen::before{background:radial-gradient(ellipse 34% 14% at 34% 20%,var(--catch),transparent 100%);opacity:.38;inset:0;transform:none;animation:none}
+.shell:not([data-play]) #orb .orb-sheen::after{background:radial-gradient(ellipse 52% 32% at 50% 92%,color-mix(in srgb,var(--orb-tone) 70%,var(--b)),transparent 100%);inset:0;transform:none;opacity:.5}
+@media(prefers-reduced-motion:no-preference){.shell:not(.lite):not([data-play]) #orb .orb-sheen::after{animation:orb-breathe 4.8s ease-in-out infinite alternate}}
+@keyframes orb-breathe{from{opacity:.26}to{opacity:.62}}
+#orb svg{width:17px;overflow:visible;translate:1px 0;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .35))}
+#orb svg path{stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+.light #orb svg{filter:none}
+#orbCaption{
+ bottom:62px;padding:4px 12px;border-color:color-mix(in srgb,var(--head) 20%,transparent);
+ background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);
+ color:color-mix(in srgb,var(--fg) 90%,transparent);font:600 11.5px/1.35 Manrope,system-ui,sans-serif;letter-spacing:.015em;
+ box-shadow:0 2px 12px rgb(0 0 0 / .22)}
 </style>
 <div class="shell">
 <aside id="pl" hidden><span class="glint" aria-hidden="true"></span>
