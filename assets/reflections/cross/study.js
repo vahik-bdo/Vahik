@@ -2,6 +2,7 @@ import {zones} from './zones.js';
 import {pageMatrix,project,shot} from './camera.js';
 export {zones};
 import {createRenderer,flatRenderer,outline} from './relief.js';
+import {settledDensity} from './plate-lod.js';
 import {mountPlateMask} from './plate-art.js';
 import {engravedGradient,graphiteFor,rgb} from './materials.js';
 
@@ -286,7 +287,7 @@ function render(){
       study.classList.toggle('settled',fade===0);
     }
   }
-  if(dialog.open)renderer(view,width,height,lensState,material);
+  if(dialog.open)renderer(view,width,height,lensState,material,!motion);
   else renderHighlight(lensState.index,Math.min(1,view.hover*.72+lensState.amount),lensState.amount);
 }
 function finish(){
@@ -298,7 +299,8 @@ function finish(){
   panel.style.transform='';
   panel.style.height='';
   panel.style.opacity=panel.hidden?0:1;
-  renderer.focus(selected,render);
+  if(selected>=0)prepare(selected,view);
+  else renderer.focus(-1);
   if(selected<0&&dialog.open){
     releasePage();
     dialog.close();
@@ -366,10 +368,19 @@ function animate(time){
     }
   }
 }
+function resolveDensity(){
+  return settledDensity(width,height,devicePixelRatio,stacked.matches,renderer.software,renderer.maxSide||4096);
+}
+function prepare(index,target){
+  // Start the final camera window during the flight. A previous window is
+  // cancelled on selection change; idle work never changes the reader view.
+  renderer.focus(index,()=>{if(dialog.open&&!motion)render();},target,width,height,resolveDensity());
+}
 function transition(index,enter,exit,opacity){
   cancelAnimationFrame(frame);
   const box=panelLens(exit?lensState.index:index);
   const to=layout(index,box);
+  if(!exit)prepare(index,to);
   if(less.matches){
     view=to;lensState=exit?glassAt(to,box):box;
     finish();if(dialog.open){measure();render();}return;
@@ -388,10 +399,9 @@ function measure(moving=false){
   // Keep motion economical; restore a native-density detail frame on capable
   // displays. 8K describes the engraving, not a compulsory 33 MP framebuffer.
   const preview=moving&&renderer.software;
-  const native=dialog.open&&!moving&&!renderer.software;
-  const limit=preview?165000:native?(stacked.matches?4200000:8300000):stacked.matches?2100000:2450000;
+  const limit=preview?165000:stacked.matches?2100000:2450000;
   const maxSide=renderer.maxSide||4096;
-  const density=Math.min(Math.max(1.5,devicePixelRatio),native?3:2.25,Math.sqrt(limit/(width*height)),
+  const density=dialog.open&&!moving?resolveDensity():Math.min(Math.max(1.5,devicePixelRatio),2.25,Math.sqrt(limit/(width*height)),
     maxSide/Math.max(width,height));
   const w=Math.round(width*density),h=Math.round(height*density);
   if(scene.width!==w)scene.width=w;

@@ -2,7 +2,7 @@ import {zones} from './zones.js';
 import {camera} from './camera.js';
 import {paintPlate} from './plate-art.js';
 import {engravedGradient,rgb} from './materials.js';
-import {BASE_EDGE,STUDY_EDGE,STUDY_DENSITY,BORDER,regionFor} from './plate-lod.js';
+import {BASE_EDGE,PLATE_HEIGHT,STUDY_DENSITY,BORDER,studyRegion} from './plate-lod.js';
 export {createRenderer,flatRenderer,outline};
 'use strict';
 // All distances are in the reader's 380 x 696 coordinate system, +Z toward the eye.
@@ -30,33 +30,39 @@ function coverage(sheet){
   return alpha;
 }
 
-// The base relief can be shown immediately. Refine a settled shot one tile per
-// idle task, cancel superseded work and discard the detail on return to reading.
+// Register an idle tile job to the destination camera, even while it is
+// approaching. Resize/rotation invalidates the window, not just a zone index.
 function makeFocus(canvas,{start,write,complete,clear}){
-  let index=-1,pending=0;
+  let key='',pending=0;
   const idle='requestIdleCallback' in window;
-  const later=f=>idle?window.requestIdleCallback(f,{timeout:180}):setTimeout(f,16);
-  return (next,redraw)=>{
-    if(next===index)return;
+  const later=f=>idle?window.requestIdleCallback(f,{timeout:90}):setTimeout(f,12);
+  return (index,redraw,v,w,h,dpr)=>{
+    const r=index>=0?studyRegion(v,w,h,dpr,zones[index].b):null;
+    const next=r?[index,r.left,r.top,r.width,r.height,r.density].join(':'):'';
+    if(key===next)return;
     if(pending){if(idle)window.cancelIdleCallback(pending);else clearTimeout(pending);pending=0;}
-    clear();
-    delete canvas.dataset.detailEdge;
-    index=next;
-    if(next<0)return;
-    const region=regionFor(zones[next].b);
-    let i=0;
+    clear();key=next;
+    delete canvas.dataset.detailEdge;delete canvas.dataset.detailSource;delete canvas.dataset.windowEdge;
+    if(!r)return;
+    const jobs=r.inset?[[r.inset,1],[r,0]]:[[r,0]];
+    let i=0,j=0;
     const run=()=>{
       pending=0;
+      if(key!==next)return;
       try{
-        if(i===0)start(region);
-        const tile=region.tiles[i];
-        write(i,tile,plate(STUDY_DENSITY,tile));
-        if(++i<region.tiles.length){pending=later(run);return;}
-        complete(region);
-        canvas.dataset.detailEdge=String(STUDY_EDGE);
+        const [part,slot]=jobs[j];
+        if(i===0)start(part,slot);
+        const tile=part.tiles[i];
+        write(i,tile,plate(part.density,tile),slot);
+        if(++i<part.tiles.length){pending=later(run);return;}
+        complete(part,slot);
+        if(++j<jobs.length){i=0;pending=later(run);return;}
+        canvas.dataset.detailEdge=String(Math.round(PLATE_HEIGHT*(r.inset?.density||r.density)));
+        canvas.dataset.windowEdge=String(Math.round(PLATE_HEIGHT*r.density));
+        canvas.dataset.detailSource='camera-window';
         redraw();
       }catch(error){
-        clear(); // Keep the overview plate usable if the browser cannot allocate a detail.
+        clear(); // Keep the overview usable after memory pressure/context loss.
         console.warn('Cross detail kept at overview resolution',error);
       }
     };
@@ -169,9 +175,10 @@ const sampleSDF=`float glassSDF(sampler2D field,vec2 q){
 const fragmentShader=`#version 300 es
 precision highp float;
 uniform sampler2D art,grain,selection;
-uniform highp sampler2DArray studyArt;
-uniform vec4 studyRect;
-uniform vec3 studyGrid;
+uniform highp sampler2DArray studyArt,insetArt;
+uniform vec4 studyRect,insetRect;
+uniform float studyDensity;
+uniform vec3 studyGrid,insetGrid;
 uniform highp float biasLevel;
 uniform vec4 bounds;
 uniform float accent,hover,phase,roughness,daylight;
@@ -189,21 +196,26 @@ float distanceToGlass(vec2 q){
   float d=glassSDF(selection,q)*min(bounds.z,bounds.w);
   return d+length(max(abs(q-.5)-.5,0.)*bounds.zw);
 }
+// Camera-registered coverage. The optional smaller inner window never
+// sacrifices the selected detail's 8K density to pay for its surroundings.
+float windowMark(highp sampler2DArray sheet,vec4 rect,vec3 grid,float density,
+                 float prior,vec2 pos,float footprint){
+ if(rect.z<=0.)return prior;
+ vec2 local=pos*density-rect.xy;
+ vec2 margin=min(local,rect.zw-local);
+ float blend=smoothstep(0.,4.,min(margin.x,margin.y));
+ if(blend<=0.)return prior;
+ vec2 cell=floor(local/grid.xy);
+ vec2 q=(local-cell*grid.xy+${BORDER.toFixed(1)})/(grid.xy+${(BORDER*2).toFixed(1)});
+ // Coverage is already antialiased: filter at the physical footprint.
+ float level=clamp(log2(max(.0001,density*footprint))-.30,0.,3.);
+ return mix(prior,textureLod(sheet,vec3(q,cell.x+cell.y*grid.z),level).r,blend);
+}
 float plateMark(vec2 pos,float lod,float footprint){
  float mark=ink(pos/vec2(380.,696.),lod);
- // Sample the actual vector coverage at its pixel footprint, without the
- // overview's softness floor. Relief/lighting keep their object-space radius.
- if(detail>0. && side<.5 && studyRect.z>0.){
-   vec2 local=pos*${STUDY_DENSITY.toFixed(8)}-studyRect.xy;
-   vec2 margin=min(local,studyRect.zw-local);
-   float blend=smoothstep(0.,48.,min(margin.x,margin.y))*(1.-smoothstep(.38,.82,footprint));
-   if(blend>0.){
-     vec2 cell=floor(local/studyGrid.xy);
-     vec2 q=(local-cell*studyGrid.xy+${BORDER.toFixed(1)})/(studyGrid.xy+${(BORDER*2).toFixed(1)});
-     float level=clamp(log2(max(.0001,${STUDY_DENSITY.toFixed(8)}*footprint)),0.,3.);
-     float fineMark=textureLod(studyArt,vec3(q,cell.x+cell.y*studyGrid.z),level).r;
-     mark=mix(mark,fineMark,blend);
-   }
+ if(detail>0. && side<.5){
+   mark=windowMark(studyArt,studyRect,studyGrid,studyDensity,mark,pos,footprint);
+   mark=windowMark(insetArt,insetRect,insetGrid,${STUDY_DENSITY.toFixed(8)},mark,pos,footprint);
  }
  return mark;
 }
@@ -348,7 +360,7 @@ precision highp float;
 uniform sampler2D film,mask;
 uniform vec3 room,haze,edgeTint,glassBase;
 uniform vec2 viewport,focusPoint,focusSlope;
-uniform float detail,density,amount,morph,daylight;
+uniform float detail,density,amount,morph,daylight,resolved;
 uniform vec4 card;
 in vec2 uv;
 out vec4 color;
@@ -378,7 +390,8 @@ float lensDistance(vec2 pt){
 void main(){
   vec4 layer=textureLod(film,uv,0.);
   vec4 edge=textureLod(film,uv,1.);
-  layer=mix(layer,edge,min(1.,abs(edge.a-layer.a)*8.)*.52);
+  // Retain a light silhouette AA pass, not a coarse mip across the settled rim.
+  layer=mix(layer,edge,min(1.,abs(edge.a-layer.a)*8.)*mix(.52,.19,resolved));
 
   // Ease out of focus with the camera angle and keep a generous sharp area
   // around the selected engraving. Filter the original pixels without
@@ -386,7 +399,9 @@ void main(){
   vec2 offset=(uv-focusPoint)*viewport;
   float focusDistance=abs(dot(offset,focusSlope))+.14*length(offset);
   float frameSize=min(viewport.x,viewport.y);
-  float defocus=detail*smoothstep(.13*frameSize,.54*frameSize,focusDistance);
+  // Keep the cinematic falloff during travel and the optical blur in the card.
+  // It must not refilter the engraving once the camera window is resolved.
+  float defocus=(1.-resolved)*detail*smoothstep(.13*frameSize,.54*frameSize,focusDistance);
   if(defocus>.01){
     vec2 stepUV=(2.7*defocus)/viewport;
     vec4 surround=textureLod(film,uv+stepUV,0.)
@@ -584,10 +599,10 @@ function createRenderer(canvas){
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,tex,film,0);
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
   const array=gl.TEXTURE_2D_ARRAY;
-  function bindArray(handle){gl.activeTexture(gl.TEXTURE4);gl.bindTexture(array,handle);}
-  function newArray(w,h,layers){
+  function bindArray(handle,slot){gl.activeTexture(gl.TEXTURE4+slot);gl.bindTexture(array,handle);}
+  function newArray(w,h,layers,slot){
     const handle=gl.createTexture();
-    bindArray(handle);
+    bindArray(handle,slot);
     gl.texParameteri(array,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(array,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     gl.texParameteri(array,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
@@ -596,39 +611,46 @@ function createRenderer(canvas){
     gl.activeTexture(gl.TEXTURE2);
     return handle;
   }
-  // Always bind a complete sampler. The larger array exists for one shot only.
-  const blank=newArray(1,1,1);
-  let target=blank,activeRegion=null;
+  // Bind both samplers even when an inset isn't needed.
+  const blank=newArray(1,1,1,0);
+  bindArray(blank,1);gl.activeTexture(gl.TEXTURE2);
+  const targets=[blank,blank],active=[null,null];
   gl.uniform1i(gl.getUniformLocation(program,'studyArt'),4);
+  gl.uniform1i(gl.getUniformLocation(program,'insetArt'),5);
   const focus=makeFocus(canvas,{
     clear(){
-      activeRegion=null;
-      if(target!==blank){gl.deleteTexture(target);target=blank;bindArray(blank);gl.activeTexture(gl.TEXTURE2);}
+      for(let slot=0;slot<2;slot++){
+        active[slot]=null;
+        if(targets[slot]!==blank){
+          gl.deleteTexture(targets[slot]);targets[slot]=blank;bindArray(blank,slot);
+        }
+      }
+      gl.activeTexture(gl.TEXTURE2);
     },
-    start(r){const t=r.tiles[0];target=newArray(t.width,t.height,r.tiles.length);},
-    write(i,t,sheet){
+    start(r,slot){const t=r.tiles[0];targets[slot]=newArray(t.width,t.height,r.tiles.length,slot);},
+    write(i,t,sheet,slot){
       const alpha=coverage(sheet);
-      bindArray(target);
+      bindArray(targets[slot],slot);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
       gl.texSubImage3D(array,0,0,0,i,t.width,t.height,1,gl.RED,gl.UNSIGNED_BYTE,alpha);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
       gl.activeTexture(gl.TEXTURE2);
     },
-    complete(r){
-      bindArray(target);
+    complete(r,slot){
+      bindArray(targets[slot],slot);
       gl.generateMipmap(array);
       gl.texParameteri(array,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
       gl.activeTexture(gl.TEXTURE2);
       if(gl.getError()!==gl.NO_ERROR)throw new Error('Study texture allocation failed');
-      activeRegion=r;
+      active[slot]=r;
     }
   });
   let lastW=0,lastH=0,painted;
   const loc={},post={};
-  for(const name of ['daylight','finish','edgeTint','roughness','faceCut','faceGlint','glassTint','faceInk[0]','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid'])loc[name]=gl.getUniformLocation(program,name);
-  for(const name of ['room','haze','edgeTint','glassBase','daylight','film','density','viewport','focusPoint','focusSlope','detail','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
+  for(const name of ['daylight','finish','edgeTint','roughness','faceCut','faceGlint','glassTint','faceInk[0]','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid','studyDensity','insetRect','insetGrid'])loc[name]=gl.getUniformLocation(program,name);
+  for(const name of ['room','haze','edgeTint','glassBase','daylight','film','density','viewport','focusPoint','focusSlope','detail','resolved','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
   canvas.dataset.render='3d';canvas.dataset.baseEdge=String(rows);
-  const draw=(v,w,h,lensState,material)=>{
+  const draw=(v,w,h,lensState,material,settled)=>{
     const W=canvas.width,H=canvas.height;
     const overview=v.detail===0 && lensState.amount===0;
     gl.bindFramebuffer(gl.FRAMEBUFFER,overview?null:fbo);
@@ -648,11 +670,14 @@ function createRenderer(canvas){
       maskIndex=index;
     }
     gl.useProgram(program);
-    if(activeRegion){
-      const {left,top,width,height,stepX,stepY,cols}=activeRegion;
-      gl.uniform4f(loc.studyRect,left,top,width,height);
-      gl.uniform3f(loc.studyGrid,stepX,stepY,cols);
-    }else gl.uniform4f(loc.studyRect,0,0,0,0);
+    for(let slot=0;slot<2;slot++){
+      const region=active[slot],rect=slot?loc.insetRect:loc.studyRect;
+      if(!region){gl.uniform4f(rect,0,0,0,0);continue;}
+      const {left,top,width,height,stepX,stepY,cols,density}=region;
+      gl.uniform4f(rect,left,top,width,height);
+      gl.uniform3f(slot?loc.insetGrid:loc.studyGrid,stepX,stepY,cols);
+      if(!slot)gl.uniform1f(loc.studyDensity,density);
+    }
     if(painted!==material){
       const {cut,ink,glint,finish,edgeTint,roughness}=material.metal;
       gl.uniform1f(loc.daylight,material.daylight?1:0);
@@ -696,6 +721,7 @@ function createRenderer(canvas){
     gl.uniform1f(post.density,W/w);
     gl.uniform2f(post.viewport,w,h);
     gl.uniform1f(post.detail,v.detail);
+    gl.uniform1f(post.resolved,settled&&active[0]?1:0);
     gl.uniform2f(post.focusPoint,v.cx/w,1-v.cy/h);
     gl.uniform2f(post.focusSlope,axes[2]/axes[8],-axes[5]/axes[8]);
     gl.drawArrays(gl.TRIANGLES,0,3);
@@ -716,38 +742,60 @@ function flatRenderer(canvas){
   const ctx=canvas.getContext('2d'),sheet=plate(baseScale,{readback:false});
   const shape=new Path2D();
   outline.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
-  let painted,patch=null,ready=false;
-  const focus=makeFocus(canvas,{
-    clear(){if(patch)patch.sheet.width=0;patch=null;ready=false;},
-    start(r){
-      const image=document.createElement('canvas');image.width=r.width;image.height=r.height;
-      patch={sheet:image,r,ink:image.getContext('2d')};
-    },
-    write(i,t,tile){
-      const {r,ink}=patch;
-      ink.drawImage(tile,BORDER,BORDER,t.innerWidth,t.innerHeight,
-        t.left+BORDER-r.left,t.top+BORDER-r.top,t.innerWidth,t.innerHeight);
-      tile.width=0;
-    },
-    complete(){ready=true;}
-  });
-  function tint(surface,scale,left,top,material){
-    const ink=surface.getContext('2d');
-    ink.save();ink.setTransform(scale,0,0,scale,-left,-top);
+  let painted,focusIndex=-1,nativeLayer=null,failedIndex=-1;
+  function releaseLayer(){
+    if(nativeLayer){nativeLayer.image.width=0;nativeLayer=null;}
+    delete canvas.dataset.detailSource;
+  }
+  function focus(index){
+    if(index===focusIndex)return;
+    releaseLayer();focusIndex=index;failedIndex=-1;
+  }
+  function colorInk(ink,material){
     const {x,y,mid}=engravedGradient;
     const gradient=ink.createLinearGradient(0,0,x,y);
     material.metal.ink.forEach((c,i)=>gradient.addColorStop([0,mid,1][i],rgb(c)));
     ink.globalCompositeOperation='source-in';ink.fillStyle=gradient;ink.fillRect(-1,-1,382,698);
-    ink.restore();
   }
-  function front(material){
-    if(!ready){ctx.drawImage(sheet,0,0,380,696);return;}
-    const {left,top,width,height}=patch.r,s=STUDY_DENSITY;
-    if(patch.material!==material){tint(patch.sheet,s,left,top,material);patch.material=material;}
-    // Replace, don't overprint, the coarse coverage under antialiased incisions.
-    ctx.save();ctx.beginPath();ctx.rect(-1,-1,382,698);ctx.rect(left/s,top/s,width/s,height/s);
-    ctx.clip('evenodd');ctx.drawImage(sheet,0,0,380,696);ctx.restore();
-    ctx.drawImage(patch.sheet,left/s,top/s,width/s,height/s);
+  function tint(surface,scale,material){
+    const ink=surface.getContext('2d');
+    ink.save();ink.setTransform(scale,0,0,scale,0,0);colorInk(ink,material);ink.restore();
+  }
+  // For this affine renderer, draw the actual vector operations directly
+  // on the destination pixel grid. No enlarged bitmap, even for adjacent
+  // engraving outside the selected contour. Negative cuts need their own
+  // transparent layer; its dimensions never exceed the visible frame + gutter.
+  function resolveFront(material,density){
+    const m=ctx.getTransform(),W=canvas.width,H=canvas.height;
+    const key=[m.a,m.b,m.c,m.d,m.e,m.f,W,H].join(':');
+    if(nativeLayer?.key===key&&nativeLayer.material===material)return;
+    releaseLayer();
+    if(focusIndex<0||failedIndex===focusIndex)return;
+    try{
+      const pad=Math.ceil(2*density)+2;
+      const xs=outline.map(([x,y])=>m.a*x+m.c*y+m.e),ys=outline.map(([x,y])=>m.b*x+m.d*y+m.f);
+      const left=Math.max(-pad,Math.floor(Math.min(...xs))-pad),right=Math.min(W+pad,Math.ceil(Math.max(...xs))+pad);
+      const top=Math.max(-pad,Math.floor(Math.min(...ys))-pad),bottom=Math.min(H+pad,Math.ceil(Math.max(...ys))+pad);
+      if(left>=right||top>=bottom)return;
+      const image=document.createElement('canvas');
+      image.width=right-left;image.height=bottom-top;
+      const ink=image.getContext('2d');
+      ink.setTransform(m.a,m.b,m.c,m.d,m.e-left,m.f-top);
+      paintPlate(ink);colorInk(ink,material);
+      nativeLayer={key,material,image,left,top,e:m.e,f:m.f};
+      canvas.dataset.detailSource='vector';
+    }catch(error){
+      failedIndex=focusIndex;
+      console.warn('Cross detail kept at overview resolution',error);
+    }
+  }
+  function front(){
+    if(!nativeLayer){ctx.drawImage(sheet,0,0,380,696);return;}
+    // Only the refraction pass translates the same affine plane. The main
+    // plate is a pixel-exact blit; the existing glass clip/bend stays intact.
+    const {image,left,top,e,f}=nativeLayer,m=ctx.getTransform();
+    ctx.save();ctx.setTransform(1,0,0,1,m.e-e,m.f-f);
+    ctx.drawImage(image,left,top);ctx.restore();
   }
   const regions=zones.map(zone=>new Path2D(zone.p));
   // The fallback shares the same optical cues: a displaced view of the
@@ -758,7 +806,7 @@ function flatRenderer(canvas){
     ctx.save();ctx.clip(path);
     ctx.globalAlpha=strength*.85;
     ctx.translate(-.78*px,.54*px);
-    ctx.fillStyle=rgb(material.metal.cut);ctx.fill(shape);front(material);
+    ctx.fillStyle=rgb(material.metal.cut);ctx.fill(shape);front();
     ctx.restore();
     const tint=ctx.createLinearGradient(x,y,x+w*.82,y+h);
     tint.addColorStop(0,rgb(material.metal.glint,.25));tint.addColorStop(.29,rgb(material.edgeTint,.10));
@@ -818,9 +866,9 @@ function flatRenderer(canvas){
     ctx.save();ctx.setTransform(fx,0,0,fy,0,0);ctx.globalAlpha=1;
     ctx.drawImage(lensTile,cx-width/2,cy-height/2,width,height);ctx.restore();
   }
-  const draw=(v,w,h,lensState,material)=>{
+  const draw=(v,w,h,lensState,material,settled)=>{
     if(painted!==material){
-      tint(sheet,baseScale,0,0,material);
+      tint(sheet,baseScale,material);
       painted=material;
     }
     ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
@@ -844,10 +892,11 @@ function flatRenderer(canvas){
     }
     ctx.transform(m[0],m[3],m[1],m[4],0,0);
     ctx.translate(-v.x,-v.y);
+    if(settled&&v.detail===1)resolveFront(material,canvas.width/w);
     ctx.globalAlpha=v.exposure;ctx.fillStyle=rgb(material.metal.cut);ctx.strokeStyle=rgb(material.metal.rim);ctx.lineWidth=1;
     ctx.stroke(shape);ctx.fill(shape);
     ctx.globalAlpha=v.exposure*(1-.12*v.accent);
-    front(material);
+    front();
     const pressed=lensState.morph===0?lensState.amount:0;
     if(v.accent>0){
       const path=regions[lensState.index];
@@ -855,7 +904,7 @@ function flatRenderer(canvas){
       ctx.save();
       ctx.globalAlpha=v.accent;
       ctx.clip(path);
-      front(material);
+      front();
       const pos=x+width*(1.6*v.phase-.3);
       const glint=ctx.createLinearGradient(pos-width*.24,y,pos+width*.24,y);
       glint.addColorStop(0,'#ffffff00');
