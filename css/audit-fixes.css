@@ -28,7 +28,7 @@ html body.br-mode #ebB i{display:none}
   html body #brRb .br-rpn{grid-template-columns:1fr;justify-items:center}
   html body #brRb .br-rpn button{width:44px;height:44px}
   html body #brRail.open #brRt{height:44px!important}
-  html body #brRail.open #brRb{max-height:calc(100svh - 82px);overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+  html body #brRail.open #brRb{max-height:calc(100svh - 82px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
   html body #brRb :is(.br-rb,.br-rpn,#brRpos){flex-shrink:0}
   .br-alt-toggle{min-inline-size:44px;min-block-size:44px}
 }
@@ -36,9 +36,12 @@ html body.br-mode #ebB i{display:none}
   html body.br-mode #text{padding-top:calc(1.35vh + env(safe-area-inset-top,0px))}
   html body.br-mode .hero{padding-top:0;margin-bottom:.65rem}
   html body.br-mode #brRoot>.br-head{margin-bottom:.5rem}
-  /* Only reserve space while the rail is open. It no longer covers verse numbers. */
-  html body.br-mode:has(#brRail.open:not(.rc-closing)) #brReader{margin-inline-start:calc(56px + env(safe-area-inset-left,0px))}
-  html[lang=hy] body.br-mode:has(#brRail.open:not(.rc-closing)) #brReader{margin-inline-start:calc(66px + env(safe-area-inset-left,0px))}
+  /* Keep the title and verse numbers clear of the same rail. */
+  html body.br-mode:has(#brRail.open:not(.rc-closing)) :is(#brReader,#brRoot>.br-head){
+    --rail-gap:calc(66px + env(safe-area-inset-left,0px));
+    margin-inline-start:var(--rail-gap);
+    box-sizing:border-box;width:calc(100% - var(--rail-gap));min-width:0;
+  }
 }
 @media (forced-colors:active){
   :is(.br-alt-toggle,.br-vnum,#brPop button,#brRail button):focus-visible{outline-color:Highlight}
@@ -46,4 +49,20 @@ html body.br-mode #ebB i{display:none}
 @media(max-width:360px) and (max-height:650px){
   html body.br-mode .hero{margin-bottom:.25rem}
   html body.br-mode #brRoot>.br-head{margin-bottom:.22rem}
+}
+@media(max-width:880px){
+  html body #brRb .br-rb span,html body #brRb #brRpos small{
+    white-space:normal;text-align:center;line-height:1.2;overflow-wrap:anywhere;text-wrap:balance;
+  }
+  html body #brRail.open #brRb,html body #brRail.open #brRt{width:62px!important}
+  html body #brRb #brRpos{margin-inline:0}
+  html body #brRb #brRpos small{font-size:8px;letter-spacing:-.02em}
+  body.br-mode #dock.open::before{
+    content:"";position:absolute;inset:-18px -100vw calc(-1rem - env(safe-area-inset-bottom,0px));z-index:-1;
+    background:linear-gradient(transparent,var(--bg) 18px);pointer-events:none;
+  }
+  #brReader :is(.br-vtext,.br-cassv){-webkit-hyphens:manual;hyphens:manual;overflow-wrap:anywhere}
+}
+@media(max-width:880px) and (max-height:740px){
+  body:has(#brRail.open) #lamp{visibility:hidden}
 }

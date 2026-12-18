@@ -2,7 +2,6 @@ const vahePremiumTemplate=`<style>
 :host{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(var(--lift,12px),env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));z-index:44;pointer-events:none;display:block;font:500 14px/1.3 Manrope,system-ui,sans-serif;color:var(--fg);transition:bottom .28s ease}
 :host([hidden]),[hidden]{display:none!important}
 :host(.panel){z-index:295;left:max(12px,calc(100% - var(--panel-width) + 12px))}
-:host-context(body:is(.msel-on,.zen)),:host-context(body:has(#brSearch.open,#brHist.open,#brPop.open,#rpanel.open,#prayer:not(.off),#dock.open,#brRail.open,dialog[open])){visibility:hidden}
 :host([inert]){--orb-rest-display:none}
 *{box-sizing:border-box}
 

@@ -1048,6 +1048,7 @@ document.body.insertAdjacentHTML('beforeend','<nav id="brRail" class="ui"><butto
 for(const event of ['pointerdown','wheel','keydown']){
  q('#brPop').addEventListener(event,stopNavScroll,{passive:true,capture:true});
 }
+new MutationObserver(fitTitle).observe(q("#brRail"),{attributes:true,attributeFilter:["class"]});
 q('#brRt').onclick=e=>{e.stopPropagation();const R=q('#brRail');R.classList.toggle('open');if(!R.classList.contains('open'))closePop()};
 q('#brHx').onclick=closeHist;q('#brHist').onclick=e=>{if(e.target.id==='brHist')closeHist()};
 document.addEventListener('click',e=>{if(e.target.closest('#brRail,#brPop'))return;closePop();q('#brRail').classList.remove('open')})}

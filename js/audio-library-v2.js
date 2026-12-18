@@ -222,7 +222,7 @@ const audioLibrary=(()=>{
   voice?.sync();place();armIdle();
  }
  function place(){
-  if(host.hidden)return;
+  if(host.hidden||!host.offsetWidth)return;
   const compact=shell.classList.contains('folded');
   const panel=document.querySelector('#brCommentary.open');
   host.classList.toggle('panel',!!panel);
@@ -238,7 +238,8 @@ const audioLibrary=(()=>{
     bottom=Math.max(bottom,Math.ceil(innerHeight-r.top)+10);
   }
   host.style.setProperty('--lift',bottom+'px');
-  document.documentElement.style.setProperty('--listen-gap',(bottom+(compact?$('#orb').offsetHeight+$('#orbCaption').offsetHeight+18:$('#pl').offsetHeight+16))+'px');
+  const lift=innerHeight-host.getBoundingClientRect().bottom;
+  document.documentElement.style.setProperty('--listen-gap',(lift+(compact?$('#orb').offsetHeight+$('#orbCaption').offsetHeight+18:$('#pl').offsetHeight+16))+'px');
  }
  function init(){
   if(player)return;
@@ -461,7 +462,8 @@ const audioLibrary=(()=>{
    const source=sources[q.collectionKey]?.[lang]||q.collectionKey;
    const fullSource=sources[q.collectionKey]&&!scriptureMode[q.collectionKey]?source+' · '+t('commentary'):source;
    const summary=fullSource+' · '+book+' · '+positionTag;
-   updateText('#mt',lang?book:q.title);
+   updateText('#mt',book);
+   $('#mt').title=q.title;
    updateText('#msource',fullSource);
    updateText('#orbCaption',source+' · '+(chapter?book+' '+chapter:tag));
    $('.label').ariaLabel=summary;

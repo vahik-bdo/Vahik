@@ -77,7 +77,7 @@ async function check(browser,source,width) {
     await p.screenshot({path:path.join(process.env.AUDIO_AUDIT_SHOTS,source+'-'+state+'.png')});
    }
   }
-  await p.goto(site);await p.locator('#brv-1 .br-vnum').waitFor();
+  await p.goto(site+'?lite=0');await p.locator('#brv-1 .br-vnum').waitFor();
   assert.equal(await title(),'Иоанн 3');
   if(source==='synodal'){
    const launch=p.locator('#brMeta .listen-inline');
@@ -119,6 +119,14 @@ async function check(browser,source,width) {
   assert.ok(Math.abs((await media())-position)<.1);
   await el('#fold').click();await el('#orbCaption').waitFor();
   await visibleSource('#orbCaption','folded');
+  if(source==='synodal'){
+   for(const toggle of ['#dt','#brRt']){
+    await p.locator(toggle).click();
+    await p.locator(host).waitFor({state:'hidden'});
+    await p.locator(toggle).click();
+    await el('#orb').waitFor({state:'visible'});
+   }
+  }
   const sheen=el('#orb .orb-sheen');
   await sheen.waitFor({state:'visible'});
   const motion=await sheen.evaluate(e=>{

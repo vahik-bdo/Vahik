@@ -173,3 +173,18 @@ body:has(#vahePremiumHost:not([hidden])) #brCommentary #brComBody::after{content
 
 /* Stop the paused reflection while reader overlays cover the player. */
 html.cross-reading,body:is(.msel-on,.zen),body:has(#brSearch.open,#brHist.open,#brPop.open,#rpanel.open,#prayer:not(.off),#dock.open,#brRail.open,dialog[open]){--orb-rest-display:none}
+
+/* Hide the whole shadow tree, including the explicitly visible folded orb. */
+html.cross-reading #vahePremiumHost,
+body:is(.msel-on,.zen) #vahePremiumHost,
+body:has(#brSearch.open,#brHist.open,#brPop.open,#rpanel.open,#prayer:not(.off),#dock.open,#brRail.open,dialog[open]) #vahePremiumHost{
+ display:none
+}
+@media(max-width:880px){
+ /* Keep the menu trigger above the reading edge. */
+ body.br-mode #vahePremiumHost:not(.panel){z-index:39}
+ body.br-mode #vahePremiumHost:not(.panel)::before{
+  content:"";position:fixed;inset:auto 0 0;height:var(--listen-gap,0px);
+  background:linear-gradient(transparent,var(--bg) 16px);pointer-events:none
+ }
+}
