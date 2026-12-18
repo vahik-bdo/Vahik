@@ -539,7 +539,7 @@ const audioLibrary=(()=>{
    updateText('#msource',fullSource);
    updateText('#orbCaption',source+' · '+(chapter?book+' '+chapter:tag));
    $('.label').ariaLabel=summary;
-   $('#orb').title=$('#orb').ariaLabel=t('openPlayer')+' · '+summary;
+   $('#orb').ariaLabel=t('openPlayer')+' · '+summary;
    const target=readerTarget(s,v),action=$('#openChapter');
    action.hidden=!target;
    if(target){action.textContent=t('readChapter');action.ariaLabel=t('readChapter')+': '+book+' '+target.chapter}

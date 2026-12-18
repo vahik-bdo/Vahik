@@ -175,9 +175,9 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 #curtain{display:none;position:absolute;left:calc(50% - 56px);bottom:0;width:112px;height:44px;z-index:3;border-radius:22px;pointer-events:auto;touch-action:manipulation}
 .shell.folded.curtain #curtain{display:block}
 .shell.folded.curtain #orb{opacity:0;visibility:hidden;pointer-events:none}
-#curtain .bar{position:absolute;left:0;right:0;bottom:7px;height:9px;border-radius:9px;background:#fff;transform-origin:50% 100%;
- box-shadow:0 0 12px rgb(255 255 255 / .38),0 1px 5px rgb(0 0 0 / .35);animation:cur-in .55s cubic-bezier(.2,.9,.25,1.2) .1s both}
-.light #curtain .bar{box-shadow:0 0 0 1px rgb(0 0 0 / .16),0 1px 5px rgb(0 0 0 / .25)}
+#curtain .bar{position:absolute;left:0;right:0;bottom:7px;height:9px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--head) 78%,#fff),color-mix(in srgb,var(--head) 94%,#fff) 50%,color-mix(in srgb,var(--head) 78%,#fff));transform-origin:50% 100%;
+ box-shadow:0 0 12px color-mix(in srgb,var(--head) 45%,transparent),0 1px 5px rgb(0 0 0 / .35),inset 0 1px 0 rgb(255 255 255 / .45);animation:cur-in .55s cubic-bezier(.2,.9,.25,1.2) .1s both}
+.light #curtain .bar{box-shadow:0 0 0 1px rgb(0 0 0 / .12),0 1px 5px rgb(0 0 0 / .22),inset 0 1px 0 rgb(255 255 255 / .35)}
 #curtain .bar i{display:none}
 @media(hover:hover){#curtain:hover .bar{transform:scaleY(1.45)}}
 #curtain:active .bar{transform:scaleY(1.9)}
