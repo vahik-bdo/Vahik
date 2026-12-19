@@ -251,7 +251,7 @@ float windowMark(highp sampler2DArray sheet,vec4 rect,vec3 grid,float density,
  return mix(prior,textureLod(sheet,vec3(q,cell.x+cell.y*grid.z),level).r,blend);
 }
 float plateMark(vec2 pos,float lod,float footprint){
- float mark=ink(pos/vec2(380.,696.),lod);
+ float mark=ink(pos/vec2(380.,696.),max(lod-1.25,0.)); // sample the overview a mip level finer: crisp strokes while the 8K tile is still loading
  if(detail>0. && side<.5){
    mark=windowMark(studyArt,studyRect,studyGrid,studyDensity,mark,pos,footprint);
    mark=windowMark(insetArt,insetRect,insetGrid,${STUDY_DENSITY.toFixed(8)},mark,pos,footprint);
