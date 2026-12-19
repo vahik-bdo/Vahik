@@ -99,10 +99,10 @@ const less=matchMedia('(prefers-reduced-motion: reduce)');
 const stacked=matchMedia('(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5)');
 
 const strings={
-  ru:['Слева','Справа','Солнце','Луна','Назад','Общий план'],
-  en:['Left','Right','Sun','Moon','Back','Overview'],
-  hy:['Ձախ','Աջ','Արև','Լուսին','Հետ','Ընդհանուր տեսք'],
-  de:['Links','Rechts','Sonne','Mond','Zurück','Übersicht']
+  ru:['Слева','Справа','Солнце','Луна','Назад','Общий план','Крест Господень','Подсветить деталь'],
+  en:['Left','Right','Sun','Moon','Back','Overview','The Lord’s Cross','Highlight the detail'],
+  hy:['Ձախ','Աջ','Արև','Լուսին','Հետ','Ընդհանուր տեսք','Տիրոջ Խաչը','Լուսավորել մանրամասնը'],
+  de:['Links','Rechts','Sonne','Mond','Zurück','Übersicht','Das Kreuz des Herrn','Detail hervorheben']
 };
 let ui,pairs,material;
 function localize(host){
@@ -110,6 +110,8 @@ function localize(host){
   dialog.lang=host.lang;
   zones.forEach((z,i)=>{z.ru=host.captions[i]||z.ru});
   $('#home').setAttribute('aria-label',ui[5]);
+  $('#scene').setAttribute('aria-label',ui[6]);
+  heading.title=ui[7];
   ['prev','next'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
   pairs=new Map([[1,ui.slice(0,2)],[7,ui.slice(2,4)],[9,['NI','KA']],[16,ui.slice(0,2)]]);
   const accent=getComputedStyle(mount).getPropertyValue('--head').trim();
@@ -157,7 +159,7 @@ function fillPanel(index){
   const lines=index===4||index===11?o:index===5||index===3?o:[];
   for(const line of lines){
     const quote=document.createElement('blockquote');
-    quote.textContent=line;
+    quote.textContent=line;quote.lang='ru';
     copy.append(quote);
   }
   const p=document.createElement('p');
@@ -167,7 +169,7 @@ function fillPanel(index){
   pairs.get(key)?.forEach((name,k)=>{
     const b=document.createElement('button');
     b.textContent=name;b.setAttribute('aria-pressed',String(index===key+k));
-    b.onclick=()=>{if(selected!==key+k)openDetail(key+k)};
+    b.onclick=()=>{if(selected!==key+k)openDetail(key+k);else replay()};
     parts.append(b);
   });
 }
@@ -525,7 +527,6 @@ function replay(){
   }
   frame=requestAnimationFrame(tick);
 }
-heading.title='Подсветить деталь';
 // Route native dialog dismissal (including mobile Back) through the return
 // animation. Do not forward key presses to the reader behind the dialog.
 dialog.oncancel=e=>{e.preventDefault();openDetail(-1)};
