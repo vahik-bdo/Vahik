@@ -80,15 +80,15 @@ const audioLibrary=(()=>{
   const w=pl.offsetWidth,h=pl.offsetHeight;
   const clip=(width,height)=>'inset('+(h-height)+'px '+((w-width)/2)+'px 0px round '+(height/2)+'px)';
   const frames=[
-   {clipPath:clip(w,h),borderRadius:'32px',offset:0},
-   {clipPath:clip(w*.78,h*.89),borderRadius:'42px',offset:.34},
-   {clipPath:clip(w*.42,22),borderRadius:'20px',offset:.72},
-   {clipPath:clip(112,12),borderRadius:'12px',offset:.91},
-   {clipPath:clip(112,9),borderRadius:'9px',offset:1}
+   {clipPath:clip(w,h),borderRadius:'32px',opacity:1,offset:0},
+   {clipPath:clip(w*.78,h*.89),borderRadius:'42px',opacity:1,offset:.34},
+   {clipPath:clip(w*.42,22),borderRadius:'20px',opacity:.45,offset:.62},
+   {clipPath:clip(112,12),borderRadius:'12px',opacity:0,offset:.82},
+   {clipPath:clip(112,9),borderRadius:'9px',opacity:0,offset:1}
   ];
   const timing={duration:620,direction:on?'normal':'reverse',easing:'cubic-bezier(.35,.04,.24,1)'};
   $('.glint').animate([{transform:'translateX(-70%)',opacity:0},{opacity:.82,offset:.5},{transform:'translateX(35%)',opacity:0}],timing);
-  pl.animate(frames.map(f=>({...f,visibility:'visible',opacity:1,transform:'none'})),timing);
+  pl.animate(frames.map(f=>({visibility:'visible',transform:'none',...f})),timing);
   for(const part of [$('.row'),$('.track')])part.animate([{opacity:1},{opacity:0,offset:.42},{opacity:0}],timing);
  }
  function bindCurtain(){
@@ -169,10 +169,10 @@ const audioLibrary=(()=>{
     }else fold(true);
    },20000);
  }
- function fold(on){
+ function fold(on,instant){
   const hadFocus=root.activeElement;if(on)expand(false);
   const change=on!==shell.classList.contains('folded');
-  if(change)morph(on);
+  if(change&&!instant)morph(on);
   shell.classList.toggle('folded',on);
   $('#pl').inert=on;
   if(change)curtainCtl?.sync();
@@ -385,7 +385,7 @@ const audioLibrary=(()=>{
   shell.toggleAttribute('data-play',s.playing);
   voice.setPlaying(s.playing&&!s.status);
   if(!has){clearTimeout(idle);document.documentElement.style.removeProperty('--listen-gap');return}
-  if(first)fold(!s.desired);
+  if(first)fold(!s.desired,true);
   const {d,p}=s,v=display(s),q=d.work,chapter=v.chapter?.chapter,unit=v.unit?.u;
   const tag=chapter?t('chapter')+' '+chapter:unit?name(unit,d):t('bookScale');
   const cue=s.context?.verseCues?.findLast(c=>c.at<=p.globalSec+.015);
