@@ -188,7 +188,7 @@ void main(){
   p=pos;
   if(edge<.5){
     vec2 uv=pos.xy/vec2(380,696);
-    float height=textureLod(art,uv,3.75+biasLevel).r*.8;
+    float height=0.; // flat plate: per-vertex ink displacement made stair-stepped outlines
     // Taper displacement at the joints between the plate and the rim.
     vec2 dist=min(pos.xy,vec2(380.,696.)-pos.xy);
     if(pos.y<=62. || pos.y>=548.)dist.x=min(pos.x-136.,247.-pos.x);
