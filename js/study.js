@@ -99,10 +99,10 @@ const less=matchMedia('(prefers-reduced-motion: reduce)');
 const stacked=matchMedia('(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5)');
 
 const strings={
-  ru:['Слева','Справа','Солнце','Луна','Назад','Общий план'],
-  en:['Left','Right','Sun','Moon','Back','Overview'],
-  hy:['Ձախ','Աջ','Արև','Լուսին','Հետ','Ընդհանուր տեսք'],
-  de:['Links','Rechts','Sonne','Mond','Zurück','Übersicht']
+  ru:['Слева','Справа','Солнце','Луна','Назад','Общий план','Крест Господень','Подсветить деталь'],
+  en:['Left','Right','Sun','Moon','Back','Overview','The Lord’s Cross','Highlight the detail'],
+  hy:['Ձախ','Աջ','Արև','Լուսին','Հետ','Ընդհանուր տեսք','Տիրոջ Խաչը','Լուսավորել մանրամասնը'],
+  de:['Links','Rechts','Sonne','Mond','Zurück','Übersicht','Das Kreuz des Herrn','Detail hervorheben']
 };
 let ui,pairs,material;
 function localize(host){
@@ -110,6 +110,8 @@ function localize(host){
   dialog.lang=host.lang;
   zones.forEach((z,i)=>{z.ru=host.captions[i]||z.ru});
   $('#home').setAttribute('aria-label',ui[5]);
+  $('#scene').setAttribute('aria-label',ui[6]);
+  heading.title=ui[7];
   ['prev','next'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
   pairs=new Map([[1,ui.slice(0,2)],[7,ui.slice(2,4)],[9,['NI','KA']],[16,ui.slice(0,2)]]);
   const accent=getComputedStyle(mount).getPropertyValue('--head').trim();
@@ -157,7 +159,7 @@ function fillPanel(index){
   const lines=index===4||index===11?o:index===5||index===3?o:[];
   for(const line of lines){
     const quote=document.createElement('blockquote');
-    quote.textContent=line;
+    quote.textContent=line;quote.lang='ru';
     copy.append(quote);
   }
   const p=document.createElement('p');
@@ -167,7 +169,7 @@ function fillPanel(index){
   pairs.get(key)?.forEach((name,k)=>{
     const b=document.createElement('button');
     b.textContent=name;b.setAttribute('aria-pressed',String(index===key+k));
-    b.onclick=()=>{if(selected!==key+k)openDetail(key+k)};
+    b.onclick=()=>{if(selected!==key+k)openDetail(key+k);else replay()};
     parts.append(b);
   });
 }
@@ -298,7 +300,6 @@ function render(){
     }
   }
   if(dialog.open)renderer(view,width,height,lensState,material,!motion);
-  if(dialog.open&&dialog.classList.contains('keep-face')&&!releaseFace.t)releaseFace.t=requestAnimationFrame(()=>requestAnimationFrame(releaseFace));
   else renderHighlight(lensState.index,Math.min(1,view.hover*.72+lensState.amount),lensState.amount);
 }
 function finish(){
@@ -451,8 +452,6 @@ function size(){
   view=layout(selected,lensState);
   finish();render();
 }
-function releaseFace(){cancelAnimationFrame(releaseFace.t);releaseFace.t=0;clearTimeout(releaseFace.k);dialog.classList.remove('keep-face')}
-releaseFace.t=0;
 function openDetail(index){
   if(index===selected)return;
   renderer.focus(-1);
@@ -461,7 +460,6 @@ function openDetail(index){
   if(enter&&!dialog.open){
     takeHover();
     document.documentElement.classList.add('cross-reading');
-    dialog.classList.add('keep-face');clearTimeout(releaseFace.k);releaseFace.k=setTimeout(releaseFace,900);
     dialog.showModal();
     measure(!less.matches);
     capturePage();
@@ -469,6 +467,9 @@ function openDetail(index){
     hovered=-1;
     view={...overview(),hover:light};
     lensState.index=index;
+    // Draw the first canvas frame in this same task, before the browser paints the open dialog:
+    // the reader face is hidden at that moment, so nothing may be missing for even one frame.
+    try{render()}catch(_){}
   }
   const opacity=exit?Number(getComputedStyle(panel).opacity):0;
   for(const el of [heading,copy,parts])el.getAnimations().forEach(a=>a.cancel());
@@ -529,7 +530,6 @@ function replay(){
   }
   frame=requestAnimationFrame(tick);
 }
-heading.title='Подсветить деталь';
 // Route native dialog dismissal (including mobile Back) through the return
 // animation. Do not forward key presses to the reader behind the dialog.
 dialog.oncancel=e=>{e.preventDefault();openDetail(-1)};
