@@ -35,7 +35,7 @@ export function maskField(zone,surface){
   for(let i=0;i<n;i++)sd[i]=(inside[i]?-(Math.sqrt(toOut[i])-.5):(Math.sqrt(toIn[i])-.5))*px;
   // One light box pass removes the last pixel-level jitter.
   // Separable box blur, twice: rounds the hand-traced zone outline into a clean curve.
-  const R=Math.max(2,Math.round(cols/110)),tmpf=new Float32Array(n);
+  const R=zone.precise?1:Math.max(2,Math.round(cols/110)),tmpf=new Float32Array(n);
   function blur(src,dst,horizontal){
     const len=horizontal?cols:rows,count=horizontal?rows:cols,step=horizontal?1:cols;
     for(let l=0;l<count;l++){
@@ -47,7 +47,7 @@ export function maskField(zone,surface){
       }
     }
   }
-  for(let pass=0;pass<2;pass++){blur(sd,tmpf,true);blur(tmpf,sd,false);}
+  for(let pass=0;pass<(zone.precise?1:2);pass++){blur(sd,tmpf,true);blur(tmpf,sd,false);}
   const data=new Uint8Array(2*n);
   for(let i=0;i<n;i++){
     const value=Math.round(65535*Math.max(0,Math.min(1,.5+sd[i]/span)));

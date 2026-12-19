@@ -48,3 +48,14 @@ export function pageMatrix(v,home){
   ]);
   return matrix.preMultiplySelf(new DOMMatrix().translate(v.cx-home.cx,v.cy-home.cy));
 }
+
+// The projected edge light uses the exact same low relief as the plate mesh.
+export function plateHeight(x,y){
+    const mound=(cx,cy,w,h,z)=>z*Math.exp(-(((x-cx)/w)**2+((y-cy)/h)**2));
+    // Smoothly superpose the relief so a change of subject cannot cast a horizontal seam.
+    return mound(192,50,25,32,4.3)+mound(192,51,8,14,1.3)
+      +mound(120,116,24,26,1.7)+mound(260,116,24,26,1.7)
+      +mound(187,233,25,24,2.6)+mound(191,310,23,90,2.3)
+      +mound(190,247,119,10,1.35)+mound(188,430,16,57,1.5)
+      +mound(193,651,19,19,4.7);
+  }

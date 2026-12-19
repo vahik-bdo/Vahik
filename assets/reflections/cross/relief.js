@@ -1,6 +1,7 @@
 import {zones} from './zones.js';
-import {camera} from './camera.js';
+import {camera,plateHeight} from './camera.js';
 import {maskField} from './mask-field.js';
+import {outlineFor,opticalZone} from './object-outlines.js';
 import {paintPlate} from './plate-art.js';
 import {engravedGradient,rgb} from './materials.js';
 import {BASE_EDGE,PLATE_HEIGHT,STUDY_DENSITY,BORDER,studyRegion} from './plate-lod.js';
@@ -114,15 +115,6 @@ function mesh() {
   const vertex=(x,y,z,nx,ny,nz,kind)=>points.push(x,y,z,nx,ny,nz,kind);
   function quad(a,b,c,d){indices.push(a,b,c,c,d,a)}
   // Upper surface in horizontal strips, following the diagonal footrest.
-  const relief=(x,y)=>{
-    const mound=(cx,cy,w,h,z)=>z*Math.exp(-(((x-cx)/w)**2+((y-cy)/h)**2));
-    // Smoothly superpose the relief so a change of subject cannot cast a horizontal seam.
-    return mound(192,50,25,32,4.3)+mound(192,51,8,14,1.3)
-      +mound(120,116,24,26,1.7)+mound(260,116,24,26,1.7)
-      +mound(187,233,25,24,2.6)+mound(191,310,23,90,2.3)
-      +mound(190,247,119,10,1.35)+mound(188,430,16,57,1.5)
-      +mound(193,651,19,19,4.7);
-  };
   // Share grid lines at every junction. Fine incisions are shaded from the
   // original plate texture, so triangles only need to carry the low relief.
   const grid=(start,end,joints)=>{
@@ -140,7 +132,7 @@ function mesh() {
       for(const [j,x] of xs.entries()){
         const n=points.length/7;
         const y=row+leftSkew+(rightSkew-leftSkew)*(x-l)/(r-l);
-        vertex(x,y,relief(x,y),(relief(x-1,y)-relief(x+1,y))*.5,(relief(x,y-1)-relief(x,y+1))*.5,1,0);
+        vertex(x,y,plateHeight(x,y),(plateHeight(x-1,y)-plateHeight(x+1,y))*.5,(plateHeight(x,y-1)-plateHeight(x,y+1))*.5,1,0);
         if(i&&j)quad(n-xs.length-1,n-xs.length,n,n-1);
       }
     }
@@ -220,6 +212,7 @@ uniform float studyDensity;
 uniform vec3 studyGrid,insetGrid;
 uniform highp float biasLevel;
 uniform vec4 bounds;
+uniform bool previewOutline;
 uniform float accent,hover,phase,roughness,daylight;
 uniform vec3 finish,edgeTint,faceCut,faceGlint,glassTint,faceInk[3];
 uniform vec2 aim;
@@ -230,6 +223,7 @@ in float side,depth;
 out vec4 color;
 float ink(vec2 uv,float lod){return textureLod(art,uv,lod+biasLevel).r;}
 float bell(float v){return exp(-v*v);}
+float contourBand(float d,float center,float width,float aa){return 1.-smoothstep(max(0.,width-aa*.55),width+aa*.55,abs(d-center));}
 ${sampleSDF}
 float distanceToGlass(vec2 q){
   float d=glassSDF(selection,q)*min(bounds.z,bounds.w);
@@ -278,7 +272,7 @@ void main(){
  if(selected>0. && side<.5){
    sd=distanceToGlass(local);
    inside=1.-smoothstep(-.52*footprint,.52*footprint,sd);
-   if(inside>0.){
+   if(inside>0. && (!previewOutline || sd>-2.65*px)){
      vec2 stepUV=max(vec2(.22, .22)/bounds.zw,.8/vec2(textureSize(selection,0)));
      vec2 normal=vec2(distanceToGlass(local+vec2(stepUV.x,0.))-distanceToGlass(local-vec2(stepUV.x,0.)),
                       distanceToGlass(local+vec2(0.,stepUV.y))-distanceToGlass(local-vec2(0.,stepUV.y)))/(2.*stepUV*bounds.zw);
@@ -286,7 +280,7 @@ void main(){
      lip=exp(min(sd/px,0.)*.43);
      // Sample the actual graver's cut through the sloped lip; this is not
      // a coloured selection stroke. The centre remains optically clear.
-     samplePos-=selected*inside*(bevelN*(.48+1.25*lip)+vec2(-.27,.19))*px;
+     samplePos-=selected*inside*(bevelN*(.48+1.25*lip)+vec2(-.27,.19))*px*(previewOutline?lip*.65:1.);
    }
  }
  float mark=plateMark(samplePos,lod,footprint);
@@ -350,8 +344,8 @@ void main(){
    float wall=.048+.094*daylight+.12*diff+.095*soft+.035*rim;
    radiance=satin*grainVar*(wall+.31*bevel+.17*line+.18*strip)*(.63+.37*cone);
  }
- // The same signed distance field drives both the glass and the light on the metal.
- if(selected>0. && side<.5){
+ // The original optical treatment stays intact on all untraced details.
+ if(selected>0. && side<.5 && !previewOutline){
    float halo=inside*smoothstep(.06,.68,mark);
    radiance+=hover*inside*mix(edgeTint,vec3(1.),.4)*(.008+.19*raised);
    float beam=bell((local.x+.26*local.y+ .28-1.82*phase)*4.);
@@ -371,7 +365,7 @@ void main(){
                             : mix(faceInk[1],faceInk[2],(gradient-middle)/(1.-middle));
    vec3 inked=mix(faceCut,etched,mark);
    lighted=mix(inked,lighted,.08+.26*smoothstep(.04,.9,detail));
-   if(inside>0.){
+   if(inside>0. && !previewOutline){
      // Directional Fresnel catches and a dim return on the far bevel, as
      // in the flying lens. No pair of opaque dark/white contour strokes.
      float keySide=pow(max(0.,dot(bevelN,vec2(-.57,-.8216))),2.6);
@@ -383,6 +377,23 @@ void main(){
      lighted*=1.-fresh*lip*(.12-.08*keySide);
      float crest=exp(-abs(sd/px+.78)*.88);
      lighted+=fresh*glassLight*(crest*(.038+.46*keySide+.24*bounce)+.09*lip*keySide);
+   }
+   // Reuse the existing distance field. No new texture sample or render pass.
+   if(previewOutline && selected>0. && abs(sd)<4.0*px){
+     float d=sd/px,aa=clamp(footprint/px*.62,.31,.71);
+
+     float cut=contourBand(d,1.05,1.64,aa);
+     float facet=contourBand(d,-.64,1.07,aa);
+     float edge=contourBand(d,.66,.52,aa);
+     float direction=clamp(.61-.34*local.x-.27*local.y,0.,1.);
+     // The same reflected beam follows the existing camera/lens phase.
+     // Once phase settles, the separate masked beam can move without this pass.
+     float sweep=bell((local.x+.26*local.y+.31-1.78*phase)*5.2)
+       *smoothstep(.025,.18,phase)*(1.-smoothstep(.79,1.,phase));
+     vec3 spec=mix(vec3(.66,.73,.80),vec3(.98,.99,1.),min(1.,direction+sweep*.48));
+     lighted=mix(lighted,vec3(.10,.12,.16),selected*cut*.57);
+     lighted=mix(lighted,vec3(.73,.84,.97),selected*facet*(.12+.35*direction+.13*sweep));
+     lighted=mix(lighted,spec,selected*edge*(.69+.23*direction+.09*sweep));
    }
  }
  color=vec4(lighted,1.);
@@ -491,7 +502,7 @@ void main(){
 // Use extra samples along long inscriptions and narrow vertical details.
 const masks=new Map();
 function makeMask(zone){
-  if(!masks.has(zone))masks.set(zone,maskField(zone,document.createElement('canvas')));
+  if(!masks.has(zone))masks.set(zone,maskField(opticalZone(zone,zones.indexOf(zone)),document.createElement('canvas')));
   return masks.get(zone);
 }
 let maskWorker=null,maskBusy=-1,maskNext=-1,maskTimer=0,noMaskWorker=false;
@@ -508,7 +519,7 @@ function warmMask(index){
     if(maskNext<0){maskTimer=setTimeout(stop,12000);return;}
     const id=maskNext;maskNext=-1;
     if(masks.has(zones[id])){pump();return;}
-    const {b,p}=zones[id];maskBusy=id;maskWorker.postMessage({id,b,p});
+    const {b,p,precise}=opticalZone(zones[id],id);maskBusy=id;maskWorker.postMessage({id,b,p,precise});
   }
   function fail(){stop();noMaskWorker=true;maskNext=-1;}
   try{
@@ -665,7 +676,7 @@ function createRenderer(canvas){
   });
   let lastW=0,lastH=0,painted;
   const loc={},post={};
-  for(const name of ['daylight','finish','edgeTint','roughness','faceCut','faceGlint','glassTint','faceInk[0]','bounds','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid','studyDensity','insetRect','insetGrid'])loc[name]=gl.getUniformLocation(program,name);
+  for(const name of ['daylight','finish','edgeTint','roughness','faceCut','faceGlint','glassTint','faceInk[0]','bounds','previewOutline','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid','studyDensity','insetRect','insetGrid'])loc[name]=gl.getUniformLocation(program,name);
   for(const name of ['room','haze','edgeTint','glassBase','daylight','film','density','viewport','focusPoint','focusSlope','detail','resolved','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
   canvas.dataset.render='3d';canvas.dataset.baseEdge=String(rows);
   const draw=(v,w,h,lensState,material,settled)=>{
@@ -713,6 +724,7 @@ function createRenderer(canvas){
       painted=material;
     }
     gl.uniform4fv(loc.bounds,zones[index].b);
+    gl.uniform1i(loc.previewOutline,Number(!!outlineFor(index)));
     gl.uniform1f(loc.accent,v.accent);
     gl.uniform1f(loc.hover,v.hover);
     gl.uniform1f(loc.phase,v.phase);
@@ -819,11 +831,19 @@ function flatRenderer(canvas){
     ctx.save();ctx.setTransform(1,0,0,1,m.e-e,m.f-f);
     ctx.drawImage(image,left,top);ctx.restore();
   }
-  const regions=zones.map(zone=>new Path2D(zone.p));
+  const regions=zones.map((zone,i)=>new Path2D(outlineFor(i)||zone.p));
   // The fallback shares the same optical cues: a displaced view of the
   // engraving, a clear centre and a directional return on the bevel.
   function glassOnPlate(v,idx,strength,material){
     const path=regions[idx],[x,y,w,h]=zones[idx].b,px=1/v.scale;
+    if(outlineFor(idx)){
+      ctx.save();ctx.clip(shape);ctx.lineJoin='round';ctx.lineCap='round';
+      const paint=(width,color,alpha)=>{ctx.lineWidth=width*px;ctx.strokeStyle=color;ctx.globalAlpha=strength*alpha;ctx.stroke(path)};
+    const bevel=ctx.createLinearGradient(x,y,x+w,y+h);
+    bevel.addColorStop(0,'#bbc9db');bevel.addColorStop(.13+.73*v.phase,'#f4f9ff');bevel.addColorStop(1,'#bbc9db');
+    paint(5.5,'#172235',.58);paint(2.9,'#adcfff',.23);paint(1.85,bevel,.91);
+      ctx.restore();return;
+    }
     ctx.save();ctx.clip(shape);ctx.lineJoin='round';
     ctx.save();ctx.clip(path);
     ctx.globalAlpha=strength*.85;
@@ -977,10 +997,10 @@ function flatRenderer(canvas){
     if(settled&&v.detail===1)resolveFront(material,canvas.width/w);
     ctx.globalAlpha=v.exposure;ctx.fillStyle=rgb(material.metal.cut);ctx.strokeStyle=rgb(material.metal.rim);ctx.lineWidth=1;
     ctx.stroke(shape);ctx.fill(shape);
-    ctx.globalAlpha=v.exposure*(1-.12*v.accent);
+    ctx.globalAlpha=v.exposure*(1-.12*v.accent*Number(!outlineFor(lensState.index)));
     front();
     const pressed=lensState.morph===0?lensState.amount:0;
-    if(v.accent>0){
+    if(v.accent>0&&!outlineFor(lensState.index)){
       const path=regions[lensState.index];
       const [x,y,width,height]=zones[lensState.index].b;
       ctx.save();

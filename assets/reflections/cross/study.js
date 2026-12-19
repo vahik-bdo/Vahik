@@ -1,4 +1,5 @@
 import {zones} from './zones.js';
+import {outlineFor} from './object-outlines.js';
 import {pageMatrix,project,shot} from './camera.js';
 export {zones};
 import {createRenderer,flatRenderer,outline} from './relief.js';
@@ -60,12 +61,6 @@ face.innerHTML=`<defs>
   </g>
   <path id="reader-glass-shape"/>
   <clipPath id="reader-cross-zone"><use href="#reader-glass-shape"/></clipPath>
-  <linearGradient id="reader-glass-tint" x1="0" y1="0" x2=".82" y2="1">
-    <stop stop-color="var(--face-glint)" stop-opacity=".29"/>
-    <stop offset=".27" stop-color="var(--glass-tint)" stop-opacity=".12"/>
-    <stop offset=".58" stop-color="var(--glass-tint)" stop-opacity=".025"/>
-    <stop offset="1" stop-color="var(--face-glint)" stop-opacity=".18"/>
-  </linearGradient>
   <linearGradient id="reader-glass-bevel" x1="0" y1=".18" x2=".99" y2=".8">
     <stop stop-color="white" stop-opacity=".88"/><stop offset=".25" stop-color="var(--glass-tint)" stop-opacity=".33"/>
     <stop offset=".5" stop-color="var(--face-cut)" stop-opacity=".2"/><stop offset=".77" stop-color="var(--face-glint)" stop-opacity=".12"/>
@@ -75,15 +70,18 @@ face.innerHTML=`<defs>
 <use href="#reader-plate-surface"/>
 <g id="reader-cross-highlight">
   <g clip-path="url(#reader-cross-zone)"><use id="reader-refraction" href="#reader-plate-surface" opacity=".84"/></g>
-  <use href="#reader-glass-shape" fill="url(#reader-glass-tint)" stroke="url(#reader-glass-bevel)" stroke-width="1.12" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  <g id="reader-outline-edge">
+    <use href="#reader-glass-shape" fill="none" stroke="#171e2a" stroke-opacity=".65" stroke-width="2.45" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <use href="#reader-glass-shape" fill="none" stroke="url(#reader-glass-bevel)" stroke-width="1.30" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  </g>
 </g>`;
 mountPlateMask(face.querySelector('#reader-plate-ink'));
-const highlight=face.querySelector('#reader-cross-highlight');
+const highlight=face.querySelector('#reader-cross-highlight'),readerEdge=face.querySelector('#reader-outline-edge');
 const glassShape=face.querySelector('#reader-glass-shape'),refraction=face.querySelector('#reader-refraction');
 let marked=-1,glassShift='',hoverFlight;
 function renderHighlight(index,level,pressed){
   if(index!==marked){
-    glassShape.setAttribute('d',zones[index]?.p||'');marked=index;
+    glassShape.setAttribute('d',outlineFor(index)||zones[index]?.p||'');marked=index;
   }
   if(level>0){
     // Match the small screen-space bend at the start of the original glass flight.
@@ -137,10 +135,10 @@ function interpolate(a,b,t){
   for(const key of Object.keys(b))result[key]=mix(a[key],b[key],t);
   return result;
 }
-let selected=-1,view,motion,frame,width,height,sweeping=false;
+let selected=-1,view,motion,frame,width,height;
 let lensState={cx:0,cy:0,width:1,height:1,index:0,amount:0,morph:1};
 let renderer,hovered=-1;
-const replayLight=makeReplayLight(study,zones);
+const replayLight=makeReplayLight(study,less);
 function setup(){
   try{renderer=createRenderer($('#scene'))}
   catch(error){console.error(error);renderer=flatRenderer($('#scene'))}
@@ -183,6 +181,7 @@ function takeHover(){
   animation.cancel();hoverFlight=null;
 }
 function press(index){
+  if(readerLift)return;
   if(dialog.open||!view)return;
   if(index<0&&!lensState.amount)return;
   takeHover();
@@ -195,7 +194,7 @@ function press(index){
   render();
 }
 function hover(index){
-  if(dialog.open||hovered===index||!view)return;
+  if(dialog.open||readerLift||hovered===index||!view)return;
   takeHover();hovered=index;
   if(index>=0)renderer.warm(index);
   if(index>=0&&index!==lensState.index){
@@ -302,7 +301,7 @@ function render(){
   if(dialog.open)renderer(view,width,height,lensState,material,!motion);
   else renderHighlight(lensState.index,Math.min(1,view.hover*.72+lensState.amount),lensState.amount);
 }
-function finish(){
+function finish(shine=false){
   motion=null;
   study.classList.remove('moving');
 
@@ -311,7 +310,10 @@ function finish(){
   panel.style.transform='';
   panel.style.height='';
   panel.style.opacity=panel.hidden?0:1;
-  if(selected>=0)prepare(selected,view);
+  if(selected>=0){
+    prepare(selected,view);
+    if(shine)replayLight.play(selected,view,scene.dataset.render);
+  }
   else renderer.focus(-1);
   if(selected<0&&dialog.open){
     releasePage();
@@ -374,7 +376,7 @@ function animate(time){
     frame=requestAnimationFrame(animate);
   }else{
     view=to;lensState=exit?glassAt(to,box):box;
-    finish();
+    finish(!exit);
     if(dialog.open)settleFrame();
   }
 }
@@ -391,10 +393,10 @@ function prepare(index,target,betweenDetails=false){
   // cancelled on selection change; idle work never changes the reader view.
   renderer.focus(index,(ok=true)=>{
     if(dialog.open&&!motion){if(ok)settleFrame();else{measure();render();}}
-  },target,width,height,resolveDensity(),()=>betweenDetails||(!motion&&!sweeping),betweenDetails);
+  },target,width,height,resolveDensity(),()=>betweenDetails||!motion,betweenDetails);
 }
 function transition(index,enter,exit,opacity){
-  replayLight.clear();cancelAnimationFrame(frame);sweeping=false;
+  replayLight.clear();cancelAnimationFrame(frame);
   const box=panelLens(exit?lensState.index:index);
   const to=layout(index,box);
   // The page is already behind the card on detail-to-detail moves. Stream
@@ -443,7 +445,7 @@ function measure(moving=false){
 }
 function size(){
   if(!measure())return;
-  replayLight.clear();cancelAnimationFrame(frame);sweeping=false;
+  replayLight.clear();cancelAnimationFrame(frame);
 
   takeHover();hovered=-1;
   if(dialog.open)capturePage();
@@ -452,6 +454,33 @@ function size(){
   view=layout(selected,lensState);
   finish();render();
 }
+let readerLift=null,leadIndex=-1;
+function cancelLead(){
+  readerLift?.cancel();readerLift=null;leadIndex=-1;
+}
+// Paint the response on the reader before any cold WebGL work. Only the
+// decorative SVG stroke moves; the engraved face and touch region don't.
+function requestOpen(index){
+  if(index<0||dialog.open||less.matches||document.hidden||!readerEdge.animate||!view){
+    cancelLead();openDetail(index);return;
+  }
+  if(readerLift&&leadIndex===index)return;
+  cancelLead();takeHover();leadIndex=index;renderHighlight(index,1,.72);
+  const y=4/Math.max(.05,view.scale);
+  const jump=readerEdge.animate([
+    {transform:'translateY(0)',opacity:.7,offset:0,easing:'cubic-bezier(.16,.83,.28,1)'},
+    {transform:'translateY('+(-y)+'px)',opacity:1,offset:.46,easing:'cubic-bezier(.25,.28,.49,1)'},
+    {transform:'translateY('+(-y*.36)+'px)',opacity:.93,offset:.76},
+    {transform:'translateY(0)',opacity:.9,offset:1}
+  ],{duration:155});
+  readerLift=jump;
+  jump.onfinish=()=>{if(readerLift===jump){cancelLead();openDetail(index)}};
+}
+less.addEventListener('change',()=>{
+  if(!less.matches||!readerLift)return;
+  const i=leadIndex;cancelLead();if(!document.hidden)openDetail(i);
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&readerLift){cancelLead();renderHighlight(-1,0,0)}});
 function openDetail(index){
   if(index===selected)return;
   renderer.focus(-1);
@@ -518,18 +547,7 @@ handle.onpointerup=e=>{
 };
 function replay(){
   if(selected<0||motion||less.matches)return;
-  // The relief, glass, environment and card are stationary. Move just the
-  // engraving's light, keeping the actual high-resolution frame on screen.
-  if(replayLight.play(selected,view,material,renderer.software||travelFactor<1||scene.width*scene.height>1500000))return;
-  cancelAnimationFrame(frame);sweeping=true;
-  const start=performance.now();
-  function tick(now){
-    view.phase=ease(clamp((now-start)/900));
-    render();
-    if(view.phase<1)frame=requestAnimationFrame(tick);
-    else{sweeping=false;prepare(selected,view);}
-  }
-  frame=requestAnimationFrame(tick);
+  replayLight.play(selected,view,scene.dataset.render);
 }
 // Route native dialog dismissal (including mobile Back) through the return
 // animation. Do not forward key presses to the reader behind the dialog.
@@ -540,7 +558,7 @@ less.addEventListener('change',size);
 new ResizeObserver(()=>{if(!dialog.open)size()}).observe(mount);
 size();
 return {
-  open:openDetail,hover,press,
+  open:requestOpen,hover,press,
   refresh(settings){
     localize(settings);
     if(selected>=0)fillPanel(selected);

@@ -1,50 +1,63 @@
-import {camera} from './camera.js';
-import {paintPlate} from './plate-art.js';
-import {rgb} from './materials.js';
+import {camera,plateHeight} from './camera.js';
+import {outlinePoints} from './object-outlines.js';
 
-// A little reflected light over the selected carving; the stationary native
-// WebGL/vector frame stays untouched. Only the light moves, not the plate.
-export function makeReplayLight(study,zones){
+// A small projected vector mask and a moving compositor layer. No canvas
+// readback, full-plate re-rasterization, render loop, or 8K texture upload.
+export function makeReplayLight(study,less){
   const layer=document.createElement('div'),beam=document.createElement('div');
   layer.id='replay-light';layer.setAttribute('aria-hidden','true');layer.hidden=true;
   beam.className='replay-beam';layer.append(beam);study.insertBefore(layer,study.querySelector('#panel'));
-  let key,animation,image='';
+  let animation=null,pose=null;
   function clear(){
-    animation?.cancel();animation=null;layer.hidden=true;key=null;image='';
-    layer.style.maskImage=layer.style.webkitMaskImage='';
+    animation?.cancel();animation=null;layer.hidden=true;layer.removeAttribute('data-effect');
   }
-  function play(index,v,material,useLayer){
-    // Small, fast hardware surfaces can keep the original full-light shader.
-    // Large or late frames and software paths only need the local light.
-    if(!useLayer||!beam.animate||!CSS.supports('mask-image','linear-gradient(white,white)')&&!CSS.supports('-webkit-mask-image','linear-gradient(white,white)'))return false;
-    const zone=zones[index],[x,y,w,h]=zone.b;
-    // Project the original plate coordinates, including the tilted focal
-    // plane. The optical addition is masked by the very same signed cuts.
-    if(key!==v){
-      try{
-        const d=Math.min(Math.max(1,v.scale*Math.min(devicePixelRatio,3)),16,Math.sqrt(260000/(w*h)));
-        const tile=document.createElement('canvas');tile.width=Math.ceil(w*d);tile.height=Math.ceil(h*d);
-        const ctx=tile.getContext('2d');
-        ctx.setTransform(tile.width/w,0,0,tile.height/h,-x*tile.width/w,-y*tile.height/h);
-        ctx.clip(new Path2D(zone.p));paintPlate(ctx);
-        image='url("'+tile.toDataURL('image/png')+'")';tile.width=0;
-      }catch{return false;}
-      const {axes:m}=camera(v),dx=x-v.x,dy=y-v.y;
-      const qx=-v.scale*m[6]/v.f,qy=-v.scale*m[7]/v.f,q0=1+qx*dx+qy*dy;
-      const matrix=[v.cx*qx+v.scale*m[0],v.cy*qx+v.scale*m[3],0,qx,
-        v.cx*qy,v.cy*qy+v.scale*m[4],0,qy,0,0,1,0,
-        v.cx*q0+v.scale*m[0]*dx,v.cy*q0+v.scale*(m[3]*dx+m[4]*dy),0,q0];
-      layer.style.width=w+'px';layer.style.height=h+'px';layer.style.transform='matrix3d('+matrix.join(',')+')';
-      layer.style.maskImage=layer.style.webkitMaskImage=image;
-      beam.style.color=rgb(material.metal.glint,material.daylight?.19:.27);key=v;
-    }
-    animation?.cancel();layer.hidden=false;
-    // Same diagonal band and smoothstep trajectory as the 3D light:
-    // x + .26*y + .28 - 1.82*phase. Gaussian samples in the CSS gradient.
-    const skew=' skewX('+(-Math.atan(.26*w/h))+'rad)';
-    animation=beam.animate([{transform:'translateX(-91%)'+skew},{transform:'translateX(91%)'+skew}],
-      {duration:900,easing:'cubic-bezier(.3333333333,0,.6666666667,1)'});
-    animation.onfinish=()=>{layer.hidden=true;animation=null;};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});
+  less.addEventListener('change',()=>{if(less.matches)clear()});
+  function available(){
+    return !less.matches&&!document.hidden&&!!layer.animate
+      &&(CSS.supports('mask-image','linear-gradient(white,white)')||CSS.supports('-webkit-mask-image','linear-gradient(white,white)'));
+  }
+  function place(index,v,render){
+    if(pose?.index===index&&pose.view===v&&pose.render===render)return true;
+    const lines=outlinePoints(index),{axes:m}=camera(v),perspective=render==='3d';
+    if(!lines.length)return false;
+    let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+    const screen=lines.map(line=>line.map(([x,y])=>{
+      const dx=x-v.x,dy=y-v.y,dz=perspective?plateHeight(x,y)-v.focus:0;
+      const depth=dx*m[6]+dy*m[7]+dz*m[8];
+      const scale=perspective?v.f/(v.f/v.scale-depth):v.scale;
+      const px=v.cx+(dx*m[0]+dy*m[1]+dz*m[2])*scale,py=v.cy+(dx*m[3]+dy*m[4]+dz*m[5])*scale;
+      l=Math.min(l,px);t=Math.min(t,py);r=Math.max(r,px);b=Math.max(b,py);
+      return [px,py];
+    }));
+    const sw=study.clientWidth,sh=study.clientHeight;
+    if(!Number.isFinite(l+t+r+b)||r<0||b<0||l>sw||t>sh)return false;
+    // Use only the on-screen extent. Never allocate a full-scene mask when a
+    // long inscription is partly off screen at high zoom.
+    l=Math.max(0,Math.floor(l-3));t=Math.max(0,Math.floor(t-3));
+    r=Math.min(sw,Math.ceil(r+3));b=Math.min(sh,Math.ceil(b+3));
+    const w=r-l,h=b-t;
+    if(w<2||h<2)return false;
+    const d=screen.map(line=>'M'+line.map(([x,y])=>(x-l).toFixed(2)+' '+(y-t).toFixed(2)).join('L')+'Z').join('');
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><path fill="none" stroke="white" stroke-linejoin="round" stroke-width="1.35" d="'+d+'"/></svg>';
+    layer.style.left=l+'px';layer.style.top=t+'px';layer.style.width=w+'px';layer.style.height=h+'px';
+    layer.style.maskImage=layer.style.webkitMaskImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+    pose={index,view:v,render};return true;
+  }
+  function animate(target,keyframes,timing){
+    animation=target.animate(keyframes,timing);
+    const thisRun=animation;
+    animation.onfinish=()=>{if(animation===thisRun)clear()};
+  }
+  function play(index,v,render){
+    if(!available()||!place(index,v,render))return false;
+    clear();layer.hidden=false;layer.dataset.effect='sheen';
+    animate(beam,[
+      {transform:'translateX(-98%) skewX(-16deg)',opacity:0,offset:0},
+      {opacity:.66,offset:.22},
+      {opacity:.61,offset:.68},
+      {transform:'translateX(98%) skewX(-16deg)',opacity:0,offset:1}
+    ],{duration:1060,easing:'cubic-bezier(.24,.09,.69,.94)',fill:'both'});
     return true;
   }
   return {play,clear};
