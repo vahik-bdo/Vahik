@@ -423,8 +423,8 @@ function adaptTravel(time){
   // Learn for the next flight. Never reallocate buffers or lower resolution
   // halfway through a visible camera move.
   if(dt<=(fastRefresh?12.5:22)){m.misses=0;return;}
-  if(++m.misses>=3&&time-m.start>125&&time-m.start<m.duration*.72&&travelFactor>.64){
-    travelFactor=Math.max(.64,travelFactor*.82);m.resized=true;
+  if(++m.misses>=3&&time-m.start>125&&time-m.start<m.duration*.72&&travelFactor>.85){
+    travelFactor=Math.max(.85,travelFactor*.92);m.resized=true;
   }
 }
 function measure(moving=false){
@@ -460,16 +460,16 @@ function openDetail(index){
   if(enter&&!dialog.open){
     takeHover();
     document.documentElement.classList.add('cross-reading');
-    study.classList.remove('painted');
     dialog.showModal();
-    // Keep the reader's engraved face on screen until the canvas has really drawn its first frames.
-    requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>study.classList.add('painted'))));
     measure(!less.matches);
     capturePage();
     const light=hovered===index?view.hover:0;
     hovered=-1;
     view={...overview(),hover:light};
     lensState.index=index;
+    // Draw the first canvas frame in this same task, before the browser paints the open dialog:
+    // the reader face is hidden at that moment, so nothing may be missing for even one frame.
+    try{render()}catch(_){}
   }
   const opacity=exit?Number(getComputedStyle(panel).opacity):0;
   for(const el of [heading,copy,parts])el.getAnimations().forEach(a=>a.cancel());

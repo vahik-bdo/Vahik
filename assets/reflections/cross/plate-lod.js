@@ -35,7 +35,7 @@ export function settledDensity(w,h,dpr,portable,software,maxSide){
 // stationary renderer still uses settledDensity() and the original vectors.
 export function travelDensity(w,h,dpr,software,maxSide,factor=1){
   const target=Math.max(1,Math.min(3,dpr));
-  const budget=software?165000:4200000;
+  const budget=software?2100000:4200000;
   return Math.min(target,Math.sqrt(budget/(w*h)),maxSide/Math.max(w,h))*factor;
 }
 
