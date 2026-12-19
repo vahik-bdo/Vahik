@@ -305,7 +305,7 @@ void main(){
    slope-=macro*.115*clamp(cutSlope,-2.2,2.2);
  }
  vec3 N=normalize(n);
- if(side<.5) N=normalize(vec3(n.xy+slope*mix(.42,1.02,macro)+roll*.30+irregular*(.32+.6*macro),1.));
+ if(side<.5) N=normalize(vec3(n.xy+slope*mix(.42,1.02,macro)+roll*.30+irregular*(.32+.6*macro)*(1.-.8*clamp(4.*mark*(1.-mark),0.,1.)),1.));
  else N=normalize(N+vec3(irregular,fine.z*.08));
  vec3 V=normalize(camera-p);
  vec3 L=normalize(vec3(-.72+.36*light,-.8,.46));
@@ -322,11 +322,11 @@ void main(){
  float falloff=bell((delta.x*.95+delta.y*.52)*scale*.005+light*1.9+.54);
  float reflectedWindow=.05+.95*falloff;
  float glint=bell((delta.x+.38*delta.y)*scale*.009+light*6.-1.7)*smoothstep(.01,.31,light);
- float shadow=clamp(1.+(mark-groove)*.47+(mark-broad)*.29,.33,1.);
+ float shadow=clamp(1.+(mark-groove)*.2+(mark-broad)*.12,.6,1.);
  float pearl=smoothstep(.38,.95,abs(R.x+.21*R.y));
  vec3 metal=mix(finish,edgeTint,pearl);
  metal*=1.+.15*(mark-broad);
- float raised=clamp(mark*.83+groove*.27,0.,1.);
+ float raised=smoothstep(.1,.9,mark)*.94+.06*clamp(groove,0.,1.)*mark;
  // Recesses share the metal hue but have a broader, quieter reflection.
  vec3 satin=mix(finish,edgeTint,.3);
  vec3 alloy=mix(satin*.24,metal,raised);
@@ -340,7 +340,7 @@ void main(){
  radiance+=alloy*grainVar*glint*(.12+.32*diff+.48*strip)*shadow*exposure;
  // Diffuse fill keeps the relief visible even on the unlit side.
  float fill=mix(.056,.126,daylight)*(.84+.32*spill+.08*worn.x);
- float cavity=1.-.56*max(broad-mark,0.);
+ float cavity=1.-.3*max(broad-mark,0.);
  radiance+=satin*fill*mix(1.,2.45,raised)*cavity*(1.+fine.z*.12);
  // A satin cut edge with two polished bevels. Never sample engraving
  // brightness for the side wall, or letters appear to bleed onto it.
@@ -549,7 +549,7 @@ function metalGrain(){
   return new Uint8Array(bytes.buffer);
 }
 function createRenderer(canvas){
-  const gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});
+  const gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});
   if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<BASE_EDGE)return flatRenderer(canvas);
   // A software context has orders of magnitude less fill rate. Keep the
   // full-quality rest frame, and only limit pixels during travel.
