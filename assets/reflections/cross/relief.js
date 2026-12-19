@@ -440,7 +440,7 @@ void main(){
   float frameSize=min(viewport.x,viewport.y);
   // Keep the cinematic falloff during travel and the optical blur in the card.
   // It must not refilter the engraving once the camera window is resolved.
-  float defocus=(1.-resolved)*detail*smoothstep(.13*frameSize,.54*frameSize,focusDistance);
+  float defocus=0.; // no depth-of-field blur: the engraving stays sharp throughout the flight
   if(defocus>.01){
     vec2 stepUV=(2.7*defocus)/viewport;
     vec4 surround=textureLod(film,uv+stepUV,0.)
