@@ -87,6 +87,14 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 .label>small,.label>b{width:100%;max-width:100%}
 #msource{color:var(--head);font-size:12px;font-weight:600}
 .expanded #msource{white-space:normal}
+/* A shorter bar; the expanded sheet keeps its existing layout and source. */
+.shell:not(.expanded) #pl{border-radius:30px;padding-block:6px 4px}
+.shell:not(.expanded) #msource{display:none}
+.shell:not(.expanded) #mt{font-size:15px;line-height:1.22}
+.shell:not(.expanded) #ms{margin-top:2px;line-height:1.25}
+.shell:not(.expanded) .track{height:18px}
+.shell:not(.expanded) .voice{top:1px;height:16px}
+@media(max-width:430px){.shell:not(.expanded) #mt{font-size:14px}}
 #openChapter{display:none}
 .expanded #openChapter{grid-area:5/1;display:inline-flex;align-items:center;justify-content:center;justify-self:center;width:auto;min-height:44px;height:auto;padding:4px 14px;border-radius:14px;color:var(--head);font:600 13px/1.3 Manrope,system-ui,sans-serif}
 
