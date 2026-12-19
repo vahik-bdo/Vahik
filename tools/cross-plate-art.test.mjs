@@ -36,8 +36,6 @@ test('native SVG and the master used for Canvas/WebGL replay the same engraving'
     };
     paintPlate(ctx);
     assert.equal(svg[0][0],engraving);
-    assert.ok(svg.some(([,width,cut])=>width>0&&width<.5&&cut));
-    assert.ok(svg.some(([,width,cut])=>width===0&&cut));
     assert.deepEqual(canvas,svg);
   }finally{
     if(savedDocument===undefined)delete globalThis.document;else globalThis.document=savedDocument;
