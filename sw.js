@@ -123,17 +123,29 @@ self.addEventListener('message', e => {
 });
 
 /* страница: сначала сеть (свежая версия), при медленной сети или офлайне — кэш */
-async function navigate(e) {
-  const c = await caches.open(CORE);
-  const net = fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok) c.put('index.html', r.clone()); return r; });
-  const cached = async () => (await c.match('index.html')) || (await c.match('./'));
-  try {
-    return await Promise.race([net, new Promise((_, rej) => setTimeout(rej, NAV_TIMEOUT))]);
-  } catch (_) {
-    const hit = await cached();
-    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
-    return net.catch(() => new Response('Offline', {status: 503, headers: {'Content-Type': 'text/plain'}}));
-  }
+const scopePath = new URL(self.registration.scope).pathname;
+const corePaths = new Set(CORE_FILES.map(u => new URL(u, self.registration.scope).pathname));
+// Only an actual reader navigation may fall back to the version-matched entry
+// written by install. Viewing a manifest, an icon or a book never replaces it.
+function readerPath(p) { return p === scopePath || p === scopePath + 'index.html'; }
+async function preferNetwork(e, cache, cached, timeout, {store = true} = {}) {
+  const hit = await cached;
+  const unavailable = () => hit || new Response('Offline', {status: 503});
+  const network = fetch(e.request, {cache: 'no-cache'}).then(r => {
+    if (r.status >= 500 && hit) return hit;
+    if (store) {
+      if (r.status === 200) e.waitUntil(cache.put(e.request, r.clone()).catch(() => {}));
+      else if (r.status === 404 || r.status === 410) e.waitUntil(cache.delete(e.request).catch(() => {}));
+    }
+    return r;
+  }).catch(unavailable);
+  if (!hit) return network;
+  // Keep the entire request (including the cache write) alive even when the
+  // timeout wins. With no cached copy, wait for the real server response.
+  e.waitUntil(network.then(() => {}));
+  let timer;
+  try { return await Promise.race([network, new Promise(resolve => {timer = setTimeout(() => resolve(hit), timeout);})]); }
+  finally { clearTimeout(timer); }
 }
 
 self.addEventListener('fetch', e => {
@@ -152,15 +164,21 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin || url.pathname.endsWith('.apk') || url.pathname.endsWith('/sw.js')) return;
   const isReflection = url.pathname.includes('/assets/reflections/');
-  if (req.mode === 'navigate' && !isReflection) { e.respondWith(navigate(e)); return; }
+  if (req.mode === 'navigate' && readerPath(url.pathname)) {
+    e.respondWith(caches.open(CORE).then(c => preferNetwork(e, c, c.match('index.html'), NAV_TIMEOUT, {store: false})));
+    return;
+  }
+  // Catalog JSON is mutable even when the frontend has not changed.
+  if (url.pathname.startsWith(scopePath + 'audio-v2/') && url.pathname.endsWith('.json')) {
+    e.respondWith(caches.open(CORE).then(c => preferNetwork(e, c, c.match(req), 3000)));
+    return;
+  }
   e.respondWith((async () => {
-    const isData = /\/(data|assets)\//.test(url.pathname) && !isReflection;
+    const isData = /\/(data|assets)\//.test(url.pathname) && !isReflection && !corePaths.has(url.pathname);
     const c = await caches.open(isData ? DATA : CORE);
     const hit = await c.match(req);               /* точное совпадение (с ?v=) */
     if (isData && /\/data\//.test(url.pathname)) {   /* тексты: онлайн — свежие сразу, офлайн/медленно — из кэша */
-      const net = fetch(req, {cache: 'no-cache'}).then(r => { if (r.ok) c.put(req, r.clone()); return r; });
-      try { return await Promise.race([net, new Promise((_, rej) => setTimeout(rej, 3000))]); }
-      catch (_) { if (hit) { e.waitUntil(net.catch(() => {})); return hit; } return net.catch(() => new Response('', {status: 504})); }
+      return preferNetwork(e, c, hit, 3000);
     }
     if (hit) {
       if (isData) e.waitUntil(fetch(req).then(r => { if (r.ok) c.put(req, r); }).catch(() => {}));
