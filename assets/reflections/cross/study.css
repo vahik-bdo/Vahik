@@ -102,7 +102,7 @@ dialog:not([open]) #scene{visibility:hidden}
 #replay-light{position:absolute;top:0;left:0;pointer-events:none;overflow:hidden;contain:paint;
   mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}
 .replay-beam{position:absolute;inset:0;transform-origin:center;
-  background:linear-gradient(90deg,transparent 24%,#cfdef633 39%,#e9f3fc 50%,#cadcf337 61%,transparent 76%)}
+ background:linear-gradient(105deg,transparent 29%,var(--facet-edge) 44%,var(--facet-glint) 52%,transparent 70%)}
 #replay-light[data-effect="sheen"] .replay-beam{will-change:transform,opacity}
 @media(prefers-reduced-motion:reduce){#replay-light{display:none!important}}
 

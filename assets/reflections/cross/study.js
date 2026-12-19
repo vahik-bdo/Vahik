@@ -1,5 +1,5 @@
 import {zones} from './zones.js';
-import {outlineFor} from './object-outlines.js';
+import {outlineFor,opticalBounds} from './object-outlines.js';
 import {pageMatrix,project,shot} from './camera.js';
 export {zones};
 import {createRenderer,flatRenderer,outline} from './relief.js';
@@ -62,17 +62,16 @@ face.innerHTML=`<defs>
   <path id="reader-glass-shape"/>
   <clipPath id="reader-cross-zone"><use href="#reader-glass-shape"/></clipPath>
   <linearGradient id="reader-glass-bevel" x1="0" y1=".18" x2=".99" y2=".8">
-    <stop stop-color="white" stop-opacity=".88"/><stop offset=".25" stop-color="var(--glass-tint)" stop-opacity=".33"/>
-    <stop offset=".5" stop-color="var(--face-cut)" stop-opacity=".2"/><stop offset=".77" stop-color="var(--face-glint)" stop-opacity=".12"/>
-    <stop offset="1" stop-color="var(--face-glint)" stop-opacity=".72"/>
+    <stop stop-color="var(--facet-edge)"/><stop offset=".34" stop-color="var(--facet-glint)"/>
+    <stop offset="1" stop-color="var(--facet-edge)"/>
   </linearGradient>
 </defs>
 <use href="#reader-plate-surface"/>
 <g id="reader-cross-highlight">
   <g clip-path="url(#reader-cross-zone)"><use id="reader-refraction" href="#reader-plate-surface" opacity=".84"/></g>
   <g id="reader-outline-edge">
-    <use href="#reader-glass-shape" fill="none" stroke="#171e2a" stroke-opacity=".65" stroke-width="2.45" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-    <use href="#reader-glass-shape" fill="none" stroke="url(#reader-glass-bevel)" stroke-width="1.30" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <use href="#reader-glass-shape" fill="none" stroke="var(--facet-cut)" stroke-opacity=".65" stroke-width="3.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <use href="#reader-glass-shape" fill="none" stroke="url(#reader-glass-bevel)" stroke-width="1.85" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
   </g>
 </g>`;
 mountPlateMask(face.querySelector('#reader-plate-ink'));
@@ -81,7 +80,7 @@ const glassShape=face.querySelector('#reader-glass-shape'),refraction=face.query
 let marked=-1,glassShift='',hoverFlight;
 function renderHighlight(index,level,pressed){
   if(index!==marked){
-    glassShape.setAttribute('d',outlineFor(index)||zones[index]?.p||'');marked=index;
+    glassShape.setAttribute('d',outlineFor(index)||'');marked=index;
   }
   if(level>0){
     // Match the small screen-space bend at the start of the original glass flight.
@@ -112,8 +111,9 @@ function localize(host){
   heading.title=ui[7];
   ['prev','next'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
   pairs=new Map([[1,ui.slice(0,2)],[7,ui.slice(2,4)],[9,['NI','KA']],[16,ui.slice(0,2)]]);
-  const accent=getComputedStyle(mount).getPropertyValue('--head').trim();
-  material=graphiteFor(host.theme,host.palette,accent);
+  const uiStyle=getComputedStyle(mount);
+  material=graphiteFor(host.theme,host.palette,uiStyle.getPropertyValue('--head').trim(),uiStyle.getPropertyValue('--warm').trim());
+  for(const [part,channels] of Object.entries(material.facet))study.style.setProperty('--facet-'+part,rgb(channels));
   const {cut,rim,ink,glint}=material.metal;
   ['cut','rim','light','mid','shade','glint'].forEach((name,i)=>{
     face.style.setProperty('--face-'+name,rgb([cut,rim,...ink,glint][i]));
@@ -232,7 +232,7 @@ function capturePage(){
   // Read layout only before movement. Measuring a transformed cross again
   // would feed the camera's own movement back into the return destination.
   home=overview();
-  const elements=document.querySelectorAll('body > :is(#text,#fold,#dock,#lang,#bar,#brRail,.site-foot)');
+  const elements=document.querySelectorAll('body > :is(#text,#fold,#dock,#bar,#brRail,.site-foot)');
   const initial=Array.from(elements,el=>{
     const rect=el.getBoundingClientRect();
     const {transform,opacity}=getComputedStyle(el);
@@ -256,7 +256,7 @@ function overview(){
 // Project the part through the same camera that renders the plate. The
 // glass stays attached at both ends, including a reversal mid-flight.
 function glassAt(v,box,k=0){
-  const [x,y,w,h]=zones[box.index].b;
+  const [x,y,w,h]=opticalBounds(box.index);
   const {cx,cy,widthScale,heightScale}=project(v,x+w/2,y+h/2,shot(box.index).focus);
   if(k===0)return {index:box.index,cx,cy,width:w*widthScale,height:h*heightScale,amount:0,morph:0};
   return {index:box.index,cx:mix(cx,box.cx,k),cy:mix(cy,box.cy,k),

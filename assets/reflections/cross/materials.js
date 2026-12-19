@@ -49,7 +49,7 @@ export function materialFor(theme, palette) {
 // The same diagonal and middle stop are used by the SVG and both study renderers.
 export const engravedGradient = {x:340, y:650, mid:.56};
 
-export function graphiteFor(theme, palette, heading) {
+export function graphiteFor(theme, palette, heading, warmth) {
   const room = materialFor(theme, palette);
   const source = fromHex(heading) ?? room.edgeTint;
   const neutral = luminance(source);
@@ -66,7 +66,18 @@ export function graphiteFor(theme, palette, heading) {
     edgeTint:tone(.853,.30),
     roughness:1.24
   };
-  return {...room, metal};
+  // The gold/amber UI token contributes only a small warm bias. Never
+  // inherit the room's blue reflection into the perimeter of an object.
+  const warm=fromHex(warmth) ?? [.84,.63,.40];
+  const gold=Math.max(.025,Math.min(.085,(warm[0]-warm[2])*.14));
+  const cream=(gray,tint=1)=>[gray+gold*.42*tint,gray,gray-gold*tint];
+  const facet={
+    cut:cream(room.daylight?.22:.15,.56),
+    mid:cream(room.daylight?.59:.77,.92),
+    edge:cream(room.daylight?.72:.89),
+    glint:cream(room.daylight?.93:.975,.63)
+  };
+  return {...room, metal, facet};
 }
 
 export const rgb = (channels, alpha) => {

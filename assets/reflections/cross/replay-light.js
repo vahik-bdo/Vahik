@@ -39,7 +39,7 @@ export function makeReplayLight(study,less){
     const w=r-l,h=b-t;
     if(w<2||h<2)return false;
     const d=screen.map(line=>'M'+line.map(([x,y])=>(x-l).toFixed(2)+' '+(y-t).toFixed(2)).join('L')+'Z').join('');
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><path fill="none" stroke="white" stroke-linejoin="round" stroke-width="1.35" d="'+d+'"/></svg>';
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><path fill="none" stroke="white" stroke-linejoin="round" stroke-width="1.85" d="'+d+'"/></svg>';
     layer.style.left=l+'px';layer.style.top=t+'px';layer.style.width=w+'px';layer.style.height=h+'px';
     layer.style.maskImage=layer.style.webkitMaskImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
     pose={index,view:v,render};return true;
