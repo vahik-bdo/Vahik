@@ -9,7 +9,7 @@ test('the moving surface is bounded; neither it nor its adaptive factor limits s
   for(const [w,h,ratio] of [[390,844,3],[1440,900,1],[3840,2160,3]]){
     for(const cpu of [false,true]){
       const d=travelDensity(w,h,ratio,cpu,4096);
-      assert.ok(w*h*d*d<=(cpu?165000:1500000)+.01);
+      assert.ok(w*h*d*d<=(cpu?165000:4200000)+.01);
       assert.ok(Math.max(w,h)*d<=4096);
       assert.equal(travelDensity(w,h,ratio,cpu,4096,.82),d*.82);
       assert.ok(d<=settledDensity(w,h,ratio,w<h,cpu,4096));

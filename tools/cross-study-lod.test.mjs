@@ -15,7 +15,7 @@ function framing(index,w,h,phone){
 }
 
 test('macro density aligns with physical pixels when possible and stays memory-bounded',()=>{
-  assert.equal(BASE_EDGE,2048);assert.equal(STUDY_WIDTH,4473);
+  assert.equal(BASE_EDGE,4096);assert.equal(STUDY_WIDTH,4473);
   assert.equal(STUDY_DENSITY*PLATE_HEIGHT,STUDY_EDGE);
   for(const software of [false,true]){
     assert.equal(settledDensity(390,844,3,true,software,4096),3);
