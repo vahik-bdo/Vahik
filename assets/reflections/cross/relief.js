@@ -290,10 +290,10 @@ void main(){
    }
  }
  float mark=plateMark(samplePos,lod,footprint);
- float groove=ink(uv,max(2.2,lod+.2));
- float broad=ink(uv,max(3.55,lod+.5));
+ float groove=ink(uv,max(1.3,lod));
+ float broad=ink(uv,max(2.1,lod+.3));
  vec2 dx=vec2(.34/380.,0.),dy=vec2(0.,.34/696.);
- float l=max(2.05,lod);
+ float l=max(.9,lod);
  vec2 slope=vec2(ink(uv-dx,l)-ink(uv+dx,l),ink(uv-dy,l)-ink(uv+dy,l));
  vec2 roll=vec2(ink(uv-dx*3.,3.)-ink(uv+dx*3.,3.),ink(uv-dy*3.,3.)-ink(uv+dy*3.,3.));
  // Resolve the narrow bevel from the same coverage as the visible engraving,
@@ -305,7 +305,7 @@ void main(){
    slope-=macro*.115*clamp(cutSlope,-2.2,2.2);
  }
  vec3 N=normalize(n);
- if(side<.5) N=normalize(vec3(n.xy+slope*mix(.42,1.02,macro)+roll*.30+irregular*(.32+.6*macro)*(1.-.8*clamp(4.*mark*(1.-mark),0.,1.)),1.));
+ if(side<.5) N=normalize(vec3(n.xy+slope*mix(.42,1.02,macro)+roll*.04+irregular*(.32+.6*macro)*(1.-.8*clamp(4.*mark*(1.-mark),0.,1.)),1.));
  else N=normalize(N+vec3(irregular,fine.z*.08));
  vec3 V=normalize(camera-p);
  vec3 L=normalize(vec3(-.72+.36*light,-.8,.46));
