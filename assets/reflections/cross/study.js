@@ -460,7 +460,10 @@ function openDetail(index){
   if(enter&&!dialog.open){
     takeHover();
     document.documentElement.classList.add('cross-reading');
+    study.classList.remove('painted');
     dialog.showModal();
+    // Keep the reader's engraved face on screen until the canvas has really drawn its first frames.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>study.classList.add('painted'))));
     measure(!less.matches);
     capturePage();
     const light=hovered===index?view.hover:0;

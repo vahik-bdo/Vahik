@@ -2,7 +2,7 @@ import {camera} from './camera.js';
 
 // Virtual plate dimensions, in the coordinates of the original vector master.
 // No renderer allocates this full plate. The reader uses its unmodified SVG.
-export const PLATE_WIDTH=380, PLATE_HEIGHT=696, BASE_EDGE=2048, STUDY_EDGE=8192;
+export const PLATE_WIDTH=380, PLATE_HEIGHT=696, BASE_EDGE=4096, STUDY_EDGE=8192;
 export const STUDY_DENSITY=STUDY_EDGE/PLATE_HEIGHT;
 export const STUDY_WIDTH=Math.round(PLATE_WIDTH*STUDY_DENSITY);
 export const BORDER=8;
@@ -34,8 +34,8 @@ export function settledDensity(w,h,dpr,portable,software,maxSide){
 // Every shot (also detail → detail) starts on its movement surface; the
 // stationary renderer still uses settledDensity() and the original vectors.
 export function travelDensity(w,h,dpr,software,maxSide,factor=1){
-  const target=Math.max(1,Math.min(1.5,dpr));
-  const budget=software?165000:1500000;
+  const target=Math.max(1,Math.min(3,dpr));
+  const budget=software?165000:4200000;
   return Math.min(target,Math.sqrt(budget/(w*h)),maxSide/Math.max(w,h))*factor;
 }
 
