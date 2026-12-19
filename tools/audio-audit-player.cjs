@@ -94,6 +94,12 @@ async function check(browser,source,width,desktop=false) {
   await p.waitForFunction(()=>window.testAudio.some(a=>!a.paused&&a.currentTime>0&&a.playbackRate===1.25));
   await visibleSource('#msource','bar');
   if(desktop){
+   // Measure settled controls, not the existing lift transition on the host.
+   await p.evaluate(async()=>{
+    await document.fonts.ready;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    await Promise.all(document.querySelector('#vahePremiumHost').getAnimations().map(a=>a.finished.catch(()=>{})));
+   });
    const transport=['prev','mplay','next'];
    const state=id=>el('#'+id).evaluate(b=>{
     const svg=b.querySelector('svg'),st=getComputedStyle(b),p=getComputedStyle(b,'::before');
@@ -106,28 +112,32 @@ async function check(browser,source,width,desktop=false) {
    assert.deepEqual((await state('mplay')).svg,[17,18]);
    assert.deepEqual((await state('mplay')).disc,['34px','34px','none']);
    for(const id of transport){
-    await el('#'+id).hover();
-    const settled=value=>p.waitForFunction(([id,value])=>{
-     const b=document.querySelector('#vahePremiumHost').shadowRoot.getElementById(id);
-     const transform=getComputedStyle(b).transform;
-     return transform!=='none'&&Math.abs(new DOMMatrix(transform).a-value)<.00001;
-    },[id,value]);
-    await settled(1.06);
-    assert.equal((await state(id)).hover,true);
+    const button=el('#'+id);
+    const box=await button.boundingBox();
+    const stable=async()=>{
+     const next=await button.boundingBox();
+     for(const axis of ['x','y','width','height'])assert.ok(Math.abs(box[axis]-next[axis])<=.01,`${id}: ${axis} moved`);
+     const current=await state(id);
+     assert.equal(current.scale,1);
+     assert.ok(current.center.every(d=>Math.abs(d)<.001));
+     return current;
+    };
+    await button.hover();
+    assert.equal((await stable()).hover,true);
     await p.mouse.down();
-    await settled(.91);
-    const held=await state(id);
+    const held=await stable();
     assert.equal(held.hover&&held.pressed,true);
-    assert.ok(held.center.every(d=>Math.abs(d)<.001));
-    // Do not skip or toggle when releasing a press checked only for styling.
+    // Release outside to avoid changing chapter or playback.
     await p.mouse.move(0,0);await p.mouse.up();
+    await button.focus();await p.keyboard.press('Shift+Tab');await p.keyboard.press('Tab');
+    assert.equal(await button.evaluate(e=>e.matches(':focus-visible')),true);
+    await stable();
    }
    await el('#mplay').press('Enter');
    await p.waitForFunction(()=>window.testAudio.every(a=>a.paused));
-   await p.waitForFunction(()=>getComputedStyle(document.querySelector('#vahePremiumHost').shadowRoot.getElementById('mplay'),'::before').transform==='matrix(0.94, 0, 0, 0.94, 0, 0)');
-   assert.deepEqual((await state('mplay')).disc,['34px','34px','matrix(0.94, 0, 0, 0.94, 0, 0)']);
+   assert.deepEqual((await state('mplay')).disc,['34px','34px','none']);
    assert.deepEqual(errors,[]);
-   console.log('OK compact transport: 17×18 SVG, centred, unchanged disc, hover and held mouse states on all 3 controls');
+   console.log('OK compact transport: 17×18 SVG, centred, unchanged disc, static hover, hold and focus states on all 3 controls');
    return;
   }
   await el('.label').click();await el('#openChapter').waitFor();

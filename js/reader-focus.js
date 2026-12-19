@@ -2,6 +2,8 @@
 (() => {
   const byId=id=>document.getElementById(id);
   const open=id=>byId(id)?.classList.contains('open');
+  const railOverlay=matchMedia('(max-width:560px), (max-width:880px) and (max-height:560px) and (pointer:coarse)');
+  const railOpen=()=>open('brRail')&&!byId('brRail')?.classList.contains('rc-closing');
   const targets={
     prayer:{live:e=>!e.classList.contains('off'),modal:true,initial:'#pb',fallback:'#brChapterTitle'},
     lpk:{live:()=>true,modal:true,initial:'button',fallback:'#pb'},
@@ -21,7 +23,8 @@
     brPop:{initial:'button.on,button',fallback:'#brRt,#brChapterTitle'},
     dm:{live:()=>open('dock'),noFocus:true},
     fm:{live:()=>open('fold'),noFocus:true},
-    brRb:{live:()=>open('brRail')&&!byId('brRail')?.classList.contains('rc-closing'),noFocus:true,restore:true,fallback:'#brRt'},
+    brRail:{live:()=>railOverlay.matches&&railOpen(),modal:true,initial:'#brRt',fallback:'#brRt',managedInert:false},
+    brRb:{live:railOpen,noFocus:true,restore:true,fallback:'#brRt'},
     msBar:{live:e=>e.classList.contains('on'),noFocus:true}
   };
   const focusables='button,input,select,textarea,a[href],[tabindex],[contenteditable=true],summary';
@@ -37,7 +40,8 @@
     return document.activeElement===e;
   };
   const list=e=>[...e.querySelectorAll(focusables)].filter(x=>x.tabIndex>=0&&shown(x));
-  const companion=e=>e?.id==='brCommentary'?byId('vahePremiumHost'):null;
+  const companion=e=>e?.id==='brCommentary'?byId('vahePremiumHost'):e?.id==='brRail'&&open('brPop')?byId('brPop'):null;
+  const inModal=e=>modal?.contains(e)||companion(modal)?.contains(e);
   const active=()=>document.activeElement?.shadowRoot?.activeElement||document.activeElement;
   const pick=(root,sel)=>sel?.split(',').map(s=>[...root.querySelectorAll(s)].find(shown)).find(Boolean);
   const initial=(e,d)=>focusEl(pick(e,e.id==='prayer'&&!e.classList.contains('ready')?null:d.initial)||list(e)[0]||e);
@@ -49,7 +53,14 @@
   },true);
   function sync(){
     byId('brRt')?.setAttribute('aria-expanded',String(targets.brRb.live()));
-    const nextModal=['lpk','prayer','modal','ctm','instBox','brSearch','brCommentary','brHist']
+    const rail=byId('brRail');
+    if(rail){
+      if(targets.brRail.live()){
+        rail.setAttribute('role','dialog');rail.setAttribute('aria-modal','true');rail.setAttribute('aria-labelledby','brRt');
+        if(open('brPop'))rail.setAttribute('aria-owns','brPop');else rail.removeAttribute('aria-owns');
+      }else for(const a of ['role','aria-modal','aria-labelledby','aria-owns'])rail.removeAttribute(a);
+    }
+    const nextModal=['lpk','prayer','modal','ctm','instBox','brSearch','brCommentary','brHist','brRail']
       .map(byId).find(x=>x&&(targets[x.id].live?.(x)??open(x.id)))||null;
     // Release only the background inertness set by this controller. The per-panel
     // below recalculates its own closed state even when a top-level modal closes.
@@ -63,7 +74,7 @@
       const el=byId(id),prev=live.get(id);
       if(!el){if(prev){closing.push([prev,d]);live.delete(id)}continue}
       const active=d.live?.(el)??open(id);
-      if(!owned.has(el)&&el.inert===active)el.inert=!active;
+      if(d.managedInert!==false&&!owned.has(el)&&el.inert===active)el.inert=!active;
       if(id==='prayer'){
         const button=byId('pb');
         if(button)button.inert=!el.classList.contains('ready');
@@ -77,13 +88,16 @@
       }
     }
     if(modal)for(const e of document.body.children){
-      if(e===modal||e===companion(modal)||e.contains(modal)||e.matches('script,style,#brScrim')||e.inert)continue;
+      if(e===modal||e===companion(modal)||e.contains(modal)||e.matches('script,style,#brScrim')||modal.id==='brRail'&&e.id==='brRailVeil'||e.inert)continue;
       e.inert=true;owned.add(e);
     }
+    // The book/translation panel is a sibling; opening it must release only the inertness we own.
+    const attached=companion(modal);
+    if(attached&&owned.delete(attached))attached.inert=false;
     for(const [el,d] of opening){
-      if((!modal||el===modal)&&!el.contains(document.activeElement))initial(el,d);
+      if((!modal||el===modal||el===companion(modal))&&!el.contains(document.activeElement))initial(el,d);
     }
-    if(modal&&!document.querySelector('dialog[open]')&&!modal.contains(document.activeElement)&&document.activeElement!==companion(modal))initial(modal,targets[modal.id]);
+    if(modal&&!document.querySelector('dialog[open]')&&!inModal(document.activeElement)&&document.activeElement!==companion(modal))initial(modal,targets[modal.id]);
     if(!opening.length&&!modal)for(const [{el,trigger},d] of closing){
       const focused=document.activeElement;
       if(!focused||focused===document.body||el.contains(focused)||focused.closest('[inert]')){
@@ -100,13 +114,21 @@
     }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   };
   document.addEventListener('keydown',e=>{
+    if(modal?.id==='brRail'&&e.key==='Escape'){
+      e.preventDefault();e.stopImmediatePropagation();
+      const popup=companion(modal);
+      if(popup){const key=popup.dataset.k;popup.classList.remove('open');focusEl([...modal.querySelectorAll('[data-a]')].find(b=>b.dataset.a===key)||byId('brRt'));}
+      else {modal.classList.remove('open');focusEl(byId('brRt'));}
+      return;
+    }
     if(e.key!=='Tab'||!modal||document.querySelector('dialog[open]'))return;
     const options=list(modal), audio=companion(modal);
-    if(shown(audio)&&audio.shadowRoot)options.push(...list(audio.shadowRoot));
+    if(shown(audio))options.push(...list(audio.shadowRoot||audio));
     const i=options.indexOf(active());
     if(!options.length||i<0||e.shiftKey&&i===0||!e.shiftKey&&i===options.length-1){
       e.preventDefault();focusEl(e.shiftKey?options.at(-1)||modal:options[0]||modal);
     }
   },true);
+  railOverlay.addEventListener?.('change',sync);
   attach();
 })();

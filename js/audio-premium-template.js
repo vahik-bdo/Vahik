@@ -9,9 +9,7 @@ const vahePremiumTemplate=`<style>
 
 .shell{--spring:cubic-bezier(.21,.85,.23,1);--edge:color-mix(in srgb,var(--head) 24%,transparent);max-width:700px;margin:auto;position:relative}
 button,input{appearance:none;cursor:pointer;border:0;padding:0;background:none;color:inherit;touch-action:manipulation}
-button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;transition:transform .2s,background-color .24s}
-/* The compact transport must stay pressed when :hover and :active both match. */
-button:active,.shell:not(.expanded) .transport > :is(#prev,#mplay,#next):active{transform:scale(.91)}
+button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 button:focus-visible,input:focus-visible{outline:2px solid var(--head);outline-offset:2px}
 svg{width:20px;height:20px;fill:currentColor;display:block}
 #pl{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);border:1px solid var(--edge);border-radius:32px;box-shadow:0 10px 36px -12px #0006,inset 0 1px 1px #fff2;pointer-events:auto;padding:8px 12px 4px;transform-origin:50% 80%;transition:opacity .24s,transform .46s var(--spring),visibility 0s}
@@ -72,19 +70,16 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 #toast.on{opacity:1}
 @media(max-width:430px){#pl{padding-inline:7px}.label{padding-inline:5px}#ms{font-size:11px}#mt{font-size:13px}}
 @media(max-width:365px){#prev{display:none}}
-@media(hover:hover){button:hover,.folded #orb:hover{transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after,:host{animation:none!important;transition:none!important}}
 .lite *,.lite *:before,.lite *:after{animation:none!important;transition:none!important}
 .lite #pl{background:var(--bg);backdrop-filter:none}
 #mplay{position:relative;background:none;color:var(--bg);isolation:isolate}
-#mplay:before{content:"";position:absolute;inset:5px;background:color-mix(in srgb,var(--head) 40%,var(--fg));border-radius:50%;z-index:-1;transition:transform .32s var(--spring)}
+#mplay:before{content:"";position:absolute;inset:5px;background:color-mix(in srgb,var(--head) 40%,var(--fg));border-radius:50%;z-index:-1;transition:background-color var(--ui-fast,100ms) ease-out}
 /* Even height aligns the raster with the disc; the square viewBox preserves glyph size. */
 #mplay svg{width:17px;height:18px}
-#mplay path{transform-origin:center;transition:opacity .24s,transform .34s var(--spring)}
-#mplay[data-icon=play] .pause,#mplay[data-icon=pause] .play{opacity:0;transform:scale(.48) rotate(-32deg)}
-#mplay[data-icon=play]:before{transform:scale(.94)}
+#mplay path{transition:opacity var(--ui-feedback,160ms) ease-out}
+#mplay[data-icon=play] .pause,#mplay[data-icon=pause] .play{opacity:0}
 .label{width:auto;height:44px;display:block;text-align:left;color:inherit;font:inherit;border-radius:10px;cursor:pointer}
-.label:hover,.label:active{transform:none}
 #handle,#elapsed,#remaining{display:none}
 #handle{width:100%;height:32px;touch-action:none;cursor:grab;transform:none}
 #handle:before{content:"";display:block;width:48px;height:4px;border-radius:8px;background:currentColor;opacity:.38}
@@ -181,9 +176,18 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
  box-shadow:0 0 12px color-mix(in srgb,var(--head) 45%,transparent),0 1px 5px rgb(0 0 0 / .35),inset 0 1px 0 rgb(255 255 255 / .45);animation:cur-in .55s cubic-bezier(.2,.9,.25,1.2) .1s both}
 .light #curtain .bar{box-shadow:0 0 0 1px rgb(0 0 0 / .12),0 1px 5px rgb(0 0 0 / .22),inset 0 1px 0 rgb(255 255 255 / .35)}
 #curtain .bar i{display:none}
-@media(hover:hover){#curtain:hover .bar{transform:scaleY(1.45)}}
-#curtain:active .bar{transform:scaleY(1.9)}
-#curtain .bar{transition:transform .2s}
+/* Pointer feedback never changes the outline of the control or its SVG. */
+#pl button:not(#mplay){transition:color var(--ui-feedback,160ms) ease-out,background-color var(--ui-feedback,160ms) ease-out,box-shadow var(--ui-feedback,160ms) ease-out}
+@media(hover:hover) and (pointer:fine){
+ #pl button:not(#mplay):not(:disabled):hover{background-color:color-mix(in srgb,var(--head) 14%,transparent)}
+ #mplay:not(:disabled):hover::before{background-color:color-mix(in srgb,var(--head) 18%,var(--fg))}
+ .shell.folded #orb:not(.moving):hover{box-shadow:0 4px 16px rgb(0 0 0 / .25),0 0 23px var(--glow)}
+ #curtain:hover .bar{box-shadow:0 0 16px var(--glow),inset 0 1px 0 #fff7}
+}
+#pl button:not(#mplay):not(:disabled):active{background-color:color-mix(in srgb,var(--head) 23%,transparent)}
+#mplay:not(:disabled):active::before{background-color:color-mix(in srgb,var(--head) 68%,var(--fg))}
+#curtain:active .bar{box-shadow:0 0 18px var(--glow),inset 0 2px 0 #fff8}
+@media(prefers-reduced-motion:reduce){#pl button,#mplay::before{transition:none!important}}
 #curtain:focus-visible{outline:2px solid var(--head);outline-offset:-2px}
 @keyframes cur-flow{to{transform:translateX(-50%)}}
 @keyframes cur-in{0%{opacity:0;transform:scale(.25,2.6)}55%{opacity:1;transform:scale(1.1,.8)}100%{opacity:1;transform:none}}

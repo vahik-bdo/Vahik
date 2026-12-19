@@ -36,12 +36,6 @@ html body.br-mode #ebB i{display:none}
   html body.br-mode #text{padding-top:calc(1.35vh + env(safe-area-inset-top,0px))}
   html body.br-mode .hero{padding-top:0;margin-bottom:.65rem}
   html body.br-mode #brRoot>.br-head{margin-bottom:.5rem}
-  /* Keep the title and verse numbers clear of the same rail. */
-  html body.br-mode:has(#brRail.open:not(.rc-closing)) :is(#brReader,#brRoot>.br-head){
-    --rail-gap:calc(66px + env(safe-area-inset-left,0px));
-    margin-inline-start:var(--rail-gap);
-    box-sizing:border-box;width:calc(100% - var(--rail-gap));min-width:0;
-  }
 }
 @media (forced-colors:active){
   :is(.br-alt-toggle,.br-vnum,#brPop button,#brRail button):focus-visible{outline-color:Highlight}
