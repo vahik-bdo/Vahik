@@ -1361,8 +1361,8 @@ function applyCmp(){const r=q('#brReader');if(!r)return;
  })
 }
 function cmpPop(){const k=cmpKey();
- let h='<h5>'+esc(CL('title'))+'</h5><div class="bp-list"><button type="button" class="bp-i'+(cmp.on?' on':'')+'" data-x="on" aria-pressed="'+cmp.on+'">'+(cmp.on?'\u2713 ':'')+esc(CL('on'))+'</button></div>';
- if(cmp.on&&k){h+='<h5>'+esc(CL('second'))+'</h5><div class="bp-list">'+cmpOptions().map(x=>'<button type="button" class="bp-i'+(x===k?' on':'')+'" data-x="lang" aria-pressed="'+(x===k)+'" data-v="'+x+'">'+esc(cmpName(x))+'</button>').join('')+'</div><div class="bp-list"><button type="button" class="bp-i'+(cmp.stat?' on':'')+'" data-x="stat" aria-pressed="'+cmp.stat+'">'+(cmp.stat?'\u2713 ':'')+esc(CL('always'))+'</button></div><p class="bp-h">'+esc(cmp.stat?CL('hintStat'):CL('hintTap'))+'</p>'}
+ let h='<h5>'+esc(CL('title'))+'</h5><div class="bp-list"><button type="button" class="bp-i'+(cmp.on?' on':'')+'" data-x="on" aria-pressed="'+cmp.on+'">'+'<span class="cmp-check" aria-hidden="true">\u2713</span><span>'+esc(CL('on'))+'</span>'+'</button></div>';
+ if(cmp.on&&k){h+='<h5>'+esc(CL('second'))+'</h5><div class="bp-list">'+cmpOptions().map(x=>'<button type="button" class="bp-i'+(x===k?' on':'')+'" data-x="lang" aria-pressed="'+(x===k)+'" data-v="'+x+'">'+esc(cmpName(x))+'</button>').join('')+'</div><div class="bp-list"><button type="button" class="bp-i'+(cmp.stat?' on':'')+'" data-x="stat" aria-pressed="'+cmp.stat+'">'+'<span class="cmp-check" aria-hidden="true">\u2713</span><span>'+esc(CL('always'))+'</span>'+'</button></div><p class="bp-h">'+esc(cmp.stat?CL('hintStat'):CL('hintTap'))+'</p>'}
  return h}
 function cmpAct(a,v){if(a==='on')cmp.on=!cmp.on;else if(a==='lang')cmp.k=v;else if(a==='stat')cmp.stat=!cmp.stat;saveCmp();applyCmp()}
 /* tap on a verse toggles the second translation; delayed so a double-tap (like) does not flicker it */

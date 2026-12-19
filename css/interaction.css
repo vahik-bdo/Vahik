@@ -14,7 +14,7 @@ html body :is(button,[role="button"],.btn,summary):not(:is(#lamp *,#fb)):is(:hov
 /* Only controls known to get legacy state-dependent transform. Never target
    the panel, a gesture handle's parent, the camera or a cross hit contour. */
 html body :is(
- .btn,.sw,.br-info,.br-rb,.br-rpn button,.br-result,.bp-i,.bp-n,.nv-all,
+ .btn,.sw,#panel .tabs button,.br-info,.br-rb,.br-rpn button,.br-result,.bp-i,.bp-n,.nv-all,
  .pl-card,.pl-chip,.pl-btn,.tri-x,.com-vn,.com-go,.com-retry,
  .nm-x,.nn-act button,#npanel>#bNew,#bgp,#pvSheet .pv-go,
  #msBar button,#ctm .ct-go,#ctm .ct-cp,#brComClose,#brComTop,
@@ -22,7 +22,24 @@ html body :is(
  #crossTip .ct-ar,#tb .tbx,#lpk .lpl button
 ):not(:is(#lamp *,#fb)):is(:hover,:active,:focus-visible){transform:none!important}
 html body #lpk .lpl button.lit{transform:none}
-html body #brSearchClear:active svg,html body #brMeta .chapter-listen:active::before{transform:none}
+html body #brSearchClear:active svg,
+html body:not(.calm) #brMeta .chapter-listen:active::before{transform:none}
+/* Touch still reports :hover on some WebKit/Chromium input paths. The
+   comparison highlight is permanent only when expanded, not after a tap. */
+@media(hover:none),(pointer:coarse){
+ .br-alt-toggle:hover:not(:active,[aria-expanded="true"],:focus-visible){color:var(--dim);background:transparent}
+}
+/* Reserve room for the visual check before a translation option is selected. */
+#brPop .bp-i:is([data-x="on"],[data-x="stat"]){display:flex;align-items:center;gap:.25em}
+#brPop .bp-i .cmp-check{flex:0 0 1.05em;opacity:0;text-align:center}
+#brPop .bp-i[aria-pressed="true"] .cmp-check{opacity:1}
+/* Transient paint feedback, not the first-run panel entry/exit geometry. */
+html body #lpk .lpl button.dim{transform:none!important}
+html body #lpk .lpl button::after,
+html body #lpk .lpl button:is(.lit,:focus-visible)::after{transform:none;transition-property:opacity,box-shadow}
+html body .br-like.pop svg{animation:vahe-like-feedback var(--ui-feedback) var(--ui-ease)}
+@keyframes vahe-like-feedback{0%{opacity:.7}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){html body .br-like.pop svg{animation:none}}
 /* Press/hover are separate from selected, expanded and running states. */
 @media(hover:hover) and (pointer:fine){
  html body :where(button,[role="button"],summary,.btn,.sw):where(:not(:disabled,[aria-disabled="true"],#lamp *,#fb)):hover{
@@ -65,4 +82,11 @@ html body #brMeta .chapter-listen::before{transition-property:background-color,b
 @media(prefers-reduced-motion:reduce){
  html body :where(#brRail,#brPop,#dock,#lang,#brSearch,#brCommentary) :where(button),
  html body #brMeta .chapter-listen::before,#brRailVeil{transition:none}
+}
+
+/* A folded curtain animates above the page, not under the closed dock's
+   transparent flex footprint. The only interactive child then is #dt. */
+@media(max-width:880px){
+ html body.br-mode:has(#vahePremiumHost:not([hidden])) #dock:not(.open){pointer-events:none!important}
+ html body.br-mode:has(#vahePremiumHost:not([hidden])) #dock:not(.open) #dt{pointer-events:auto}
 }

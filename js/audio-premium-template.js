@@ -36,13 +36,11 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 .lite *,.lite *:before,.lite *:after{animation:none!important;transition:none!important}
 .lite #pl{background:var(--bg);backdrop-filter:none}
 #mplay{position:relative;background:none;color:var(--bg);isolation:isolate}
-#mplay:before{content:"";position:absolute;inset:5px;background:color-mix(in srgb,var(--head) 40%,var(--fg));border-radius:50%;z-index:-1;transition:transform .32s var(--spring)}
-#mplay svg{width:17px;height:17px}
-#mplay path{transform-origin:center;transition:opacity .24s,transform .34s var(--spring)}
-#mplay[data-icon=play] .pause,#mplay[data-icon=pause] .play{opacity:0;transform:scale(.48) rotate(-32deg)}
-#mplay[data-icon=play]:before{transform:scale(.94)}
+#mplay:before{content:"";position:absolute;inset:5px;background:color-mix(in srgb,var(--head) 40%,var(--fg));border-radius:50%;z-index:-1}
+#mplay svg{width:17px;height:18px}
+#mplay path{transition:opacity .24s}
+#mplay[data-icon=play] .pause,#mplay[data-icon=pause] .play{opacity:0}
 .label{width:auto;height:44px;display:block;text-align:left;color:inherit;font:inherit;border-radius:10px;cursor:pointer}
-.label:hover,.label:active{transform:none}
 #handle,#elapsed,#remaining{display:none}
 #handle{width:100%;height:32px;touch-action:none;cursor:grab;transform:none}
 #handle:before{content:"";display:block;width:48px;height:4px;border-radius:8px;background:currentColor;opacity:.38}
@@ -100,9 +98,8 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
  box-shadow:0 0 12px color-mix(in srgb,var(--head) 45%,transparent),0 1px 5px rgb(0 0 0 / .35),inset 0 1px 0 rgb(255 255 255 / .45);animation:cur-in .55s cubic-bezier(.2,.9,.25,1.2) .1s both}
 .light #curtain .bar{box-shadow:0 0 0 1px rgb(0 0 0 / .12),0 1px 5px rgb(0 0 0 / .22),inset 0 1px 0 rgb(255 255 255 / .35)}
 #curtain .bar i{display:none}
-@media(hover:hover){#curtain:hover .bar{transform:scaleY(1.45)}}
-#curtain:active .bar{transform:scaleY(1.9)}
-#curtain .bar{transition:transform .2s}
+/* cur-in is a deliberate fold-in animation; hover only changes paint. */
+@media(hover:hover) and (pointer:fine){#curtain:hover .bar{box-shadow:0 0 12px color-mix(in srgb,var(--head) 55%,transparent),0 1px 5px rgb(0 0 0 / .35),inset 0 1px 0 rgb(255 255 255 / .45)}}
 #curtain:focus-visible{outline:2px solid var(--head);outline-offset:-2px}
 @keyframes cur-flow{to{transform:translateX(-50%)}}
 @keyframes cur-in{0%{opacity:0;transform:scale(.25,2.6)}55%{opacity:1;transform:scale(1.1,.8)}100%{opacity:1;transform:none}}
