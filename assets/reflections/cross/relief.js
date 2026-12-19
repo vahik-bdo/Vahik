@@ -549,7 +549,7 @@ function metalGrain(){
   return new Uint8Array(bytes.buffer);
 }
 function createRenderer(canvas){
-  const gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});
+  const gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});
   if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<BASE_EDGE)return flatRenderer(canvas);
   // A software context has orders of magnitude less fill rate. Keep the
   // full-quality rest frame, and only limit pixels during travel.

@@ -103,3 +103,9 @@ dialog:not([open]) #scene{visibility:hidden}
     color-mix(in srgb,currentColor 37%,transparent) 25%,color-mix(in srgb,currentColor 78%,transparent) 37.5%,
     currentColor 50%,color-mix(in srgb,currentColor 78%,transparent) 62.5%,color-mix(in srgb,currentColor 37%,transparent) 75%,
     color-mix(in srgb,currentColor 10%,transparent) 87.5%,transparent 100%)}
+
+/* Smoothness at 120 Hz: while the camera flies, the card and the veil are composited
+   on the GPU and nothing blurs the backdrop every frame (the page behind has already faded out). */
+.moving #panel{will-change:transform,opacity;backface-visibility:hidden}
+#study.moving::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+.moving #scene[data-render="2d"]~#panel{-webkit-backdrop-filter:none;backdrop-filter:none}
