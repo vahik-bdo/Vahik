@@ -330,7 +330,7 @@ function animate(time){
   adaptTravel(time);
   const t=clamp((time-start)/duration);
   // One continuous sweep with the long, soft landing of VAHE-Engraved.
-  const u=1-(1-t)**3*(1+3*t);
+  const u=.5*(t*t*t*(t*(6*t-15)+10)+1-(1-t)**4*(1+4*t));
   const zoom=Math.exp(mix(Math.log(from.scale),Math.log(to.scale),u));
   const aim=u*to.scale/mix(from.scale,to.scale,u);
   view=interpolate(from,to,u);
@@ -408,7 +408,7 @@ function transition(index,enter,exit,opacity){
   if(!enter)measure(true);
   const distance=Math.hypot(to.x-view.x,to.y-view.y);
   motion={from:view,to,source:lensState,box,opacity,start:performance.now(),enter,exit,
-    lastFrame:0,misses:0,resized:false,duration:enter?1120:exit?Math.max(180,860*Math.sqrt(view.detail)):Math.min(1240,560+distance*1.34)};
+    lastFrame:0,misses:0,resized:false,duration:enter?1550:exit?Math.max(240,1120*Math.sqrt(view.detail)):Math.min(1650,720+distance*1.5)};
   study.classList.add('moving');
   panel.inert=enter||exit;
   frame=requestAnimationFrame(animate);
@@ -469,7 +469,7 @@ function openDetail(index){
     lensState.index=index;
     // Draw the first canvas frame in this same task, before the browser paints the open dialog:
     // the reader face is hidden at that moment, so nothing may be missing for even one frame.
-    try{render()}catch(_){}
+    {const keep=lensState;lensState={...keep,amount:0};try{render()}catch(_){}lensState=keep;}
   }
   const opacity=exit?Number(getComputedStyle(panel).opacity):0;
   for(const el of [heading,copy,parts])el.getAnimations().forEach(a=>a.cancel());
