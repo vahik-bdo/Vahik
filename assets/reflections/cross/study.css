@@ -36,7 +36,9 @@ nav,.top,#parts{display:flex;align-items:center}
 #handle{cursor:pointer;user-select:none;-webkit-user-select:none}
 h2{font-weight:620;font-size:clamp(21px,1.72vw,26px);line-height:1.19;letter-spacing:-.034em;margin:0;text-wrap:balance}
 .top .circle{width:36px;height:36px}
-.top button svg{width:18px;height:18px;stroke-width:2.15}
+#home{position:relative}
+#home svg{width:var(--ui-dismiss-size,18px);height:var(--ui-dismiss-size,18px);stroke-width:var(--ui-dismiss-stroke,1.75)}
+#home::after{content:"";position:absolute;inset:min(0px,calc((100% - var(--ui-dismiss-hit,44px))/2))}
 #copy{font-size:clamp(16px,1.26vw,19px);letter-spacing:-.012em;line-height:1.5;color:#edeff5;user-select:text}
 .moving #copy{scrollbar-color:transparent transparent}
 #copy p{margin:0}

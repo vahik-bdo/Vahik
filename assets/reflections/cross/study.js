@@ -19,7 +19,7 @@ dialog.innerHTML=`<main id="study">
   <section id="panel" aria-labelledby="title" hidden>
     <div class="top" id="handle">
       <h2 id="title"></h2>
-      <button class="glass circle" id="home" aria-label="Вернуться к общему плану"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="glass circle" id="home" aria-label="Вернуться к общему плану"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button>
     </div>
     <div id="copy" aria-live="polite"></div>
     <nav>

@@ -126,7 +126,7 @@ card.inert = true;
 card.innerHTML = '<div class="ct-nav"><span class="ct-count" aria-hidden="true"></span>'
   + '<button type="button" class="ct-ar ct-prev">' + chevron + '</button>'
   + '<button type="button" class="ct-ar ct-nx">' + chevron + '</button>'
-  + '<button type="button" class="ct-ar ct-close"><span aria-hidden="true">×</span></button></div>'
+  + '<button type="button" class="ct-ar ct-close" data-ui-dismiss><span class="ui-dismiss-fallback" aria-hidden="true">×</span></button></div>'
   + '<div class="ct-body"><h5 id="crossTipTitle" aria-live="polite"></h5>'
   + '<div class="ct-o" hidden></div><p></p></div>';
 D.body.appendChild(card);

@@ -25,7 +25,7 @@ function fill(){
 function build(){
   if(m)return;
   m=document.createElement('div'); m.id='ctm'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
-  m.innerHTML='<div class="ctc"><button class="ct-x" type="button">×</button><div class="ct-ico">'+PLANE+'</div><h3></h3><p></p>'+
+  m.innerHTML='<div class="ctc"><button data-ui-dismiss class="ct-x" type="button"><span class="ui-dismiss-fallback" aria-hidden="true">×</span></button><div class="ct-ico">'+PLANE+'</div><h3></h3><p></p>'+
    '<a class="ct-go" href="'+URL_+'" target="_blank" rel="noopener noreferrer">'+PLANE+'<span></span></a><button class="ct-cp" type="button"></button></div>';
   document.body.appendChild(m);
   m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.ct-x'))close()});

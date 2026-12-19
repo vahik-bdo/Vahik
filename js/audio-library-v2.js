@@ -86,7 +86,8 @@ const audioLibrary=(()=>{
    {clipPath:clip(112,12),borderRadius:'12px',opacity:0,offset:.82},
    {clipPath:clip(112,9),borderRadius:'9px',opacity:0,offset:1}
   ];
-  const timing={duration:620,direction:on?'normal':'reverse',easing:'cubic-bezier(.35,.04,.24,1)'};
+  // Keep the full fold transition; a deliberate tap should reopen much sooner.
+  const timing={duration:on?620:280,direction:on?'normal':'reverse',easing:on?'cubic-bezier(.35,.04,.24,1)':'cubic-bezier(.75,0,.82,.26)'};
   $('.glint').animate([{transform:'translateX(-70%)',opacity:0},{opacity:.82,offset:.5},{transform:'translateX(35%)',opacity:0}],timing);
   pl.animate(frames.map(f=>({visibility:'visible',transform:'none',...f})),timing);
   for(const part of [$('.row'),$('.track')])part.animate([{opacity:1},{opacity:0,offset:.42},{opacity:0}],timing);

@@ -100,8 +100,8 @@ function versesForRef(ref){let a=String(ref).match(/\d+/g)||[];if(!a.length)retu
 function ensureOverlays(){
  if(q('#brScrim'))return;
  document.body.insertAdjacentHTML('beforeend',`<div id="brScrim"></div>
- <aside id="brCommentary" inert role="dialog" aria-modal="true" aria-labelledby="brComTitle" aria-hidden="true"><div class="br-com-head"><div class="br-com-titles"><div class="br-com-title" id="brComTitle"></div><div class="br-com-ref" id="brComRef"></div></div><div class="br-com-fs"><button type="button" id="brComFsM">A−</button><button type="button" id="brComFsP">A+</button></div><button class="br-search-close" id="brComClose" type="button">×</button></div><div class="br-com-tabs"><button id="brComVerse"></button><button id="brComChapter"></button></div><div class="br-com-body" id="brComBody"></div><button type="button" id="brComTop" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></button><div class="br-com-foot"><button type="button" id="brComPrev">‹</button><span id="brComPos"></span><button type="button" id="brComNext">›</button></div></aside>
- <section id="brSearch" class="ui" role="dialog" aria-label="Search" aria-modal="true" aria-hidden="true" tabindex="-1" inert><div class="br-search-head"><div class="br-search-field"><input id="brSearchInput" type="search" autocomplete="off"><button type="button" id="brSearchClear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><button type="button" class="br-search-close" id="brSearchClose">×</button></div><div class="br-search-results" id="brSearchResults"></div></section>
+ <aside id="brCommentary" inert role="dialog" aria-modal="true" aria-labelledby="brComTitle" aria-hidden="true"><div class="br-com-head"><div class="br-com-titles"><div class="br-com-title" id="brComTitle"></div><div class="br-com-ref" id="brComRef"></div></div><div class="br-com-fs"><button type="button" id="brComFsM">A−</button><button type="button" id="brComFsP">A+</button></div><button data-ui-dismiss class="br-search-close" id="brComClose" type="button"><span class="ui-dismiss-fallback" aria-hidden="true">×</span></button></div><div class="br-com-tabs"><button id="brComVerse"></button><button id="brComChapter"></button></div><div class="br-com-body" id="brComBody"></div><button type="button" id="brComTop" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></button><div class="br-com-foot"><button type="button" id="brComPrev">‹</button><span id="brComPos"></span><button type="button" id="brComNext">›</button></div></aside>
+ <section id="brSearch" class="ui" role="dialog" aria-label="Search" aria-modal="true" aria-hidden="true" tabindex="-1" inert><div class="br-search-head"><div class="br-search-field"><input id="brSearchInput" type="search" autocomplete="off"><button type="button" id="brSearchClear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><button data-ui-dismiss type="button" class="br-search-close" id="brSearchClose"><span class="ui-dismiss-fallback" aria-hidden="true">×</span></button></div><div class="br-search-results" id="brSearchResults"></div></section>
 `);
  q('#brScrim').onclick=closeOverlays;q('#brComClose').onclick=closeCommentary;comInit();q('#brSearchClose').onclick=closeSearch;
  q('#brComChapter').onclick=()=>{clearComSearch();br.comMode='chapter';updateCommentary()};q('#brComVerse').onclick=()=>{clearComSearch();if(!br.verse)br.verse=1;br.comMode='verse';updateCommentary()};
@@ -296,7 +296,7 @@ function reflections(){
    <img src="assets/reflections/${file}-cover.jpg" width="${width}" height="${height}" loading="lazy" decoding="async" alt="">
    <span class="br-reflection-summary" aria-hidden="true">${esc(caption)}</span>
   </button>
-  <dialog class="br-reflection-detail" aria-labelledby="${file}-detail"><form method="dialog"><button type="submit" aria-label="${esc(T('close'))}">×</button></form>
+  <dialog class="br-reflection-detail" aria-labelledby="${file}-detail"><form method="dialog"><button data-ui-dismiss type="submit" aria-label="${esc(T('close'))}"><span class="ui-dismiss-fallback" aria-hidden="true">×</span></button></form>
    <h3 id="${file}-detail" tabindex="-1" autofocus>${heading}</h3>
    <div class="br-reflection-art" data-cover="${file}"><img src="assets/reflections/${file}-cover.jpg" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(description)}"></div>
    ${detail.split('\n\n').map(paragraph=>`<p>${esc(paragraph)}</p>`).join('')}
@@ -426,8 +426,9 @@ function syncChapterControls(){
  const books=BOOKS.filter(bookOk),i=books.findIndex(b=>b.k===br.book);
  const prev=i<=0&&br.chapter<=1;
  const next=i>=books.length-1&&br.chapter>=chapterCount(B());
- for(const b of qa('#brPrev,#brRb [data-a="prev"]'))b.disabled=prev;
- for(const b of qa('#brNext,#brRb [data-a="next"]'))b.disabled=next;
+ const prevButton=q('#brPrev'),nextButton=q('#brNext');
+ if(prevButton)prevButton.disabled=prev;
+ if(nextButton)nextButton.disabled=next;
 }
 function stepChapter(d){
  const books=BOOKS.filter(bookOk),i=books.findIndex(b=>b.k===br.book);
@@ -1044,7 +1045,7 @@ function closePop(){const p=q('#brPop');p&&p.classList.remove('open')}
 function openHist(){q('#brHb').innerHTML='<div class="bh-orn">✦</div><h3 id="brHistTitle">'+esc(hl('hit'))+'</h3>'+(HIST[lang()]||HIST.ru).map((t,i)=>`<p style="--i:${i}">${t}</p>`).join('');q('#brHist').classList.add('open')}
 function closeHist(){const h=q('#brHist');h&&h.classList.remove('open')}
 function ensureRail(){if(q('#brRail'))return;
-document.body.insertAdjacentHTML('beforeend','<div id="brRailVeil" aria-hidden="true"></div><nav id="brRail" class="ui"><button id="brRt" type="button" aria-label="Menu" aria-controls="brRb" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><div id="brRb"></div></nav><div id="brPop" class="ui" inert></div><div id="brHist" role="dialog" aria-modal="true" aria-labelledby="brHistTitle" inert><div class="bh-card"><button class="br-search-close" id="brHx" type="button">×</button><div id="brHb"></div></div></div>');
+document.body.insertAdjacentHTML('beforeend','<div id="brRailVeil" aria-hidden="true"></div><nav id="brRail" class="ui"><button id="brRt" type="button" aria-label="Menu" aria-controls="brRb" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><div id="brRb"></div></nav><div id="brPop" class="ui" inert></div><div id="brHist" role="dialog" aria-modal="true" aria-labelledby="brHistTitle" inert><div class="bh-card"><button data-ui-dismiss class="br-search-close" id="brHx" type="button"><span class="ui-dismiss-fallback" aria-hidden="true">×</span></button><div id="brHb"></div></div></div>');
 for(const event of ['pointerdown','wheel','keydown']){
  q('#brPop').addEventListener(event,stopNavScroll,{passive:true,capture:true});
 }
@@ -1090,14 +1091,12 @@ document.addEventListener('click',e=>{if(Date.now()-swallow<500&&e.isTrusted){e.
 document.addEventListener('scroll',()=>{n=0},{passive:true,capture:true})})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('dialog[open]')&&document.body.classList.contains('zen'))zenOff()});
 function buildRail(){const b=q('#brRb');if(!b)return;{const t=q('#brRt');if(t)t.setAttribute('aria-label',tr('a_menu'))}const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const XL={ru:'Детали креста',en:'Cross details',hy:'Խաչի մանրամասները',de:'Details zum Kreuz'};const it=[['nav',svg(IC.book),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['cross',svg('<path d="M12 3v18M8 6h8M5 10h14M8 15l8 3"/>'),XL[lang()]],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en]];
-b.innerHTML='<div id="brRpos"></div>'+it.map(([a,i,l])=>`<button type="button" class="br-rb" data-a="${a}">${i}<span>${esc(l)}</span></button>`).join('')+`<div class="br-rpn"><button type="button" data-a="prev" aria-label="${esc(T('prev'))}">‹</button><button type="button" data-a="next" aria-label="${esc(T('next'))}">›</button></div>`;
+const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['nav',svg(IC.book),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en]];
+b.innerHTML='<div id="brRpos"></div>'+it.map(([a,i,l])=>`<button type="button" class="br-rb" data-a="${a}">${i}<span>${esc(l)}</span></button>`).join('');
 b.onclick=e=>{const x=e.target.closest('[data-a]');if(!x)return;e.stopPropagation();rail(x.dataset.a)};railSync();cmpRail();actSync();syncChapterControls();const pp=q('#brPop');if(pp&&!pp._ao){pp._ao=1;new MutationObserver(actSync).observe(pp,{attributes:true,attributeFilter:['class','data-k']})}}
 function actSync(){const p=q('#brPop'),k=p&&p.classList.contains('open')?p.dataset.k:'';document.querySelectorAll('#brRb .br-rb').forEach(b=>b.classList.toggle('act',!!k&&b.dataset.a===k))}
 function rail(a){const R=q('#brRail');
 if(a==='zen'){closePop();R.classList.remove('open');zenOn();return}
-if(a==='cross'){closePop();q('#brRt')?.focus({preventScroll:true});R.classList.remove('open');window.__openCrossDetails?.();return}
-if(a==='prev'){q('#brPrev').click();return}if(a==='next'){q('#brNext').click();return}
 if(a==='notes'){closePop();R.classList.remove('open');const d=document.getElementById('dock');if(d&&!d.classList.contains('open'))document.getElementById('dt').click();document.getElementById('bNotes').click();return}
 if(a==='find'||a==='hist'){closePop();R.classList.remove('open');a==='find'?openSearch():openHist();return}
 popToggle(a)}

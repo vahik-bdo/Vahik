@@ -90,3 +90,20 @@ html body #brMeta .chapter-listen::before{transition-property:background-color,b
  html body.br-mode:has(#vahePremiumHost:not([hidden])) #dock:not(.open){pointer-events:none!important}
  html body.br-mode:has(#vahePremiumHost:not([hidden])) #dock:not(.open) #dt{pointer-events:auto}
 }
+
+/* A consistent dismissal glyph; existing frames, focus and layout stay put.
+   The transparent extension gives small frames a 44px pointer target. */
+:root{
+ --ui-dismiss-size:18px;--ui-dismiss-stroke:1.75;--ui-dismiss-hit:44px;
+ --ui-dismiss-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' d='M3 3l12 12M15 3 3 15'/%3E%3C/svg%3E")
+}
+:where([data-ui-dismiss]){position:relative;touch-action:manipulation}
+[data-ui-dismiss] .ui-dismiss-fallback{visibility:hidden}
+[data-ui-dismiss]::before{
+ content:"";position:absolute;inset:0;margin:auto;width:var(--ui-dismiss-size);height:var(--ui-dismiss-size);
+ background:currentColor;-webkit-mask:var(--ui-dismiss-mask) center/contain no-repeat;mask:var(--ui-dismiss-mask) center/contain no-repeat;
+ pointer-events:none
+}
+[data-ui-dismiss]::after{content:"";position:absolute;inset:min(0px,calc((100% - var(--ui-dismiss-hit))/2))}
+/* The floating close hit area remains above headings without moving them. */
+.tri-x,#ctm .ct-x{z-index:1}

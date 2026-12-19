@@ -731,12 +731,14 @@ async function auditFixRegression(browser) {
         await wait(p,'#brCommentary.open');
         await p.keyboard.press('Escape');
         await p.locator('#brCommentary:not(.open)').waitFor({state:'attached'});
-        await p.locator('#brRt').tap();
-        await p.locator('#brRb [data-a=cross]').tap();
+        assert.equal(await p.locator('#brRb [data-a=cross],#brRb .br-rpn').count(),0);
+        const cross=p.locator('.hero .crossw');
+        await cross.locator('.hs').first().scrollIntoViewIfNeeded();
+        await cross.locator('.hs').first().tap();
         await p.waitForFunction(()=>document.querySelector('.hero .crossw .cross-stage')?.shadowRoot?.querySelector('dialog[open]')
           ||[...document.querySelector('.hero .crossw').children].some(e=>e.shadowRoot?.querySelector('dialog[open]'))
           ||document.querySelector('#crossTip.on'));
-        rows.push([name,'verse with rail open and cross detail shortcut','ok',viewport]);
+        rows.push([name,'verse with rail open and cross hotspot','ok',viewport]);
         continue;
       }
       await key('#brRt');
@@ -784,7 +786,7 @@ async function auditFixRegression(browser) {
       assert(!(await p.locator('#br-alt-1').evaluate(e=>e.inert)));
       await p.evaluate(()=>window.__readerNav('rev',22,null));
       await p.locator('#brNext:disabled').waitFor({state:'attached'});
-      assert(await p.locator('#brRb [data-a=next]').isDisabled());
+      assert.equal(await p.locator('#brRb [data-a=prev],#brRb [data-a=next]').count(),0);
       rows.push([name,'keyboard, comparison, chapter boundary','ok']);
     }finally{await context.close();}
   }
