@@ -10,7 +10,8 @@ const vahePremiumTemplate=`<style>
 .shell{--spring:cubic-bezier(.21,.85,.23,1);--edge:color-mix(in srgb,var(--head) 24%,transparent);max-width:700px;margin:auto;position:relative}
 button,input{appearance:none;cursor:pointer;border:0;padding:0;background:none;color:inherit;touch-action:manipulation}
 button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;transition:transform .2s,background-color .24s}
-button:active{transform:scale(.91)}
+/* The compact transport must stay pressed when :hover and :active both match. */
+button:active,.shell:not(.expanded) .transport > :is(#prev,#mplay,#next):active{transform:scale(.91)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--head);outline-offset:2px}
 svg{width:20px;height:20px;fill:currentColor;display:block}
 #pl{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);border:1px solid var(--edge);border-radius:32px;box-shadow:0 10px 36px -12px #0006,inset 0 1px 1px #fff2;pointer-events:auto;padding:8px 12px 4px;transform-origin:50% 80%;transition:opacity .24s,transform .46s var(--spring),visibility 0s}
@@ -77,7 +78,8 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 .lite #pl{background:var(--bg);backdrop-filter:none}
 #mplay{position:relative;background:none;color:var(--bg);isolation:isolate}
 #mplay:before{content:"";position:absolute;inset:5px;background:color-mix(in srgb,var(--head) 40%,var(--fg));border-radius:50%;z-index:-1;transition:transform .32s var(--spring)}
-#mplay svg{width:17px;height:17px}
+/* Even height aligns the raster with the disc; the square viewBox preserves glyph size. */
+#mplay svg{width:17px;height:18px}
 #mplay path{transform-origin:center;transition:opacity .24s,transform .34s var(--spring)}
 #mplay[data-icon=play] .pause,#mplay[data-icon=pause] .play{opacity:0;transform:scale(.48) rotate(-32deg)}
 #mplay[data-icon=play]:before{transform:scale(.94)}

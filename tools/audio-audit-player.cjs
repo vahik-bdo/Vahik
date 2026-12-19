@@ -1,4 +1,4 @@
-/* node tools/audio-audit-player.cjs [built-site-or-checkout]
+/* node tools/audio-audit-player.cjs [built-site-or-checkout] [--compact-controls]
    Requires Playwright/Chromium (AUDIT_CHROME may name an installed binary).
    The real reader, catalogue, audio engine and native media clock run locally.
    Only media bytes are substituted: seekable silence with each file's real duration. */
@@ -33,8 +33,8 @@ function silence(route,duration) {
  return route.fulfill({status:range?206:200,headers,body});
 }
 const host = '#vahePremiumHost';
-async function check(browser,source,width) {
- const ctx=await browser.newContext({viewport:{width,height:width===320?568:844},hasTouch:true,isMobile:true,
+async function check(browser,source,width,desktop=false) {
+ const ctx=await browser.newContext({viewport:{width,height:width===320?568:844},hasTouch:!desktop,isMobile:!desktop,
   deviceScaleFactor:1,locale:'ru',serviceWorkers:'block',reducedMotion:width===320?'reduce':'no-preference'});
  const errors=[];
  try {
@@ -93,6 +93,43 @@ async function check(browser,source,width) {
   await textIs('#msource',label);assert.ok(await el('#msource').isVisible());
   await p.waitForFunction(()=>window.testAudio.some(a=>!a.paused&&a.currentTime>0&&a.playbackRate===1.25));
   await visibleSource('#msource','bar');
+  if(desktop){
+   const transport=['prev','mplay','next'];
+   const state=id=>el('#'+id).evaluate(b=>{
+    const svg=b.querySelector('svg'),st=getComputedStyle(b),p=getComputedStyle(b,'::before');
+    const a=svg.getBoundingClientRect(),r=b.getBoundingClientRect();
+    return {scale:st.transform==='none'?1:new DOMMatrix(st.transform).a,
+     hover:b.matches(':hover'),pressed:b.matches(':active'),svg:[svg.clientWidth,svg.clientHeight],
+     center:[a.x+a.width/2-r.x-r.width/2,a.y+a.height/2-r.y-r.height/2],
+     disc:[p.width,p.height,p.transform]};
+   });
+   assert.deepEqual((await state('mplay')).svg,[17,18]);
+   assert.deepEqual((await state('mplay')).disc,['34px','34px','none']);
+   for(const id of transport){
+    await el('#'+id).hover();
+    const settled=value=>p.waitForFunction(([id,value])=>{
+     const b=document.querySelector('#vahePremiumHost').shadowRoot.getElementById(id);
+     const transform=getComputedStyle(b).transform;
+     return transform!=='none'&&Math.abs(new DOMMatrix(transform).a-value)<.00001;
+    },[id,value]);
+    await settled(1.06);
+    assert.equal((await state(id)).hover,true);
+    await p.mouse.down();
+    await settled(.91);
+    const held=await state(id);
+    assert.equal(held.hover&&held.pressed,true);
+    assert.ok(held.center.every(d=>Math.abs(d)<.001));
+    // Do not skip or toggle when releasing a press checked only for styling.
+    await p.mouse.move(0,0);await p.mouse.up();
+   }
+   await el('#mplay').press('Enter');
+   await p.waitForFunction(()=>window.testAudio.every(a=>a.paused));
+   await p.waitForFunction(()=>getComputedStyle(document.querySelector('#vahePremiumHost').shadowRoot.getElementById('mplay'),'::before').transform==='matrix(0.94, 0, 0, 0.94, 0, 0)');
+   assert.deepEqual((await state('mplay')).disc,['34px','34px','matrix(0.94, 0, 0, 0.94, 0, 0)']);
+   assert.deepEqual(errors,[]);
+   console.log('OK compact transport: 17×18 SVG, centred, unchanged disc, hover and held mouse states on all 3 controls');
+   return;
+  }
   await el('.label').click();await el('#openChapter').waitFor();
   await visibleSource('#msource','expanded');
   assert.ok((await el('#openChapter').getAttribute('aria-label')).endsWith('Иоанн 3'));
@@ -157,5 +194,5 @@ async function check(browser,source,width) {
  } finally {await ctx.close()}
 }
 (async()=>{const b=await chromium.launch({...(process.env.AUDIT_CHROME?{executablePath:process.env.AUDIT_CHROME}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
- try{await check(b,'synodal',390);await check(b,'theophylact',320)}finally{await b.close()}
+ try{if(process.argv.includes('--compact-controls'))await check(b,'synodal',768,true);else{await check(b,'synodal',390);await check(b,'theophylact',320)}}finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
