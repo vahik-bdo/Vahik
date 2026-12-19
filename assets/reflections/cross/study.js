@@ -233,7 +233,7 @@ function capturePage(){
   // Read layout only before movement. Measuring a transformed cross again
   // would feed the camera's own movement back into the return destination.
   home=overview();
-  const elements=document.querySelectorAll('body > :is(#text,#fold,#lamp,#dock,#lang,#bar,#brRail,.site-foot)');
+  const elements=document.querySelectorAll('body > :is(#text,#fold,#dock,#lang,#bar,#brRail,.site-foot)');
   const initial=Array.from(elements,el=>{
     const rect=el.getBoundingClientRect();
     const {transform,opacity}=getComputedStyle(el);
@@ -316,7 +316,7 @@ function finish(){
   if(selected<0&&dialog.open){
     releasePage();
     dialog.close();
-    document.documentElement.classList.remove('cross-reading');
+    document.documentElement.classList.remove('cross-reading','cross-lamp-away');
     size();
   }
 }
@@ -475,6 +475,7 @@ function openDetail(index){
   for(const el of [heading,copy,parts])el.getAnimations().forEach(a=>a.cancel());
   const previous=selected;
   selected=index;
+  document.documentElement.classList.toggle('cross-lamp-away',!exit);
   study.classList.toggle('detail',!exit);
   panel.hidden=false;
   if(!exit){
