@@ -16,6 +16,8 @@
     rpanel:{fallback:'#dt'},
     xp:{initial:'#xq',fallback:'#bFind,#dt'},
     lm:{fallback:'#lb'},
+    ctm:{modal:true,initial:'.ct-x',fallback:'#bContact,#dt'},
+    instBox:{live:()=>true,modal:true,initial:'button.on,button',fallback:'#bInst,#dt'},
     brPop:{initial:'button.on,button',fallback:'#brRt,#brChapterTitle'},
     dm:{live:()=>open('dock'),noFocus:true},
     fm:{live:()=>open('fold'),noFocus:true},
@@ -47,7 +49,7 @@
   },true);
   function sync(){
     byId('brRt')?.setAttribute('aria-expanded',String(targets.brRb.live()));
-    const nextModal=['lpk','prayer','modal','brSearch','brCommentary','brHist']
+    const nextModal=['lpk','prayer','modal','ctm','instBox','brSearch','brCommentary','brHist']
       .map(byId).find(x=>x&&(targets[x.id].live?.(x)??open(x.id)))||null;
     // Release only the background inertness set by this controller. The per-panel
     // below recalculates its own closed state even when a top-level modal closes.

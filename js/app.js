@@ -6,9 +6,23 @@ const $=s=>document.querySelector(s);
 class State{
   static KEY='theo-reader-v1';
   static def={theme:'dark-black',font:(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)?'Literata':'Montserrat',size:20,particles:'off',track:0,vol:.4,click:true,mode:'full',notes:[],secs:0,lsize:340,lcolor:'',bg:'glow',autoTheme:true,lang:/^hy/.test(navigator.language)?'hy':/^ru/.test(navigator.language)?'ru':/^de/.test(navigator.language)?'de':'en',color:'',head:'',light:false,calm:false,candle:false};
-  constructor(){let s={};try{s=JSON.parse(localStorage.getItem(State.KEY))||{}}catch(e){}this.d={...State.def,...s};if(!this.d.autoMig){this.d.autoMig=1;this.d.autoTheme=true;this.save()}}
+  constructor(){let s={};try{s=JSON.parse(localStorage.getItem(State.KEY))||{}}catch(e){}this.d={...State.def,...s};this.base=JSON.parse(JSON.stringify(this.d));if(!this.d.autoMig){this.d.autoMig=1;this.d.autoTheme=true;this.save()}}
   set(k,v){this.d[k]=v;this.save()}
-  save(){try{localStorage.setItem(State.KEY,JSON.stringify(this.d))}catch(e){}}
+  /* Две вкладки: пишем не свою старую копию целиком, а только то, что изменили сами.
+     Заметки сливаются по id (трёхстороннее слияние: что было при загрузке / что у нас / что сейчас в хранилище). */
+  static mergeNotes(base,ours,stored){
+    const bm=new Map(base.map(n=>[n.id,JSON.stringify(n)])),om=new Map(ours.map(n=>[n.id,n])),res=new Map(stored.map(n=>[n.id,n]));
+    for(const id of bm.keys())if(!om.has(id))res.delete(id);
+    for(const[id,n]of om)if(bm.get(id)!==JSON.stringify(n))res.set(id,n);
+    return[...res.values()].sort((a,b)=>a.id-b.id)}
+  merge(){let s={};try{s=JSON.parse(localStorage.getItem(State.KEY))||{}}catch(e){}
+    const b=this.base||{},out={...s};
+    for(const k of Object.keys(this.d))if(k!=='notes'&&JSON.stringify(this.d[k])!==JSON.stringify(b[k]))out[k]=this.d[k];
+    out.notes=State.mergeNotes(Array.isArray(b.notes)?b.notes:[],Array.isArray(this.d.notes)?this.d.notes:[],Array.isArray(s.notes)?s.notes:[]);
+    return out}
+  apply(out){Object.assign(this.d,out);this.base=JSON.parse(JSON.stringify(this.d))}
+  save(){try{const out=this.merge();localStorage.setItem(State.KEY,JSON.stringify(out));this.apply(out)}catch(e){}}
+  sync(){try{this.apply(this.merge())}catch(e){}}
 }
 
 class ParticleEngine{
@@ -609,6 +623,7 @@ const pr=$$('#prayer'),st=()=>{const on=!pr.classList.contains('off');de.style.o
 new MutationObserver(st).observe(pr,{attributes:true,attributeFilter:['class']});st();
 const tt=(i,k)=>{const e=$$('#'+i);if(e)e.title=e.ariaLabel=xl(k)};tt('bNotes','notes');tt('bPr','prayers');tt('bSet','settings');tt('bNew','newnote');tt('bFs','fs');tt('bFind','find')}
 const state=new State(),fx=new ParticleEngine($('#fx')),audio=new AudioController(state),ui=new UIManager(state,fx,audio);
+addEventListener('storage',e=>{if(e.key===State.KEY){state.sync();try{ui.renderNotes()}catch(_){}}});
 const sh=new SelectionHandler(state,ui);$('#bNew').onclick=()=>sh.newNote();window.__noteVerse=(t,r,k)=>sh.newNote(t,r,k);window.__noteKeys=()=>{const m={};state.d.notes.forEach(x=>{if(x.k)m[x.k]=(m[x.k]||0)+1});return m};new Weather(audio);new Flame();LC=new LightController(state,fx);ui.i18n();xInit();xInit2();xInit3();
 
 ;(function(){document.addEventListener('click',function(e){if(e.target!==document.documentElement)return;['panel','npanel','ppanel','hpanel','rpanel'].forEach(function(id){var p=document.getElementById(id);if(p)p.classList.remove('open')})})})();

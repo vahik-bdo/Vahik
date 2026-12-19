@@ -1260,7 +1260,7 @@ ui.i18n=function(){
  });
 };
 // Keep the four-language interface (ru, en, hy, de), prayer, notes, themes, particles, light/candle, audio, nature dock, fullscreen and all original controls.
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||q('dialog[open]'))return;
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||q('dialog[open]')||q('#modal.open'))return;
 if(!q('#brPop.open'))q('#brRail')?.classList.remove('open');
 const f=q('#fold');if(f&&f.classList.contains('open')){f.classList.remove('open');q('#fb').setAttribute('aria-expanded',false)}['panel','npanel','ppanel','hpanel','rpanel','xp'].forEach(k=>{const n=q('#'+k);n&&n.classList.remove('open')});const lm=q('#lm');lm&&lm.classList.remove('open');const m=q('#modal');m&&m.classList.remove('open');closeHist();closePop()});
 /* ===== избранные стихи: двойное касание = сердце ===== */
