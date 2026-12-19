@@ -22,15 +22,15 @@ if (fs.existsSync(path.join(root, 'data'))) for (const d of fs.readdirSync(path.
   if (d.isDirectory()) TFILES[d.name] = walk('data/' + d.name).sort();
 const gen = '/* GEN:start (tools/bump.js пересобирает этот блок сам: списки файлов) */\nconst CORE_FILES = ' + JSON.stringify(CORE) + ';\nconst TFILES = ' + JSON.stringify(TFILES) + ';\n/* GEN:end */';
 
-/* размеры переводов (байты) для вкладки «Офлайн» — вписываются в js/offline.js */
-const SIZES = {};
-for (const k of Object.keys(TFILES)) SIZES[k] = TFILES[k].reduce((s, f) => s + fs.statSync(path.join(root, f)).size, 0);
-{ const off = rd('js/offline.js'), off2 = off.replace(/\/\*GEN:sizes\*\/[\s\S]*?\/\*GEN:end\*\//, () => '/*GEN:sizes*/const SIZES=' + JSON.stringify(SIZES) + ';/*GEN:end*/');
-  if (off2 !== off) fs.writeFileSync(path.join(root, 'js/offline.js'), off2); }
+require('./offline-sizes.cjs')(root); // unminified/source runs; the builder already handled minified output
 
 const h = crypto.createHash('sha1');
 h.update(strip(rd('index.html')));
-for (const f of files) { h.update(f); h.update(fs.readFileSync(path.join(root, f))); }
+// Include mutable catalogues, the actual text bytes (not just their filenames)
+// and worker logic without feeding generated values back into their own hash.
+const worker = rd('sw.js').replace(/\/\* GEN:start[\s\S]*?\/\* GEN:end \*\//, '').replace(/const BUILD = '[^']*';/, 'const BUILD = "";');
+h.update(worker);
+for (const f of [...files,...walk('audio-v2'),...Object.values(TFILES).flat()].sort()) { h.update(f); h.update(fs.readFileSync(path.join(root, f))); }
 h.update(gen);
 const build = h.digest('hex').slice(0, 10);
 
