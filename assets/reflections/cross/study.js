@@ -434,7 +434,7 @@ function measure(moving=false){
   // displays. 8K describes the engraving, not a compulsory 33 MP framebuffer.
   const maxSide=renderer.maxSide||4096;
   const density=dialog.open
-    ? moving?travelDensity(width,height,devicePixelRatio,renderer.software,maxSide,travelFactor):resolveDensity()
+    ? resolveDensity() /* full native density also while the camera moves: no low-resolution travel surface */
     : 0; // hidden scene; the reader is the native SVG
   const w=Math.max(1,Math.round(width*density)),h=Math.max(1,Math.round(height*density));
   if(scene.width!==w)scene.width=w;
