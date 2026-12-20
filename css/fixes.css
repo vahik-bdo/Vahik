@@ -494,7 +494,7 @@ html{background-color:var(--bg)}
 /* полоса под системной строкой состояния: текст не уходит под часы/«чёлку» */
 html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:48;pointer-events:none}
 #bar{top:env(safe-area-inset-top,0px)}
-#lamp{left:max(18px,calc(env(safe-area-inset-left,0px) + 12px));top:env(safe-area-inset-top,0px)}
+#lampRig{left:max(18px,calc(env(safe-area-inset-left,0px) + 12px));top:env(safe-area-inset-top,0px)}
 .br-toolbar{top:calc(10px + env(safe-area-inset-top,0px))}
 @media(max-width:560px){.br-toolbar{top:calc(6px + env(safe-area-inset-top,0px))}}
 .br-sect{top:env(safe-area-inset-top,0px)}

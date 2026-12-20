@@ -245,7 +245,7 @@ class UIManager{
     $('#vol').oninput=e=>this.au.vol(+e.target.value);
     $('#play').onclick=()=>{this.au.toggle();this.sync()};
     $('#clk').onclick=()=>{this.st.set('click',!this.st.d.click);this.mark()};
-    const tg=id=>['panel','npanel','ppanel','hpanel','rpanel'].forEach(k=>{const e=$('#'+k);e.classList.toggle('open',k===id&&!e.classList.contains('open'))});$('#bSet').onclick=()=>tg('panel');$('#bNotes').onclick=()=>{tg('npanel');if($('#npanel').classList.contains('open'))this.renderNotes()};$('#bPr').onclick=()=>tg('ppanel');$('#bHeart').onclick=()=>tg('hpanel');$('#dt').onclick=()=>{const o=$('#dock').classList.toggle('open');if(!o)['panel','npanel','ppanel','hpanel','rpanel'].forEach(k=>$('#'+k).classList.remove('open'))};$('#fb').onclick=e=>{e.stopPropagation();const o=$('#fold').classList.toggle('open');$('#fb').setAttribute('aria-expanded',o)};document.addEventListener('click',e=>{const f=$('#fold');if(f.classList.contains('open')&&!f.contains(e.target)){f.classList.remove('open');$('#fb').setAttribute('aria-expanded',false)}});
+    const tg=id=>['panel','npanel','ppanel','hpanel','rpanel'].forEach(k=>{const e=$('#'+k);e.classList.toggle('open',k===id&&!e.classList.contains('open'))});$('#bSet').onclick=()=>tg('panel');$('#bNotes').onclick=()=>{tg('npanel');if($('#npanel').classList.contains('open'))this.renderNotes()};$('#bPr').onclick=()=>tg('ppanel');$('#bHeart').onclick=()=>tg('hpanel');$('#dt').onclick=()=>{const o=$('#dock').classList.toggle('open');if(!o)['panel','npanel','ppanel','hpanel','rpanel'].forEach(k=>$('#'+k).classList.remove('open'))};$('#fb').onclick=e=>{e.stopPropagation();const o=$('#fold').classList.toggle('open');$('#fb').setAttribute('aria-expanded',o)};document.addEventListener('click',e=>{const f=$('#fold');if(f.classList.contains('open')&&!f.contains(e.target)&&!atmoQuickRoute){f.classList.remove('open');$('#fb').setAttribute('aria-expanded',false)}});
     this.color('lcolor',d.lcolor);this.bg(d.bg);this.lsize(d.lsize);this.tab('view');this.calm(!!d.calm);this.applyTheme();this.font(d.font);this.size(d.size);this.part(d.particles);this.mode('full');document.querySelectorAll('.mode button').forEach(b=>b.onclick=()=>this.mode(b.dataset.m));this.mark();
     $('#vol').value=d.vol;this.renderNotes();
     // Появление глав
@@ -689,12 +689,55 @@ function atmosphereIcons(){
   const b=document.getElementById(id);b.style.setProperty('--i',i);grid.append(b);
  }
 }
+/* A fixed ring and a rigid, damped seal. Sample the interpolated pose once
+   when the reader acts; the compositor/CSS handles the rest of the motion. */
+// The quick atmosphere control delegates to its existing Settings track.
+// Only that synchronous nested click is exempt from outside-click dismissal.
+var atmoQuickRoute=0;
+function initSealMotion(){
+ const fold=document.getElementById('fold'),fm=document.getElementById('fm'),rig=document.getElementById('lampRig');
+ if(!fold||!fm||!rig)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)'),typed=typeof CSS.registerProperty==='function';
+ if(!typed)rig.classList.add('seal-no-angle');
+ const choices=new Set(['lRain','lFire','birds','lSea','lChoir','wind']);
+ let motion=null,rigMotion=null,wasOpen=fold.classList.contains('open');
+ const pose=()=>{
+  const s=getComputedStyle(fm);
+  return {offset:s.getPropertyValue('--seal-offset').trim()||'0deg',counter:s.getPropertyValue('--seal-counter').trim()||'.65'};
+ };
+ function move(frames,duration,easing='linear'){
+  motion?.cancel();motion=null;
+  if(reduce.matches||!fm.animate)return;
+  const mapped=typed?frames.map(f=>({'--seal-offset':f.angle,'--seal-counter':String(f.counter??.65),offset:f.at})):
+   frames.map(f=>({transform:'rotate('+f.angle+')',offset:f.at}));
+  motion=fm.animate(mapped,{duration,easing});
+ }
+ new MutationObserver(()=>{
+  const open=fold.classList.contains('open');
+  if(open===wasOpen)return;wasOpen=open;
+  const current=pose();
+  if(open){
+   fold.classList.remove('seal-stable');rigMotion?.cancel();rigMotion=null;
+   move([{angle:'-9deg',at:0},{angle:'5deg',at:.22},{angle:'-3deg',at:.44},{angle:'1.8deg',at:.64},{angle:'-.6deg',at:.82},{angle:'0deg',at:1}],1550,'cubic-bezier(.25,.72,.31,1)');
+  }else{
+   move([{angle:current.offset,counter:Number(current.counter),at:0},{angle:'-4deg',counter:Number(current.counter),at:1}],250,'ease-out');
+  }
+ }).observe(fold,{attributes:true,attributeFilter:['class']});
+ fm.addEventListener('click',e=>{
+  const button=e.target.closest?.('button');
+  if(!button||!choices.has(button.id)||button.disabled||!fold.classList.contains('open')||fold.classList.contains('seal-stable'))return;
+  const current=pose(),oldRig=!typed?getComputedStyle(rig).transform:null;
+  fold.classList.add('seal-stable');
+  move([{angle:current.offset,counter:Number(current.counter),at:0},{angle:'0deg',counter:1,at:1}],520,'cubic-bezier(.22,.75,.25,1)');
+  if(!typed&&!reduce.matches&&rig.animate){rigMotion?.cancel();rigMotion=rig.animate([{transform:oldRig},{transform:'none'}],{duration:520,easing:'ease-out'})}
+ },true);
+}
 function xInit2(){const $$=s=>document.querySelector(s);
 Object.assign(XT,{torch:['Факел','Torch','Ջահ','Pochodnia','Fackel','Fáklya'],candle:['Свеча','Candle','Մոմ','Świeca','Kerze','Gyertya'],wind:['Ветер','Wind','Քամի','Wiatr','Wind','Szél'],birds:['Птицы','Birds','Թռչուններ','Ptaki','Vögel','Madarak'],thunder:['Удар грома','Thunderclap','Որոտ','Grzmot','Donner','Mennydörgés']});
 $$('#fm').insertAdjacentHTML('beforeend','<button class="btn rnd" id="lCandle" style="--i:8">\u{1F56F}</button><button class="btn rnd" id="lClassic" style="--i:9">\u{1F3BC}</button><button class="btn rnd" id="lStorm" style="--i:10">\u26C8\uFE0F</button><button class="btn rnd" id="lOwn" style="--i:11">\u{1F4C1}</button>');
 $$('#lCandle').onclick=e=>{e.stopPropagation();try{audio.c}catch(x){}LC.cd=!LC.cd;LC.st.set('candle',LC.cd);LC.apply()};
 const TR=[['#lRain',0],['#lFire',1],['#lChoir',2],['#lClassic',3],['#lStorm',4],['#lOwn',5]],same=i=>audio.playing&&state.d.track===i&&!(i===5&&!audio.file),sy=()=>{try{ui.sync();ui.mark()}catch(x){}};
-TR.forEach(([q,i])=>$$(q).onclick=e=>{e.stopPropagation();if(same(i))audio.stop();else{const b=document.querySelector('#tracks [data-i="'+i+'"]');b&&b.click()}sy()});
+TR.forEach(([q,i])=>$$(q).onclick=e=>{e.stopPropagation();if(same(i))audio.stop();else{const b=document.querySelector('#tracks [data-i="'+i+'"]');if(b){atmoQuickRoute++;try{b.click()}finally{atmoQuickRoute--}}}sy()});
 $$('#tracks').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b&&same(+b.dataset.i)){e.stopImmediatePropagation();audio.stop();sy()}},true);
 const row=document.createElement('div');row.className='row';row.id='xsnd';row.style.marginTop='.7rem';
 [['wind','#wind'],['birds','#birds'],['thunder','#bolt'],['sea','#lSea'],['bell','#lBell']].forEach(([k,sel])=>{const b=document.createElement('button');b.className='btn';b.dataset.k=k;b.dataset.src=sel;b.onclick=()=>{try{audio.c}catch(x){}$$(sel).click()};row.append(b)});$$('#tracks').after(row);
@@ -717,6 +760,6 @@ new MutationObserver(st).observe(pr,{attributes:true,attributeFilter:['class']})
 const tt=(i,k)=>{const e=$$('#'+i);if(e)e.title=e.ariaLabel=xl(k)};tt('bNotes','notes');tt('bPr','prayers');tt('bSet','settings');tt('bNew','newnote');tt('bFs','fs');tt('bFind','find')}
 const state=new State(),fx=new ParticleEngine($('#fx')),audio=new AudioController(state),ui=new UIManager(state,fx,audio);
 addEventListener('storage',e=>{if(e.key===State.KEY){state.sync();try{ui.renderNotes()}catch(_){}}});
-const sh=new SelectionHandler(state,ui);$('#bNew').onclick=()=>sh.newNote();window.__noteVerse=(t,r,k,mode,keys)=>sh.newNote(t,r,k,mode,keys);window.__noteEntries=()=>state.d.notes.filter(x=>x.k).map(x=>({k:x.k,ks:x.ks,mode:x.mode}));new Weather(audio);new Flame();LC=new LightController(state,fx);ui.i18n();xInit();xInit2();atmosphereIcons();xInit3();
+const sh=new SelectionHandler(state,ui);$('#bNew').onclick=()=>sh.newNote();window.__noteVerse=(t,r,k,mode,keys)=>sh.newNote(t,r,k,mode,keys);window.__noteEntries=()=>state.d.notes.filter(x=>x.k).map(x=>({k:x.k,ks:x.ks,mode:x.mode}));new Weather(audio);new Flame();LC=new LightController(state,fx);ui.i18n();xInit();xInit2();atmosphereIcons();initSealMotion();xInit3();
 
 ;(function(){document.addEventListener('click',function(e){if(e.target!==document.documentElement)return;['panel','npanel','ppanel','hpanel','rpanel'].forEach(function(id){var p=document.getElementById(id);if(p)p.classList.remove('open')})})})();

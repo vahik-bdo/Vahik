@@ -26,7 +26,7 @@ button:disabled,.btn:disabled,[aria-disabled="true"]{cursor:default}
 /* ===== плавность (60 fps) =====
    Пока открыты толкования, поиск или панель, страница под ними не меняется: декоративные анимации и частицы на паузе,
    иначе размытие под окном пересчитывается каждый кадр. После закрытия всё возвращается само. */
-html.ov-open :where(#bg,#lamp,#light,#wick,.halo,.crossw,.hero h1,.st,.wv,.wn,.fa,.end .sp,.bless){animation-play-state:paused!important}
+html.ov-open :where(#bg,#lampRig,#light,#wick,.halo,.crossw,.hero h1,.st,.wv,.wn,.fa,.end .sp,.bless){animation-play-state:paused!important}
 #fx,#fx2{transition:opacity .35s ease}
 html.ov-open #fx,html.ov-open #fx2{opacity:0}
 /* толкования: изоляция отрисовки, чтобы смена текста не пересчитывала всю страницу */
@@ -36,7 +36,7 @@ html.ov-open #fx,html.ov-open #fx2{opacity:0}
 @media (prefers-reduced-motion:reduce){#fx,#fx2{transition:none}}
 
 /* пока страница прокручивается, фон не анимируется: все кадры уходят на прокрутку текста */
-html.is-scrolling :where(#bg,#lamp,#light,#wick,.halo,.crossw,.hero h1,.st,.wv,.wn,.fa,.end .sp,.bless){animation-play-state:paused!important}
+html.is-scrolling :where(#bg,#lampRig,#light,#wick,.halo,.crossw,.hero h1,.st,.wv,.wn,.fa,.end .sp,.bless){animation-play-state:paused!important}
 /* каждый стих — отдельный блок раскладки: лайк, тап или свайп не пересчитывают соседей */
 #brReader .br-verse{contain:layout style}
 /* слабое устройство (авто-режим lite): под окнами вместо размытия — ровное затемнение */

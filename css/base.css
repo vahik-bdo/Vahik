@@ -245,7 +245,9 @@ h2:not(.in){opacity:0;transform:translateY(24px);filter:blur(10px)}h2{transition
 /* Lamp */
 #fb{display:none}
 #fm{left:62px}
-#lamp{position:fixed;left:18px;top:0;z-index:41;width:36px;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:sway 7s ease-in-out infinite}
+/* The lamp and its tag have one compositor transform and one pivot. */
+#lampRig{position:fixed;left:18px;top:0;z-index:41;width:36px;transform-origin:50% 0;animation:sway 7s ease-in-out infinite;pointer-events:none}
+#lamp{position:relative;z-index:41;width:36px;display:flex;flex-direction:column;align-items:center;pointer-events:auto}
 #cord{width:2px;height:46px;background:linear-gradient(var(--lamp-line),var(--lamp));transition:height 1.2s cubic-bezier(.34,1.35,.5,1)}
 /* Two fine gold fibres braided within the existing 2px cord. The pattern is
    static and repeats naturally as the existing cord height changes. */
@@ -268,9 +270,17 @@ h2:not(.in){opacity:0;transform:translateY(24px);filter:blur(10px)}h2{transition
 @media (hover:hover){#bulb:hover{transform:scale(1.08)}}
 #fold.open~#lamp #bulb,#fold.atmo-active~#lamp #bulb{filter:drop-shadow(0 0 14px var(--lamp)) drop-shadow(0 0 30px color-mix(in srgb,var(--lamp) 55%,transparent))}
 #fold.open~#lamp .gl,#fold.atmo-active~#lamp .gl{fill:color-mix(in srgb,var(--lamp) 70%,#fff)}
-@keyframes sway{50%{transform:rotate(2.2deg)}}
-#fold.open~#lamp{animation-duration:3.2s}
-@media(prefers-reduced-motion:reduce){#lamp{animation:none}}
+/* Same lamp transform/easing as before; the typed angle is inherited only
+   by the little seal rig, so the plate can cancel rotation without reads. */
+@property --lamp-angle{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --seal-offset{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --seal-counter{syntax:"<number>";inherits:false;initial-value:.65}
+@keyframes sway{
+ 0%,100%{transform:rotate(0deg);--lamp-angle:0deg}
+ 50%{transform:rotate(2.2deg);--lamp-angle:2.2deg}
+}
+#lampRig:has(>#fold.open){animation-duration:3.2s}
+@media(prefers-reduced-motion:reduce){#lampRig{animation:none}}
 
 /* Mobile + desktop optimisation */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -307,20 +317,45 @@ body.candle:not([data-theme=warm-parchment]):not([data-theme=ice]) #text{text-sh
 #wick{position:fixed;left:0;top:0;z-index:5;width:15px;height:26px;margin:-26px 0 0 -7px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(ellipse at 50% 72%,#fff8d8 0,#ffc861 38%,rgba(255,120,30,.7) 72%,transparent 100%);filter:blur(.5px) drop-shadow(0 0 10px #ffa43c);display:none;pointer-events:none;transform-origin:50% 100%;animation:wk .17s ease-in-out infinite alternate}
 @keyframes wk{from{transform:scale(1,1) skewX(-3deg)}to{transform:scale(.9,1.1) skewX(3deg)}}
 @media(pointer:fine){body.candle #wick{display:block}}
-/* Align the complete 3×2 menu to the lamp's settled bulb center, not
-   the viewport center. The lamp and cord retain their existing animations. */
-#fold{
- --atmo-cell:46px;--atmo-gap:10px;
- --atmo-half:calc(var(--atmo-cell) + .5 * var(--atmo-gap));
- --atmo-bulb-center:calc(50vh + env(safe-area-inset-top,0px) - 42px);
- top:clamp(calc(env(safe-area-inset-top,0px) + var(--atmo-half) + 8px),var(--atmo-bulb-center),calc(100vh - env(safe-area-inset-bottom,0px) - var(--atmo-half) - 8px));
- top:clamp(calc(env(safe-area-inset-top,0px) + var(--atmo-half) + 8px),var(--atmo-bulb-center),calc(100dvh - env(safe-area-inset-bottom,0px) - var(--atmo-half) - 8px));
+/* The menu is anchored to the actual bulb box inside the moving rig.
+   No independent sway and no frame-by-frame layout measurement. */
+#lampRig #fold{
+ --atmo-cell:44px;--atmo-gap:5px;--atmo-half:calc(var(--atmo-cell) + .5 * var(--atmo-gap) + 6px);
+ --atmo-bulb-half:22px;
+ position:absolute;left:calc(100% + 12px);top:clamp(calc(var(--atmo-half) + 6px),calc(100% - var(--atmo-bulb-half)),calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--atmo-half) - 6px));
+ top:clamp(calc(var(--atmo-half) + 6px),calc(100% - var(--atmo-bulb-half)),calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--atmo-half) - 6px));
+ transform:none;filter:none;pointer-events:none;
 }
-@media(pointer:coarse){#fold{--atmo-bulb-center:calc(50vh + env(safe-area-inset-top,0px) - 36px)}}
-#fm{grid-template-columns:repeat(3,var(--atmo-cell));gap:var(--atmo-gap)}
-#fm .btn{width:var(--atmo-cell);height:var(--atmo-cell);min-width:44px;min-height:44px;padding:0}
-#fm .btn .atmo-icon{width:21px;height:21px;display:block;flex:none}
-#fm .atmo-torch{display:none}
+@media(pointer:coarse){#lampRig #fold{--atmo-bulb-half:28px}}
+#lampRig #fm{left:0;grid-template-columns:repeat(3,var(--atmo-cell));gap:var(--atmo-gap);isolation:isolate}
+#lampRig #fm .btn{
+ width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+ border:0;background:transparent;box-shadow:none;position:relative;isolation:isolate
+}
+#lampRig #fm .btn::before{
+ content:"";position:absolute;inset:3px;border-radius:50%;z-index:-1;pointer-events:none;
+ background:color-mix(in srgb,var(--fg) 5%,var(--look-surface,var(--bg)));
+ border:1px solid color-mix(in srgb,var(--fg) 20%,transparent);
+ transition:background-color .18s,border-color .18s
+}
+#lampRig #fm .btn.on{color:var(--warm)}
+#lampRig #fm .btn.on::before{
+ background:color-mix(in srgb,var(--warm) 18%,var(--look-surface,var(--bg)));
+ border-color:color-mix(in srgb,var(--warm) 54%,transparent)
+}
+#lampRig #fm .btn.playing::after{inset:0}
+#lampRig #fm .btn:is(:hover,:active,:focus-visible){transform:none!important}
+#lampRig #fm .btn:focus-visible{outline:2px solid var(--head);outline-offset:-1px}
+#lampRig #fm .btn .atmo-icon{width:18px;height:18px;display:block;flex:none}
+#lampRig #fm .atmo-torch{display:none}
+#lampRig #fm::before,#lampRig #fm::after{
+ content:"";position:absolute;pointer-events:none;opacity:0;transition:opacity .16s ease;
+}
+#lampRig #fold.open #fm::before,#lampRig #fold.open #fm::after{opacity:1}
+#lampRig #fm::before{inset:-5px;z-index:-1;background:var(--look-surface,var(--bg))}
+#lampRig #fm::after{top:50%;left:-17px;width:12px;transform:translateY(-50%);z-index:-1}
+html.cross-lamp-away #lampRig #fm{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#lampRig #fm::before,#lampRig #fm::after{transition:none}}
 /* Secondary controls stay available in Settings. They no longer occupy
    space/focus in the quick atmosphere grid. Six deliberately distinct sounds. */
 #fm :is(#bolt,#lBell,#lCandle,#lClassic,#lStorm,#lOwn){display:none!important}
@@ -330,19 +365,6 @@ body.candle:not([data-theme=warm-parchment]):not([data-theme=ice]) #text{text-sh
 #fm #lSea{order:3;--i:3!important}
 #fm #lChoir{order:4;--i:4!important}
 #fm #wind{order:5;--i:5!important}
-@media(max-height:160px) and (min-width:420px){
- #fold{--atmo-half:calc(.5 * var(--atmo-cell))}
- #fm{grid-template-columns:repeat(6,var(--atmo-cell))}
-}
-/* On narrow readers the menu can overlap the text. Give it its own local,
-   opaque theme surface rather than letting letters show through the controls. */
-@media(max-width:600px){
- #fm{isolation:isolate}
- #fm::before{content:"";position:absolute;inset:-7px;z-index:-1;border-radius:22px;pointer-events:none;opacity:0;
-  background:var(--look-surface,var(--panel));border:1px solid var(--look-line,var(--line));box-shadow:0 8px 24px rgb(0 0 0 / .13);transition:opacity .16s ease}
- #fold.open #fm::before{opacity:1}
-}
-@media(prefers-reduced-motion:reduce){#fm::before{transition:none}}
 #xsnd .btn:disabled{opacity:.6}
 #prayer .btn{pointer-events:none}#prayer.ready .btn{pointer-events:auto}
 #bNotes{position:relative}#nc{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--bg);font:600 10px/17px Manrope,sans-serif;font-style:normal;text-align:center}
@@ -429,3 +451,64 @@ body.idle #panel.open,body.idle #npanel.open,body.idle #ppanel.open,body.idle #x
 #panel .theme-picker{gap:2px}
 #panel .theme-picker>button:disabled{opacity:.38}
 @media(prefers-reduced-motion:reduce){#panel .theme-filter:before,#themesAuto span{transition:none}}
+
+/* Graphite seal: the short ring follows the original lamp rig; the plate
+   pivots on its *actual* pierced eyelet, not the upper end of the ring.
+   A user activation settles it to absolute vertical while the attachment
+   continues moving with the lamp. No frame-by-frame JS work. */
+#lampRig #fold{
+ --seal-grid-w:94px;--seal-grid-h:144px;--seal-body-top:30px;--seal-ink:#e4e9eb;
+ left:22px;
+ top:min(calc(100% + var(--seal-body-top)),calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--seal-grid-h) - 12px));
+ top:min(calc(100% + var(--seal-body-top)),calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--seal-grid-h) - 12px));
+}
+#lampRig #fm{
+ top:0;grid-template-columns:repeat(2,44px);gap:6px;
+ --seal-offset:0deg;--seal-counter:.65;
+ opacity:0;transform:rotate(calc(var(--seal-offset) - var(--lamp-angle,0deg) * var(--seal-counter)));
+ transform-origin:50% -13px;z-index:1;transition:opacity .22s ease;
+}
+#lampRig #fold.open #fm{opacity:1}
+#lampRig #fold.seal-stable #fm{--seal-offset:0deg;--seal-counter:1}
+#lampRig #fm::before{
+ inset:-50px -6px -7px;z-index:-1;border:0;border-radius:0;box-shadow:none;
+ background-color:transparent;background-image:var(--seal-art);background-size:100% 100%;background-repeat:no-repeat;
+ filter:drop-shadow(0 4px 5px rgb(0 0 0 / .2));opacity:1;transition:none
+}
+#lampRig #fm::after{display:none}
+/* The two stationary ring passes thread around the real transparent hole.
+   Their geometry is outside the independently pivoting body. */
+#lampRig #sealRingBack,#lampRig #sealRingFront{
+ position:absolute;top:-50px;left:-6px;width:calc(var(--seal-grid-w) + 12px);height:calc(var(--seal-grid-h) + 57px);
+ pointer-events:none;opacity:0;background-size:100% 100%;background-repeat:no-repeat;transition:opacity .22s ease
+}
+#lampRig #sealRingBack{z-index:0;background-image:var(--seal-ring)}
+#lampRig #sealRingFront{z-index:2;background-image:var(--seal-ring-front)}
+#lampRig #fold.open :is(#sealRingBack,#sealRingFront){opacity:1}
+html.cross-lamp-away #lampRig #fold :is(#fm,#sealRingBack,#sealRingFront){opacity:0!important;pointer-events:none!important}
+#lampRig #fm .btn{
+ opacity:1;transform:none!important;transition:none;color:var(--seal-ink);isolation:isolate
+}
+#lampRig #fm .btn::before{
+ background:var(--seal-button);border:1px solid rgb(218 231 242 / .29);
+ box-shadow:inset 0 1px 1px rgb(232 240 250 / .11),0 1px 1px rgb(11 15 18 / .23)
+}
+#lampRig #fm .btn.on{color:#ffe9b5}
+#lampRig #fm .btn.on::before{
+ background:color-mix(in srgb,#f0b06b 30%,var(--seal-button));border-color:#f0b66e
+}
+#lampRig #fm .btn:focus-visible{outline-color:#fff2d9}
+#lampRig #fm .btn:is(:hover,:active)::before{border-color:rgb(255 239 222 / .7)}
+#lampRig.seal-no-angle #fm{transform:rotate(var(--seal-offset))}
+#lampRig.seal-no-angle:has(>#fold.open.seal-stable){animation:none;transform:none}
+/* The shallow landscape mold retains a centered pierced eyelet. */
+@media(max-height:440px){
+ #lampRig #fold{--seal-grid-w:144px;--seal-grid-h:94px;--seal-body-top:14px}
+ #lampRig #fm{grid-template-columns:repeat(3,44px)}
+ #lampRig #fm::before{background-image:var(--seal-art-short)}
+ #lampRig #sealRingBack{background-image:var(--seal-ring-short)}
+ #lampRig #sealRingFront{background-image:var(--seal-ring-front-short)}
+}
+@media(prefers-reduced-motion:reduce){#lampRig #fm,#lampRig #sealRingBack,#lampRig #sealRingFront{transition:none}}
+
+#lampRig{--seal-button:#333a3e;--seal-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-28%20106%20201%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22p%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235a6267%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%2343484c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2325282b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M44.0%200%20H62.0%20Q66.0%200%2066.0%204%20V14%20H99%20Q104%2014%20104%2019%20V168%20Q104%20173%2099%20173%20H7%20Q2%20173%202%20168%20V19%20Q2%2014%207%2014%20H40.0%20V4%20Q40.0%200%2044.0%200%20Z%20M53.0%203.6%20A5.4%205.4%200%201%200%2053.0%2014.4%20A5.4%205.4%200%201%200%2053.0%203.6%22%20fill-rule%3D%22evenodd%22%20clip-rule%3D%22evenodd%22%20fill%3D%22url%28%23p%29%22%20stroke%3D%22%2325282b%22%20stroke-width%3D%221.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M43.0%201.7%20H63.0%20M5%2021%20V166%20M8%20171%20H98%22%20fill%3D%22none%22%20stroke%3D%22%235a6267%22%20stroke-width%3D%221%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M8%20168%20H97%22%20fill%3D%22none%22%20stroke%3D%22%2325282b%22%20stroke-width%3D%221%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2253.0%22%20cy%3D%229%22%20r%3D%225.4%22%20fill%3D%22none%22%20stroke%3D%22%2325282b%22%20stroke-width%3D%221.3%22%2F%3E%3C%2Fsvg%3E");--seal-ring:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-28%20106%20201%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M12%20-22%20C6%20-17%2014%20-8%2029.0%201%20C39.0%208%2052.0%2015%2059.0%2012%20C66.0%208%2054.0%20-5%2040.0%20-15%20C27%20-24%2016%20-26%2012%20-22Z%22%20stroke%3D%22%23665238%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M12%20-22%20C6%20-17%2014%20-8%2029.0%201%20C39.0%208%2052.0%2015%2059.0%2012%20C66.0%208%2054.0%20-5%2040.0%20-15%20C27%20-24%2016%20-26%2012%20-22Z%22%20stroke%3D%22%23d3ac71%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E");--seal-ring-front:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-28%20106%20201%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M49.5%205.6%20Q54.0%208.5%2058.0%2010.8%22%20fill%3D%22none%22%20stroke%3D%22%236d5738%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M49.5%205.6%20Q54.0%208.5%2058.0%2010.8%22%20fill%3D%22none%22%20stroke%3D%22%23e2bc80%22%20stroke-width%3D%221.05%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E");--seal-art-short:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-28%20156%20151%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22p%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235a6267%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%2343484c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2325282b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M69.0%200%20H87.0%20Q91.0%200%2091.0%204%20V14%20H149%20Q154%2014%20154%2019%20V118%20Q154%20123%20149%20123%20H7%20Q2%20123%202%20118%20V19%20Q2%2014%207%2014%20H65.0%20V4%20Q65.0%200%2069.0%200%20Z%20M78.0%203.6%20A5.4%205.4%200%201%200%2078.0%2014.4%20A5.4%205.4%200%201%200%2078.0%203.6%22%20fill-rule%3D%22evenodd%22%20clip-rule%3D%22evenodd%22%20fill%3D%22url%28%23p%29%22%20stroke%3D%22%2325282b%22%20stroke-width%3D%221.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M68.0%201.7%20H88.0%20M5%2021%20V116%20M8%20121%20H148%22%20fill%3D%22none%22%20stroke%3D%22%235a6267%22%20stroke-width%3D%221%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M8%20118%20H147%22%20fill%3D%22none%22%20stroke%3D%22%2325282b%22%20stroke-width%3D%221%22%20opacity%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2278.0%22%20cy%3D%229%22%20r%3D%225.4%22%20fill%3D%22none%22%20stroke%3D%22%2325282b%22%20stroke-width%3D%221.3%22%2F%3E%3C%2Fsvg%3E");--seal-ring-short:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-28%20156%20151%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M12%20-22%20C6%20-17%2014%20-8%2054.0%201%20C64.0%208%2077.0%2015%2084.0%2012%20C91.0%208%2079.0%20-5%2065.0%20-15%20C27%20-24%2016%20-26%2012%20-22Z%22%20stroke%3D%22%23665238%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M12%20-22%20C6%20-17%2014%20-8%2054.0%201%20C64.0%208%2077.0%2015%2084.0%2012%20C91.0%208%2079.0%20-5%2065.0%20-15%20C27%20-24%2016%20-26%2012%20-22Z%22%20stroke%3D%22%23d3ac71%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E");--seal-ring-front-short:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-28%20156%20151%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M74.5%205.6%20Q79.0%208.5%2083.0%2010.8%22%20fill%3D%22none%22%20stroke%3D%22%236d5738%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M74.5%205.6%20Q79.0%208.5%2083.0%2010.8%22%20fill%3D%22none%22%20stroke%3D%22%23e2bc80%22%20stroke-width%3D%221.05%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
