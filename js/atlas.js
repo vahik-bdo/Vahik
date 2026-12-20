@@ -67,10 +67,33 @@ function constellation(stage,pages,card,credit,g,source,open){
  const bookSelect=pages.querySelector('select'),search=pages.querySelector('input'),refs=pages.querySelector('.at-ref-buttons'),count=pages.querySelector('.at-network-count'),list=pages.querySelector('details'),summary=pages.querySelector('summary'),empty=pages.querySelector('.at-network-empty');
  stage.before(toolbar,pages.querySelector('.at-network-find'));
  const statusText={available:'Доступно',partial:'Частично',unavailable:'Нет в переводе',unknown:'Не проверено'};
- const norm=s=>String(s).toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+ const norm=s=>String(s).toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ').trim();
  for(const x of indexed)x.status=window.__canonicalAvailabilityHint?.(x.r.b,x.r.c1,x.r.v1,x.r.c2,x.r.v2,!!g.thematic)||'unknown';
  for(const [b,a] of [['',ordered],...groups])bookSelect.add(new Option((b?nm(b):'Все книги')+' · '+a.length,b));
- function visible(){const query=norm(search.value);return(book?groups.get(book):ordered).filter(x=>!query||norm([fmt(x.r),short(x.r),nm(x.r.b),x.r.b].join(' ')).includes(query))}
+ // An exact chapter:verse query must also find a reference covering that
+ // verse. Parse only the *displayed* edition address, never invent canonical
+ // matches for a shifted or unavailable translation.
+ function coversAddress(full,shortLabel,bookName,code,address){
+  const compact=s=>norm(s).replace(/\s+/g,'');
+  const wanted=compact(address[1]),chapter=+address[2],verse=+address[3];
+  const prefix=s=>norm(s).match(/^(.*?)\s+\d+:/)?.[1]||'';
+  const names=[bookName,prefix(full),prefix(shortLabel),code].map(compact);
+  const requested=norm(address[1]);
+  // Preserve a whole-word book-name suffix, e.g. Коринфянам 4:5 matched
+  // 1 Коринфянам before. Numbered aliases still distinguish 1 and 2.
+  if(wanted&&!names.includes(wanted)&&![prefix(full),prefix(shortLabel)].some(n=>n.endsWith(' '+requested)))return false;
+  const parts=norm(full).match(/\s(\d+):(\d+)[a-zа-я]?(?:-(?:(?:\d+):)?\d+[a-zа-я]?)*(?:\s*\([^)]*\))?$/);
+  if(!parts)return false;
+  const tail=parts[0].trim().replace(/\s*\([^)]*\)$/,'').split('-');
+  const firstChapter=+parts[1],firstVerse=+parts[2];
+  let lastChapter=firstChapter,lastVerse=firstVerse;
+  for(const token of tail.slice(1)){const m=/^(?:(\d+):)?(\d+)[a-zа-я]?$/.exec(token);if(!m)return false;const c=m[1]?+m[1]:lastChapter,v=+m[2];if(c<lastChapter||(c===lastChapter&&v<lastVerse))return false;lastChapter=c;lastVerse=v}
+  // Same-chapter ranges are precise. For a cross-chapter label, only the
+  // explicitly printed endpoints are guaranteed without loading chapter lengths.
+  if(firstChapter!==lastChapter)return chapter===firstChapter&&verse===firstVerse||chapter===lastChapter&&verse===lastVerse;
+  return chapter===firstChapter&&verse>=firstVerse&&verse<=lastVerse
+ }
+ function visible(){const query=norm(search.value),address=/^(.*?)\s*(\d+)\s*:\s*(\d+)$/.exec(query);return(book?groups.get(book):ordered).filter(x=>{if(!query)return true;const full=fmt(x.r),abbr=short(x.r,full),name=nm(x.r.b);return address?coversAddress(full,abbr,name,x.r.b,address):norm([full,abbr,name,x.r.b].join(' ')).includes(query)})}
  function statusCount(a){const n=a.filter(x=>x.status==='available').length,p=a.filter(x=>x.status==='partial').length,u=a.filter(x=>x.status==='unknown').length;return n+' из '+a.length+' доступны'+(p?' · '+p+' частично':'')+(u?' · '+u+' не проверено':'')}
  function reset(){zoom=1;cx=150;cy=110;applyView()}
  function applyView(){const svg=stage.querySelector('svg');if(!svg)return;const w=300/zoom,h=220/zoom;cx=Math.max(w/2,Math.min(300-w/2,cx));cy=Math.max(h/2,Math.min(220-h/2,cy));svg.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '));svg.style.touchAction='pan-y'}
@@ -110,7 +133,7 @@ function constellation(stage,pages,card,credit,g,source,open){
   svg.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||zoom<=1)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;svg.setPointerCapture(e.pointerId)}if(drag.moved){const r=svg.getBoundingClientRect(),scale=Math.min(r.width/300,r.height/220)*zoom;if(scale){cx=drag.cx-dx/scale;cy=drag.cy-dy/scale;applyView()}ignoreClickUntil=performance.now()+150}});
   svg.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId){if(drag.moved)ignoreClickUntil=performance.now()+150;drag=null}});svg.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)drag=null});svg.addEventListener('pointerleave',e=>{if(drag?.id===e.pointerId&&!drag.moved)drag=null});
  }
- function short(r){const abbr={gen:'Быт',ex:'Исх',lev:'Лев',num:'Числ',deut:'Втор',josh:'Нав',judg:'Суд',ruth:'Руф','1sam':'1 Цар','2sam':'2 Цар','1kgs':'3 Цар','2kgs':'4 Цар','1chr':'1 Пар','2chr':'2 Пар',ezra:'Езд',neh:'Неем',job:'Иов',ps:'Пс',prov:'Притч',eccl:'Еккл',song:'Песн',isa:'Ис',jer:'Иер',lam:'Плач',ezek:'Иез',dan:'Дан',hos:'Ос',joel:'Иоил',amos:'Ам',obad:'Авд',jonah:'Ион',mic:'Мих',nah:'Наум',hab:'Авв',zeph:'Соф',hag:'Агг',zech:'Зах',mal:'Мал',mt:'Мф',mk:'Мк',lk:'Лк',jn:'Ин',acts:'Деян',rom:'Рим','1cor':'1 Кор','2cor':'2 Кор',gal:'Гал',eph:'Еф',phil:'Флп',col:'Кол','1th':'1 Фес','2th':'2 Фес','1tim':'1 Тим','2tim':'2 Тим',tit:'Тит',phlm:'Флм',heb:'Евр',jas:'Иак','1pet':'1 Пет','2pet':'2 Пет','1jn':'1 Ин','2jn':'2 Ин','3jn':'3 Ин',jude:'Иуд',rev:'Откр'};const full=fmt(r),name=nm(r.b);return full.startsWith(name+' ')?(abbr[r.b]||name)+full.slice(name.length):full}
+ function short(r,full=fmt(r)){const abbr={gen:'Быт',ex:'Исх',lev:'Лев',num:'Числ',deut:'Втор',josh:'Нав',judg:'Суд',ruth:'Руф','1sam':'1 Цар','2sam':'2 Цар','1kgs':'3 Цар','2kgs':'4 Цар','1chr':'1 Пар','2chr':'2 Пар',ezra:'Езд',neh:'Неем',job:'Иов',ps:'Пс',prov:'Притч',eccl:'Еккл',song:'Песн',isa:'Ис',jer:'Иер',lam:'Плач',ezek:'Иез',dan:'Дан',hos:'Ос',joel:'Иоил',amos:'Ам',obad:'Авд',jonah:'Ион',mic:'Мих',nah:'Наум',hab:'Авв',zeph:'Соф',hag:'Агг',zech:'Зах',mal:'Мал',mt:'Мф',mk:'Мк',lk:'Лк',jn:'Ин',acts:'Деян',rom:'Рим','1cor':'1 Кор','2cor':'2 Кор',gal:'Гал',eph:'Еф',phil:'Флп',col:'Кол','1th':'1 Фес','2th':'2 Фес','1tim':'1 Тим','2tim':'2 Тим',tit:'Тит',phlm:'Флм',heb:'Евр',jas:'Иак','1pet':'1 Пет','2pet':'2 Пет','1jn':'1 Ин','2jn':'2 Ин','3jn':'3 Ин',jude:'Иуд',rev:'Откр'};const name=nm(r.b);return full.startsWith(name+' ')?(abbr[r.b]||name)+full.slice(name.length):full}
  function drawRefs(){refs.replaceChildren();for(const x of visible()){const b=document.createElement('button');b.type='button';b.dataset.ref=x.i;b.dataset.status=x.status;const label=fmt(x.r),name=document.createElement('span');name.textContent=label;b.append(name);if(x.status!=='available'){const hint=document.createElement('small');hint.textContent=statusText[x.status];b.append(hint)}b.setAttribute('aria-label',label+(x.status==='available'?'':', '+statusText[x.status]));b.setAttribute('aria-pressed',String(x.i===selected));b.onclick=()=>{select(x.i);const title=card.querySelector('h4');if(title){title.tabIndex=-1;title.focus({preventScroll:true});card.scrollIntoView({block:'nearest',behavior:'instant'})}};refs.append(b)}}
  function filter(){book=bookSelect.value;const a=visible(),previous=selected;if(a.length&&!a.some(x=>x.i===selected))selected=a[0].i;updateControls();drawRefs();refs.scrollTop=0;reset();if(previous!==selected)select(selected);else drawStars();list.open=true}
  bookSelect.onchange=filter;search.oninput=filter;
@@ -141,6 +164,91 @@ function loadGeography(book){
  })().catch(error=>{mapJobs.delete(book);throw error}));
  return mapJobs.get(book);
 }
+
+// Shared local modern relief. A chapter may reuse a regional raster only if every
+// original point fits with a margin. Places and source references remain untouched.
+const terrainRegions=[
+ {id:'galilee',bounds:[35.09,32.581616495137965,35.97,33.017848393314566],mpp:105.56778554661734,water:[35.60,32.82,'Галилейское море']},
+ {id:'jerusalem',bounds:[34.85,31.529052582545283,35.77,31.990372568799962],mpp:111.63911199545547,water:[35.49,31.72,'Мёртвое море']},
+ {id:'rome',bounds:[11.925,41.66350381976061,12.955,42.115695937456714],mpp:109.43004744781209,water:[12.12,41.76,'Тирренское море']}
+];
+function terrainRegion(g){
+ const pins=g?.marks?.filter(m=>Array.isArray(m.xy))||[];
+ if(g?.unplaced||!pins.length)return null;
+ return terrainRegions.find(r=>{const [l,b,h,t]=r.bounds,dx=(h-l)*.07,dy=(t-b)*.07;return pins.every(m=>Number.isFinite(m.xy[0])&&Number.isFinite(m.xy[1])&&m.xy[0]>=l+dx&&m.xy[0]<=h-dx&&m.xy[1]>=b+dy&&m.xy[1]<=t-dy)})||null;
+}
+const terrainAsset=(r,theme)=>{const u=new URL('atlas-terrain/'+r.id+'-'+theme+'.webp',ownScript),v=ownScript.searchParams.get('v');if(v)u.searchParams.set('v',v);return u.href};
+const terrainLoads=new Map();
+function loadTerrain(r){
+ if(!terrainLoads.has(r.id))terrainLoads.set(r.id,Promise.all(['light','dark'].map(theme=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>im.naturalWidth===780&&im.naturalHeight===460?resolve():reject(Error('Atlas terrain dimensions'));im.onerror=()=>reject(Error('Atlas terrain unavailable'));im.src=terrainAsset(r,theme)}))).catch(e=>{terrainLoads.delete(r.id);throw e}));
+ return terrainLoads.get(r.id);
+}
+const tabghaTradition={label:'Табха · храм умножения хлебов',xy:[35.548943,32.873510],kind:'T',note:'Церковь чтит это место как место умножения хлебов и рыб. Точка указывает на современный храм, не точное место чуда. Название Табха в главе не встречается.',ref:'jn.6.11',url:'https://rusdm.ru/gps/',churchUrl:'https://rusdm.ru/advice/1010'};
+const terrainCredit='<section class="at-footer at-terrain-source"><details><summary>Современный рельеф · источники</summary><p>Современная физическая география, не реконструкция древности. <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a>; <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</p></details></section>';
+function mountTerrain(stage,g,r,selected,onSelect,tradition,onTradition){
+ const W=780,H=460,MIN=1,MAX=3.5,NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
+ const el=(tag,attrs={},txt)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(txt!==undefined)e.textContent=txt;return e};
+ const merc=lat=>Math.asinh(Math.tan(lat*Math.PI/180)),geo=([lon,lat])=>[(lon-r.bounds[0])/(r.bounds[2]-r.bounds[0])*W,(merc(r.bounds[3])-merc(lat))/(merc(r.bounds[3])-merc(r.bounds[1]))*H];
+ const clip=(v,a,b)=>Math.max(a,Math.min(b,v));let view={z:1,x:0,y:0},showTrad=false,sel=selected,lastBiblical=selected;
+ const bound=v=>{const z=clip(v.z,MIN,MAX);return{z,x:clip(v.x,W*(1-z),0),y:clip(v.y,H*(1-z),0)}};
+ const local=(x,y)=>{const q=svg.getBoundingClientRect();return[(x-q.left)*W/q.width,(y-q.top)*H/q.height]};
+ const project=p=>[p[0]*view.z+view.x,p[1]*view.z+view.y];
+ const zoom=(z,a,from=view,target=a)=>{z=clip(z,MIN,MAX);view=bound({z,x:target[0]-(a[0]-from.x)/from.z*z,y:target[1]-(a[1]-from.y)/from.z*z});render()};
+ const pan=(dx,dy,from=view)=>{view=bound({z:from.z,x:from.x+dx,y:from.y+dy});render()};
+ svg.setAttribute('viewBox','0 0 780 460');svg.setAttribute('tabindex','0');svg.setAttribute('role','group');svg.setAttribute('aria-label','Интерактивная физическая карта. Колесо или два пальца для приближения, плюс, минус и ноль на клавиатуре; стрелки для перемещения.');
+ const base=el('g'),overlay=el('g'),scale=el('g');
+ for(const theme of ['light','dark'])base.append(el('image',{href:terrainAsset(r,theme),width:W,height:H,class:'at-terrain-'+theme,'pointer-events':'none'}));
+ svg.append(base,overlay,scale);
+ stage.classList.add('at-terrain');stage.classList.remove('at-regional-single');stage.replaceChildren(svg);
+ const controls=document.createElement('div');controls.className='at-terrain-controls';const reset=document.createElement('button');reset.type='button';reset.className='pv-go';reset.textContent='Весь регион';reset.onclick=()=>{view={z:1,x:0,y:0};render()};controls.append(reset);
+ const hints=document.createElement('p');hints.className='at-note at-terrain-hint';hints.textContent='Колесо или два пальца · приблизить. Один палец · прокрутить страницу.';
+ let extra=null;
+ if(tradition){const lab=document.createElement('label'),ch=document.createElement('input');ch.type='checkbox';lab.append(ch,document.createTextNode(' Церковное предание'));controls.append(lab);extra=document.createElement('button');extra.type='button';extra.className='pv-go';extra.textContent='Табха · храм';extra.hidden=true;extra.onclick=()=>onTradition();controls.append(extra);ch.onchange=()=>{showTrad=ch.checked;extra.hidden=!showTrad;if(!showTrad&&sel==='T')onSelect(lastBiblical);else render()}}
+ stage.after(controls,hints);hints.insertAdjacentHTML('afterend',terrainCredit);
+ function label(x,y,text,klass='at-terrain-label',anchor='start',size=25){return el('text',{x,y,'text-anchor':anchor,'font-size':size,class:klass},text)}
+ function render(){
+  if(!svg.isConnected)return;
+  const focused=document.activeElement?.closest?.('[data-terrain-marker]')?.dataset.terrainMarker;
+  base.setAttribute('transform','translate('+view.x+' '+view.y+') scale('+view.z+')');overlay.replaceChildren();scale.replaceChildren();
+  const [wx,wy]=project(geo(r.water));const occupied=[];
+  if(wx>130&&wx<W-130&&wy>25&&wy<H-25){overlay.append(label(wx,wy,r.water[2],'at-terrain-water','middle',21));occupied.push([wx-r.water[2].length*5.7,wy-22,wx+r.water[2].length*5.7,wy+3])}
+  const marks=g.marks.flatMap((m,i)=>Array.isArray(m.xy)?[{m,i}]:[]);if(showTrad)marks.push({m:tabghaTradition,i:'T'});
+  // Label selected first, then others; the selected exact marker is painted last.
+  const order=[...marks].sort((a,b)=>(b.i===sel)-(a.i===sel)),groups=new Map();
+  for(const {m,i} of order){
+   const [x,y]=project(geo(m.xy));if(x<0||x>W||y<0||y>H)continue;
+   const cls=m.kind==='V'?'at-terrain-point at-terrain-version':m.kind==='T'?'at-terrain-point at-terrain-tradition':'at-terrain-point';
+   const v=el('g',{role:'button',tabindex:0,'aria-label':m.label+(m.kind==='V'?' · одна из версий':m.kind==='T'?' · церковное предание':''),'aria-pressed':String(i===sel),'data-terrain-marker':i,class:cls});v.append(el('title',{},m.label),el('circle',{cx:x,cy:y,r:30,fill:'transparent'}));
+   if(i===sel)v.append(el('circle',{cx:x,cy:y,r:22,class:'at-terrain-ring'}));
+   if(m.kind==='T')v.append(el('path',{d:'M'+x+' '+(y-15)+'L'+(x+15)+' '+y+' '+x+' '+(y+15)+' '+(x-15)+' '+y+'Z',class:'at-terrain-dot'}));
+   else v.append(el('circle',{cx:x,cy:y,r:i===sel?12:10,class:'at-terrain-dot'}));
+   if(i===sel||occupied.length<5){
+    const full=m.kind==='T'?'Табха':m.label,name=full.length>32?full.slice(0,30)+'…':full,tw=name.length*13;
+    for(const [tx,ty,a] of [[x+19,y-19,'start'],[x-19,y-19,'end'],[x,y-31,'middle'],[x,y+43,'middle']]){const left=a==='start'?tx:a==='end'?tx-tw:tx-tw/2,bb=[left,ty-25,left+tw,ty+6];if(bb[0]<8||bb[1]<4||bb[2]>W-8||bb[3]>H-4||occupied.some(o=>o[0]<bb[2]+5&&o[2]>bb[0]-5&&o[1]<bb[3]+5&&o[3]>bb[1]-5))continue;v.append(label(tx,ty,name));occupied.push(bb);break}
+   }groups.set(i,v)
+  }
+  for(const {i} of marks)if(i!==sel&&groups.has(i))overlay.append(groups.get(i));if(groups.has(sel))overlay.append(groups.get(sel));
+  const ppm=view.z/r.mpp,goal=135/ppm,meters=[1000,2000,5000,10000,20000,50000].reduce((a,b)=>Math.abs(b-goal)<Math.abs(a-goal)?b:a),a=23,y=H-22,c=a+meters*ppm,d='M'+a+' '+(y-7)+'v14 M'+a+' '+y+'H'+c+' M'+c+' '+(y-7)+'v14';scale.append(el('path',{d,class:'at-terrain-scale-halo'}),el('path',{d,class:'at-terrain-scale-line'}),label((a+c)/2,y-13,'≈ '+(meters/1000)+' км','at-terrain-label','middle',20),label(W-22,32,'С ↑','at-terrain-label','end',20));reset.disabled=view.z===1;
+  if(extra)extra.setAttribute('aria-pressed',String(sel==='T'));
+  if(focused!==undefined)(overlay.querySelector('[data-terrain-marker="'+focused+'"]')||svg).focus({preventScroll:true});
+ }
+ function choose(i){sel=i;if(i!=='T')lastBiblical=i;const m=i==='T'?tabghaTradition:g.marks[i];if(m?.xy){const q=geo(m.xy),[x,y]=project(q);if(x<35||x>W-35||y<35||y>H-35)view=bound({z:view.z,x:W/2-q[0]*view.z,y:H/2-q[1]*view.z})}render()}
+ function activate(i){if(i==='T'){if(showTrad)onTradition()}else onSelect(+i)}
+ let mouse=null,blocked=0,pinch=null;const touches=new Set();
+ svg.addEventListener('click',e=>{if(performance.now()<blocked)return;const h=e.target.closest('[data-terrain-marker]');if(h)activate(h.dataset.terrainMarker)});
+ svg.addEventListener('wheel',e=>{e.preventDefault();const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);zoom(view.z*Math.exp(-d*.0017),local(e.clientX,e.clientY))},{passive:false});
+ svg.addEventListener('keydown',e=>{const h=e.target.closest('[data-terrain-marker]');if(h&&[' ','Enter'].includes(e.key)){e.preventDefault();activate(h.dataset.terrainMarker);return}const c=[W/2,H/2];if(['+','='].includes(e.key)){e.preventDefault();zoom(view.z*1.25,c)}else if(e.key==='-'){e.preventDefault();zoom(view.z/1.25,c)}else if(e.key==='0'){e.preventDefault();view={z:1,x:0,y:0};render()}else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pan(e.key==='ArrowLeft'?45:e.key==='ArrowRight'?-45:0,e.key==='ArrowUp'?45:e.key==='ArrowDown'?-45:0)}});
+ svg.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;mouse={id:e.pointerId,pt:local(e.clientX,e.clientY),from:{...view},moved:false}});
+ svg.addEventListener('pointermove',e=>{if(!mouse||mouse.id!==e.pointerId)return;if(e.buttons===0){mouse=null;return}const q=local(e.clientX,e.clientY),dx=q[0]-mouse.pt[0],dy=q[1]-mouse.pt[1];if(!mouse.moved&&Math.hypot(dx,dy)>8){mouse.moved=true;svg.setPointerCapture(e.pointerId);svg.classList.add('at-terrain-drag')}if(mouse.moved)pan(dx,dy,mouse.from)});
+ function finish(e){if(mouse?.id!==e.pointerId)return;if(mouse.moved)blocked=performance.now()+180;mouse=null;svg.classList.remove('at-terrain-drag')}
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,finish);
+ function pair(e){const ts=[...e.touches].filter(t=>touches.has(t.identifier));if(ts.length!==2)return null;const a=local(ts[0].clientX,ts[0].clientY),b=local(ts[1].clientX,ts[1].clientY);return{mid:[(a[0]+b[0])/2,(a[1]+b[1])/2],dist:Math.hypot(a[0]-b[0],a[1]-b[1])}}
+ svg.addEventListener('touchstart',e=>{for(const t of e.changedTouches)touches.add(t.identifier);const q=pair(e);if(q&&q.dist>0){pinch={...q,from:{...view}};e.preventDefault()}},{passive:false});
+ svg.addEventListener('touchmove',e=>{if(!pinch)return;const q=pair(e);if(!q)return;e.preventDefault();blocked=performance.now()+350;zoom(pinch.from.z*q.dist/pinch.dist,pinch.mid,pinch.from,q.mid)},{passive:false});
+ for(const type of ['touchend','touchcancel'])svg.addEventListener(type,e=>{for(const t of e.changedTouches)touches.delete(t.identifier);if(!pair(e)){if(pinch)blocked=performance.now()+350;pinch=null}},{passive:true});
+ render();return{choose};
+}
+
 function geography(box,b,c,open){
  if(Array.isArray(A.mapBooks)&&A.mapBooks.includes(b)&&!loadedMaps.has(b)){
   const note=document.createElement('p');note.className='at-note';note.textContent='Загрузка карты…';box.replaceChildren(note);
@@ -149,13 +257,16 @@ function geography(box,b,c,open){
  let g=A.maps[b+'.'+c];if(g?.anchorSource==='vahe-synodal-text'&&window.__activeTranslation?.()!=='syn'){box.innerHTML='<p class="at-empty">Географическая привязка пока проверена только по Синодальному переводу.</p><p class="at-note">Для других переводов соответствие мест ещё не установлено. Переключите перевод, чтобы открыть карту.</p>'+geoSources;return}if(g?.anchorMode==='mixed'&&window.__activeTranslation?.()!=='syn'){const marks=g.marks.filter(m=>m.anchorSource!=='vahe-synodal-text');g={...g,marks,unplaced:!marks.some(m=>m.xy)};if(!marks.length)g=null}if(g&&window.__activeTranslation?.()!=='syn'){const denied={'aef4242':new Set(['rom.16.5']),'a11bbbe':new Set(['col.2.1'])};const marks=g.marks.flatMap(m=>{const blocked=denied[m.id];if(!blocked)return[m];const refs=(m.refs||[m.ref]).filter(r=>!blocked.has(r));return refs.length?[{...m,ref:refs[0],refs}]:[]});g={...g,marks,unplaced:!marks.some(m=>Array.isArray(m.xy))};if(!marks.length)g=null}if(g&&b==='2sam'&&c===8){const a=g.marks.find(m=>m.id==='a159fa4'),alias=g.marks.find(m=>m.id==='a3e66cd');if(a&&alias){const refs=[...new Set([...a.refs,...alias.refs])].sort((x,y)=>+x.split('.').at(-1)-+y.split('.').at(-1));g={...g,marks:g.marks.filter(m=>m.id!==alias.id).map(m=>m.id===a.id?{...m,refs,ref:refs[0],sourceAliases:[{id:alias.id,url:alias.url}]}:m)}}}if(!g){if(Array.isArray(A.noNamedPlaces)&&A.noNamedPlaces.includes(b)&&window.__activeTranslation?.()==='syn'){box.innerHTML='<p class="at-empty">В этой книге нет именованных географических мест.</p><p class="at-note">Проверено по Синодальному тексту VAHE. Географическая карта не требуется.</p>'+geoSources;return}box.innerHTML='<p class="at-empty">Карта этой главы пока не подготовлена.</p><p class="at-note">Атлас постепенно пополняется. Отсутствие карты не означает, что места в главе неизвестны.</p>'+geoSources;return}
  const dense=g.marks.length>12,local=g.anchorSource==='vahe-synodal-text',mixedLocal=!local&&g.marks.some(m=>m.anchorSource==='vahe-synodal-text'),prophetic=g.context==='prophetic-mentions';const propheticContext=prophetic?'<p class="at-note" data-at-context="prophetic">Речь идёт об упоминаниях в тексте, в том числе пророчествах, а не об установленном месте события.</p>':'';const provenance=local?'<p class="at-note" data-at-provenance="local">Названия в Синодальном тексте VAHE. Привязка к стихам проверена здесь, а не в OpenBible. Локализация города не подтверждает историчность события или маршрута.</p>':mixedLocal?'<p class="at-note" data-at-provenance="mixed">В этой главе есть дополнительные названия из греческих добавлений к Синодальному тексту. Для них источник стиха указан отдельно; OpenBible не индексирует эти стихи.</p>':'';box.innerHTML='<p class="at-note">Места главы · проверенная выборка ('+g.marks.length+')</p>'+provenance+propheticContext+(g.context==='poetic-mentions'?'<p class="at-note" data-at-context="poetic">Географические названия и поэтические образы текста; не устанавливаем место события или маршрут.</p>':'')+'<div class="at-map"></div>'+(dense?'<label class="at-place-search"><span>Найти место</span><input type="search" placeholder="Название места" autocomplete="off" aria-label="Найти место в главе"><span class="at-place-count" aria-live="polite">'+g.marks.length+'</span></label>':'')+'<div class="at-places'+(dense?' at-places-dense':'')+'"></div><div class="at-detail"></div>'+geoSources;
  let stage=box.querySelector('.at-map'),list=box.querySelector('.at-places'),card=box.querySelector('.at-detail');
- function draw(i){let m=g.marks[i];if(g.unplaced){stage.innerHTML='<div class="at-unplaced"><b>Нет подтверждённой точки</b><span>Географические области и спорные места описаны в карточках ниже.</span></div>'}
+ const region=terrainRegion(g);let terrain=null,selectedPlace=0;const tradition=b==='jn'&&c===6&&window.__activeTranslation?.()==='syn'&&region?.id==='galilee';
+ function showTradition(){if(!terrain||!tradition)return;terrain.choose('T');list.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed','false'));detail(card,ref(tabghaTradition.ref),tabghaTradition.label,'Церковное предание. '+tabghaTradition.note,'',open);const node=document.createElement('div');node.className='at-source-aliases';node.dataset.atProvenance='church-tradition';for(const [url,label] of [[tabghaTradition.url,'Русская духовная миссия · координаты храма'],[tabghaTradition.churchUrl,'Русская духовная миссия · почитаемое место']]){const a=document.createElement('a');a.href=url;a.className='at-source';a.target='_blank';a.rel='noopener';a.textContent=label+' ↗';node.append(a)}card.append(node)}
+ function draw(i){selectedPlace=i;let m=g.marks[i];if(terrain)terrain.choose(i);else if(g.unplaced){stage.innerHTML='<div class="at-unplaced"><b>Нет подтверждённой точки</b><span>Географические области и спорные места описаны в карточках ниже.</span></div>'}
  else {const [lo,bot,hi,top]=g.bounds,cx=(lo+hi)/2,cy=(bot+top)/2,k=Math.cos(cy*Math.PI/180),p=Math.min(268/((hi-lo)*k),182/(top-bot)),X=x=>150+(x-cx)*p*k,Y=y=>110-(y-cy)*p;
  stage.innerHTML='<svg viewBox="0 0 300 220" aria-label="Современная физическая карта"><rect width="300" height="220" class="at-sea"/><g transform="matrix('+[p*k,0,0,p,150-cx*p*k,110+cy*p].join(' ')+')"><path d="'+A.land[g.land]+'" class="at-land" vector-effect="non-scaling-stroke" fill-rule="evenodd"/>'+(g.land==='galilee'?'<path d="'+A.land.lakes+'" class="at-sea" vector-effect="non-scaling-stroke" fill-rule="evenodd"/>':'')+'</g><path d="M284 34V14m-4 6 4-6 4 6" stroke="currentColor" fill="none"/><text x="280" y="11" fill="currentColor" font-size="8">С</text>'+g.marks.map((x,j)=>x.xy?'<g data-place="'+j+'" style="cursor:pointer"><circle cx="'+X(x.xy[0])+'" cy="'+Y(x.xy[1])+'" r="'+(j===i?8:4)+'" class="'+(j===i?'at-marker-active':'at-marker')+'" '+(x.kind==='V'||(!x.kind&&x.alt>2)?'stroke-dasharray="2 2"':'')+'/><title>'+esc(x.label)+'</title>'+(j===i?'<text x="'+Math.max(34,Math.min(266,X(x.xy[0])))+'" y="'+Math.max(13,Y(x.xy[1])-12)+'" text-anchor="middle" fill="currentColor" font-size="9" class="at-map-label">'+esc(x.label)+'</text>':'')+'</g>':'').join('')+'</svg>';stage.querySelectorAll('[data-place]').forEach(el=>el.addEventListener('click',()=>draw(+el.dataset.place)))}
  list.querySelectorAll('button').forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));let r=ref(m.ref);const localCard=m.anchorSource==='vahe-synodal-text';detail(card,r,m.label,m.confidence+'. '+m.note,localCard?'':m.url,open);if(localCard){const node=document.createElement('div');node.className='at-source-aliases';node.dataset.atProvenance='local';const link=(url,label)=>{const a=document.createElement('a');a.className='at-source';a.href=url;a.target='_blank';a.rel='noopener';a.textContent=label+' ↗';node.append(a)};link(m.anchorUrl,'Источник стиха · Синодальный текст VAHE');if(m.geoSource)link(m.geoSource.url,m.geoSource.role==='identity-and-coordinate'?'География · OpenBible (локализация города)':'География · OpenBible (идентификация названия)');if(m.coordinateSource)link(m.coordinateSource.url,'Координата · '+m.coordinateSource.label);for(const [j,url] of (m.externalEvidence||[]).filter(url=>url!==m.coordinateSource?.url).entries())link(url,'Дополнительное географическое свидетельство '+(j+1));card.append(node)}if(m.sourceAliases?.length){const node=document.createElement('div');node.className='at-source-aliases';for(const a of m.sourceAliases){const link=document.createElement('a');link.className='at-source';link.href=a.url;link.target='_blank';link.rel='noopener';link.textContent='Дополнительный источник ↗';node.append(link)}card.append(node)}
  if(m.refs?.length>1){const more=document.createElement('div');more.className='at-more-refs';const cap=document.createElement('span');cap.textContent='Также в этой главе';more.append(cap);for(const k of m.refs.slice(1)){const e=ref(k),b=document.createElement('button');b.type='button';b.className='pv-go';b.textContent=fmt(e);b.onclick=async()=>{if(!await open(e))b.title=window.__referenceUnavailable?.()||'Текст недоступен.'};more.append(b)}card.append(more)}
  }
- g.marks.forEach((m,i)=>{let btn=document.createElement('button');btn.type='button';btn.textContent=m.label+(m.kind==='A'?' · область':m.kind==='U'?' · спорно':m.kind==='C'?' · контекст':m.kind==='V'?' · версия':m.xy?'':' ?');btn.onclick=()=>draw(i);list.appendChild(btn)});if(dense){const input=box.querySelector('.at-place-search input'),count=box.querySelector('.at-place-count'),normalize=v=>v.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();input.addEventListener('input',()=>{const q=normalize(input.value);let visible=0;[...list.children].forEach((btn,i)=>{btn.hidden=!normalize(g.marks[i].label).includes(q);if(!btn.hidden)visible++});count.textContent=visible?visible+' / '+g.marks.length:'Нет совпадений';list.scrollTop=0})}draw(Math.max(0,g.marks.findIndex(m=>m.xy)))
+ g.marks.forEach((m,i)=>{let btn=document.createElement('button');btn.type='button';btn.textContent=m.label+(m.kind==='A'?' · область':m.kind==='U'?' · спорно':m.kind==='C'?' · контекст':m.kind==='V'?' · версия':m.xy?'':' ?');btn.onclick=()=>draw(i);list.appendChild(btn)});if(dense){const input=box.querySelector('.at-place-search input'),count=box.querySelector('.at-place-count'),normalize=v=>v.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();input.addEventListener('input',()=>{const q=normalize(input.value);let visible=0;[...list.children].forEach((btn,i)=>{btn.hidden=!normalize(g.marks[i].label).includes(q);if(!btn.hidden)visible++});count.textContent=visible?visible+' / '+g.marks.length:'Нет совпадений';list.scrollTop=0})}draw(Math.max(0,g.marks.findIndex(m=>m.xy)));
+ if(region)loadTerrain(region).then(()=>{if(stage.isConnected&&stage.parentNode===box){terrain=mountTerrain(stage,g,region,selectedPlace,draw,tradition,showTradition)}}).catch(()=>{/* keep existing vector fallback, including offline or missing local assets */});
 }
 window.__atlas={themes,loadThemes,graph,geography};
 })();

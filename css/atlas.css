@@ -102,3 +102,31 @@
 #pvSheet .at-full-constellation+.at-detail .at-verse:focus-visible{outline:2px solid var(--head);outline-offset:2px}
 @media(max-width:360px){#pvSheet .at-network-find{grid-template-columns:1fr}}
 #pvSheet .at-open:disabled{opacity:.58;cursor:not-allowed}
+/* Shared on-demand terrain map; graph styles are unchanged. */
+#pvSheet .at-map.at-terrain{width:100%;max-width:410px;max-height:none;aspect-ratio:780/460;background:var(--bg);--terrain-ink:#f3eee2;--terrain-halo:#2a3331;--terrain-water:#b9dce3;--terrain-water-halo:#26434e;--terrain-pin:#e8bd70;--terrain-trad:#b1cda7}
+html:is([data-theme="warm-parchment"],[data-theme="ice"]) #pvSheet .at-map.at-terrain{--terrain-ink:#30362e;--terrain-halo:#fffaf0;--terrain-water:#28596e;--terrain-water-halo:#acc8cf;--terrain-pin:#925d29;--terrain-trad:#48664e}
+#pvSheet .at-map.at-terrain svg{touch-action:pan-y;user-select:none;cursor:grab}
+#pvSheet .at-map.at-terrain svg.at-terrain-drag{cursor:grabbing}
+#pvSheet .at-map.at-terrain .at-terrain-light{display:none}
+html:is([data-theme="warm-parchment"],[data-theme="ice"]) #pvSheet .at-map.at-terrain .at-terrain-light{display:inline}
+html:is([data-theme="warm-parchment"],[data-theme="ice"]) #pvSheet .at-map.at-terrain .at-terrain-dark{display:none}
+#pvSheet .at-terrain-label,#pvSheet .at-terrain-water{pointer-events:none;fill:var(--terrain-ink);font:650 25px Manrope,sans-serif;stroke:var(--terrain-halo);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
+#pvSheet .at-terrain-water{fill:var(--terrain-water);stroke:var(--terrain-water-halo);font-size:21px;font-weight:600}
+#pvSheet .at-terrain-label[font-size="20"]{font-size:20px}
+#pvSheet .at-terrain-point{cursor:pointer;color:var(--terrain-pin);outline:none}
+#pvSheet .at-terrain-point:focus-visible{outline:2px solid var(--terrain-pin);outline-offset:3px}
+#pvSheet .at-terrain-dot{fill:currentColor;stroke:var(--terrain-halo);stroke-width:3.5px}
+#pvSheet .at-terrain-ring{stroke:currentColor;stroke-width:3.5px;fill:none}
+#pvSheet .at-terrain-version .at-terrain-dot,#pvSheet .at-terrain-tradition .at-terrain-dot{fill:var(--terrain-halo);stroke:currentColor}
+#pvSheet .at-terrain-tradition{color:var(--terrain-trad)}
+#pvSheet .at-terrain-scale-line,#pvSheet .at-terrain-scale-halo{pointer-events:none;fill:none;stroke:var(--terrain-ink);stroke-width:3px}
+#pvSheet .at-terrain-scale-halo{stroke:var(--terrain-halo);stroke-width:7px}
+#pvSheet .at-terrain-controls{max-width:410px;margin:0 auto;display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:center}
+#pvSheet .at-terrain-controls button{min-height:40px}
+#pvSheet .at-terrain-controls button[aria-pressed="true"]{border-color:var(--head);color:var(--head)}
+#pvSheet .at-terrain-controls button[hidden]{display:none}
+#pvSheet .at-terrain-controls label{display:flex;align-items:center;min-height:42px;gap:4px;font:600 .73rem Manrope,sans-serif;color:var(--dim)}
+#pvSheet .at-terrain-controls input{accent-color:var(--head);width:17px;height:17px}
+#pvSheet .at-terrain-hint{max-width:410px;margin:3px auto;text-align:center;font-size:.68rem}
+#pvSheet .at-terrain-source{max-width:410px;margin:3px auto 8px;font-size:.68rem}
+

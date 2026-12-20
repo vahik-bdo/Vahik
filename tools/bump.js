@@ -17,7 +17,7 @@ const files = [...manifests, ...walk('css'), ...walk('js'), ...walk('icons'), ..
 // Reflection covers and on-demand thematic books are not needed to open the reader or finish SW installation.
 // Optional atlas JSON remains in the build hash and is cached on its first request.
 const optionalCovers = new Set(['assets/reflections/dttw-cover.jpg', 'assets/reflections/theosis-cover.jpg']);
-const CORE = ['index.html', ...files.filter(f => !optionalCovers.has(f) && !f.startsWith('js/atlas-links/') && !f.startsWith('js/atlas-web-links/') && !f.startsWith('js/atlas-odr-links/') && !f.startsWith('js/atlas-maps/'))];
+const CORE = ['index.html', ...files.filter(f => !optionalCovers.has(f) && !f.startsWith('js/atlas-links/') && !f.startsWith('js/atlas-web-links/') && !f.startsWith('js/atlas-odr-links/') && !f.startsWith('js/atlas-maps/') && !f.startsWith('js/atlas-terrain/'))];
 const TFILES = {};
 if (fs.existsSync(path.join(root, 'data'))) for (const d of fs.readdirSync(path.join(root, 'data'), {withFileTypes: true}))
   if (d.isDirectory()) TFILES[d.name] = walk('data/' + d.name).sort();
