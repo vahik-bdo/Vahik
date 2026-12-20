@@ -235,8 +235,13 @@ const audioLibrary=(()=>{
   host=el('div');host.id='vahePremiumHost';host.hidden=true;
   root=host.attachShadow({mode:'open'});root.innerHTML=vahePremiumTemplate;
   shell=$('.shell');document.body.append(host);
+  let lastSiteTheme,lastSitePlaying,lastSiteHidden;
   const syncSite=()=>{
-   shell.classList.toggle('light',['warm-parchment','ice'].includes(document.documentElement.dataset.theme));
+   const html=document.documentElement,theme=html.dataset.theme;
+   const playing=html.classList.contains('library-playing'),hidden=host.hidden;
+   if(theme===lastSiteTheme&&playing===lastSitePlaying&&hidden===lastSiteHidden)return;
+   lastSiteTheme=theme;lastSitePlaying=playing;lastSiteHidden=hidden;
+   shell.classList.toggle('light',['warm-parchment','ice'].includes(theme));
    voice?.sync();
   };
   syncSite();labels();$('#curtain').inert=true;

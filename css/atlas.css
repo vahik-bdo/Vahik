@@ -38,7 +38,8 @@
 /* Complete, scalable constellation: every link is a star; books are filters,
    not quotas. The detailed list remains accessible on touch and keyboard. */
 #pvSheet .at-full-constellation{aspect-ratio:300/220;max-height:310px}
-#pvSheet .at-full-constellation svg{cursor:default}
+#pvSheet .at-full-constellation svg{cursor:default;touch-action:pan-y}
+#pvSheet .at-full-constellation:focus-visible{outline:2px solid var(--head);outline-offset:2px}
 #pvSheet .at-orbit{fill:none;stroke:currentColor;opacity:.16;stroke-width:.7}
 #pvSheet .at-orbit-inner{stroke-dasharray:2 5;opacity:.25}
 #pvSheet .at-thread{stroke:currentColor;stroke-width:.68;fill:none;opacity:.23}
@@ -51,9 +52,7 @@
 #pvSheet .at-network-controls{display:flex;flex-direction:column;gap:7px}
 #pvSheet .at-network-toolbar{display:flex;justify-content:space-between;align-items:center;min-width:0;gap:6px}
 #pvSheet .at-network-count{font:600 .82rem Manrope,sans-serif;color:var(--head)}
-#pvSheet .at-zoom{display:flex;gap:4px}
-#pvSheet .at-zoom button,#pvSheet .at-book-filters button,#pvSheet .at-ref-buttons button{min-width:44px;min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:12px;color:var(--fg);background:var(--bg);font:600 .73rem Manrope,sans-serif}
-#pvSheet .at-zoom button{font-size:1.25rem}
+#pvSheet .at-book-filters button,#pvSheet .at-ref-buttons button{min-width:44px;min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:12px;color:var(--fg);background:var(--bg);font:600 .73rem Manrope,sans-serif}
 #pvSheet .at-book-filters{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 5px;scrollbar-width:thin}
 #pvSheet .at-book-filters button{flex:none;padding:0 10px;white-space:nowrap}
 #pvSheet .at-book-filters button[aria-pressed=true],#pvSheet .at-ref-buttons button[aria-pressed=true]{color:var(--head);background:color-mix(in srgb,var(--head) 15%,var(--bg));border-color:var(--head)}
@@ -63,7 +62,7 @@
 #pvSheet .at-network-ref[open] summary::before{content:'⌄'}
 #pvSheet .at-ref-buttons{display:flex;flex-wrap:wrap;gap:5px;padding:0 0 8px}
 #pvSheet .at-ref-buttons button{padding:6px 10px;max-width:100%;overflow-wrap:anywhere}
-#pvSheet .at-ref-buttons button:focus-visible,#pvSheet .at-zoom button:focus-visible,#pvSheet .at-book-filters button:focus-visible{outline:2px solid var(--head);outline-offset:-2px}
+#pvSheet .at-ref-buttons button:focus-visible,#pvSheet .at-book-filters button:focus-visible{outline:2px solid var(--head);outline-offset:-2px}
 #pvSheet .at-theme-item{padding:0 10px}
 #pvSheet .at-theme-item summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;color:var(--head)}
 #pvSheet .at-theme-item summary::after{content:'›';font-size:1.25rem;font-weight:400}
@@ -83,7 +82,7 @@
 /* Large constellations retain every star. Search filters the list only. */
 #pvSheet .at-network-toolbar{align-items:flex-start}
 #pvSheet .at-network-count{line-height:1.3;max-width:100%;min-width:0}
-#pvSheet .at-network-find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px}
+#pvSheet .at-network-find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px;margin-block:6px 0}
 #pvSheet .at-network-find label{display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--dim);font:600 .7rem Manrope,sans-serif}
 #pvSheet .at-network-find input,#pvSheet .at-network-find select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);padding:6px;font:600 .73rem Manrope,sans-serif}
 #pvSheet .at-network-find input:focus-visible,#pvSheet .at-network-find select:focus-visible,#pvSheet .at-network-ref summary:focus-visible{outline:2px solid var(--head);outline-offset:2px}
