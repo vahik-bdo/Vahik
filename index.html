@@ -68,7 +68,7 @@ var txt=ks.map(function(k){var a=sel[k],v=window.__verseInfo&&window.__verseInfo
 return{ks:ks,parts:parts,txt:txt}}
 /* карандаш: заметка-размышление над выбранными стихами (стихи подставляются в заметку цитатой) */
 function note(){var p=pack();if(!p||!window.__noteVerse||!window.__verseInfo)return;var i=window.__verseInfo(sel[p.ks[0]]);
-var ref=i.ref.replace(/:[^:]*$/,'')+':'+p.parts.join(', ');exit();window.__noteVerse(p.txt,ref,i.k)}
+var rows=p.ks.map(k=>window.__verseInfo(sel[k])),labels=rows.map(x=>x.ref.split(':').pop()),parts=labels.some((s,n)=>s!==String(p.ks[n]))?labels:p.parts;var ref=i.ref.replace(/:[^:]*$/,'')+':'+parts.join(', ');exit();window.__noteVerse(p.txt,ref,i.k,i.mode,rows.map(x=>x.k))}
 /* параллельные места выбранных стихов */
 function par(){var p=pack();if(!p||!window.__showParallels||!window.__verseInfo)return;var i=window.__verseInfo(sel[p.ks[0]]),k=i.k.split('.');
 var ref=i.ref.replace(/:[^:]*$/,'')+':'+p.parts.join(', ');exit();window.__showParallels(k[0],+k[1],p.ks,ref)}
@@ -341,7 +341,7 @@ a.classList.add('swr');a.classList.remove('armed');a.style.setProperty('--t','0p
 clearTimeout(a._swt);a._swt=setTimeout(function(){clean(a);a.classList.remove('swfire')},620);
 if(!fire)return;a.classList.remove('swfire');void a.offsetWidth;a.classList.add('swfire');
 if(o.dir>0){var b=a.querySelector('.br-share');if(b)setTimeout(function(){b.click()},200)}
-else setTimeout(function(){try{var i=window.__verseInfo&&window.__verseInfo(a);if(i&&window.__noteVerse)window.__noteVerse(i.text,i.ref,i.k)}catch(x){}},240)}
+else setTimeout(function(){try{var i=window.__verseInfo&&window.__verseInfo(a);if(i&&window.__noteVerse)window.__noteVerse(i.text,i.ref,i.k,i.mode,[i.k])}catch(x){}},240)}
 document.addEventListener('pointerup',end,{capture:true,passive:true});document.addEventListener('pointercancel',end,{capture:true,passive:true})})()</script>
 <script src="js/premium.js?v=0e91745b2c" defer></script>
 <script src="js/hints.js?v=0e91745b2c" defer></script>

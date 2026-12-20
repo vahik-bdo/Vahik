@@ -528,9 +528,8 @@ const audioLibrary=(()=>{
   }
   if(chapter==null)return null;
   const book=s.d.work.bookKey,mode=scriptureMode[s.d.work.collectionKey];
-  // Prefer the recording's edition if it belongs to the current UI language.
-  // Otherwise keep the reader's translation; never change the language silently.
-  const selected=api.localModes().includes(mode)?mode:api.mode();
+  // Audio keeps its recording edition; opening text preserves the reader's translation.
+  const selected=api.mode();
   return api.books(selected).some(b=>b.k===book&&chapter<=b.n)?{book,chapter,mode:selected}:null;
  }
  function openPlayingChapter(){

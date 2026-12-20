@@ -1,13 +1,19 @@
 """Generate rated thematic suggestions, not doctrinal claims or exact Gospel parallels.
 Input: pinned OpenBible CC BY 4.0 cross-references.zip (2026-12-14).
-Only NT source/targets with audited English-to-Synodal verse mapping, and all actual Synodal verse numbers present. No Old
-Testament import without a distinct versification audit. Existing reviewed
+OT and NT source/targets with audited English-to-Synodal verse mapping, and all actual Synodal verse numbers present. Existing reviewed
 pilot is preserved separately, and existing VAHE parallels are excluded.
 """
 import collections, gzip, hashlib, json, pathlib, re, sys, zipfile
 P=pathlib.Path
 mapping=dict(zip("Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev".split(),"mt mk lk jn acts rom 1cor 2cor gal eph phil col 1th 2th 1tim 2tim tit phlm heb jas 1pet 2pet 1jn 2jn 3jn jude rev".split()))
-sources=set(mapping.values())
+ot_mapping=dict(zip("Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal".split(),"gen ex lev num deut josh judg ruth 1sam 2sam 1kgs 2kgs 1chr 2chr ezra neh esth job ps prov eccl song isa jer lam ezek dan hos joel amos obad jonah mic nah hab zeph hag zech mal".split()))
+nt_books=set(mapping.values());ot_books=set(ot_mapping.values());mapping.update(ot_mapping);sources=set(mapping.values())
+crosswalk=json.loads(P(sys.argv[2]).read_text());assert len(crosswalk['mapping'])==22568 and len(crosswalk['excluded'])==577
+def parse_addr(s):
+ b,c,v=s.split('.');return b,int(c),int(v)
+ot_exact={parse_addr(k):parse_addr(v) for k,v in crosswalk['mapping'].items()}
+assert len(set(ot_exact.values()))==len(ot_exact)
+
 books={}
 for b in mapping.values():
  s=P('data/syn/'+b+'.js').read_text();start=s.index('{',s.index('["'+b+'"]'));book=json.JSONDecoder().raw_decode(s[start:])[0]
@@ -51,6 +57,7 @@ def key(r):return '.'.join(map(str,r))
 REMAP={('rom',16,25):('rom',14,24),('rom',16,26):('rom',14,25),('rom',16,27):('rom',14,26),('2cor',13,14):('2cor',13,13)}
 EXCLUDE={('rom',14,24),('rom',14,25),('rom',14,26),('2cor',11,32),('2cor',11,33),('2cor',13,12),('2cor',13,13),('acts',19,40),('acts',19,41),('rev',12,17),('rev',12,18),('rev',13,1),('rev',20,7),('rev',20,8),('rev',20,9),('phil',1,16),('phil',1,17)}
 def to_syn(ref):
+ if ref[0] in ot_books:return ot_exact.get(ref)
  if ref in EXCLUDE:return None
  return REMAP.get(ref,ref)
 
@@ -69,7 +76,7 @@ for row in lines[1:]:
  if s is None or not real(s):reject['ambiguous/nonexistent source']+=1;continue
  if vote<1:reject['below threshold']+=1;continue
  parts=to.split('-');a=osis(parts[0]);b=osis(parts[-1])
- if not a or not b:reject['non NT or unsupported']+=1;continue
+ if not a or not b:reject['noncanonical or unsupported']+=1;continue
  if a[:2]!=b[:2] or not 0<=b[2]-a[2]<20:reject['span unsupported']+=1;continue
  translated=[to_syn((a[0],a[1],v)) for v in range(a[2],b[2]+1)]
  if any(x is None or not real(x) for x in translated):reject['ambiguous/nonexistent target']+=1;continue
@@ -94,7 +101,7 @@ for s,c in sorted(candidates.items()):
  if picked:gen[s[0]][key(s)]=picked;tot+=len(picked)
 out=P('js/atlas-links');out.mkdir(exist_ok=True)
 counts={}
-for b in sorted(sources):
+for b in sorted(gen):
  data=json.dumps(gen[b],ensure_ascii=False,separators=(',',':')).encode();(out/(b+'.json')).write_bytes(data+b'\n')
  counts[b]={'verses':len(gen[b]),'links':sum(map(len,gen[b].values())),'bytes':len(data),'gzip':len(gzip.compress(data))}
 print(json.dumps({'filtered':counts,'total_generated_links':tot,'pilot_refs':sum(map(len,pilot.values())),'reject':dict(reject)},ensure_ascii=False,indent=2))

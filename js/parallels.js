@@ -29,16 +29,16 @@ function localText(kind,source){return window.__PV_COPY?.[kind]?.[source]?.[docu
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function plain(s){return String(s==null?'':s).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}
 function names(b){var n=window.__bookNames&&window.__bookNames();return(n&&n[b])||b}
-function label(s){var r=names(s.b)+' '+s.c1+':'+s.v1;if(s.c2!==s.c1)r+='–'+s.c2+':'+s.v2;else if(s.v2!==s.v1)r+='–'+s.v2;return r}
+function label(s){const actual=window.__canonicalRefLabel?.(s.b,s.c1,s.v1,s.c2,s.v2);if(actual)return actual;var r=names(s.b)+' '+s.c1+':'+s.v1;if(s.c2!==s.c1)r+='–'+s.c2+':'+s.v2;else if(s.v2!==s.v1)r+='–'+s.v2;return r}
 var sh=null,sc=null,tok=0;
 function mk(){if(sh)return;sc=document.createElement('div');sc.id='pvScrim';sh=document.createElement('section');sh.id='pvSheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-labelledby','pvTitle');
  sh.innerHTML='<div class="pv-grab" aria-hidden="true"></div><header class="pv-head"><h3 class="pv-title" id="pvTitle"></h3><p class="pv-sub"></p><div class="at-tabs" hidden></div></header><div class="pv-list"></div>';
  document.body.appendChild(sc);document.body.appendChild(sh);sc.onclick=close;
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sh.classList.contains('open'))close()});
- sh.querySelector('.pv-list').addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(!b)return;var s=cur[+b.dataset.i];close();if(s&&window.__readerNav)window.__readerNav(s.b,s.c1,s.v1)})}
+ sh.querySelector('.pv-list').addEventListener('click',async function(e){var b=e.target.closest('[data-i]');if(!b)return;var s=cur[+b.dataset.i];if(!s)return;if(await window.__canonicalReaderNav?.(s.b,s.c1,s.v1)){close();return}let p=b.closest('.pv-item')?.querySelector('.pv-text');if(!p){p=document.createElement('p');p.className='pv-text';b.closest('.pv-item')?.append(p)}if(p)p.textContent=window.__referenceUnavailable?.()||'—'})}
 var cur=[];
 function close(){if(!sh)return;tok++;sh.classList.remove('open');sc.classList.remove('on');document.documentElement.classList.remove('pv-open')}
-function text(s){var f=window.__verseText;return f?f(s.b,s.c1,s.v1,s.c2,s.v2):Promise.resolve('')}
+function text(s){var f=window.__canonicalVerseText;return f?f(s.b,s.c1,s.v1,s.c2,s.v2):Promise.resolve('')}
 var VR=null,VX=/^(\w+) (\d+):(\d+)(?:-(?:(\d+):)?(\d+))?$/;
 /* строки таблицы «стих к стиху»: основные (__PV_VERSES) и «сомнительные» (__PV_MAYBE); после последней ссылки может идти « — пояснение» */
 function vrows(){if(VR)return VR;VR=[];
@@ -50,7 +50,7 @@ function quotes(title,book,ch,vs){var out=[],seen={};vrows().forEach(function(r)
  r.els.forEach(function(e){if(e.b===book)return;var k=e.b+e.c1+':'+e.v1+'-'+e.c2+':'+e.v2;if(seen[k])return;seen[k]=1;out.push({b:e.b,c1:e.c1,v1:e.v1,c2:e.c2,v2:e.v2,note:r.note,maybe:r.maybe})})});
  return out.sort(cmp)}
 window.__parallelsFor=function(book,ch,vs){return find(book,ch,vs).length};
-window.__showParallels=function(book,ch,vs,refLabel,initial){mk();var l=L(),groups=find(book,ch,vs),my=++tok,qs=[];cur=[];
+window.__showParallels=function(book,ch,vs,refLabel,initial){mk();const originalCh=ch,M=window.__canonicalSelection?.(book,ch,vs),blocked=!M;if(initial!==2){if(M){book=M.book;ch=M.ch;vs=M.vs}else vs=[]}else if(M&&M.ch===originalCh)vs=M.vs;else vs=[];var l=L(),groups=find(book,ch,vs),my=++tok,qs=[];cur=[];
  sh.querySelector('.pv-title').textContent=initial===2&&document.documentElement.lang==='ru'?'Атлас главы':l.t;sh.querySelector('.pv-sub').textContent=refLabel||'';
  var host=sh.querySelector('.pv-list');var tabs=sh.querySelector('.at-tabs');var supported=document.documentElement.lang==='ru'&&window.__atlas;tabs.hidden=!supported;host.innerHTML='<div class="at-list"></div><div class="at-extra" hidden></div>';var box=host.querySelector('.at-list'),extra=host.querySelector('.at-extra');
  function go(n){return'<button type="button" class="pv-go" data-i="'+n+'">'+esc(l.open)+'</button>'}
@@ -58,12 +58,12 @@ window.__showParallels=function(book,ch,vs,refLabel,initial){mk();var l=L(),grou
   /* есть соответствия стих к стиху — показываем именно эти стихи с текстом; иначе — места истории целиком */
   if(g.q.length)return h+g.q.map(function(e){var n=cur.push(e)-1,id=qs.push(e)-1;
    return'<article class="pv-item"><div class="pv-top"><div class="pv-lbl"><b class="pv-ref">'+esc(label(e))+'</b>'+(e.maybe?'<span class="pv-maybe">'+esc(l.maybe)+'</span>':'')+'</div>'+go(n)+'</div><p class="pv-text" data-q="'+id+'">'+esc(l.load)+'</p>'+(e.note?'<p class="pv-nt">'+esc(localText('notes',e.note))+'</p>':'')+'</article>'}).join('');
-  return h+g.items.map(function(s){var n=cur.push(s)-1;return'<article class="pv-item"><div class="pv-top"><div class="pv-lbl"><b class="pv-ref">'+esc(label(s))+'</b></div>'+go(n)+'</div></article>'}).join('')}).join('')||'<p class="pv-nt">'+esc(l.none)+'</p>';
+  return h+g.items.map(function(s){var n=cur.push(s)-1;return'<article class="pv-item"><div class="pv-top"><div class="pv-lbl"><b class="pv-ref">'+esc(label(s))+'</b></div>'+go(n)+'</div></article>'}).join('')}).join('')||'<p class="pv-nt">'+esc(blocked?(window.__referenceUnavailable?.()||l.none):l.none)+'</p>';
  if(supported){
   var graphBase=groups.map(function(g){return{t:localText('titles',g.t),items:g.q.length?g.q:g.items}}).filter(function(g){return g.items.length});
   var graphGroups=graphBase.slice(),mode=-1,themeStarted=false,themeBusy=false,themeSet=[],shown=0;
   var themeHost=document.createElement('section');themeHost.className='at-theme-list';box.appendChild(themeHost);
-  function open(e){close();window.__readerNav?.(e.b,e.c1,e.v1)}
+  async function open(e){if(await window.__canonicalReaderNav?.(e.b,e.c1,e.v1)){close();return true}return false}
   function overlap(a,b){return a.b===b.b&&(a.c1*1000+a.v1<=b.c2*1000+b.v2)&&(b.c1*1000+b.v1<=a.c2*1000+a.v2)}
   function moreThemes(){
    var old=themeHost.querySelector('.at-more-themes');old?.remove();
