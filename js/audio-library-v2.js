@@ -684,7 +684,21 @@ const audioLibrary=(()=>{
       isCurrent()&&source.isConnected&&source.parentElement===node)bind();
   }).catch(()=>{}); // Loading the Bible text does not depend on the audio catalogue.
  }
- async function verseGroups(body,key,chapter,selected=null){
+ // group keys are written block starts, not necessarily individual verses.
+ function commentaryScopeLabel(anchors,writtenBlocks){
+  const spans=[...new Set(anchors)].filter(v=>Number.isSafeInteger(v)&&v>0).map(start=>{
+   const row=writtenBlocks?.[start],end=Array.isArray(row)&&Number.isSafeInteger(row[0])&&row[0]>=start?row[0]:start;
+   return [start,end];
+  }).sort((a,b)=>a[0]-b[0]);
+  const merged=[];
+  for(const span of spans){
+   const last=merged.at(-1);
+   if(last&&span[0]<=last[1]+1)last[1]=Math.max(last[1],span[1]);
+   else merged.push(span);
+  }
+  return merged.map(([start,end])=>start===end?String(start):start+'–'+end).join(', ');
+ }
+ async function verseGroups(body,key,chapter,selected=null,writtenBlocks=null){
   const single=selected!=null;
   const sections=Array.from(body.querySelectorAll(single?'.com-auth':'.com-v[data-v]'));
   if(!sections.length)return;
@@ -710,9 +724,7 @@ const audioLibrary=(()=>{
     const cue=detail.tl.global(fileId,seconds);
     if(!cue||!file?.available||file.revision.id!==revisionId||
        seconds>=detail.tl.spans[cue.queueIndex].endSec)continue;
-    verses.sort((a,b)=>a-b);
-    const consecutive=verses.every((v,i)=>v===verses[0]+i);
-    const label=consecutive&&verses.length>1?verses[0]+'–'+verses.at(-1):String(verses[0]);
+    const label=commentaryScopeLabel(verses,writtenBlocks);
     verseCues.push({at:cue.globalSec,label});
    }
    verseCues.sort((a,b)=>a.at-b.at);
@@ -730,7 +742,7 @@ const audioLibrary=(()=>{
     const id=JSON.stringify(row);
     if(!verse||rendered.has(id)||section.querySelector('.com-group-listen'))continue;
     const range=ranges.get(id);
-    const label=range.length>1?range[0]+'–'+range.at(-1):verse.textContent.trim();
+    const label=commentaryScopeLabel(range,writtenBlocks);
     const button=btn('listen-inline com-group-listen','',()=>{
      request++;
      previewOpen=true;
@@ -745,12 +757,12 @@ const audioLibrary=(()=>{
    }
   }catch{} // Chapter playback remains available if the additional index cannot load.
  }
- function commentary(body,locale,collection,key,n,v,mode){
+ function commentary(body,locale,collection,key,n,v,mode,writtenBlocks=null){
   setLanguage(locale);
   init();
   const grouped=locale==='ru'&&collection==='theophylact'&&!mode;
   if(!grouped||v==null)link(body.querySelector('.com-auth'),collection,key,n,'commentary',mode);
-  if(grouped&&v!==0)verseGroups(body,key,n,v);
+  if(grouped&&v!==0)verseGroups(body,key,n,v,writtenBlocks);
  }
  function mobileOpen(){
   init();

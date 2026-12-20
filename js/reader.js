@@ -832,7 +832,7 @@ else{const keys=Object.keys(ch).map(Number).sort((a,b)=>a-b),pre=(d.p||[]).filte
    h+=comChapterEntries(d).map(({c,s,e})=>{const z=e[0]||s,local=comLocalRefs(c,s,z).find(r=>r.c===+br.chapter&&readLocalRef(br.mode,r));return `<section class="com-v"${local?' data-v="'+local.v+'"':''}><button type="button" class="com-vn"${local?' data-v="'+local.v+'"':' disabled'}>${esc(comLocalLabel(c,s,z))}</button>${comGrp(c,s,z)}<div class="com-qt">${esc(comVText(c,s,z))}</div>${comParas(e)}</section>`}).join('')||`<div class="com-none">${esc(T('noCommentary'))}</div>`;
    q('#brComPos').textContent=`${comX('chap')} ${br.chapter}`;q('#brComPrev').disabled=br.chapter<=1;q('#brComNext').disabled=br.chapter>=chapterCount(B())}
   body.innerHTML=h+'</div>';body.scrollTop=0;
-  if(locale==='ru'&&authorKey==='default'){const f=vm?comEntry(d,br.verse||1):null;if(!vm||f)audioLibrary.commentary(body,locale,k==='rev'?'andrew-caesarea':'theophylact',k,f?f.c:br.chapter,f?f.s:null)}
+  if(locale==='ru'&&authorKey==='default'){const f=vm?comEntry(d,br.verse||1):null,c=f?f.c:br.chapter;if(!vm||f)audioLibrary.commentary(body,locale,k==='rev'?'andrew-caesarea':'theophylact',k,c,f?f.s:null,null,d.c[c]||null)}
   else if(locale==='ru'&&authorKey==='chrysostom')audioLibrary.commentary(body,locale,'chrysostom',k,br.chapter);
   if(!vm&&br.verse){const t=[...body.querySelectorAll('.com-v')].filter(s=>+s.dataset.v<=br.verse).pop();if(t){t.classList.add('cur');body.scrollTop=Math.max(0,t.offsetTop-12)}}
   if(searchBook)revealChrysHit(k);
