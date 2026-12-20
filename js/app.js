@@ -28,7 +28,7 @@ class State{
 class ParticleEngine{
   constructor(c){this.c=c;this.x=c.getContext('2d');this.mode='off';this.p=[];this.s=[];this.t=0;addEventListener('resize',()=>this.fit());this.fit();requestAnimationFrame(t=>this.loop(t))}
   fit(){const r=matchMedia('(pointer:coarse)').matches?1:Math.min(devicePixelRatio||1,1.25);this.W=innerWidth;this.H=innerHeight;this.c.width=this.W*r;this.c.height=this.H*r;this.x.setTransform(r,0,0,r,0,0);this.seed()}
-  seed(){const n=(({snow:170,rain:130,incense:70}[this.mode]||0)*(this.q||1))|0;this.p=Array.from({length:n},()=>this.make(true))}
+  seed(){const n={snow:170,rain:130,incense:70}[this.mode]||0;this.p=Array.from({length:n},()=>this.make(true))}
   sprite(dark){this.sc=this.sc||{};const k=dark?1:0;if(this.sc[k])return this.sc[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32),col=dark?'235,243,255':'110,130,165';[[0,1],[.25,.75],[.6,.18],[1,0]].forEach(([o,a])=>gr.addColorStop(o,`rgba(${col},${a})`));g.fillStyle=gr;g.fillRect(0,0,64,64);return this.sc[k]=c}
   wake(){if(this.idle){this.idle=0;requestAnimationFrame(t=>this.loop(t))}}
   spark(x,y){this.wake();if(this.s.length<80)this.s.push({x:x+Math.random()*10-5,y,vx:(Math.random()-.5)*.6,vy:-.4-Math.random()*.9,l:1,r:.8+Math.random()*1.6})}
@@ -526,9 +526,6 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&'cxaspu'.includes(e.key.toLowerCase())&&!readerEditable(e))e.preventDefault();
 });
 $('#bulb').onclick=e=>{e.stopPropagation();$('#fb').click()};
-{const P=ParticleEngine.prototype,L=P.loop,mob=matchMedia('(pointer:coarse)').matches||innerWidth<700,low=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;let last=0,slow=0;
-P.loop=function(t){if(this.q===undefined){this.q=(mob?.6:1)*(low?.6:1);this.seed()}if(last){const d=t-last;slow=d>30?slow+1:Math.max(0,slow-1);if(slow>40&&this.q>.25){this.q*=.6;slow=0;this.seed()}}last=t;return L.call(this,t)};
-}
 
 var XT={"find": ["Поиск", "Search", "Որոնում", "Szukaj", "Suche", "Keresés"], "ph": ["Найти в книге…", "Search the book…", "Որոնել գրքում…", "Szukaj w książce…", "Im Buch suchen…", "Keresés a könyvben…"], "res": ["Продолжить чтение", "Continue reading", "Շարունակել ընթերցումը", "Wróć do czytania", "Weiterlesen", "Olvasás folytatása"], "none": ["Ничего не найдено", "Nothing found", "Ոչինչ չի գտնվել", "Nic nie znaleziono", "Nichts gefunden", "Nincs találat"], "sea": ["Море", "Sea", "Ծով", "Morze", "Meer", "Tenger"], "bell": ["Колокол", "Bell", "Զանգ", "Dzwon", "Glocke", "Harang"]},XS=null;
 XT.more=['Дополнительно','More options','Հավելյալ ընտրանքներ','','Weitere Optionen'];

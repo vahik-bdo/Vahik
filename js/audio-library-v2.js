@@ -31,7 +31,6 @@ const audioLibrary=(()=>{
  const fmt=n=>{n=Math.max(0,Math.floor(n||0));return(n>=3600?Math.floor(n/3600)+':':'')+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
  const name=(u,d)=>{const n=audioCatalogV2.unitNumber(u),kind={homily:'homily',introductory_homily:'homily',commentary_chapter:'chapter',chapter:'chapter',chapter_part:'chapter',section:'section'}[u.role];return kind&&n!=null?t(kind)+' '+n+(u.part?' · '+t('part')+' '+u.part:''):u.title||d.files[u.spans?.[0]?.fileId]?.title||t('extra')};
  function toast(v){host.hidden=false;const n=$('#toast');n.textContent=v;n.classList.add('on');clearTimeout(toast.timer);toast.timer=setTimeout(()=>{n.classList.remove('on');if(!listeningSession&&!previewOpen&&!currentState?.desired)host.hidden=true},3000)}
- function pref(k,f){try{return localStorage.getItem('vahe-premium-'+k)??f}catch{return f}}
  function setLanguage(l){const n=Math.max(0,['ru','en','hy','de'].indexOf(l));if(n!==lang){lang=n;if(root){labels();if(currentState)renderPlayer(currentState)}}}
  function labels(){
   for(const [id,key] of Object.entries({prev:'prev',next:'next',rewind:'minus',forward:'plus',handle:'collapse',fold:'collapse',seek:'seek',pl:'title'})){
@@ -238,7 +237,6 @@ const audioLibrary=(()=>{
   shell=$('.shell');document.body.append(host);
   const syncSite=()=>{
    shell.classList.toggle('light',['warm-parchment','ice'].includes(document.documentElement.dataset.theme));
-   shell.classList.toggle('lite',document.documentElement.classList.contains('lite')||pref('lite','0')==='1');
    voice?.sync();
   };
   syncSite();labels();$('#curtain').inert=true;
@@ -289,7 +287,7 @@ const audioLibrary=(()=>{
   let audio,media,source,analyser,bins,playing=false,muted=false,frame=0,last=0,pageLive=true;
   let width=0,levels=[],rest=[];
   const folded=()=>shell.classList.contains('folded');
-  const enabled=()=>!reduced.matches&&!shell.classList.contains('lite');
+  const enabled=()=>!reduced.matches;
   const visible=()=>pageLive&&!document.hidden&&!host.hidden;
   // Reuse the analyser already connected for the open player. No new
   // AudioContext, media source, audio connection or media request.
@@ -496,7 +494,7 @@ const audioLibrary=(()=>{
   reduced.addEventListener('change',sync);
   return {prepare,setPlaying,sync,resetProgress,point};
  }
-  const motion=()=>!shell.classList.contains('lite')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
  function enter(el){if(motion())el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:360,easing:'ease-out'})}
  function titles(){
   if(!lastTitle||!motion())return;
