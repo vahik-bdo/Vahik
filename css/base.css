@@ -279,8 +279,8 @@ h2:not(.in){opacity:0;transform:translateY(24px);filter:blur(10px)}h2{transition
 @property --seal-offset{syntax:"<angle>";inherits:false;initial-value:0deg}
 @property --seal-counter{syntax:"<number>";inherits:false;initial-value:.65}
 @keyframes sway{
- 0%,100%{transform:rotate(0deg);--lamp-angle:0deg}
- 50%{transform:rotate(2.2deg);--lamp-angle:2.2deg}
+ 0%,100%{transform:rotate(0deg)}
+ 50%{transform:rotate(2.2deg)}
 }
 /* Keep the idle oscillator phase continuous, even when the seal opens. */
 @media(prefers-reduced-motion:reduce){#lampRig{animation:none}}

@@ -2,12 +2,18 @@
 /* sound files: assets/audio/*.mp3, fetched on first use (an old-style .js with a data: URI is still understood) */
 const NTAudioSrc=(k,src)=>/^data:|\.(mp3|ogg|m4a)$/.test(src)?Promise.resolve(src):new Promise((ok,no)=>{window.NTAUDIO=window.NTAUDIO||{};if(NTAUDIO[k])return ok(NTAUDIO[k]);const s=document.createElement('script');s.src=src;s.onload=()=>NTAUDIO[k]?ok(NTAUDIO[k]):no();s.onerror=no;document.head.appendChild(s)});
 const $=s=>document.querySelector(s);
+// One refresh after a batch of state transitions; no idle polling.
+let atmosphereQueued=false;
+function atmosphereChanged(){
+ if(atmosphereQueued)return;atmosphereQueued=true;
+ queueMicrotask(()=>{atmosphereQueued=false;document.dispatchEvent(new Event('vahe-atmosphere-change'))});
+}
 
 class State{
   static KEY='theo-reader-v1';
   static def={theme:'dark-black',font:(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)?'Literata':'Montserrat',size:20,particles:'off',track:0,vol:.4,click:true,mode:'full',notes:[],secs:0,lsize:340,lcolor:'',bg:'glow',autoTheme:true,lang:/^hy/.test(navigator.language)?'hy':/^ru/.test(navigator.language)?'ru':/^de/.test(navigator.language)?'de':'en',color:'',head:'',light:false,calm:false,candle:false};
   constructor(){let s={};try{s=JSON.parse(localStorage.getItem(State.KEY))||{}}catch(e){}this.d={...State.def,...s};this.base=JSON.parse(JSON.stringify(this.d));const theme=VAHETheme.normalize(s);if(!this.d.autoMig||Object.keys(theme).some(k=>this.d[k]!==theme[k])){Object.assign(this.d,theme,{autoMig:1});this.save()}}
-  set(k,v){this.d[k]=v;this.save()}
+  set(k,v){const changed=(k==='track'||k==='bgplay')&&this.d[k]!==v;this.d[k]=v;this.save();if(changed)this.onAtmosphereChange?.()}
   /* Две вкладки: пишем не свою старую копию целиком, а только то, что изменили сами.
      Заметки сливаются по id (трёхстороннее слияние: что было при загрузке / что у нас / что сейчас в хранилище). */
   static mergeNotes(base,ours,stored){
@@ -20,7 +26,7 @@ class State{
     for(const k of Object.keys(this.d))if(k!=='notes'&&JSON.stringify(this.d[k])!==JSON.stringify(b[k]))out[k]=this.d[k];
     out.notes=State.mergeNotes(Array.isArray(b.notes)?b.notes:[],Array.isArray(this.d.notes)?this.d.notes:[],Array.isArray(s.notes)?s.notes:[]);
     return out}
-  apply(out){Object.assign(this.d,out);this.base=JSON.parse(JSON.stringify(this.d))}
+  apply(out){const track=this.d.track,bgplay=this.d.bgplay;Object.assign(this.d,out);this.base=JSON.parse(JSON.stringify(this.d));if(track!==this.d.track||bgplay!==this.d.bgplay)this.onAtmosphereChange?.()}
   save(){try{const out=this.merge();localStorage.setItem(State.KEY,JSON.stringify(out));this.apply(out);return true}catch(e){return false}}
   sync(){try{this.apply(this.merge())}catch(e){}}
 }
@@ -86,8 +92,8 @@ class AudioController{
     else{ // классика: тихое пианино-арпеджио
       const rv=this.reverb(o),sc=[146.8,174.6,220,261.6,293.7,349.2,440,523.3];let n=2;
       this.every(()=>{n=Math.max(0,Math.min(7,n+Math.round(Math.random()*4-2)));const f=sc[n];this.note(f,2.4,.07,rv);this.note(f*2,1.2,.015,rv);if(Math.random()<.2)this.note(sc[0]/2,3,.06,rv)},650,1500)}}
-  start(i){this.stop();const c=this.c;this.out=c.createGain();this.out.gain.value=0;this.out.connect(this.master);this.out.gain.setTargetAtTime(1,c.currentTime,1.6);this.build(i);this.playing=true}
-  stop(){this.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});this.timers=[];const o=this.out,s=this.src;this.out=null;this.src=[];this.playing=false;if(!o)return;o.gain.cancelScheduledValues(0);o.gain.setTargetAtTime(0,this.c.currentTime,1.3);setTimeout(()=>{s.forEach(x=>{try{x.stop()}catch(e){}});o.disconnect()},8000)}
+  start(i){this.stop();const c=this.c;this.out=c.createGain();this.out.gain.value=0;this.out.connect(this.master);this.out.gain.setTargetAtTime(1,c.currentTime,1.6);this.build(i);this.playing=true;atmosphereChanged()}
+  stop(){this.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});this.timers=[];const o=this.out,s=this.src;this.out=null;this.src=[];const wasPlaying=this.playing;this.playing=false;if(wasPlaying)atmosphereChanged();if(!o)return;o.gain.cancelScheduledValues(0);o.gain.setTargetAtTime(0,this.c.currentTime,1.3);setTimeout(()=>{s.forEach(x=>{try{x.stop()}catch(e){}});o.disconnect()},8000)}
   load(i){this.st.set('track',i);this.start(i)}
   toggle(){this.playing?this.stop():this.start(this.st.d.track);return this.playing}
   vol(v){this.st.set('vol',v);if(this.master)this.master.gain.value=v}
@@ -546,10 +552,10 @@ const themeNames={
   ice:{ru:'Ледяная',en:'Ice',hy:'Սառույց',de:'Eis'}
 };
 function xLabels(){const t=(i,k)=>{const e=document.getElementById(i);if(e)e.title=e.ariaLabel=xl(k)};t('dt','more');t('bFind','find');t('lSea','sea');t('lBell','bell');t('lCandle',torchPointer.matches?'torch':'candle');if(LC){document.getElementById('lCandle')?.setAttribute('aria-pressed',String(LC.cd));document.getElementById('cd').textContent=lightModeName()+': '+tr(LC.cd?'on':'off')}t('bNotes','notes');t('bPr','prayers');t('bSet','settings');t('bNew','newnote');t('bFs','fs');const q=document.getElementById('xq');if(q)q.placeholder=xl('ph');document.querySelectorAll('#xsnd .btn').forEach(b=>{b.textContent=xl(b.dataset.k)});[['lClassic','classic'],['lStorm','storm'],['lOwn','own'],['lRain','rain'],['lFire','fire'],['lChoir','choir']].forEach(([i,n])=>{const e=document.getElementById(i);if(e)try{e.title=e.ariaLabel=tr('s_'+n)}catch(x){}})}
-function xSea(btn){const c=audio.c;if(XS){const s=XS;XS=null;
+function xSea(btn){const c=audio.c;if(XS){const s=XS;XS=null;atmosphereChanged();
 XT.more=['Дополнительно','More options','Հավելյալ ընտրանքներ','','Weitere Optionen'];s.g.gain.setTargetAtTime(0,c.currentTime,1.6);setTimeout(()=>{try{s.n.stop();s.l.stop()}catch(e){}},9000);return}
 const n=c.createBufferSource(),len=c.sampleRate*6,bf=c.createBuffer(2,len,c.sampleRate);for(let h=0;h<2;h++){const d=bf.getChannelData(h);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2}}
-n.buffer=bf;n.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const w=c.createGain(),g=c.createGain(),l=c.createOscillator(),ld=c.createGain();w.gain.value=.55;l.frequency.value=.11;ld.gain.value=.4;l.connect(ld);ld.connect(w.gain);l.start();n.connect(f);f.connect(w);w.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.6,c.currentTime+3);n.start();XS={n,l,g}}
+n.buffer=bf;n.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const w=c.createGain(),g=c.createGain(),l=c.createOscillator(),ld=c.createGain();w.gain.value=.55;l.frequency.value=.11;ld.gain.value=.4;l.connect(ld);ld.connect(w.gain);l.start();n.connect(f);f.connect(w);w.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.6,c.currentTime+3);n.start();XS={n,l,g};atmosphereChanged()}
 let XBELL=null,XBELLP=null,XBELLT=0;
 function xBellLoad(){const c=audio.c;if(!XBELLP)XBELLP=fetch('assets/audio/bell.mp3').then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).then(b=>XBELL=b).catch(e=>{XBELLP=null});return XBELLP}
 async function xBell(btn){const c=audio.c;if(c.state==='suspended')c.resume();btn.classList.add('on');clearTimeout(XBELLT);XBELLT=setTimeout(()=>btn.classList.remove('on'),160);if(!XBELL)await xBellLoad();if(!XBELL)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=XBELL;g.gain.value=1;s.connect(g);g.connect(c.destination);s.start()}
@@ -672,7 +678,11 @@ new MutationObserver(()=>{const on=document.body.classList.contains('candle');if
 const trackButtons=TR.map(([q,i])=>[$$(q),i]),sea=$$('#lSea'),candle=$$('#lCandle'),fold=$$('#fold');
 const mirrorButtons=[...document.querySelectorAll('#xsnd .btn')].map(b=>[b,$$(b.dataset.src)]);
 const flag=(e,k,v)=>{if(e.classList.contains(k)!==v)e.classList.toggle(k,v)};
-setInterval(()=>{trackButtons.forEach(([b,i])=>flag(b,'on',!!same(i)));flag(sea,'on',!!XS);flag(candle,'on',!!LC.cd);flag(fold,'xon',!!XS||!!audio.playing);mirrorButtons.forEach(([b,e])=>{flag(b,'on',e.classList.contains('on'));if(b.disabled!==!!e.disabled)b.disabled=!!e.disabled})},500);xLabels()}
+const mirror=()=>{trackButtons.forEach(([b,i])=>flag(b,'on',!!same(i)));flag(sea,'on',!!XS);flag(candle,'on',!!LC.cd);flag(fold,'xon',!!XS||!!audio.playing);mirrorButtons.forEach(([b,e])=>{flag(b,'on',e.classList.contains('on'));if(b.disabled!==!!e.disabled)b.disabled=!!e.disabled})};
+const mirrorObserver=new MutationObserver(mirror);
+for(const [,e] of mirrorButtons)mirrorObserver.observe(e,{attributes:true,attributeFilter:['class','disabled']});
+mirrorObserver.observe($$('#cd'),{attributes:true,attributeFilter:['class']});
+document.addEventListener('vahe-atmosphere-change',mirror);mirror();xLabels()}
 
 function xInit3(){const $$=s=>document.querySelector(s),ic=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 Object.assign(XT,{notes:['Заметки','Notes','Նշումներ','Notatki','Notizen','Jegyzetek'],prayers:['Молитвы','Prayers','Աղոթքներ','Modlitwy','Gebete','Imák'],settings:['Настройки','Settings','Կարգավորումներ','Ustawienia','Einstellungen','Beállítások'],newnote:['Новая заметка','New note','Նոր նշում','Nowa notatka','Neue Notiz','Új jegyzet'],fs:['Во весь экран','Fullscreen','Ամբողջ էկրան','Pełny ekran','Vollbild','Teljes képernyő']});
@@ -688,6 +698,7 @@ const pr=$$('#prayer'),st=()=>{const on=!pr.classList.contains('off');de.style.o
 new MutationObserver(st).observe(pr,{attributes:true,attributeFilter:['class']});st();
 const tt=(i,k)=>{const e=$$('#'+i);if(e)e.title=e.ariaLabel=xl(k)};tt('bNotes','notes');tt('bPr','prayers');tt('bSet','settings');tt('bNew','newnote');tt('bFs','fs');tt('bFind','find')}
 const state=new State(),fx=new ParticleEngine($('#fx')),audio=new AudioController(state),ui=new UIManager(state,fx,audio);
+state.onAtmosphereChange=atmosphereChanged;
 addEventListener('storage',e=>{if(e.key===State.KEY){state.sync();try{ui.applyTheme();ui.renderNotes()}catch(_){}}});
 const sh=new SelectionHandler(state,ui);$('#bNew').onclick=()=>sh.newNote();window.__noteVerse=(t,r,k,mode,keys)=>sh.newNote(t,r,k,mode,keys);window.__noteEntries=()=>state.d.notes.filter(x=>x.k).map(x=>({k:x.k,ks:x.ks,mode:x.mode}));new Weather(audio);new Flame();LC=new LightController(state,fx);ui.i18n();xInit();xInit2();atmosphereIcons();initLampReturnMotion();xInit3();
 

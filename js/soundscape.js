@@ -224,6 +224,10 @@ function refresh(){const b=document.getElementById('bgp');if(!b)return;const on=
 function mount(){const sec=document.querySelector('#panel [data-s="snd"]');if(!sec||document.getElementById('bgp'))return;
  sec.insertAdjacentHTML('beforeend','<div class="row bgrow"><button class="btn" id="bgp" type="button" role="switch" aria-checked="false"><span class="at-l">'+ICO+'<span class="at-t"></span></span><span class="at-sw" aria-hidden="true"><i></i></span></button></div><p class="bg-h" id="bgh"></p>');
  document.getElementById('bgp').onclick=()=>{const s=st(),a=au();if(!s)return;const v=!isOn();s.set('bgplay',v);if(a&&a.playing)keep(v);refresh()};
- refresh();setInterval(refresh,800)}
+ refresh();
+ document.addEventListener('vahe-atmosphere-change',refresh);
+ // i18n assigns LANG and the root language together; storage changes stay
+ // on the original language until i18n actually changes the document.
+ new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}
 mount();
 })();
