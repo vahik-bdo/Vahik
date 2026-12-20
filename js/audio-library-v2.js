@@ -47,7 +47,20 @@ const audioLibrary=(()=>{
   updateText('#elapsed',fmt(elapsed));updateText('#remaining','−'+fmt(v.duration-elapsed));
   aim(preview==null?hover:elapsed/Math.max(.01,v.duration));
  }
- let sheetMotion;
+ let sheetMotion,curtainHandoff;
+ const mobileSheet=matchMedia('(max-width:880px) and (pointer:coarse), (max-width:880px) and (hover:none)');
+ const sheetInside={transform:'translateY(0)',clipPath:'inset(0px 0px 0px 0px round 18px)'};
+ function sheetOutside(pl){
+  if(!mobileSheet.matches)return {transform:'translateY('+(innerHeight-pl.getBoundingClientRect().top+8)+'px)'};
+  // Keep a narrow piece of the same glass inside its settled bottom edge.
+  const offset=Math.max(0,pl.offsetHeight-24);
+  return {transform:'translateY('+offset+'px)',clipPath:'inset(0px 0px '+offset+'px 0px round 18px)'};
+ }
+ function releaseCurtainHandoff(){
+  if(!curtainHandoff)return;
+  const prior=curtainHandoff;curtainHandoff=null;prior.cancel();
+  const curtain=$('#curtain');curtain.style.removeProperty('display');curtain.style.removeProperty('pointer-events');
+ }
  function expand(on,drag=0,automatic=false){
   if(!on&&!shell.classList.contains('expanded'))return;
   if(shell.classList.contains('expanded')===on&&!sheetMotion)return;
@@ -63,12 +76,13 @@ const audioLibrary=(()=>{
   };
   if(!motion()){apply();if(!automatic&&root.activeElement)(on?$('#handle'):$('.label')).focus({preventScroll:true});return}
   const enter=()=>{
-   const offset=innerHeight-pl.getBoundingClientRect().top+8;
-   sheetMotion=pl.animate([{transform:'translateY('+offset+'px)',opacity:.4},{transform:'translateY(0)',opacity:1}],{duration:on?470:380,easing:'cubic-bezier(.19,.85,.22,1.04)'});
+   const inside=mobileSheet.matches?sheetInside:{transform:'translateY(0)'};
+   sheetMotion=pl.animate([{...sheetOutside(pl),opacity:mobileSheet.matches ? .7 : .4},{...inside,opacity:1}],{duration:on?470:380,easing:'cubic-bezier(.19,.85,.22,1.04)'});
    sheetMotion.onfinish=()=>{sheetMotion=null};
   };
   const offset=innerHeight-pl.getBoundingClientRect().top+8;
-  sheetMotion=pl.animate([{transform:'translateY('+drag+'px)'},{transform:'translateY('+offset+'px)'}],{duration:on?175:Math.max(110,300*(1-drag/offset)),fill:'forwards',easing:'cubic-bezier(.48,0,.77,.4)'});
+  const inside=mobileSheet.matches?{...sheetInside,transform:'translateY('+drag+'px)'}:{transform:'translateY('+drag+'px)'};
+  sheetMotion=pl.animate([inside,sheetOutside(pl)],{duration:on?175:Math.max(110,300*(1-drag/offset)),fill:'forwards',easing:'cubic-bezier(.48,0,.77,.4)'});
   sheetMotion.onfinish=()=>{
    sheetMotion.cancel();sheetMotion=null;apply();enter();
    if(!automatic&&root.activeElement)(on?$('#handle'):$('.label')).focus({preventScroll:true});
@@ -88,6 +102,13 @@ const audioLibrary=(()=>{
   ];
   // Keep the full fold transition; a deliberate tap should reopen much sooner.
   const timing={duration:on?620:280,direction:on?'normal':'reverse',easing:on?'cubic-bezier(.35,.04,.24,1)':'cubic-bezier(.75,0,.82,.26)'};
+  if(!on&&mobileSheet.matches){
+   // Keep the folded shape as paint only until the player is in view.
+   // The existing 280ms morph and the two interaction states stay unchanged.
+   const curtain=$('#curtain');curtain.style.display='block';curtain.style.pointerEvents='none';
+   const fade=curtain.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:timing.duration});
+   curtainHandoff=fade;fade.onfinish=()=>{if(curtainHandoff===fade)releaseCurtainHandoff()};
+  }
   $('.glint').animate([{transform:'translateX(-70%)',opacity:0},{opacity:.82,offset:.5},{transform:'translateX(35%)',opacity:0}],timing);
   pl.animate(frames.map(f=>({visibility:'visible',transform:'none',...f})),timing);
   for(const part of [$('.row'),$('.track')])part.animate([{opacity:1},{opacity:0,offset:.42},{opacity:0}],timing);
@@ -173,6 +194,7 @@ const audioLibrary=(()=>{
  function fold(on,instant){
   const hadFocus=root.activeElement;if(on)expand(false);
   const change=on!==shell.classList.contains('folded');
+  if((on||instant)&&curtainHandoff)releaseCurtainHandoff();
   if(change&&!instant)morph(on);
   shell.classList.toggle('folded',on);
   $('#pl').inert=on;

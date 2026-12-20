@@ -16,11 +16,38 @@
     toast?.remove();
     toast = null;
   }
+  // CSS panels do not register a native close request. Hand Android Back
+  // to the existing Escape path before resetting scroll or offering exit.
+  const overlays = [
+    '#brSearch.open','#brCommentary.open','#brHist.open','#brPop.open','#brRail.open',
+    '#panel.open','#npanel.open','#ppanel.open','#hpanel.open','#rpanel.open','#xp.open',
+    '#modal.open','#lm.open','#ctm.open','#pvSheet.open','#fold.open','#instBox',
+    '.tri-ov','#msBar.on','body.zen',
+  ].join(',');
+  function closeInterface() {
+    const audioHost = document.getElementById('vahePremiumHost');
+    const audio = audioHost?.checkVisibility?.() && audioHost.shadowRoot?.querySelector('.expanded #handle');
+    const shadows = [...document.querySelectorAll('.crossw .cross-relief')].map(el=>el.shadowRoot);
+    const native = [...document.querySelectorAll('dialog[open]'), ...shadows.flatMap(root=>[...(root?.querySelectorAll('dialog[open]')||[])])]
+      .filter(el=>el.getClientRects().length && getComputedStyle(el).visibility!=='hidden').at(-1);
+    if (native?.requestClose) { native.requestClose(); return true; }
+    if (document.querySelector(overlays) || audio) {
+      let active = document.activeElement;
+      while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+      const target = document.querySelector(overlays) ? active || document : audio;
+      target.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape',code:'Escape',bubbles:true,cancelable:true,composed:true}));
+      return true;
+    }
+    const dock = document.querySelector('#dock.open #dt');
+    if (dock) { dock.click(); return true; }
+    return false;
+  }
   function arm() {
     if (watcher || timer !== null || document.hidden) return;
     watcher = new CloseWatcher();
     watcher.onclose = () => {
       watcher = null;
+      if (closeInterface()) { arm(); return; }
       if (scrollY > 2) {
         scrollTo({top:0, behavior:'instant'});
         arm();

@@ -30,7 +30,7 @@
   const focusables='button,input,select,textarea,a[href],[tabindex],[contenteditable=true],summary';
   const live=new Map();
   const owned=new Set();
-  let modal=null,lastTrigger=null;
+  let modal=null,lastTrigger=null,searchShortcutTrigger=null;
   const shown=e=>e&&e.isConnected&&!e.disabled&&!e.closest('[hidden],[inert],[aria-hidden=true]')&&
     e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
   const focusEl=e=>{
@@ -45,12 +45,12 @@
   const active=()=>document.activeElement?.shadowRoot?.activeElement||document.activeElement;
   const pick=(root,sel)=>sel?.split(',').map(s=>[...root.querySelectorAll(s)].find(shown)).find(Boolean);
   const initial=(e,d)=>focusEl(pick(e,e.id==='prayer'&&!e.classList.contains('ready')?null:d.initial)||list(e)[0]||e);
-  document.addEventListener('click',event=>{
-    const trigger=event.target.closest?.(focusables);
+  function rememberTrigger(trigger){
     if(!trigger)return;
     lastTrigger=trigger;
     queueMicrotask(()=>queueMicrotask(()=>{if(lastTrigger===trigger)lastTrigger=null}));
-  },true);
+  }
+  document.addEventListener('click',event=>rememberTrigger(event.target.closest?.(focusables)),true);
   function sync(){
     byId('brRt')?.setAttribute('aria-expanded',String(targets.brRb.live()));
     const rail=byId('brRail');
@@ -80,7 +80,9 @@
         if(button)button.inert=!el.classList.contains('ready');
       }
       if(active&&!prev){
-        live.set(id,{el,trigger:lastTrigger||document.activeElement});
+        const shortcut=id==='brSearch'?searchShortcutTrigger:null;
+        if(id==='brSearch')searchShortcutTrigger=null;
+        live.set(id,{el,trigger:lastTrigger||shortcut||document.activeElement});
         if(!d.noFocus)opening.push([el,d]);
       }else if(!active&&prev){
         if(!d.noFocus||d.restore)closing.push([prev,d]);
@@ -114,6 +116,32 @@
     }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   };
   document.addEventListener('keydown',e=>{
+    // The shortcut focuses the search field before the observer can record
+    // its origin. Capture the initiating control before the reader handles it.
+    if(!e.defaultPrevented&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'&&!open('brSearch')){
+      const trigger=active();
+      if(trigger?.matches(focusables)&&shown(trigger)){
+        searchShortcutTrigger=trigger;
+        // Native input can checkpoint microtasks between capture and bubble.
+        // Keep this origin through the event, but never carry it to a later search.
+        setTimeout(()=>{if(searchShortcutTrigger===trigger)searchShortcutTrigger=null},0);
+      }
+    }
+    const language=byId('lm');
+    if(language?.classList.contains('open')){
+      if(e.key==='Escape'){
+        e.preventDefault();e.stopImmediatePropagation();
+        language.classList.remove('open');
+        focusEl(byId('lb'));
+        return;
+      }
+      // The language popover is non-modal. Tab leaves it normally, but it
+      // must not stay open over a different focused control.
+      if(e.key==='Tab'&&language.contains(document.activeElement))
+        requestAnimationFrame(()=>{
+          if(!language.contains(document.activeElement))language.classList.remove('open');
+        });
+    }
     if(modal?.id==='brRail'&&e.key==='Escape'){
       e.preventDefault();e.stopImmediatePropagation();
       const popup=companion(modal);

@@ -4,6 +4,8 @@
 (function(){
   var D=document,Y=window.scrollY||0;
   var touchScreen=matchMedia('(pointer:coarse), (hover:none)');
+  var smallTouch=matchMedia('(max-width:880px) and (pointer:coarse), (max-width:880px) and (hover:none)');
+  var reduced=matchMedia('(prefers-reduced-motion:reduce)');
   var T=true,OUT=T?110:360,IN=T?300:450;
   function $(s){return D.querySelector(s)}
   function inUI(t){return !!(t&&t.closest&&t.closest('#brRail,#brPop,#lm,#lb'))}
@@ -13,20 +15,42 @@
    'html body #brRail.rc-closing.open #brRb{animation:none!important;opacity:1!important;visibility:visible!important;transform:none!important;transition:none!important}'+
    'html body #brRail.rc-hold{opacity:0!important;transition:none!important}'+
    'html body #brRail.rc-hold #brRb,html body #brRail.rc-fadein #brRb{opacity:0!important;visibility:hidden!important;transition:none!important;animation:none!important}'+
-   'html body #brRail.rc-fadein{transition:opacity '+IN+'ms ease!important}';
+   'html body #brRail.rc-fadein{transition:opacity '+IN+'ms ease!important}'+
+   '@media '+smallTouch.media+'{'+
+     'html body #brRail.rc-closing.open{opacity:1!important;translate:0 -50%!important;transition:none!important}'+
+     'html body #brRail.rc-closing.open #brRb{opacity:0!important;transition:opacity '+OUT+'ms ease-out!important}'+
+   '}'+
+   '@media(prefers-reduced-motion:reduce){html body #brRail.rc-closing.open #brRb{transition:none!important}}';
   D.head.appendChild(st);
 
-  var closing=false,wasOpen=false;
+  var closing=false,wasOpen=false,triggerMotion=null;
   function watch(){
     var R=$('#brRail');if(!R||R._rc)return !!R;R._rc=1;wasOpen=R.classList.contains('open');
     new MutationObserver(function(){
       var now=R.classList.contains('open');
       if(closing){if(!now)R.classList.add('open');return}
-      if(now&&!wasOpen)R.classList.remove('rc-fadein','rc-hold');
+      if(now&&!wasOpen){
+        triggerMotion?.cancel();triggerMotion=null;
+        R.classList.remove('rc-fadein','rc-hold');
+      }
       if(wasOpen&&!now){
         /* закрытие: возвращаем .open на время анимации (до отрисовки кадра) */
+        if(smallTouch.matches&&(reduced.matches||D.body.classList.contains('calm'))){wasOpen=false;return}
         closing=true;R.classList.add('rc-closing','open');
         setTimeout(function(){
+          if(smallTouch.matches){
+            // Close the list only. Keep the same trigger visible and animate
+            // its real hit box between the two unchanged layout positions.
+            var trigger=$('#brRt'),start=trigger?.getBoundingClientRect();
+            R.classList.remove('rc-closing');closing=false;wasOpen=false;R.classList.remove('open');
+            var end=trigger?.getBoundingClientRect();
+            if(start&&end&&trigger.animate&&!reduced.matches&&getComputedStyle(R).visibility==='visible'){
+              var dx=(start.left+start.right-end.left-end.right)/2,dy=(start.top+start.bottom-end.top-end.bottom)/2;
+              if(dx||dy)triggerMotion=trigger.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],
+                {duration:180,easing:'cubic-bezier(.22,1,.36,1)'});
+            }
+            return;
+          }
           R.classList.add('rc-hold');R.classList.remove('rc-closing');closing=false;wasOpen=false;R.classList.remove('open');
           requestAnimationFrame(function(){requestAnimationFrame(function(){
             R.classList.add('rc-fadein');R.classList.remove('rc-hold');
