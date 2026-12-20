@@ -180,6 +180,22 @@ html body #brMeta .chapter-listen::before{transition-property:background-color,b
     transform-origin:50% 0;
     background:linear-gradient(90deg,color-mix(in srgb,var(--head) 55%,transparent),color-mix(in srgb,var(--fg) 65%,transparent) 50%,color-mix(in srgb,var(--head) 35%,transparent));
   }
+  /* Twin filaments meet at both ends. The visual layer is only 3px wide;
+     the original 2px suspension box, centroid and shared pivot never move. */
+  @supports ((mask-image:url("")) or (-webkit-mask-image:url(""))){
+    #lang .lang-hanger{background:none}
+    #lang .lang-hanger::before{
+      content:"";position:absolute;inset:0 -.5px;pointer-events:none;
+      background:linear-gradient(90deg,color-mix(in srgb,var(--fg) 78%,transparent),color-mix(in srgb,var(--head) 58%,transparent));
+      --lang-twin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 45.4' preserveAspectRatio='none'%3E%3Cpath d='M1.5 .4Q.45 3.2 .45 6V39.4Q.45 42.2 1.5 45M1.5 .4Q2.55 3.2 2.55 6V39.4Q2.55 42.2 1.5 45' fill='none' stroke='black' stroke-width='.85' stroke-linecap='round'/%3E%3C/svg%3E");
+      -webkit-mask:var(--lang-twin) center/100% 100% no-repeat;
+      mask:var(--lang-twin) center/100% 100% no-repeat
+    }
+  }
+  @media(forced-colors:active){
+    #lang .lang-hanger{forced-color-adjust:none;background:CanvasText}
+    #lang .lang-hanger::before{display:none}
+  }
   #lang:has(#lm.open) .lang-hanger{opacity:1}
   @media(prefers-reduced-motion:no-preference){
     /* One tiny pendulum motion after the existing opening gesture. Both parts

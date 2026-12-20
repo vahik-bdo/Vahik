@@ -200,3 +200,14 @@ body.br-mode .hero h1{font-size:clamp(2.05rem,5vw,3.7rem)}
 html body #brCommentary{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}
 html body #brCommentary .com-v{content-visibility:visible!important;contain-intrinsic-size:auto!important}
 html body #brCommentary #brComBody{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto}
+
+/* Conditional, local reading-location control; no new persistent chrome. */
+.br-place{display:inline-flex;align-items:center;margin:.55rem 0 0;max-width:100%;border:1px solid color-mix(in srgb,var(--head) 22%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--panel) 43%,transparent);font:600 .69rem/1.35 Manrope,system-ui,sans-serif;color:var(--fg)}
+.br-place[hidden]{display:none!important}
+.br-place button{display:flex;align-items:center;justify-content:center;gap:.42rem;min-height:44px;padding:.3rem .7rem;color:inherit;background:transparent;border:0;border-radius:12px;font:inherit;cursor:pointer;box-sizing:border-box}
+.br-place button:focus-visible{outline:2px solid var(--head);outline-offset:2px}
+.br-place svg{flex:none;display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+.br-place-go svg:first-child{color:var(--head)}
+.br-place .br-place-arrow{width:15px;height:15px;color:var(--dim)}
+.br-place .br-place-dismiss{width:44px;min-width:44px;padding:0;color:var(--dim);border-left:1px solid var(--line);border-radius:0 13px 13px 0}
+@media(hover:hover){.br-place button:hover{background:color-mix(in srgb,var(--head) 8%,transparent);color:var(--fg)}}

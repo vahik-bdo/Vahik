@@ -367,6 +367,23 @@ function showRetry(container,retry){
  container.replaceChildren(button);
 }
 let renderId=0;
+/* Reading continuity: remember a location, never infer completed verses. */
+const PLACE_KEY='vahe-reading-place-v1';
+const placeLabels={ru:['Продолжить с','стиха','Забыть место чтения'],en:['Continue at','verse','Forget reading place'],hy:['Շարունակել','համարից','Մոռանալ ընթերցման տեղը'],de:['Weiterlesen bei','Vers','Lesestelle vergessen']};
+const placeKey=()=>br.mode+'/'+br.book+'/'+br.chapter;
+let placeContext=null,placeIntentUntil=0,placeTimer=0,placeTouched=false;
+function readPlaces(){try{const value=JSON.parse(localStorage.getItem(PLACE_KEY)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch(e){return {}}}
+function savePlace(key,v){try{const current=readPlaces();if(v>1){if(current[key]?.v===v)return;current[key]={v,t:Date.now()}}else {if(!current[key])return;delete current[key]}const entries=Object.entries(current).filter(([,x])=>x&&Number.isInteger(x.v)&&x.v>1&&Number.isFinite(x.t)).sort((a,b)=>b[1].t-a[1].t).slice(0,30);localStorage.setItem(PLACE_KEY,JSON.stringify(Object.fromEntries(entries)))}catch(e){}}
+function suppressPlace(){clearTimeout(placeTimer);placeTimer=0;placeIntentUntil=0}
+window.__vaheReadingPlaceSuppress=suppressPlace;
+function resetPlace(){suppressPlace();placeContext=null;placeTouched=false;q('#brPlace')?.remove()}
+function mountPlace(request){const first=q('#brReader .br-verse');if(!first)return;placeContext={key:placeKey(),request,first};const saved=readPlaces()[placeContext.key]?.v;if(br.verse||!Number.isInteger(saved)||saved<=1||!q('#brv-'+saved))return;const label=placeLabels[lang()]||placeLabels.en;const root=document.createElement('div');root.id='brPlace';root.className='br-place ui';root.innerHTML=`<button type="button" class="br-place-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span class="br-place-label"></span><svg class="br-place-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10m-4-4 4 4-4 4"/></svg></button><button type="button" class="br-place-dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>`;
+const go=root.querySelector('.br-place-go'),dismiss=root.querySelector('.br-place-dismiss');go.querySelector('span').textContent=lang()==='ru'?label[0]+' '+saved+'-го '+label[1]:lang()==='hy'?label[0]+' '+saved+'-րդ '+label[1]:label[0]+' '+label[1]+' '+saved;dismiss.setAttribute('aria-label',label[2]);dismiss.title=label[2];go.onclick=()=>{if(placeContext?.request!==request)return;const target=q('#brv-'+saved);if(target){root.hidden=true;target.setAttribute('tabindex','-1');target.focus({preventScroll:true});focusVerse(saved,true)}};dismiss.onclick=()=>{if(placeContext?.request!==request)return;savePlace(placeContext.key,0);root.hidden=true;q('#brChapterTitle')?.setAttribute('tabindex','-1');q('#brChapterTitle')?.focus({preventScroll:true})};q('.br-head').append(root)}
+function canTrackPlace(){return placeContext&&placeContext.request===renderId&&placeContext.key===placeKey()&&!q('dialog[open],#brSearch.open,#brCommentary.open,#brHist.open,#brPop.open,#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#prayer:not(.off),#vaheMobileMore:not([hidden]),#pvSheet.open')}
+function rememberSettledPlace(){placeTimer=0;if(!canTrackPlace())return;const line=Math.min(innerHeight*.36,300);const verses=qa('#brReader .br-verse');if(!verses.length)return;if(verses.at(-1).getBoundingClientRect().bottom<line)return;const firstRect=verses[0].getBoundingClientRect();if(firstRect.top>line)return;const verse=verses.find(x=>x.getBoundingClientRect().bottom>line);const v=Number(verse?.id.slice(4));if(Number.isInteger(v))savePlace(placeContext.key,v)}
+function placeIntent(e){if(!e.isTrusted||!canTrackPlace())return;if(e.target?.closest?.('button,input,textarea,select,[contenteditable],#brRail,#brPop,#dock,#panel,#npanel,#hpanel,#ppanel,#rpanel,#vaheMobileNav,#vaheMobileMore'))return;placeIntentUntil=performance.now()+2500}
+addEventListener('wheel',placeIntent,{passive:true});addEventListener('touchmove',placeIntent,{passive:true});addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))placeIntent(e)});addEventListener('scroll',()=>{if(!canTrackPlace()||performance.now()>placeIntentUntil)return;placeTouched=true;clearTimeout(placeTimer);placeTimer=setTimeout(rememberSettledPlace,240)},{passive:true});addEventListener('pagehide',()=>{if(placeTouched&&placeTimer){clearTimeout(placeTimer);rememberSettledPlace()}});
+
 addEventListener('online',()=>{
  if(NTBK[br.mode+'/'+br.book]?.err){
   delete NTBK[br.mode+'/'+br.book];
@@ -374,6 +391,7 @@ addEventListener('online',()=>{
  }
 });
 function render(){
+ resetPlace();
  const request=++renderId;
  normalizeMode();
  if(!bookOk(B())){br.book='mt';br.chapter=1;br.verse=null}
@@ -422,11 +440,11 @@ qa('#brReader .br-vnum').forEach(b=>{
   b.setAttribute('aria-label',T('commentary')+' · '+NV('verse')+' '+b.textContent.trim());
   b.setAttribute('aria-haspopup','dialog');b.onclick=()=>openCommentary(+b.dataset.v);
 });
-save();railSync();markLikes();
+save();railSync();markLikes();mountPlace(request);
 if(br.verse)focusVerse(br.verse,false);
 const c=q('#brCommentary');if(c&&c.classList.contains('open'))updateCommentary()}
 /* выбор книги/главы: читаем с самого верха страницы (крест, заголовок), а не с первого стиха */
-function readingScroll(top){scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
+function readingScroll(top){suppressPlace();scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
 function toTop(){readingScroll(0)}
 /* название главы всегда в одну строку: если не влезает, уменьшаем шрифт; только на совсем узких экранах разрешаем перенос */
 function fitTitle(){const h=q('#brChapterTitle');if(!h)return;const box=h.parentElement;h.style.fontSize='';h.style.whiteSpace='nowrap';const cs=getComputedStyle(box),avail=box.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);if(avail<=0)return;const w=h.scrollWidth;if(w>avail+1){const fs=parseFloat(getComputedStyle(h).fontSize),nf=Math.floor(fs*avail/w*10)/10;if(nf>=18)h.style.fontSize=nf+'px';else{h.style.fontSize='18px';h.style.whiteSpace='normal'}}}
@@ -449,7 +467,7 @@ function stepChapter(d){
  }
  br.chapter=ch;br.verse=null;render();toTop();return true
 }
-function focusVerse(v,smooth=true){qa('.br-verse.target').forEach(x=>x.classList.remove('target'));const el=q('#brv-'+v);if(el){el.classList.add('target');el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':smooth?'smooth':'auto',block:'center'});setTimeout(()=>el.classList.remove('target'),2300)}}
+function focusVerse(v,smooth=true){suppressPlace();qa('.br-verse.target').forEach(x=>x.classList.remove('target'));const el=q('#brv-'+v);if(el){el.classList.add('target');el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':smooth?'smooth':'auto',block:'center'});setTimeout(()=>el.classList.remove('target'),2300)}}
 /* ===== Толкования: чтение прямо на сайте (data/comm/*.json: Феофилакт Болгарский — Евангелия, Деяния и Послания, Андрей Кесарийский — Откровение) ===== */
 const COMBK=['mt','mk','lk','jn','acts','rom','1cor','2cor','gal','eph','phil','col','1th','2th','1tim','2tim','tit','phlm','heb','jas','1pet','2pet','1jn','2jn','3jn','jude','rev'],COMDB={},COMPR={};
 const COMTX={
