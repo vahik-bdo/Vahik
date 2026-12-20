@@ -26,8 +26,9 @@ const audioCatalogV2=(()=>{
  async function get(id){
   const i=await index();
   if(!i.works.some(w=>w.id===id))throw Error('unknown work');
-  if(!cache.has(id))cache.set(id,fetchJSON('work/'+encodeURIComponent(id)).then(d=>{
+  if(!cache.has(id))cache.set(id,Promise.all([fetchJSON('work/'+encodeURIComponent(id)),typeof audioVirtualFades!=='undefined'?audioVirtualFades.fetchFor(id):null]).then(([d,fades])=>{
    if(d.revisionId!==i.revisionId||d.work.id!==id)throw Error('revision');
+   if(fades)audioVirtualFades.attach(d,fades);
    for(const [id,f] of Object.entries(d.files)){
     if(f.id!==id||f.url!==null)throw Error('media URL');
     f.available=f.available===true&&f.publicationApproved===true;

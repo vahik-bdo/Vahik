@@ -41,6 +41,11 @@ function createAudioPlayerV2(view,navigation,visualizer){
  function arm(){
   clearTimeout(pauseJob);pauseJob=null;fresh=true;held=0;schedule([[0,0]])
  }
+ function virtualFade(span=d?.tl.spans[p?.queueIndex]){
+  if(!d||!span||!navigation)return null;
+  const ranges=navigation.get(d);
+  return audioVirtualFades.spanHasVirtual(ranges,span)?audioVirtualFades.windows(d,ranges,span):null;
+ }
  function shape(){
   if(!ready||!desired||media.paused||media.seeking||!ownsSource()||media.readyState<3)return;
   const span=d.tl.spans[p.queueIndex],pos=span.globalEnd-span.endSec+media.currentTime;
@@ -48,6 +53,10 @@ function createAudioPlayerV2(view,navigation,visualizer){
   for(const c of navigation.get(d).chapterBoundaries)if(c.exact){for(const edge of [c.start,c.end])if(edge>span.globalStart&&edge<span.globalEnd)ends.add(edge)}
   let stop=timer?.kind==='time'?pos+Math.max(0,timer.deadline-Date.now())*rate/1000:timer?.kind==='boundary'?timer.end:Infinity;
   if(stop<=pos){timerCheck();return}
+  const zones=virtualFade(span);
+  if(zones!==null){
+   schedule(audioVirtualFades.plan(zones,pos,span.globalEnd,rate,{explicitStop:stop}));fresh=false;return;
+  }
   if(stop<span.globalEnd)ends.add(stop);
   let a=span.globalStart,points=[[0,fresh?0:level()]],begin=0;
   for(const b of [...ends].sort((a,b)=>a-b)){
@@ -106,7 +115,7 @@ function createAudioPlayerV2(view,navigation,visualizer){
   stopPreload();if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;const next=d?.tl.spans[p.queueIndex+1];if(!next||next.fileId===p.fileId)return;const url=d.files[next.fileId]?.url;if(url){preload=new Audio();preload.crossOrigin='anonymous';preload.preload='metadata';preload.src=url}}
  function pause(reason=''){epoch++;desired=false;pendingHistory=null;soften();status=reason;save(true);release();notify()}
  function timerCheck(){if(!timer)return false;if(timer.kind==='time'&&Date.now()>=timer.deadline||timer.kind==='boundary'&&d?.work.id===timer.workId&&p&&Math.max(p.globalSec,ready?p.globalSec+media.currentTime-p.localSec:0)>=timer.end){timer=null;pause('sleepDone');return true}return false}
- async function play(){if(!d||!p)return;const url=currentURL();if(!url){pause('missingFile');return}const f=d.files[p.fileId];if(!media.canPlayType(f.revision.mimeType)){pause('unsupported');return}if(timerCheck())return;if(finished||p.globalSec>=d.tl.total){await move(d.tl.at(0),true);return}unlock();if(!desired){if(!media.paused&&pauseJob){clearTimeout(pauseJob);pauseJob=null;hold();fresh=false}else arm()}visualizer?.prepare(media,source,ctx);desired=true;status='waiting';const token=++epoch;claim();positionState();notify();try{media.playbackRate=rate;await media.play();if(token!==epoch)return;if(!desired)media.pause();else if(!media.paused&&curve.length===1){status='';shape();notify()}}catch(e){if(token===epoch)pause(e.name==='NotAllowedError'?'gesture':'failed')}}
+ async function play(){if(!d||!p)return;const url=currentURL();if(!url){pause('missingFile');return}const f=d.files[p.fileId];if(!media.canPlayType(f.revision.mimeType)){pause('unsupported');return}if(timerCheck())return;if(finished||p.globalSec>=d.tl.total){await move(d.tl.at(0),true);return}unlock();if(!desired){if(!media.paused&&pauseJob){clearTimeout(pauseJob);pauseJob=null;hold();fresh=false}else arm()}const zones=virtualFade();if(fresh&&zones!==null)schedule([[0,audioVirtualFades.gainAt(zones,p.globalSec)]]);visualizer?.prepare(media,source,ctx);desired=true;status='waiting';const token=++epoch;claim();positionState();notify();try{media.playbackRate=rate;await media.play();if(token!==epoch)return;if(!desired)media.pause();else if(!media.paused&&curve.length===1){status='';shape();notify()}}catch(e){if(token===epoch)pause(e.name==='NotAllowedError'?'gesture':'failed')}}
  async function move(target,auto=desired,follow=true){if(!d||!target)return;const same=p?.fileId===target.fileId&&ownsSource()&&ready&&!media.error;if(!follow||!desired)arm();else if(!same){const v=level();arm();if(auto&&target.localSec>d.tl.spans[target.queueIndex].startSec){fresh=false;schedule([[0,v]])}};epoch++;desired=!!auto;finished=target.globalSec>=d.tl.total;updatePosition(target,follow);if(timerCheck())return;const url=currentURL();if(!url){ready=false;media.pause();media.removeAttribute('src');media.load();pause('missingFile');return}if(!media.canPlayType(d.files[p.fileId].revision.mimeType)){ready=false;media.pause();pause('unsupported');return}if(same){try{media.currentTime=p.localSec}catch{ready=false}}else{ready=false;media.pause();media.src=url;media.load()};save(true);prepareNext();status=desired?'waiting':'';notify();if(desired&&!finished)await play();else if(finished)pause('complete');else if(!desired){media.pause();release()}}
  async function select(detail,target,{auto=true,context:ctx=null,checkpoint=true,logListening=true}={}){if(!target)return;save(true);if(checkpoint&&d&&!d.extra&&p)audioProgress.checkpoint(d,p,progressFields());if(d?.work.id!==detail.work.id||d?.extraUnitId!==detail.extraUnitId){timer=timer?.kind==='time'?timer:null;ready=false;media.pause();stopPreload()};d=detail;context=ctx;if(!auto||logListening)pendingHistory=auto?audioProgress.historyVersion():null;await move(target,auto,false)}
  function seek(n){if(d&&Number.isFinite(n)){if(p&&!d.extra)audioProgress.checkpoint(d,p,progressFields());move(d.tl.at(n))}}
