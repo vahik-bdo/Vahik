@@ -859,7 +859,9 @@ function queueSearchViewport(){
 }
 searchViewport?.addEventListener('resize',queueSearchViewport);
 searchViewport?.addEventListener('scroll',queueSearchViewport);
+let searchCleanupTimer=0;
 function openSearch(){
+ clearTimeout(searchCleanupTimer);searchCleanupTimer=0;
  ensureOverlays();
  if(q('#brSearch.open')){q('#brSearchInput').focus({preventScroll:true});return}
  closeCommentary();
@@ -879,11 +881,17 @@ function openSearch(){
 }
 function closeSearch(){
  searchGeneration++;
+ clearTimeout(searchCleanupTimer);searchCleanupTimer=0;
  const search=q('#brSearch');
  if(search){
   search.classList.remove('open');
   search.inert=true;
   search.setAttribute('aria-hidden','true');
+  const results=q('#brSearchResults');
+  if(results?.childElementCount)searchCleanupTimer=setTimeout(()=>{
+   searchCleanupTimer=0;
+   if(!search.classList.contains('open'))results.replaceChildren();
+  },260);
  }
  if(!q('#brCommentary.open'))q('#brScrim')?.classList.remove('on');
 }

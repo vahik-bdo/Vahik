@@ -220,7 +220,7 @@ document.addEventListener('visibilitychange',()=>{const a=au(),s=st();if(!a||!s)
 const ICO='<svg class="at-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z"/><path d="M16 9a4.2 4.2 0 0 1 0 6"/><path d="M18.6 6.4a8 8 0 0 1 0 11.2"/></svg>';
 function refresh(){const b=document.getElementById('bgp');if(!b)return;const on=isOn(),T=tx(),t=b.querySelector('.at-t'),h=document.getElementById('bgh');
  if(t.textContent!==T.t)t.textContent=T.t;const hs=on?T.on:T.off;if(h&&h.textContent!==hs)h.textContent=hs;
- b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')}
+ if(b.classList.contains('on')!==on)b.classList.toggle('on',on);const checked=on?'true':'false';if(b.getAttribute('aria-checked')!==checked)b.setAttribute('aria-checked',checked)}
 function mount(){const sec=document.querySelector('#panel [data-s="snd"]');if(!sec||document.getElementById('bgp'))return;
  sec.insertAdjacentHTML('beforeend','<div class="row bgrow"><button class="btn" id="bgp" type="button" role="switch" aria-checked="false"><span class="at-l">'+ICO+'<span class="at-t"></span></span><span class="at-sw" aria-hidden="true"><i></i></span></button></div><p class="bg-h" id="bgh"></p>');
  document.getElementById('bgp').onclick=()=>{const s=st(),a=au();if(!s)return;const v=!isOn();s.set('bgplay',v);if(a&&a.playing)keep(v);refresh()};
