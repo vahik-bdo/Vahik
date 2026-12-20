@@ -29,7 +29,7 @@ html:root[data-theme="warm-parchment"] body.br-mode {
 
 /* Reflection #8: one quiet, horizontally symmetrical glow at the foot.
    Match the approved CSS preview: no rays, masks, blur or moving layers. */
-html:root:not(.cross-reading) body.br-mode .hero .crossw::before {
+html:root body.br-mode .hero .crossw::before {
   --ambient-tone:var(--look-accent);
   --reflection-space:clamp(62px,7vw,94px);
   position:absolute;
@@ -107,7 +107,7 @@ html:root body.br-mode :is(#brSearch.open,#brPop.open,#brCommentary.open,#brHist
   box-shadow:inset 0 -1px 0 var(--look-crease);
 }
 @media (forced-colors:active) {
-  html:root:not(.cross-reading) body.br-mode .hero .crossw::before,
-  html:root:not(.cross-reading) body.br-mode .hero .crossw::after {content:none !important}
+  html:root body.br-mode .hero .crossw::before,
+  html:root body.br-mode .hero .crossw::after {content:none !important}
   html:root body.br-mode #brReader {background-image:none}
 }

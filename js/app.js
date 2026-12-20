@@ -6,7 +6,7 @@ const $=s=>document.querySelector(s);
 class State{
   static KEY='theo-reader-v1';
   static def={theme:'dark-black',font:(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)?'Literata':'Montserrat',size:20,particles:'off',track:0,vol:.4,click:true,mode:'full',notes:[],secs:0,lsize:340,lcolor:'',bg:'glow',autoTheme:true,lang:/^hy/.test(navigator.language)?'hy':/^ru/.test(navigator.language)?'ru':/^de/.test(navigator.language)?'de':'en',color:'',head:'',light:false,calm:false,candle:false};
-  constructor(){let s={};try{s=JSON.parse(localStorage.getItem(State.KEY))||{}}catch(e){}this.d={...State.def,...s};this.base=JSON.parse(JSON.stringify(this.d));if(!this.d.autoMig){this.d.autoMig=1;this.d.autoTheme=true;this.save()}}
+  constructor(){let s={};try{s=JSON.parse(localStorage.getItem(State.KEY))||{}}catch(e){}this.d={...State.def,...s};this.base=JSON.parse(JSON.stringify(this.d));const theme=VAHETheme.normalize(s);if(!this.d.autoMig||Object.keys(theme).some(k=>this.d[k]!==theme[k])){Object.assign(this.d,theme,{autoMig:1});this.save()}}
   set(k,v){this.d[k]=v;this.save()}
   /* Две вкладки: пишем не свою старую копию целиком, а только то, что изменили сами.
      Заметки сливаются по id (трёхстороннее слияние: что было при загрузке / что у нас / что сейчас в хранилище). */
@@ -169,7 +169,7 @@ class UIManager{
     const d=this.st.d,R=document.documentElement;
     this.initThemes();
     const checkTheme=()=>{
-      if(d.autoTheme)this.applyTheme();
+      this.applyTheme();
     };
     document.addEventListener('visibilitychange',()=>{
       if(document.visibilityState==='visible')checkTheme();
@@ -183,7 +183,7 @@ class UIManager{
     tick();
     $('#parts').onclick=e=>{const p=e.target.dataset.p;if(p)this.part(p)};
     $('#tracks').onclick=e=>{const i=e.target.dataset.i;if(+i===5&&!this.au.file){$('#af').click();return}if(i!==undefined){this.au.load(+i);this.sync();this.mark()}};
-    const mk=(id,key,list)=>{const el=$(id);el.innerHTML=list.map(v=>v?`<div class="sw" role="button" tabindex="0" aria-label="${v}" data-c="${v}" style="background:${v}"></div>`:'<button class="btn" data-c="" data-t="auto">Авто</button>').join('')+'<input type="color" value="#e0c27a" data-ta="a_cc">';const um=()=>{if((key==='head'||key==='color')&&d.autoTheme){this.st.set('autoTheme',false);this.applyTheme()}};el.onclick=e=>{if(e.target.dataset.c!==undefined){um();this.color(key,e.target.dataset.c)}};el.querySelector('input').oninput=e=>{um();this.color(key,e.target.value)}};
+    const mk=(id,key,list)=>{const el=$(id);el.innerHTML=list.map(v=>v?`<div class="sw" role="button" tabindex="0" aria-label="${v}" data-c="${v}" style="background:${v}"></div>`:'<button class="btn" data-c="" data-t="auto">Авто</button>').join('')+'<input type="color" value="#e0c27a" data-ta="a_cc">';el.onclick=e=>{if(e.target.dataset.c!==undefined)this.color(key,e.target.dataset.c)};el.querySelector('input').oninput=e=>{this.color(key,e.target.value)}};
     mk('#colors','color',['','#f1e9d2','#e0c27a','#bcd4f5','#b9cdb0','#e3b9b3','#2e2518']);
     mk('#heads','head',['','#b6b9c4','#c9a0dc','#8fd3c8','#e8836b','#9fb8ff','#8c5a1c']);
     mk('#lcolors','lcolor',['','#ffd27a','#ffffff','#8fb8ff','#ff9a76','#b08cff']);
@@ -264,11 +264,10 @@ class UIManager{
   ripple(x,y){for(let i=0;i<2;i++){const r=document.createElement('div');r.className='rip'+(i?' b':'');r.style.left=x+'px';r.style.top=y+'px';document.body.appendChild(r);r.addEventListener('animationend',()=>r.remove())}}
   sync(){const on=this.au.playing;$('#play').classList.toggle('on',on);$('#play').textContent=tr(on?'pause':'play')}
   color(k,c){
-    this.st.set(k,c);
     if(k!=='lcolor'){
-      this.applyTheme();
-      return;
+      const p=VAHETheme.resolve(this.st.d);Object.assign(this.st.d,VAHETheme.colorPatch(p.family,k,c));this.st.save();this.applyTheme();return;
     }
+    this.st.set(k,c);
     document.documentElement.style.setProperty('--lc',c);
     document.querySelectorAll('#lcolors [data-c]').forEach(e=>e.classList.toggle('on',e.dataset.c===c));
   }
@@ -298,48 +297,16 @@ class UIManager{
     for(const swatch of $('#themes').children){
       const key=swatch.dataset.th;
       const preset=this.presets.get(key);
-      swatch.ariaLabel=preset ? labels[preset.night?3:2]+' '+preset.day : themeNames[key][l];
+      if(swatch.hasAttribute('data-auto-palette')){const desc={ru:['Автопалитра дня','Автопалитра ночи'],en:['Automatic day palette','Automatic night palette'],hy:['Ցերեկվա ավտոգունապնակ','Գիշերվա ավտոգունապնակ'],de:['Automatische Tagpalette','Automatische Nachtpalette']}[l];swatch.ariaLabel=desc[swatch.dataset.shade==='night'?1:0];swatch.dataset.autoLabel=tr('auto');swatch.textContent=tr('auto')}else swatch.ariaLabel=preset ? labels[preset.night?3:2]+' '+preset.day : themeNames[key][l];
     }
     if($('#modal').classList.contains('open'))$('#mh').textContent=tr(sh.editId?'n_edit':'a_note');this.calm(this.st.d.calm);this.renderNotes();if(LC)LC.apply();
     $('#fold').dataset.label=tr('a_camp');document.querySelectorAll('#lm button').forEach(b=>b.classList.toggle('on',b.dataset.l===l))}
   observeBook(){if(!this.io)this.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');this.io.unobserve(e.target);if(e.target.id==='end')setTimeout(()=>$('#bl').classList.add('in'),3200)}}),{threshold:.12});document.querySelectorAll('#bookBody .rv,#bookBody h2').forEach(n=>this.io.observe(n))}
   calm(v){document.body.classList.toggle('calm',v);this.st.set('calm',v);$('#cm').classList.toggle('on',!v);$('#cm').textContent=tr('anim')+': '+tr(v?'off':'on')}
   // One row per local day. Each triplet is background, text, heading and cross accent.
-  static MONTH=[
-    ['#f1e8d6','#392e22','#784828', '#16110e','#dfd1bc','#e6b47d'],
-    ['#e2ebe9','#233937','#205f60', '#08191b','#cadeda','#82cec5'],
-    ['#eae5ef','#342d42','#604575', '#171221','#dbd2e6','#c5a5e0'],
-    ['#e5ebdc','#283525','#426035', '#0f1a12','#d2dcc8','#a9cf91'],
-    ['#f1e1dc','#412e2b','#893e39', '#200f13','#e4ceca','#ef9f92'],
-    ['#e0e8f1','#25344a','#305688', '#0c1525','#d0dbea','#90baf1'],
-    ['#efe7d7','#393123','#715323', '#141516','#ded9cd','#e6c484'],
-    ['#dfeae4','#253c35','#20614a', '#091915','#c8ded5','#80c9ad'],
-    ['#eee2e9','#422d3b','#803f61', '#1d111c','#e0ccd9','#df9dc3'],
-    ['#e1e7e9','#28383e','#38596b', '#0e171e','#cddae1','#98c5d9'],
-    ['#f3e6ce','#423322','#845020', '#1b140d','#e3d5c1','#e7b673'],
-    ['#e4e5f1','#30324a','#494f87', '#101227','#d1d4eb','#a2acf3'],
-    ['#e8ebdf','#30372a','#555e2d', '#14180e','#d9ddc6','#bccd88'],
-    ['#f1e2d9','#452e26','#85402a', '#20130f','#e4cfc3','#efab83'],
-    ['#dee9eb','#21363d','#215d70', '#091820','#c9dfe4','#86cbdc'],
-    ['#ebe4dc','#392f2b','#6e4941', '#1b1413','#e0d1ca','#d9aa94'],
-    ['#e7e3ed','#382d41','#644365', '#191120','#dbd1e3','#d1a6d1'],
-    ['#dfe9df','#253629','#386344', '#0c1911','#cde0cf','#90caa0'],
-    ['#ede7da','#3f3224','#785127', '#171311','#dbd4c3','#d5b489'],
-    ['#dfe6ef','#27374c','#3c5481', '#0b1320','#cdd8e6','#a1bae2'],
-    ['#efe1e1','#442b33','#853756', '#1e0e16','#e3cdd2','#eb99b4'],
-    ['#e3ebe6','#243934','#296252', '#0d1c19','#c8ddd5','#96d0bd'],
-    ['#eae6de','#373530','#62523b', '#141517','#d6d5cd','#d7bb91'],
-    ['#e4e6ee','#303444','#42577a', '#111623','#cfd6e8','#a4bce8'],
-    ['#f0e3d4','#3f3023','#75432b', '#1c120f','#e1d0c1','#e6a781'],
-    ['#e2ebed','#233941','#295870', '#0a1821','#c7dce5','#8cc3e0'],
-    ['#eae8d9','#373522','#5e5b24', '#19180d','#dcd9c1','#d6cb83'],
-    ['#ede2eb','#402f41','#77426e', '#1b1020','#e1d1e1','#d8a4cc'],
-    ['#e1e8e4','#273a33','#365f54', '#0c1917','#ceddd7','#97c4b7'],
-    ['#e7e5f0','#34304a','#584488', '#141126','#d6d2e8','#b6a6ed'],
-    ['#f2e9d9','#3b2f23','#774722', '#110f10','#dfd4c4','#ebbe85']
-  ];
-  static BAR={'blue-dark':'#070b14','dark-black':'#000000','nardo-grey':'#4a4c50','warm-parchment':'#f4ebd8','forest':'#08130e','bordeaux':'#16080d','dusk':'#120d1f','ice':'#e3ecf3','dark-sky':'#08182a'};
-  static HEAD={'blue-dark':'#8fd3c8','dark-black':'#b6b9c4','nardo-grey':'#f2c4a8','warm-parchment':'#8c5a1c','forest':'#a8d98f','bordeaux':'#e8836b','dusk':'#c9a0dc','ice':'#2d5f8b','dark-sky':'#7fd0ff'};/* цвет заголовков и креста в авто-режиме, контраст ≥4.5:1 */
+  static MONTH=VAHETheme.MONTH;
+  static BAR=VAHETheme.BAR;
+  static HEAD=VAHETheme.HEAD;
   initThemes(){
     const list=$('#themes'),prev=$('#themesPrev'),next=$('#themesNext');
     this.presets=new Map();
@@ -351,10 +318,11 @@ class UIManager{
       button.dataset.shade=night?'night':'day';
       list.append(button);
     };
+    for(const family of ['day','night']){add('auto-'+family,UIManager.MONTH[new Date().getDate()-1][family==='night'?3:0],family==='night');const b=list.lastElementChild;b.setAttribute('data-auto-palette','');b.dataset.autoLabel=tr('auto');b.textContent=tr('auto')}
     for(const key of Object.keys(themeNames)){
       add(key,UIManager.BAR[key],key!=='ice'&&key!=='warm-parchment');
     }
-    for(const day of [1,2,3,4,5,6,8,9,10,11,12,13,14,17,18,21,23,26,27,29,31]){
+    for(const day of VAHETheme.DAYS){
       for(const night of day===31?[false]:[false,true]){
         const key=(night?'night-':'day-')+day;
         const [bg,fg,head]=UIManager.MONTH[day-1].slice(night?3:0);
@@ -367,9 +335,9 @@ class UIManager{
       next.disabled=list.scrollLeft+list.clientWidth>=list.scrollWidth-1;
     };
     const dayFilter=$('#themesDay'),nightFilter=$('#themesNight');
-    const saved=list.querySelector('[data-th="'+CSS.escape(String(this.st.d.theme))+'"]');
+    const saved=VAHETheme.resolve(this.st.d);
     this.filterThemes=shade=>{
-      const mode=this.st.d.autoTheme?'auto':shade;
+      const mode=VAHETheme.normalize(this.st.d).themeMode;
       const toggle=dayFilter.parentElement;
       toggle.dataset.mode=mode;
       [dayFilter,$('#themesAuto'),nightFilter].forEach((b,i)=>b.setAttribute('aria-pressed',String(['day','auto','night'][i]===mode)));
@@ -382,14 +350,7 @@ class UIManager{
     };
     const auto=$('#themesAuto'),toggle=auto.parentElement;
     const choose=mode=>{
-      if(mode==='auto'){
-        this.st.set('autoTheme',true);
-        this.applyTheme();
-        return;
-      }
-      const swatches=Array.from(list.children).filter(b=>b.dataset.shade===mode);
-      const target=swatches.find(b=>b.dataset.th===this.st.d.theme)||swatches.find(b=>b.dataset.th===list.dataset[mode])||swatches[0];
-      if(target)target.click();
+      Object.assign(this.st.d,VAHETheme.modePatch(mode));this.st.save();this.applyTheme();
     };
     const modes=['day','auto','night'];
     let gesture;
@@ -451,19 +412,17 @@ class UIManager{
       this.revealTheme(target);
     };
     list.onclick=e=>{
-      const theme=e.target.dataset.th;
+      const theme=e.target.dataset.th,family=e.target.dataset.shade;
       if(!theme)return;
-      list.dataset[e.target.dataset.shade]=theme;
-      Object.assign(this.st.d,{autoTheme:false,theme,color:'',head:''});
+      Object.assign(this.st.d,VAHETheme.palettePatch(family,e.target.hasAttribute('data-auto-palette')?'':theme));
       this.st.save();
       this.applyTheme();
     };
-    this.filterThemes(saved?.dataset.shade||'night');
+    this.filterThemes(saved.family);
   }
   markThemeSelection(){
-    const {theme,autoTheme}=this.st.d;
-    const list=$('#themes');
-    const selected=autoTheme?null:[...list.children].find(button=>button.dataset.th===theme);
+    const list=$('#themes'),p=this.currentTheme||VAHETheme.resolve(this.st.d);
+    const selected=[...list.children].find(button=>button.dataset.th===p.selected);
     const focusable=selected&&!selected.hidden?selected:list.querySelector('button:not([hidden])');
     for(const swatch of list.children){
       swatch.setAttribute('aria-pressed',swatch===selected);
@@ -472,38 +431,13 @@ class UIManager{
     if(selected&&!selected.hidden&&selected.offsetWidth)this.revealTheme(selected);
   }
   applyTheme(now=new Date()){
-    const d=this.st.d,root=document.documentElement;
-    const day=now.getDate()-1;
-    const night=now.getHours()<8||now.getHours()>=19;
-    const key=d.autoTheme ? day+'-'+night : null;
-    if(key&&this.activePalette===key)return;
-    this.activePalette=key;
-    const manual=this.presets.get(d.theme);
-    if(!manual&&!Object.prototype.hasOwnProperty.call(UIManager.BAR,d.theme))d.theme='dark-black';
-    const palette=d.autoTheme||!!manual;
-    const [bg,fg,head]=d.autoTheme ? UIManager.MONTH[day].slice(night?3:0)
-      : manual ? [manual.bg,manual.fg,manual.head] : [UIManager.BAR[d.theme],'',UIManager.HEAD[d.theme]];
-    const dark=d.autoTheme?night:manual?.night;
-    const chosen=$('#themes').querySelector('[data-th="'+CSS.escape(d.theme)+'"]');
-    this.filterThemes?.(d.autoTheme?(night?'night':'day'):chosen?.dataset.shade||'night');
-    const lightBase=parseInt(bg.slice(1,3),16)>parseInt(bg.slice(5,7),16)?'warm-parchment':'ice';
-    root.dataset.theme=palette ? (dark?'blue-dark':lightBase) : d.theme;
-    root.toggleAttribute('data-calendar',palette);
-    const style=root.style;
-    style.setProperty('--bg',palette?bg:'');
-    style.setProperty('--fg',d.autoTheme?fg:d.color||fg);
-    style.setProperty('--head',d.autoTheme?head:d.head||head);
-    const meta=document.querySelector('meta[name=theme-color]');
-    if(meta){
-      meta.dataset.readerColor=bg;
-      if(!root.classList.contains('launching'))meta.content=bg;
-    }
+    const p=VAHETheme.resolve(this.st.d,now);
+    if(this.activePalette===p.key)return;
+    this.activePalette=p.key;this.currentTheme=p;
+    this.filterThemes?.(p.family);VAHETheme.paint(document,p);
+    for(const b of document.querySelectorAll('#themes [data-auto-palette]'))b.style.setProperty('--sample-bg',VAHETheme.MONTH[now.getDate()-1][b.dataset.shade==='night'?3:0]);
     this.markThemeSelection();
-    for(const [id,key] of [['colors','color'],['heads','head']]){
-      document.querySelectorAll('#'+id+' [data-c]').forEach(button=>{
-        button.classList.toggle('on',button.dataset.c===(d.autoTheme?'':d[key]));
-      });
-    }
+    for(const [id,choice] of [['colors',p.colorChoice],['heads',p.headChoice]])document.querySelectorAll('#'+id+' [data-c]').forEach(button=>button.classList.toggle('on',button.dataset.c===choice));
     this.mark();
   }
   font(f){if(!['Optima','Literata','Lora','EB Garamond','PT Serif','Montserrat'].includes(f))f='Literata';loadFont(f);document.documentElement.style.setProperty('--ff',FONTS[f]);document.body.style.fontFamily=FONTS[f];this.st.set('font',f);this.mark()}
@@ -781,7 +715,7 @@ const pr=$$('#prayer'),st=()=>{const on=!pr.classList.contains('off');de.style.o
 new MutationObserver(st).observe(pr,{attributes:true,attributeFilter:['class']});st();
 const tt=(i,k)=>{const e=$$('#'+i);if(e)e.title=e.ariaLabel=xl(k)};tt('bNotes','notes');tt('bPr','prayers');tt('bSet','settings');tt('bNew','newnote');tt('bFs','fs');tt('bFind','find')}
 const state=new State(),fx=new ParticleEngine($('#fx')),audio=new AudioController(state),ui=new UIManager(state,fx,audio);
-addEventListener('storage',e=>{if(e.key===State.KEY){state.sync();try{ui.renderNotes()}catch(_){}}});
+addEventListener('storage',e=>{if(e.key===State.KEY){state.sync();try{ui.applyTheme();ui.renderNotes()}catch(_){}}});
 const sh=new SelectionHandler(state,ui);$('#bNew').onclick=()=>sh.newNote();window.__noteVerse=(t,r,k,mode,keys)=>sh.newNote(t,r,k,mode,keys);window.__noteEntries=()=>state.d.notes.filter(x=>x.k).map(x=>({k:x.k,ks:x.ks,mode:x.mode}));new Weather(audio);new Flame();LC=new LightController(state,fx);ui.i18n();xInit();xInit2();atmosphereIcons();initSealMotion();xInit3();
 
 ;(function(){document.addEventListener('click',function(e){if(e.target!==document.documentElement)return;['panel','npanel','ppanel','hpanel','rpanel'].forEach(function(id){var p=document.getElementById(id);if(p)p.classList.remove('open')})})})();

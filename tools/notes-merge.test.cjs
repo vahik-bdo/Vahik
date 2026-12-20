@@ -1,14 +1,15 @@
 // Две вкладки с общим localStorage: заметки и настройки не должны затирать друг друга.
 const {test} = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
+const VAHETheme = require('../js/theme-policy.js');
 const src = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8');
 const m = /class State\{[\s\S]*?\n\}\n/.exec(src);
 assert.ok(m, 'class State not found');
 function tabs() {
   const mem = new Map();
   const localStorage = {getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v))};
-  const make = new Function('localStorage', 'matchMedia', 'navigator', 'screen', m[0] + '; return State;');
-  const State = make(localStorage, () => ({matches: false}), {language: 'en'}, {width: 1000, height: 800});
+  const make = new Function('localStorage', 'matchMedia', 'navigator', 'screen', 'VAHETheme', m[0] + '; return State;');
+  const State = make(localStorage, () => ({matches: false}), {language: 'en'}, {width: 1000, height: 800}, VAHETheme);
   return {State, mem, read: () => JSON.parse(mem.get(State.KEY))};
 }
 test('note A in tab 1 and note B in tab 2 both survive', () => {
@@ -47,4 +48,13 @@ test('sync() picks up another tab without losing anything', () => {
   t1.d.notes.push({id: 1, t: 'A'}); t1.save();
   t2.sync();
   assert.deepEqual(t2.d.notes.map(n => n.t), ['A']);
+});
+
+test('day/night theme preferences merge independently across stale tabs', () => {
+  const {State,read}=tabs(), t1=new State(),t2=new State();
+  Object.assign(t1.d,VAHETheme.palettePatch('day','ice'));t1.save();
+  Object.assign(t2.d,VAHETheme.palettePatch('night','dusk'));t2.save();
+  assert.equal(read().dayPalette,'ice');assert.equal(read().nightPalette,'dusk');
+  t1.sync();Object.assign(t1.d,VAHETheme.palettePatch('day',''));t1.save();
+  assert.equal(read().dayPalette,'');assert.equal(read().nightPalette,'dusk');
 });

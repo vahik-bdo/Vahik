@@ -46,6 +46,7 @@ body.idle .ui{opacity:0;pointer-events:none}
 #panel.open,#npanel.open,#ppanel.open,#hpanel.open{opacity:1;transform:none;pointer-events:auto}
 body.idle #panel.open,body.idle #npanel.open,body.idle #ppanel.open,body.idle #hpanel.open{opacity:0}
 #panel h4,#npanel h4,#ppanel h4,#hpanel h4{margin:1em 0 .5em;color:var(--sunyel,#f7c548);font-weight:500}
+#panel h4{color:var(--settings-head,var(--head))}
 #panel h4:first-child{margin-top:0}
 .row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;transition:transform .25s}
@@ -404,6 +405,10 @@ body.idle #panel.open,body.idle #npanel.open,body.idle #ppanel.open,body.idle #x
 #themes button[aria-pressed=true]::before{
  border-color:var(--fg);
 }
+#themes button[data-auto-palette]{font:600 9px/1 Manrope,system-ui,sans-serif;color:var(--fg)}
+#themes button[data-auto-palette]::before{grid-area:1/1;border-style:dashed;background:color-mix(in srgb,var(--sample-bg) 40%,var(--panel))}
+#themes button[data-auto-palette]{position:relative;font-size:0}
+#themes button[data-auto-palette]::after{content:attr(data-auto-label);grid-area:1/1;position:relative;font:600 9px/1 Manrope,system-ui,sans-serif;pointer-events:none}
 #themes button[hidden]{display:none}
 .theme-filter{
  display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px;
