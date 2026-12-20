@@ -1,4 +1,4 @@
-/* Mobile B: one stable bottom surface, with the existing reader/player actions. */
+/* Mobile B: transparent bottom region with the existing reader/player actions. */
 #vaheMobileNav,#vaheMobileMore,#mbSurface{display:none}
 @media (max-width:560px),(max-width:880px) and (pointer:coarse){
 html{--mb-safe:max(12px,env(safe-area-inset-bottom,0px));--mb-nav:56px;--mb-edge:calc(var(--mb-safe) + var(--mb-nav) + 8px);scroll-padding-bottom:var(--mb-edge)}
@@ -10,7 +10,10 @@ body.br-mode:not(.zen):not(.msel-on) #vaheMobileNav{display:grid}
  font:500 13px/1.25 Manrope,system-ui,sans-serif;color:var(--fg);background:color-mix(in srgb,var(--bg) 90%,var(--fg));border:1px solid var(--line);border-radius:22px;z-index:44;
  box-shadow:0 5px 20px rgba(0,0,0,.16);
 }
-#vaheMobileNav{bottom:var(--mb-safe);height:var(--mb-nav);grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px}
+#vaheMobileNav{bottom:var(--mb-safe);height:var(--mb-nav);grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px;
+ /* Tint is confined to the rounded control itself. */
+ background:color-mix(in srgb,color-mix(in srgb,var(--bg) 90%,var(--fg)) 88%,transparent);
+}
 #vaheMobileNav button,#vaheMobileMore button{color:inherit;background:none;border:0;border-radius:15px;font:inherit;cursor:pointer;min-width:0;touch-action:manipulation;transform:none!important;translate:none!important;scale:none!important;animation:none!important}
 #vaheMobileNav button{display:grid;align-content:center;justify-items:center;gap:3px;font-size:10.5px;letter-spacing:-.025em;padding:1px}
 #vaheMobileNav svg,#vaheMobileMore svg{width:19px;height:19px;flex:none}
@@ -31,9 +34,6 @@ body:has(#vaheMobileMore:not([hidden])) #vahePremiumHost{display:none}
 html body.br-mode #vahePremiumHost:not(.panel)::before{display:none}
 /* The player animates its own glass; the reserved anchor never interpolates through the toolbar. */
 html body.br-mode #vahePremiumHost:not(.panel){transition:none!important}
-/* A clean, solid reserved strip behind both rows. Never blur or paint ghost text. */
-body.br-mode:not(.zen):not(.msel-on) #mbSurface{display:block;position:fixed;inset:auto 0 0;height:var(--mb-edge);background:var(--bg);z-index:38;pointer-events:none}
-body.br-mode:has(#vahePremiumHost:not([hidden])):not(:has(#vaheMobileMore:not([hidden]),#brPop.open)) #mbSurface{height:max(var(--mb-edge),calc(var(--listen-gap,0px) - 8px))}
-html.cross-reading #mbSurface,body:has(#vahePremiumHost[data-mobile-expanded]:not([hidden]),#brSearch.open,#brHist.open,#brCommentary.open,#modal.open,#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#xp.open,#ctm.open,#lpk,#prayer:not(.off),dialog[open],#fold.open,#instBox) #mbSurface{display:none!important}
+/* Keep the geometric reading/audio gap, but do not paint a full-width band. */
 html body.br-mode:has(#vaheMobileMore:not([hidden])){overflow:hidden}
 }
