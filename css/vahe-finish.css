@@ -1,0 +1,124 @@
+/* VAHE · Свет на полях. Reader paint, typography and approved editorial width.
+   No alternate mode, markup, shaders, assets or transition changes. */
+html:root body.br-mode {
+  --look-surface: color-mix(in srgb, var(--bg) 94%, var(--fg));
+  --look-control: color-mix(in srgb, var(--bg) 92%, var(--fg));
+  --look-line: color-mix(in srgb, var(--fg) 20%, transparent);
+  --look-quiet: color-mix(in srgb, var(--fg) 70%, var(--bg));
+  --look-ink: color-mix(in srgb, var(--fg) 91%, var(--bg));
+  --look-accent: color-mix(in srgb, var(--head) 67%, var(--fg));
+  --look-active: color-mix(in srgb, var(--head) 12%, var(--look-surface));
+  --look-crease: color-mix(in srgb, var(--head) 31%, transparent);
+}
+html:root[data-theme="dark-black"] body.br-mode {
+  --look-surface: #151413;
+  --look-control: #191816;
+  --look-line: #39342e;
+  --look-accent: #d7ba93;
+  --look-active: #28221c;
+  --look-crease: #65533d;
+}
+html:root[data-theme="warm-parchment"] body.br-mode {
+  --look-surface: #f5eee0;
+  --look-control: #f6eedf;
+  --look-line: #c0ac8d;
+  --look-accent: #765637;
+  --look-active: #e9ddc8;
+  --look-crease: #baa381;
+}
+
+/* Косой свет: static paint behind the etched SVG, not part of the 3D scene. */
+html:root:is([data-theme="dark-black"],[data-theme="warm-parchment"]):not(.cross-reading) body.br-mode .hero .crossw.relief-ready::before {
+  --ambient-core: 255 216 165;
+  --ambient-tint: 200 135 78;
+  --ambient-shadow: 103 76 54;
+  position:absolute;
+  content:"" !important;
+  z-index:-1;
+  inset:-42px clamp(-120px,-9vw,-46px) -18px;
+  display:block;
+  opacity:1;
+  pointer-events:none;
+  transform:none;
+  animation:none !important;
+  filter:none;
+  backdrop-filter:none;
+  will-change:auto;
+  mix-blend-mode:normal;
+}
+html:root[data-theme="warm-parchment"]:not(.cross-reading) body.br-mode .hero .crossw.relief-ready::before {
+  --ambient-core: 255 252 230;
+  --ambient-tint: 255 233 183;
+  --ambient-shadow: 160 112 58;
+}
+
+/* Shared chrome contrast. */
+html:root body.br-mode #brMeta {
+  color:var(--look-quiet);
+}
+html:root body.br-mode :is(#brRt,#dt) {
+  background-color:var(--look-control);
+  border-color:var(--look-line);
+}
+html:root body.br-mode :is(#brSearch.open,#brPop.open,#brCommentary.open,#brHist.open,#panel.open) {
+  background-color:var(--look-surface) !important;
+  border-color:var(--look-line);
+}
+html:root body.br-mode :is(#brSearch.open,#brPop.open,#brCommentary.open) :is(.br-search-head,.nv-top,.br-com-head) {
+  box-shadow:inset 0 -1px 0 color-mix(in srgb, var(--fg) 10%, transparent);
+}
+html:root body.br-mode :is(#brSearchInput,#brComSearch input) {
+  background-color:var(--look-control);
+  border-color:var(--look-line);
+}
+html:root body.br-mode :is(#brSearchInput,#brComSearch input):focus-visible {
+  outline:2px solid var(--look-accent);
+  outline-offset:-2px;
+}
+html:root body.br-mode :is(#brPop,#brCommentary) :is(.bp-i.on,.bp-n.on,.br-com-tabs button.on) {
+  background-color:var(--look-active);
+  color:var(--look-accent);
+}
+html:root body.br-mode #brComPos {color:var(--look-accent)}
+html:root body.br-mode #brRail.open #brRb {
+  background-color:var(--look-surface);
+  border-color:var(--look-line);
+}
+
+/* Свет на полях. Same engraving and controls, with the approved wider light. */
+html:root[data-theme="dark-black"]:not(.cross-reading) body.br-mode .hero .crossw.relief-ready::before {
+  inset:-47px clamp(-151px,-10.8vw,-51px) -20px;
+  background:
+    radial-gradient(ellipse 37% 30% at 63% 32%,rgb(var(--ambient-core) / .29),rgb(var(--ambient-tint) / .17) 42%,rgb(var(--ambient-tint) / .048) 74%,transparent 100%),
+    radial-gradient(ellipse 43% 46% at 51% 47%,rgb(var(--ambient-tint) / .17),rgb(var(--ambient-shadow) / .09) 58%,transparent 99%),
+    radial-gradient(ellipse 34% 19% at 45% 72%,rgb(var(--ambient-tint) / .072),transparent 100%);
+}
+html:root[data-theme="warm-parchment"]:not(.cross-reading) body.br-mode .hero .crossw.relief-ready::before {
+  inset:-47px clamp(-151px,-10.8vw,-51px) -20px;
+  background:
+    radial-gradient(ellipse 36% 31% at 64% 33%,rgb(var(--ambient-core) / .68),rgb(var(--ambient-tint) / .25) 45%,transparent 98%),
+    radial-gradient(ellipse 47% 47% at 48% 48%,rgb(var(--ambient-shadow) / .18),rgb(var(--ambient-shadow) / .071) 54%,transparent 100%);
+}
+html:root body.br-mode .hero {
+  margin-bottom:clamp(.75rem,1.25vh,1rem);
+}
+html:root body.br-mode .hero h1 {
+  letter-spacing:-.015em;
+}
+html:root body.br-mode #brChapterTitle {
+  color:var(--look-accent);
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+html:root body.br-mode #brReader :is(.br-vtext,.br-cassv) {color:var(--look-ink)}
+html:root body.br-mode #brReader .br-vnum {color:var(--look-accent)}
+@media (min-width:1050px) {
+  html:root body.br-mode #brReader {max-width:min(730px,100%)}
+}
+html:root body.br-mode :is(#brSearch.open,#brPop.open,#brCommentary.open,#brHist.open) :is(.br-search-head,.nv-top,.br-com-head) {
+  box-shadow:inset 0 -1px 0 var(--look-crease);
+}
+@media (forced-colors:active) {
+  html:root:is([data-theme="dark-black"],[data-theme="warm-parchment"]):not(.cross-reading) body.br-mode .hero .crossw.relief-ready::before {content:none !important}
+  html:root body.br-mode #brReader {background-image:none}
+}

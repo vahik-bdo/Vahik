@@ -49,26 +49,37 @@ const audioPremiumRanges=(()=>{
   const entryUnit=row?.links[row.preferredLinkIndex]?.unitId;
   return {chapter,unit:linkedUnit||d.work.units[entryUnit]};
  }
- function step(d,p,context,direction){
-  if(!d||!p)return null;
-  const r=get(d),v=view(d,p);
+ // Stay in the selected work and its chapter/unit order. Unpublished files
+ // cannot be transport targets, but remain untouched in the canonical queue.
+ function neighbor(d,queue,index,direction){
+  for(let i=index+direction;i>=0&&i<queue.length;i+=direction){
+   const item=queue[i];
+   if(d.files[item.position.fileId]?.available===true)return item;
+  }
+  return null;
+ }
+ function step(d,p,context,direction,v){
+  if(!d||!p||direction!==1&&direction!==-1)return null;
+  const r=get(d);
+  v??=view(d,p);
   const explicitUnit=context?.unitId;
   const chapter=context?.chapter??v.chapter?.chapter??
     (chapterRoles.has(v.unit?.u.role)?linkedChapter(d,v.unit.u):undefined);
   if(!explicitUnit&&chapter!=null){
    const i=r.chapterQueue.findIndex(c=>c.chapter===chapter);
-   const next=i<0?undefined:r.chapterQueue[i+direction];
+   const next=i<0?null:neighbor(d,r.chapterQueue,i,direction);
    return next?{position:next.position,context:chapterContext(next)}:null;
   }
   const unit=explicitUnit||v.unit?.id;
   if(unit){
    const i=r.unitQueue.findIndex(u=>u.id===unit);
-   const next=i<0?undefined:r.unitQueue[i+direction];
+   const next=i<0?null:neighbor(d,r.unitQueue,i,direction);
    return next?{position:next.position,context:{unitId:next.id}}:null;
   }
   // At the beginning of a whole recording, before its first chapter marker.
-  const first=r.chapterQueue[0]||r.unitQueue[0];
-  if(direction===1&&first&&p.globalSec<first.start){
+  const queue=r.chapterQueue.length?r.chapterQueue:r.unitQueue;
+  const first=direction===1?neighbor(d,queue,-1,1):null;
+  if(first&&p.globalSec<first.start){
    return {position:first.position,context:first.chapter!=null?chapterContext(first):{unitId:first.id}};
   }
   return null;

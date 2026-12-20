@@ -9,6 +9,7 @@ const vahePremiumTemplate=`<style>
 button,input{appearance:none;cursor:pointer;border:0;padding:0;background:none;color:inherit;touch-action:manipulation}
 button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;transition:opacity .15s}
 button:active{opacity:.7}
+#prev[aria-disabled="true"],#next[aria-disabled="true"]{opacity:.44;cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid var(--head);outline-offset:2px}
 svg{width:20px;height:20px;fill:currentColor;display:block}
 #pl{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);border:1px solid var(--edge);border-radius:32px;box-shadow:0 10px 36px -12px #0006,inset 0 1px 1px #fff2;pointer-events:auto;padding:8px 12px 4px;transform-origin:50% 80%;transition:opacity .24s,transform .46s var(--spring),visibility 0s}
@@ -105,9 +106,17 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 #curtain .bar{position:absolute;left:0;right:0;bottom:7px;height:9px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--head) 78%,#fff),color-mix(in srgb,var(--head) 94%,#fff) 50%,color-mix(in srgb,var(--head) 78%,#fff));transform-origin:50% 100%;
  box-shadow:0 0 12px color-mix(in srgb,var(--head) 45%,transparent),0 1px 5px rgb(0 0 0 / .35),inset 0 1px 0 rgb(255 255 255 / .45);animation:cur-in .55s cubic-bezier(.2,.9,.25,1.2) .1s both}
 .light #curtain .bar{box-shadow:0 0 0 1px rgb(0 0 0 / .12),0 1px 5px rgb(0 0 0 / .22),inset 0 1px 0 rgb(255 255 255 / .35)}
-#curtain .bar i{display:none}
+/* One glass silhouette replaces the flat paint only while it has a real waveform. */
+#curtain .curtain-wave{position:absolute;display:none;pointer-events:none;inset:-4px auto auto 0;width:112px;height:17px;overflow:visible;filter:drop-shadow(0 1px 4px rgb(0 0 0 / .32)) drop-shadow(0 0 6px color-mix(in srgb,var(--head) 31%,transparent))}
+.light #curtain .curtain-wave{filter:drop-shadow(0 1px 3px rgb(0 0 0 / .24))}
+.curtain-stop-side{stop-color:color-mix(in srgb,var(--head) 78%,#fff)}
+.curtain-stop-mid{stop-color:color-mix(in srgb,var(--head) 94%,#fff)}
+@media(prefers-reduced-motion:no-preference){
+ #curtain .bar[data-live]{background:none;box-shadow:none}
+ #curtain .bar[data-live] .curtain-wave{display:block}
+}
 /* cur-in is a deliberate fold-in animation; hover only changes paint. */
-@media(hover:hover) and (pointer:fine){#curtain:hover .bar{box-shadow:0 0 12px color-mix(in srgb,var(--head) 55%,transparent),0 1px 5px rgb(0 0 0 / .35),inset 0 1px 0 rgb(255 255 255 / .45)}}
+@media(hover:hover) and (pointer:fine){#curtain:hover .bar:not([data-live]){box-shadow:0 0 12px color-mix(in srgb,var(--head) 55%,transparent),0 1px 5px rgb(0 0 0 / .35),inset 0 1px 0 rgb(255 255 255 / .45)}}
 #curtain:focus-visible{outline:2px solid var(--head);outline-offset:-2px}
 @keyframes cur-flow{to{transform:translateX(-50%)}}
 @keyframes cur-in{0%{opacity:0;transform:scale(.25,2.6)}55%{opacity:1;transform:scale(1.1,.8)}100%{opacity:1;transform:none}}
@@ -118,17 +127,17 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
  <div class="row">
  <button id="fold"><svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 3v24M8 7h8M4 12h16M8 22l8-4"/></svg></button>
  <button class="label" aria-expanded="false" aria-describedby="ms"><small id="msource"></small><b id="mt"></b><small id="ms"></small></button>
- <div class="transport"><button id="prev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm13 0v14L9 12z"/></svg></button>
+ <div class="transport"><button id="prev" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm13 0v14L9 12z"/></svg></button>
  <button class="jump" id="rewind"><svg viewBox="0 0 28 28"><path d="M5 9a11 11 0 1 1-1.5 8M5 3v6h6"/><text x="14" y="18">15</text></svg></button>
  <button id="mplay"><svg viewBox="0 0 24 24"><path class="play" d="M6 3v18l15-9z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
  <button class="jump" id="forward"><svg viewBox="0 0 28 28"><path transform="translate(28 0) scale(-1 1)" d="M5 9a11 11 0 1 1-1.5 8M5 3v6h6"/><text x="14" y="18">15</text></svg></button>
- <button id="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button>
+ <button id="next" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button>
  </div>
  </div>
  <div class="track"><span id="elapsed"></span><span id="remaining"></span><svg class="voice" aria-hidden="true" preserveAspectRatio="none"><defs><path id="voice-bars"/></defs><use href="#voice-bars" class="quiet-bars"/><use href="#voice-bars" class="heard-bars"/><use href="#voice-bars" class="focus-bars"/></svg><input id="seek" type="range" min="0" step=".1"></div>
  <button type="button" id="openChapter" hidden></button>
 </aside>
-<button id="curtain" type="button" inert><span class="bar"><i></i></span></button>
+<button id="curtain" type="button" inert><span class="bar"><svg class="curtain-wave" viewBox="0 0 112 17" aria-hidden="true" focusable="false"><defs><linearGradient id="curtain-glass" x1="0" x2="112" gradientUnits="userSpaceOnUse"><stop offset="0" class="curtain-stop-side"/><stop offset=".5" class="curtain-stop-mid"/><stop offset="1" class="curtain-stop-side"/></linearGradient><linearGradient id="curtain-rim" x1="0" x2="0" y1="2" y2="15" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".60"/><stop offset=".52" stop-color="#fff" stop-opacity=".23"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs><path fill="url(#curtain-glass)" stroke="url(#curtain-rim)" stroke-width=".75" stroke-linejoin="round"/></svg></span></button>
 <div id="toast" role="status"></div>
 </div>`;
 

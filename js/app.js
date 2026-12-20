@@ -21,7 +21,7 @@ class State{
     out.notes=State.mergeNotes(Array.isArray(b.notes)?b.notes:[],Array.isArray(this.d.notes)?this.d.notes:[],Array.isArray(s.notes)?s.notes:[]);
     return out}
   apply(out){Object.assign(this.d,out);this.base=JSON.parse(JSON.stringify(this.d))}
-  save(){try{const out=this.merge();localStorage.setItem(State.KEY,JSON.stringify(out));this.apply(out)}catch(e){}}
+  save(){try{const out=this.merge();localStorage.setItem(State.KEY,JSON.stringify(out));this.apply(out);return true}catch(e){return false}}
   sync(){try{this.apply(this.merge())}catch(e){}}
 }
 
@@ -110,6 +110,25 @@ class LightController{
   apply(){this.syncAnimation();this.el.style.display=this.on?'block':'none';$('#lt').classList.toggle('on',this.on);$('#lt').textContent=tr('light')+': '+tr(this.on?'on':'off');document.body.classList.toggle('candle',this.cd);$('#cd').classList.toggle('on',this.cd);$('#cd').textContent=lightModeName()+': '+tr(this.cd?'on':'off');$('#lCandle')?.setAttribute('aria-pressed',String(this.cd))}
 }
 
+// The iOS keyboard can shrink only the visual viewport. Keep editing and
+// note actions above it without changing the closed-keyboard layout.
+const noteViewport=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1) ? window.visualViewport : null;
+function syncNoteViewport(){
+  const modal=$('#modal');
+  if(!modal?.classList.contains('open')||!noteViewport)return;
+  const editing=document.activeElement===$('#mt');
+  if(editing&&Math.abs(noteViewport.scale-1)<.02&&innerHeight-noteViewport.height>100){
+    modal.style.setProperty('--note-viewport-top',noteViewport.offsetTop+'px');
+    modal.style.setProperty('--note-viewport-height',noteViewport.height+'px');
+    modal.setAttribute('data-note-viewport','');
+  }else if(innerHeight-noteViewport.height<=100||Math.abs(noteViewport.scale-1)>=.02){
+    modal.removeAttribute('data-note-viewport');
+  }
+}
+noteViewport?.addEventListener('resize',syncNoteViewport);
+noteViewport?.addEventListener('scroll',syncNoteViewport);
+
 class SelectionHandler{
   constructor(st,ui){this.st=st;this.ui=ui;this.btn=$('#sel');this.range=null;
     const chk=()=>setTimeout(()=>this.check(),10);
@@ -117,24 +136,31 @@ class SelectionHandler{
     document.addEventListener('selectionchange',()=>{if(getSelection().isCollapsed)this.btn.style.display='none'});
     this.btn.addEventListener('mousedown',e=>e.preventDefault());
     this.btn.addEventListener('click',()=>{this.editId=null;this.ref='';this.vk='';this.open()});
-    this.editId=null;const md=$('#modal'),mt=$('#mt'),cnt=()=>{const n=mt.value.length;$('#mcnt').textContent=n?n+' / '+mt.maxLength:'';$('#ms').disabled=!mt.value.trim()};
+    this.editId=null;const md=$('#modal'),mt=$('#mt'),cnt=()=>{const n=mt.value.length,info=$('#mcnt');info.removeAttribute('role');info.textContent=n?n+' / '+mt.maxLength:'';$('#ms').disabled=!mt.value.trim()};
     mt.addEventListener('input',cnt);this.cnt=cnt;
     $('#mc').onclick=()=>this.close();$('#mx').onclick=()=>this.close();
     md.addEventListener('click',e=>{if(e.target===md)this.close()});
     document.addEventListener('keydown',e=>{if(!md.classList.contains('open'))return;if(e.key==='Escape')this.close();else if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();this.save()}});
     $('#ms').onclick=()=>this.save();}
-  close(){const md=$('#modal');if(!md.classList.contains('open'))return;md.classList.add('closing');setTimeout(()=>{md.classList.remove('open','closing')},180)}
+  close(){const md=$('#modal');if(!md.classList.contains('open'))return;md.classList.add('closing');setTimeout(()=>{md.classList.remove('open','closing');md.removeAttribute('data-note-viewport')},180)}
   check(){const s=getSelection();if(s.isCollapsed||s.toString().trim().length<3)return;
     this.range=s.getRangeAt(0);this.text=s.toString().trim();
     const r=this.range.getBoundingClientRect();
     this.btn.style.display='block';this.btn.style.left=(r.left+r.width/2+scrollX)+'px';this.btn.style.top=(r.top+scrollY)+'px'}
   newNote(text='',ref='',k=''){this.text=text||'';this.ref=ref||'';this.vk=k||'';this.editId=null;this.open()}
   edit(id){const n=this.st.d.notes.find(x=>x.id==id);if(!n)return;this.text=n.q||'';this.ref=n.r||'';this.vk=n.k||'';this.editId=id;this.open(n.t)}
-  open(v=''){const mq=$('#mq');mq.textContent=this.text?'«'+this.text+'»':'';mq.dataset.ref=this.text&&this.ref?this.ref:'';$('#mh').textContent=tr(this.editId?'n_edit':'a_note');$('#mt').value=v;this.cnt();$('#modal').classList.remove('closing');$('#modal').classList.add('open');this.btn.style.display='none';setTimeout(()=>{const t=$('#mt');t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length)},60)}
+  open(v=''){const mq=$('#mq');mq.textContent=this.text?'«'+this.text+'»':'';mq.dataset.ref=this.text&&this.ref?this.ref:'';$('#mh').textContent=tr(this.editId?'n_edit':'a_note');$('#mt').value=v;this.cnt();$('#modal').classList.remove('closing');$('#modal').classList.add('open');this.btn.style.display='none';setTimeout(()=>{const t=$('#mt');t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);syncNoteViewport()},60)}
   save(){const body=$('#mt').value.trim();if(!body)return;
-    const ns=this.st.d.notes,ed=this.editId?ns.find(x=>x.id==this.editId):null;let nid=null;
-    if(ed){ed.t=body;ed.u=Date.now();nid=ed.id}else{nid=Date.now();const o={id:nid,q:this.text,t:body};if(this.ref)o.r=this.ref;if(this.vk)o.k=this.vk;ns.push(o)}
-    this.st.save();this.close();this.editId=null;getSelection().removeAllRanges();this.ui.renderNotes(nid)}
+    const previous=this.st.d.notes,ns=previous.slice(),index=this.editId?ns.findIndex(x=>x.id==this.editId):-1;let nid;
+    if(index>=0){const ed=ns[index];nid=ed.id;ns[index]={...ed,t:body,u:Date.now()}}
+    else{nid=Date.now();const o={id:nid,q:this.text,t:body};if(this.ref)o.r=this.ref;if(this.vk)o.k=this.vk;ns.push(o)}
+    this.st.d.notes=ns;
+    if(!this.st.save()){
+      this.st.d.notes=previous;
+      const info=$('#mcnt');info.setAttribute('role','status');info.textContent=tr('n_savefail');
+      $('#mt').focus({preventScroll:true});return;
+    }
+    this.close();this.editId=null;getSelection().removeAllRanges();this.ui.renderNotes(nid)}
 }
 
 class UIManager{
@@ -472,13 +498,13 @@ class UIManager{
     nt.querySelectorAll('.nn-t,.nn>q').forEach(e=>e.onclick=()=>sh.edit(e.closest('.nn').dataset.id));
     nt.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const x=find(b.dataset.copy);if(!x)return;const t=(x.q?'«'+x.q+'»\n':'')+x.t;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
       b.classList.add('ok');b.title=tr('n_copied');setTimeout(()=>{b.classList.remove('ok');b.title=tr('n_copy')},1300)});
-    nt.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const c=b.closest('.nn');const go=()=>{this.st.d.notes=this.st.d.notes.filter(x=>x.id!=b.dataset.del);this.st.save();this.renderNotes()};if(c){c.classList.add('gone');setTimeout(go,260)}else go()})}
+    nt.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const c=b.closest('.nn');const go=()=>{const prev=this.st.d.notes;this.st.d.notes=prev.filter(x=>x.id!=b.dataset.del);if(this.st.save())this.renderNotes();else{this.st.d.notes=prev;c?.classList.remove('gone')}};if(c){c.classList.add('gone');setTimeout(go,260)}else go()})}
 }
 const wr=el=>{el.classList.add('wr');el.innerHTML=el.textContent.split(' ').map((w,i)=>`<span style="--i:${i}">${w}</span>`).join(' ')};
 const D={"title":["","","","","",""],"sub":["","","","","",""],"prayer":["Господи Иисусе Христе, Сыне Божий, помилуй меня, грешного.","Lord Jesus Christ, Son of God, have mercy on me, a sinner.","Տեր Հիսուս Քրիստոս, Աստծո Որդի, ողորմիր ինձ՝ մեղավորիս։","Panie Jezu Chryste, Synu Boży, zmiłuj się nade mną, grzesznym.","Herr Jesus Christus, Sohn Gottes, erbarme Dich meiner, des Sünders.","Uram, Jézus Krisztus, Isten Fia, könyörülj rajtam, bűnösön."],"amen":["Аминь","Amen","Ամեն","Amen","Amen","Ámen"],"bless":["Да благословит каждого, читающего это, Господь Бог наш Иисус Христос. Аминь.","May our Lord God Jesus Christ bless everyone who reads this. Amen.","Թող մեր Տեր Աստված Հիսուս Քրիստոսը օրհնի յուրաքանչյուրին, ով կարդում է սա։ Ամեն։","Niech Pan, nasz Bóg Jezus Chrystus, błogosławi każdemu, kto to czyta. Amen.","Möge unser Herr und Gott Jesus Christus jeden segnen, der dies liest. Amen.","Áldjon meg minden olvasót a mi Urunk és Istenünk, Jézus Krisztus. Ámen."],"t_view":["Вид","Appearance","Տեսք","Wygląd","Ansicht","Megjelenés"],"t_atm":["Атмосфера","Atmosphere","Մթնոլորտ","Atmosfera","Atmosphäre","Hangulat"],"t_snd":["Звук","Sound","Ձայն","Dźwięk","Klang","Hang"],"t_more":["Ещё","More","Ավելին","Więcej","Mehr","Továbbiak"],"theme":["Тема","Theme","Թեմա","Motyw","Thema","Téma"],"bg":["Фон","Background","Ֆոն","Tło","Hintergrund","Háttér"],"font":["Шрифт","Font","Տառատեսակ","Krój pisma","Schrift","Betűtípus"],"serif":["С засечками","With serifs","Ելուստներով","Szeryfowy","Mit Serifen","Talpas"],"sans":["Без засечек","Without serifs","Առանց ելուստների","Bezszeryfowy","Ohne Serifen","Talpatlan"],"ctext":["Цвет текста","Text color","Տեքստի գույն","Kolor tekstu","Textfarbe","Szöveg színe"],"chead":["Цвет заголовков и креста","Heading and cross color","Վերնագրերի և խաչի գույն","Kolor nagłówków i krzyża","Farbe der Überschriften und des Kreuzes","Címek és kereszt színe"],"size":["Размер","Size","Չափ","Rozmiar","Größe","Méret"],"auto":["Авто","Auto","Ավտո","Auto","Auto","Automatikus"],"parts":["Частицы","Particles","Մասնիկներ","Cząsteczki","Partikel","Részecskék"],"p0":["Нет","None","Չկա","Brak","Keine","Nincs"],"p1":["Снег","Snow","Ձյուն","Śnieg","Schnee","Hó"],"p2":["Дождь","Rain","Անձրև","Deszcz","Regen","Eső"],"p3":["Фимиам","Incense","Խունկ","Kadzidło","Weihrauch","Tömjén"],"light":["Свет курсора","Cursor light","Կուրսորի լույս","Światło kursora","Cursor-Licht","Kurzor fénye"],"lsize":["Размер света","Light size","Լույսի չափ","Rozmiar światła","Lichtgröße","Fény mérete"],"lcolor":["Цвет света","Light color","Լույսի գույն","Kolor światła","Lichtfarbe","Fény színe"],"autoth":["Автосмена тем","Switch themes automatically","Թեմաների ավտոմատ փոփոխություն","Automatyczna zmiana motywów","Automatischer Themenwechsel","Automatikus témaváltás"],"on":["вкл","on","միաց.","wł.","an","be"],"off":["выкл","off","անջ.","wył.","aus","ki"],"candle":["Свеча","Candle","Մոմ","Świeca","Kerze","Gyertya"],"bg_none":["Чистый","Plain","Պարզ","Czyste","Schlicht","Tiszta"],"bg_glow":["Сияние","Glow","Փայլ","Blask","Schein","Ragyogás"],"bg_fog":["Туман","Fog","Մառախուղ","Mgła","Nebel","Köd"],"bg_stars":["Звёзды","Stars","Աստղեր","Gwiazdy","Sterne","Csillagok"],"s_rain":["Дождь","Rain","Անձրև","Deszcz","Regen","Eső"],"s_fire":["Камин","Fireplace","Բուխարի","Kominek","Kamin","Kandalló"],"s_choir":["Хор","Choir","Երգչախումբ","Chór","Chor","Kórus"],"s_classic":["Классика","Classical","Դասական","Klasyka","Klassik","Klasszikus"],"s_storm":["Метель","Blizzard","Բուք","Zamieć","Schneesturm","Hóvihar"],"s_own":["Свой трек","Your own track","Սեփական ձայնագրություն","Własny utwór","Eigene Audiodatei","Saját zene"],"play":["Играть","Play","Միացնել","Odtwórz","Abspielen","Lejátszás"],"pause":["Пауза","Pause","Դադար","Pauza","Pause","Szünet"],"click":["Клик","Click","Կտտոց","Klik","Klick","Kattintás"],"vol":["Громкость","Volume","Ձայնի ուժգնություն","Głośność","Lautstärke","Hangerő"],"anim":["Анимации","Animations","Անիմացիաներ","Animacje","Animationen","Animációk"],"prayerbtn":["Молитва","Prayer","Աղոթք","Modlitwa","Gebet","Ima"],"notes":["Заметки","Notes","Նշումներ","Notatki","Notizen","Jegyzetek"],"settings":["Настройки","Settings","Կարգավորումներ","Ustawienia","Einstellungen","Beállítások"],"refl":["Размышления","Reflections","Խորհրդածություններ","Refleksje","Gedanken","Elmélkedések"],"empty":["Смахните стих влево, чтобы добавить размышление.","Swipe left across a verse to add a reflection.","Սահեցրեք համարի տեքստի վրայով ձախ՝ խորհրդածություն ավելացնելու համար։","Przesuń werset w lewo, aby dodać refleksję.","Wischen Sie auf einem Vers nach links, um einen Gedanken hinzuzufügen.","Húzd balra a verset, hogy elmélkedést adj hozzá."],"addn":["Добавить размышление","Add reflection","Ավելացնել խորհրդածություն","Dodaj refleksję","Gedanken hinzufügen","Elmélkedés hozzáadása"],"ph":["Ваше размышление…","Your reflection…","Ձեր խորհրդածությունը…","Twoja refleksja…","Ihr Gedanke…","Az elmélkedésed…"],"cancel":["Отмена","Cancel","Չեղարկել","Anuluj","Abbrechen","Mégse"],"save":["Сохранить","Save","Պահպանել","Zapisz","Speichern","Mentés"],"del":["удалить","delete","ջնջել","usuń","löschen","törlés"],"m_full":["Развернуто","Expanded","Ընդլայնված","Rozszerzony","Erweitert","Részletes"],"prayers":["Молитвы","Prayers","Աղոթքներ","Modlitwy","Gebete","Imák"],"a_camp":["Звуки природы","Sounds of nature","Բնության ձայներ","Dźwięki natury","Naturklänge","Természet hangjai"],"a_menu":["Меню","Menu","Ընտրացանկ","Menu","Menü","Menü"],"figcap":["Крестом радость пришла всему миру.","Through the Cross joy has come to all the world.","Խաչով ուրախություն եկավ ամբողջ աշխարհին։","Przez Krzyż radość przyszła na cały świat.","Durch das Kreuz kam Freude in die ganze Welt.","A Kereszt által öröm jött az egész világra."],"figcap2":["Сын Божий стал Человеком, чтобы коснуться нас и исцелить.","The Son of God became Man to touch and heal us.","Աստծո Որդին մարդ դարձավ, որպեսզի դիպչի մեզ և բժշկի։","Syn Boży stał się Człowiekiem, aby nas dotknąć i uzdrowić.","Der Sohn Gottes wurde Mensch, um uns zu berühren und zu heilen.","Isten Fia emberré lett, hogy megérinthessen és meggyógyítson minket."],"m_min":["Минимализм","Minimal","Նվազագույն","Minimalnie","Minimalistisch","Minimalista"],"a_cross":["Православный крест","Orthodox cross","Ուղղափառ խաչ","Krzyż prawosławny","Orthodoxes Kreuz","Ortodox kereszt"],"a_wind":["Ветер","Wind","Քամի","Wiatr","Wind","Szél"],"a_birds":["Пение птиц","Birdsong","Թռչունների երգ","Śpiew ptaków","Vogelgesang","Madárdal"],"a_bolt":["Гроза","Thunderstorm","Ամպրոպ","Burza","Gewitter","Zivatar"],"a_note":["Новая заметка","New note","Նոր նշում","Nowa notatka","Neue Notiz","Új jegyzet"],"a_lang":["Язык","Language","Լեզու","Język","Sprache","Nyelv"],"a_cc":["Свой цвет","Custom color","Սեփական գույն","Własny kolor","Eigene Farbe","Egyéni szín"],"close":["Закрыть","Close","Փակել","","Schließen"],"a_textsize":["Размер текста","Text size","Տեքստի չափ","","Textgröße"]};
 const TH='assets/audio/bolt.mp3';
 const PR=[{"title": {"ru": "Отче наш", "en": "Our Father", "de": "Vaterunser", "hy": "Հայր մեր"}, "text": {"ru": "Отче наш, Который на небесах! Да святится имя Твое.<br>Да придет Царство Твое. Да будет воля Твоя и на земле, как на небе.<br>Хлеб наш насущный дай нам сегодня.<br>И прости нам долги наши, как и мы простили должникам нашим.<br>И не введи нас во искушение. Но избавь нас от лукавого.<br>Ибо Твое есть Царство и сила и слава во веки. Аминь.", "en": "Our Father who is in heaven, Hallowed be Your name.<br>Your kingdom come. Your will be done, on earth as it is in heaven.<br>Give us this day our daily bread.<br>And forgive us our debts, as we also have forgiven our debtors.<br>And do not lead us into temptation, but deliver us from evil.<br>For Yours is the kingdom and the power and the glory forever. Amen.", "de": "Unser Vater, der du bist in den Himmeln, geheiligt werde dein Name;<br>dein Reich komme; dein Wille geschehe, wie im Himmel also auch auf Erden.<br>Unser nötiges Brot gib uns heute;<br>und vergib uns unsere Schulden, wie auch wir unseren Schuldnern vergeben;<br>und führe uns nicht in Versuchung, sondern errette uns von dem Bösen.", "hy": "Հա՛յր մեր, որ երկնքում ես, սուրբ լինի քո անունը.<br>քո արքայությունը գա, քո կամքը լինի ինչպես երկնքում, այնպես էլ երկրի վրա։<br>Տո՛ւր մեզ այսօր մեր հանապազօրյա հացը։<br>Եվ ների՛ր մեզ մեր պարտքերը, ինչպես մենք ենք ներում մեր պարտապաններին։<br>Եվ մի՛ տար մեզ փորձության, այլ ազատի՛ր մեզ չարից։"}}, {"title": {"ru": "Иисусова молитва", "en": "The Jesus Prayer", "de": "Jesusgebet", "hy": "Հիսուսի աղոթք"}, "text": {"ru": "Господи Иисусе Христе, Сыне Божий, помилуй меня, грешного.", "en": "Lord Jesus Christ, Son of God, have mercy on me, a sinner.", "de": "Herr Jesus Christus, Sohn Gottes, erbarme dich meiner, des Sünders.", "hy": "Տեր Հիսուս Քրիստոս, Աստծո Որդի, ողորմիր ինձ՝ մեղավորիս։"}}];
-let LC=null,LANG=0;Object.assign(D,{n_edit:['Изменить заметку','Edit note','Խմբագրել նշումը','Edytuj notatkę','Notiz bearbeiten','Jegyzet szerkesztése'],n_copy:['Копировать','Copy','Պատճենել','Kopiuj','Kopieren','Másolás'],n_copied:['Скопировано','Copied','Պատճենվեց','Skopiowano','Kopiert','Másolva']});
+let LC=null,LANG=0;Object.assign(D,{n_savefail:['Не удалось сохранить. Текст остался в поле; попробуйте ещё раз.','Could not save. Your text is still here; try again.','Չհաջողվեց պահպանել։ Տեքստը մնացել է դաշտում, նորից փորձեք։','Nie udało się zapisać. Tekst pozostał w polu. Spróbuj ponownie.','Speichern fehlgeschlagen. Der Text bleibt im Feld. Versuchen Sie es erneut.','A mentés sikertelen. A szöveg megmaradt a mezőben; próbálja újra.'],n_edit:['Изменить заметку','Edit note','Խմբագրել նշումը','Edytuj notatkę','Notiz bearbeiten','Jegyzet szerkesztése'],n_copy:['Копировать','Copy','Պատճենել','Kopiuj','Kopieren','Másolás'],n_copied:['Скопировано','Copied','Պատճենվեց','Skopiowano','Kopiert','Másolva']});
 const tr=k=>D[k][LANG];
 const FONTS={"Optima":"'Optima Local','Noto Sans Armenian',sans-serif","Montserrat":"'Montserrat','Noto Sans Armenian',sans-serif","Lora":"'Lora','Noto Serif Armenian',serif","Cormorant":"'Cormorant Garamond','Noto Serif Armenian',serif","EB Garamond":"'EB Garamond','Noto Serif Armenian',serif","Playfair":"'Playfair Display','Noto Serif Armenian',serif","Literata":"'Literata','Literata Local','Noto Serif Armenian','PT Serif',Georgia,'Times New Roman',serif","PT Serif":"'PT Serif','Noto Serif Armenian',serif","Spectral":"'Spectral','Noto Serif Armenian',serif","Alegreya":"'Alegreya','Noto Serif Armenian',serif","Philosopher":"'Philosopher','Noto Serif Armenian',serif","Old Standard":"'Old Standard TT','Noto Serif Armenian',serif","Marck Script":"'Marck Script','Noto Serif Armenian',serif","Inter":"'Inter','Noto Sans Armenian',sans-serif","Manrope":"'Manrope','Noto Sans Armenian',sans-serif"};
 /* Literata и армянские шрифты грузятся сразу (index.html); остальные из списка — только когда читатель их выбрал */
@@ -525,8 +551,18 @@ draw(){const x=this.x,W=this.W,H=this.H;x.clearRect(0,0,W,H);x.lineCap='round';x
   for(let k=0;k<14;k++){const a=q.x-q.l*k/14,b=q.x-q.l*(k+1)/14;x.globalAlpha=Math.max(0,q.a*(1-k/14)*Math.min(1,q.x/300));x.lineWidth=q.s*(1-k/20);x.beginPath();x.moveTo(a,q.y+Math.sin(a*.012+q.ph)*q.m);x.lineTo(b,q.y+Math.sin(b*.012+q.ph)*q.m);x.stroke()}}
  const B=this.b;if(B){const age=performance.now()-B.t;if(age>B.d)this.b=null;else{const a=(1-age/B.d)*(.55+.45*Math.abs(Math.sin(age/55*B.fl)));x.globalAlpha=a*.22;x.fillStyle=B.c;x.fillRect(0,0,W,H);x.globalAlpha=a;x.strokeStyle=B.c;x.shadowColor=B.c;x.shadowBlur=22;[[B.s,B.w],[B.r,B.w*.5]].forEach(([L,w])=>{x.lineWidth=w;x.beginPath();L.forEach(g=>{x.moveTo(g[0],g[1]);x.lineTo(g[2],g[3])});x.stroke()});x.shadowBlur=0}}x.globalAlpha=1}
 }
-['copy','cut','contextmenu','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target.nodeType===1?e.target:e.target.parentElement;if(!t||!t.closest('textarea'))e.preventDefault()}));
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&'cxaspu'.includes(e.key.toLowerCase())&&!(e.target.closest&&e.target.closest('textarea')))e.preventDefault()});
+// Keep the existing reading-surface policy, but do not block normal editing
+// of the visitor's own text in a search field or note.
+const readerEditable=e=>{
+  const el=e.composedPath()[0];
+  return el?.matches?.('textarea,input[type="search"],input[type="text"],input:not([type])')||el?.isContentEditable;
+};
+['copy','cut','contextmenu','dragstart','selectstart'].forEach(type=>document.addEventListener(type,e=>{
+  if(!readerEditable(e))e.preventDefault();
+}));
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&'cxaspu'.includes(e.key.toLowerCase())&&!readerEditable(e))e.preventDefault();
+});
 $('#bulb').onclick=e=>{e.stopPropagation();$('#fb').click()};
 {const P=ParticleEngine.prototype,L=P.loop,mob=matchMedia('(pointer:coarse)').matches||innerWidth<700,low=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;let last=0,slow=0;
 P.loop=function(t){if(this.q===undefined){this.q=(mob?.6:1)*(low?.6:1);this.seed()}if(last){const d=t-last;slow=d>30?slow+1:Math.max(0,slow-1);if(slow>40&&this.q>.25){this.q*=.6;slow=0;this.seed()}}last=t;return L.call(this,t)};

@@ -19,6 +19,7 @@ const audioLibrary=(()=>{
   'andrew-caesarea':['Андрей Кесарийский','Andrew of Caesarea','Անդրեաս Կեսարացի','Andreas von Caesarea']
  };
  const scriptureMode={cassian:'cass',synodal:'syn',rbo:'rbo'};
+ const transport=[['prev',-1],['next',1]];
  let curtainCtl,lang=0,player,voice,host,root,shell,request=0,lastWave='',lastTitle='',currentState=null;
  const t=k=>S[k]?.[lang]||k;
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
@@ -246,15 +247,17 @@ const audioLibrary=(()=>{
    $('#'+id).onclick=()=>{const s=player.snapshot();if(s.p)seekVisible(s.p.globalSec+seconds)};
   }
   $('#mplay').onclick=()=>player.toggle();
-  $('#prev').onclick=()=>player.skip(-1);
-  $('#next').onclick=()=>player.skip(1);
+  for(const [id,direction] of transport){
+   const button=$('#'+id);
+   button.onclick=()=>{if(button.ariaDisabled!=='true')player.skip(direction)};
+  }
   root.addEventListener('pointerdown',()=>{holding=true;clearTimeout(idle)});
   for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>{
    if(holding){holding=false;armIdle()}
   });
   for(const event of ['pointermove','keydown','focusin','input','click'])root.addEventListener(event,armIdle);
   bindSheet();
-  voice=createVoiceWave(shell,$('.voice'),$('#voice-bars'));
+  voice=createVoiceWave(shell,$('.voice'),$('#voice-bars'),$('.curtain-wave'));
   player=createAudioPlayerV2(renderPlayer,audioPremiumRanges,voice);
   const restoreRequest=request;
   audioProgress.migrateLegacy().catch(()=>{}).then(async legacy=>{
@@ -268,19 +271,146 @@ const audioLibrary=(()=>{
   }).catch(()=>{});
  }
  // A read-only tap keeps the native media element in charge of audible playback.
- function createVoiceWave(shell,svg,path){
+ function createVoiceWave(shell,svg,path,curtain){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let audio,stream,source,analyser,bins,playing=false,frame=0,last=0;
+  let audio,media,source,analyser,bins,playing=false,muted=false,frame=0,last=0,pageLive=true;
   let width=0,levels=[],rest=[];
+  const folded=()=>shell.classList.contains('folded');
   const enabled=()=>!reduced.matches&&!shell.classList.contains('lite');
-  const visible=()=>!document.hidden&&!host.hidden;
-  function prepare(media,node,c){
- if(!node||source)return;audio=c;source=node;analyser=c.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.48;bins=new Uint8Array(analyser.frequencyBinCount);node.connect(analyser);sync()
- }
- let focus=null;
+  const visible=()=>pageLive&&!document.hidden&&!host.hidden;
+  // Reuse the analyser already connected for the open player. No new
+  // AudioContext, media source, audio connection or media request.
+  const curtainPath=curtain?.querySelector('path'),strip=curtain?.parentElement;
+  const trail=[],historyMs=180,points=15;
+  let presence=0,quietSince=null;
+  let waveform=null,curtainJob=null,curtainLast=0,previousPath='',curtainFailed=false;
+  function prepare(element,node,c){
+   if(!node||source)return;
+   try{
+    const listener=c.createAnalyser();
+    listener.fftSize=1024;listener.smoothingTimeConstant=.48;
+    const values=new Uint8Array(listener.frequencyBinCount);
+    node.connect(listener);
+    audio=c;media=element;source=node;analyser=listener;bins=values;
+   }catch{return} // Visualisation must never prevent native playback.
+   try{
+    if(curtainPath&&strip&&typeof analyser.getFloatTimeDomainData==='function')waveform=new Float32Array(analyser.fftSize);
+    for(const ev of ['playing','canplay','seeking','seeked','emptied','ended','volumechange'])element.addEventListener(ev,syncCurtain);
+    c.addEventListener?.('statechange',syncCurtain);
+   }catch{waveform=null;curtainFailed=true}
+   sync();
+  }
+  function canReadCurtain(){
+   return waveform&&!curtainFailed&&visible()&&enabled()&&folded()&&playing&&!muted
+    &&audio.state==='running'&&!media.paused&&!media.seeking&&!media.ended&&!media.error&&!media.muted&&media.readyState>=3;
+  }
+  function flatCurtain(){
+   presence=0;trail.length=0;
+   if(previousPath){previousPath='';curtainPath.removeAttribute('d');strip.removeAttribute('data-live')}
+  }
+  function clearCurtain(){
+   if(curtainJob!==null)clearTimeout(curtainJob);
+   curtainJob=null;curtainLast=0;quietSince=null;
+   flatCurtain();
+  }
+  function syncCurtain(){
+   if(!canReadCurtain()){clearCurtain();return}
+   if(curtainJob===null)curtainJob=setTimeout(curtainTick,0);
+  }
+  function roundedEdge(coords){
+   const f=n=>n.toFixed(2);let d='';
+   for(let i=1;i<coords.length-1;i++){
+    const [ax,ay]=coords[i-1],[x,y,q]=coords[i],[bx,by]=coords[i+1];
+    d+='L'+f(x+(ax-x)*q)+' '+f(y+(ay-y)*q)+'Q'+f(x)+' '+f(y)+' '+f(x+(bx-x)*q)+' '+f(y+(by-y)*q);
+   }
+   const [x,y]=coords.at(-1);return d+'L'+f(x)+' '+f(y);
+  }
+  const softLevel=rms=>Math.tanh(17*Math.max(0,rms-.004));
+  function measureSpeech(time){
+   const step=waveform.length/4,hz=audio.sampleRate||48000;
+   let loudest=0;
+   // Each analyser window gives four actual time slices. Half a syllable's
+   // energy, crest and roughness change shape, not just the whole strip's size.
+   for(let start=0;start<waveform.length;start+=step){
+    let sum=0,power=0,flux=0,lo=0,hi=0,prev=waveform[start];
+    const end=start+step;
+    for(let i=start;i<end;i++){
+     const v=waveform[i],dv=v-prev;prev=v;sum+=v;power+=v*v;flux+=dv*dv;
+     lo=Math.min(lo,v);hi=Math.max(hi,v);
+    }
+    const dc=sum/step,rms=Math.sqrt(Math.max(0,power/step-dc*dc)),energy=softLevel(rms);
+    loudest=Math.max(loudest,energy);
+    const rise=Math.min(1,Math.sqrt(flux/step)/(rms+.008));
+    const crest=Math.min(1,Math.max(0,((hi-lo)*.5/(rms+.008)-1.25)/3.4));
+    const bias=Math.max(-1,Math.min(1,(hi+lo-2*dc)/(.025+hi-lo)));
+    const stamp=time-(waveform.length-end+step/2)*1000/hz;
+    if(!trail.length||stamp>trail[0][0])trail.unshift([stamp,energy,rise,crest,bias]);
+   }
+   while(trail.length>2&&trail.at(-2)[0]<time-historyMs-50)trail.pop();
+   if(trail.length>48)trail.length=48;
+   return loudest;
+  }
+  function sampleSpeech(at){
+   for(let i=0;i<trail.length;i++){
+    const a=trail[i];
+    if(a[0]>at)continue;
+    const b=trail[i-1]||a,t=a===b?0:(at-a[0])/(b[0]-a[0]);
+    return a.slice(1).map((v,k)=>v+(b[k+1]-v)*t);
+   }
+   return [0,0,0,0];
+  }
+  // The entire capsule becomes one thin voice contour. Equal-time points
+  // have no slot weights, repeated peaks, oscillator or baked timeline.
+  function liquidOutline(energy,time,dt){
+   presence+=(energy-presence)*(1-Math.exp(-dt/(energy>presence?34:115)));
+   if(presence<(previousPath ? .035:.07))return '';
+   const a=Math.min(1,presence*1.4),r=4.5-3.27*a,f=n=>n.toFixed(2);
+   const upper=[[r,8.5-r]],lower=[[r,8.5+r]];
+   const latest=trail[0]?.[0]??time;
+   for(let i=0;i<points;i++){
+    const u=i/(points-1);
+    const [signal,texture,crest,bias]=sampleSpeech(latest-(1-u)*historyMs);
+    const taper=Math.min(1,u*4.7,(1-u)*4.7);
+    const peak=taper*signal*(.79+.21*crest);
+    const x=13+86*u+.8*taper*signal*bias;
+    const half=4.5*(1-a)+a*(1.16+4.45*peak);
+    const centre=8.5+.55*a*taper*signal*bias;
+    // Sharp consonants soften less than sustained vowels; both edges round.
+    const round=.28-.12*texture;
+    upper.push([x,centre-half,round]);
+    lower.push([x,centre+half*(1-.13*a*peak),round]);
+   }
+   upper.push([112-r,8.5-r]);lower.push([112-r,8.5+r]);lower.reverse();
+   const cap='A'+f(r)+' '+f(r)+' 0 0 1 ';
+   return 'M'+f(r)+' '+f(8.5-r)+roundedEdge(upper)+cap+f(112-r)+' '+f(8.5+r)
+    +roundedEdge(lower)+cap+f(r)+' '+f(8.5-r)+'Z';
+  }
+  function curtainTick(){
+   curtainJob=null;
+   if(!canReadCurtain()){clearCurtain();return}
+   try{
+    analyser.getFloatTimeDomainData(waveform);
+    const time=performance.now(),dt=curtainLast?Math.min(135,time-curtainLast):34;
+    curtainLast=time;
+    const energy=measureSpeech(time);
+    quietSince=energy>.02?null:quietSince??time;
+    // Speech releases gently; true silence clears all history and restores
+    // exactly the flat paint. Continue only the low-rate input probe.
+    const d=quietSince!==null&&time-quietSince>=102?(flatCurtain(),''):liquidOutline(energy,time,dt);
+    if(d!==previousPath){
+     if(d)curtainPath.setAttribute('d',d);else curtainPath.removeAttribute('d');
+     if(Boolean(d)!==Boolean(previousPath))strip.toggleAttribute('data-live',!!d);
+     previousPath=d;
+    }
+   }catch{curtainFailed=true;clearCurtain();return}
+   // A single ~29 Hz task, only while the closed strip is playing and visible.
+   curtainJob=setTimeout(curtainTick,34);
+  }
+  let focus=null;
  function point(value){
   if(focus===value)return;
   focus=value;
+  if(folded())return;
   if(!enabled()){levels=rest.map((h,i)=>targetHeight(i,0));draw();return}
   if(!frame&&visible())frame=requestAnimationFrame(tick);
  }
@@ -312,7 +442,7 @@ const audioLibrary=(()=>{
    const dt=Math.min(250,now-last);
    last=now;
    const live=playing&&source&&audio.state==='running';
-   if(shell.classList.contains('folded'))return;
+   if(folded())return;
    if(live)analyser.getByteFrequencyData(bins);
    let settling=false;
    for(let i=0;i<levels.length;i++){
@@ -331,12 +461,14 @@ const audioLibrary=(()=>{
   function sync(){
    if(frame)cancelAnimationFrame(frame);
    frame=0;
+   syncCurtain();
+   if(folded())return;
    if(!visible()||!enabled()||!source){levels=rest.slice();draw();return}
    if(playing||levels.some((value,i)=>value!==rest[i]))frame=requestAnimationFrame(tick);
   }
-  function setPlaying(on){
-   if(playing===on)return;
-   playing=on;sync();
+  function setPlaying(on,quiet){
+   if(playing===on&&muted===quiet)return;
+   playing=on;muted=quiet;sync();
   }
   function resetProgress(){
    const fill=svg.querySelector('.heard-bars');
@@ -346,6 +478,8 @@ const audioLibrary=(()=>{
   }
   new ResizeObserver(resize).observe(svg);
   document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pagehide',()=>{pageLive=false;sync()});
+  window.addEventListener('pageshow',()=>{pageLive=true;sync()});
   reduced.addEventListener('change',sync);
   return {prepare,setPlaying,sync,resetProgress,point};
  }
@@ -406,7 +540,7 @@ const audioLibrary=(()=>{
   $('#pl').hidden=host.hidden=!has;
   document.documentElement.classList.toggle('library-playing',s.playing);
   shell.toggleAttribute('data-play',s.playing);
-  voice.setPlaying(s.playing&&!s.status);
+  voice.setPlaying(s.playing&&!s.status,s.volume===0);
   if(!has){clearTimeout(idle);document.documentElement.style.removeProperty('--listen-gap');return}
   if(first)fold(!s.desired,true);
   const {d,p}=s,v=display(s),q=d.work,chapter=v.chapter?.chapter,unit=v.unit?.u;
@@ -427,6 +561,11 @@ const audioLibrary=(()=>{
    const target=readerTarget(s,v),action=$('#openChapter');
    action.hidden=!target;
    if(target){action.textContent=t('readChapter');action.ariaLabel=t('readChapter')+': '+book+' '+target.chapter}
+  }
+  // Keep keyboard focus if a press reaches the boundary; the action becomes inert.
+  for(const [id,direction] of transport){
+   const button=$('#'+id),disabled=String(!audioPremiumRanges.step(d,p,s.context,direction,v));
+   if(button.ariaDisabled!==disabled)button.ariaDisabled=disabled;
   }
   const play=$('#mplay');
   play.dataset.icon=s.desired?'pause':'play';
@@ -495,7 +634,23 @@ const audioLibrary=(()=>{
    }).catch(()=>{}); // A failed lookup can be retried with the button.
   }
  }
- function chapter(node,locale,mode,key,n){setLanguage(locale);init();const c={cass:'cassian',syn:'synodal',rbo:'rbo'}[mode];if(c)link(node,c,key,n,'chapter')}
+ function chapter(node,locale,mode,key,n,isCurrent){
+  const collection={cass:'cassian',syn:'synodal',rbo:'rbo'}[mode];
+  const bind=()=>{setLanguage(locale);init();if(collection)link(node,collection,key,n,'chapter')};
+  if(!isCurrent){bind();return}
+  if(!collection||!node)return;
+  const source=node.querySelector('.br-src-l');
+  if(!source)return;
+  // Don't expose a chapter button for an unavailable edition, unmapped
+  // chapter or unpublished recording. Ignore results for an old view.
+  audioCatalogV2.find(collection,key).then(async item=>{
+   if(!item||!isCurrent())return;
+   const detail=await audioCatalogV2.get(item.id);
+   const entry=audioV2Core.chapterEntry(detail.work,detail.tl,n);
+   if(entry.status==='available'&&!entry.fallbackReason&&detail.files[entry.position?.fileId]?.available&&
+      isCurrent()&&source.isConnected&&source.parentElement===node)bind();
+  }).catch(()=>{}); // Loading the Bible text does not depend on the audio catalogue.
+ }
  async function verseGroups(body,key,chapter,selected=null){
   const single=selected!=null;
   const sections=Array.from(body.querySelectorAll(single?'.com-auth':'.com-v[data-v]'));

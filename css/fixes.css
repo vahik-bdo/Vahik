@@ -503,6 +503,21 @@ html #brSearch{top:calc(var(--search-viewport-top,0px) + 8px + env(safe-area-ins
 #brCommentary{box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) 0}
 #brHist{padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
 #modal{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-sizing:border-box}
+/* Only an active iOS note with a keyboard-sized visual viewport. */
+@media (pointer:coarse){
+ #modal.open[data-note-viewport]{
+   --note-top-pad:max(8px,calc(env(safe-area-inset-top,0px) - var(--note-viewport-top)));
+   top:var(--note-viewport-top);bottom:auto;height:var(--note-viewport-height);
+   padding-top:var(--note-top-pad);padding-bottom:8px;
+ }
+ #modal.open[data-note-viewport]>.nm-card{
+   max-height:calc(var(--note-viewport-height) - var(--note-top-pad) - 8px)
+ }
+ #modal.open[data-note-viewport] textarea{
+   min-height:56px;height:clamp(56px,calc(var(--note-viewport-height) - var(--note-top-pad) - 190px),14rem);
+   max-height:calc(var(--note-viewport-height) * .64);
+ }
+}
 #prayer{padding:max(2rem,env(safe-area-inset-top)) max(2rem,env(safe-area-inset-right)) max(2rem,env(safe-area-inset-bottom)) max(2rem,env(safe-area-inset-left))}
 .nm-card{max-height:calc(90dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 /* панели настроек/заметок/молитв и список книг/глав никогда не вылезают за верх экрана */
@@ -721,6 +736,16 @@ html #brPop[data-k="nav"]:has(> .nv-step > .bp-list > [data-nb])::-webkit-scroll
 
 /* Левая колонка: вкладки «Перевод» и «Сравнение» — прежний вид, только без прокрутки и без затухания по краям */
 html #brPop[data-k="mode"],html #brPop[data-k="cmp"]{overflow:visible;max-height:none}
+/* Short touch viewports must not put the comparison switch outside the
+   visible page. Keep its existing center; scroll only the panel when needed. */
+@media (pointer:coarse) and (max-height:600px){
+ html #brPop[data-k="cmp"]{
+  --cmp-safe-y:max(env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px));
+  max-height:calc(100dvh - var(--cmp-safe-y) - var(--cmp-safe-y) - 16px);
+  overflow-x:hidden;
+  overflow-y:auto;
+ }
+}
 html #brPop[data-k="mode"]::before,html #brPop[data-k="mode"]::after,html #brPop[data-k="cmp"]::before,html #brPop[data-k="cmp"]::after{display:none}
 
 /* параллельные места: окно снизу (на широком экране — по центру), закрывается касанием вне окна и Esc */
