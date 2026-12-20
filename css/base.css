@@ -468,12 +468,11 @@ body.idle #panel.open,body.idle #npanel.open,body.idle #ppanel.open,body.idle #x
  --wrap-button:color-mix(in srgb,var(--bg) 88%,var(--fg) 12%);
  --wrap-ink:var(--fg);--wrap-edge:color-mix(in srgb,var(--bg) 58%,var(--fg) 42%);
  --wrap-back:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2062%20298%22%3E%3Cpath%20d%3D%22M31%200C24%200%204%201%202%204Q0%206%202%208M60%207Q63%208%2060%2010C45%2013%2018%204%202%208M60%2011Q61%2014%2058%2015%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M31%200C24%200%204%201%202%204Q0%206%202%208M60%207Q63%208%2060%2010C45%2013%2018%204%202%208M60%2011Q61%2014%2058%2015%22%20fill%3D%22none%22%20stroke%3D%22%239c845a%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M31%200C24%200%204%201%202%204Q0%206%202%208M60%207Q63%208%2060%2010C45%2013%2018%204%202%208M60%2011Q61%2014%2058%2015%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3Cpath%20d%3D%22M2%20287Q0%20289%202%20291M60%20290Q63%20292%2060%20294C45%20297%2018%20286%202%20291M60%20294C47%20297%2034%20297%2031%20298%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20287Q0%20289%202%20291M60%20290Q63%20292%2060%20294C45%20297%2018%20286%202%20291M60%20294C47%20297%2034%20297%2031%20298%22%20fill%3D%22none%22%20stroke%3D%22%239c845a%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20287Q0%20289%202%20291M60%20290Q63%20292%2060%20294C45%20297%2018%20286%202%20291M60%20294C47%20297%2034%20297%2031%20298%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3C%2Fsvg%3E");--wrap-front:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2062%20298%22%3E%3Cpath%20d%3D%22M2%204C16%202%2045%205%2060%207%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%204C16%202%2045%205%2060%207%22%20fill%3D%22none%22%20stroke%3D%22%23c5a677%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%204C16%202%2045%205%2060%207%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3Cpath%20d%3D%22M2%208C16%207%2045%209%2060%2011%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%208C16%207%2045%209%2060%2011%22%20fill%3D%22none%22%20stroke%3D%22%23c5a677%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%208C16%207%2045%209%2060%2011%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3Cpath%20d%3D%22M2%20287C17%20288%2046%20289%2060%20296%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20287C17%20288%2046%20289%2060%20296%22%20fill%3D%22none%22%20stroke%3D%22%23c5a677%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20287C17%20288%2046%20289%2060%20296%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3Cpath%20d%3D%22M2%20295C17%20293%2044%20286%2060%20288%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20295C17%20293%2044%20286%2060%20288%22%20fill%3D%22none%22%20stroke%3D%22%23c5a677%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20295C17%20293%2044%20286%2060%20288%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3C%2Fsvg%3E");
- --wrap-back-short:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2075%2035%22%3E%3Cpath%20d%3D%22M7.5%208.5C14.5%206.5%2015%2012.5%208%2012.5Q6%2014%2011%2016L13%2014%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7.5%208.5C14.5%206.5%2015%2012.5%208%2012.5Q6%2014%2011%2016L13%2014%22%20fill%3D%22none%22%20stroke%3D%22%23b99b6d%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7.5%208.5C14.5%206.5%2015%2012.5%208%2012.5Q6%2014%2011%2016L13%2014%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3Cpath%20d%3D%22M12%2014Q35%2013%2054%2012C61%2010%2061%208%2054%208M54%2017C58%2020%2058%2023%2054%2024%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%2014Q35%2013%2054%2012C61%2010%2061%208%2054%208M54%2017C58%2020%2058%2023%2054%2024%22%20fill%3D%22none%22%20stroke%3D%22%239b8055%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%2014Q35%2013%2054%2012C61%2010%2061%208%2054%208M54%2017C58%2020%2058%2023%2054%2024%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3C%2Fsvg%3E");--wrap-front-short:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2075%2035%22%3E%3Cpath%20d%3D%22M12%2014Q34%2013%2054%2012Q59%2012%2062%2010%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%2014Q34%2013%2054%2012Q59%2012%2062%2010%22%20fill%3D%22none%22%20stroke%3D%22%23c5a677%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%2014Q34%2013%2054%2012Q59%2012%2062%2010%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3Cpath%20d%3D%22M53%2016Q57%2016%2062%2014%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M53%2016Q57%2016%2062%2014%22%20fill%3D%22none%22%20stroke%3D%22%23c5a677%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M53%2016Q57%2016%2062%2014%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3Cpath%20d%3D%22M53%2020Q57%2020%2062%2018%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M53%2020Q57%2020%2062%2018%22%20fill%3D%22none%22%20stroke%3D%22%23c5a677%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M53%2020Q57%2020%2062%2018%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3C%2Fsvg%3E");
  left:-4px;top:calc(50% - 158px);z-index:42;
 }
 /* A tall centered plate needs clearance for the unchanged angular return.
    Move the whole suspension together, never the plate relative to the rope. */
-@media(min-height:831px){#lampRig:has(>#fold.open){left:calc(max(18px,calc(env(safe-area-inset-left,0px) + 12px)) + 22px)}}
+#lampRig:has(>#fold.open){left:calc(max(18px,calc(env(safe-area-inset-left,0px) + 12px)) + 22px)}
 /* The extended rope occupies rig height minus 42px (54px on touch). */
 @media(pointer:coarse){#lampRig #fold{top:calc(50% - 164px)}}
 #lampRig #fm{
@@ -503,16 +502,44 @@ html.cross-lamp-away #lampRig #fold :is(#fm,#sealRingBack,#sealRingFront){opacit
 #lampRig #fm .btn.on::before{background:color-mix(in srgb,var(--head,var(--warm)) 18%,var(--wrap-button));border-color:color-mix(in srgb,var(--head,var(--warm)) 72%,var(--fg))}
 #lampRig #fm .btn:focus-visible{outline-color:var(--head,var(--fg))}
 #lampRig #fm .btn:is(:hover,:active)::before{border-color:color-mix(in srgb,var(--head,var(--warm)) 58%,var(--fg))}
-/* A 298px column needs a safe gap during cord retraction too. On shorter
-   screens use a direct side lashing
-   and the same six native 44px targets in a 3×2 mold. */
+/* Keep one vertical plate at every height. Extend the cord sufficiently
+   to fit it; exceptionally short viewports scroll the same 44px controls
+   inside a shorter vertical aperture, with the original rope end caps. */
 @media(max-height:830px){
- #lampRig #fold{left:68px;top:calc(50% - 17px)}
- #lampRig #fm{grid-template-columns:repeat(3,44px);gap:6px}
- #lampRig #fm::before{inset:-8px -6px}
- #lampRig #sealRingBack,#lampRig #sealRingFront{left:-60px;top:-16px;width:75px;height:35px}
- #lampRig #sealRingBack{background-image:var(--wrap-back-short)}
- #lampRig #sealRingFront{background-image:var(--wrap-front-short)}
+ #lampRig{
+  --wrap-controls:min(274px,max(44px,calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 116px)));
+  --wrap-controls:min(274px,max(44px,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 116px)));
+  --wrap-bulb-box:42px;
+ }
+ #lampRig #fold{top:calc(50% - (var(--wrap-controls) + var(--wrap-bulb-box))/2)}
+ #fold.open~#lamp #cord{height:max(calc(50vh - 62px),calc(var(--wrap-controls) + 48px))}
+ #lampRig #fm{
+  height:var(--wrap-controls);grid-auto-rows:44px;align-content:start;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;
+ }
+ #lampRig #fm::-webkit-scrollbar{display:none}
+ #lampRig #fm::before{display:none}
+ #lampRig #fold::before{
+  content:"";position:absolute;left:-6px;top:-12px;width:56px;height:calc(var(--wrap-controls) + 24px);
+  box-sizing:border-box;z-index:1;pointer-events:none;opacity:0;visibility:hidden;
+  border:1px solid var(--wrap-edge);border-radius:9px;
+  background:linear-gradient(150deg,var(--wrap-hi),var(--wrap-lo));
+  box-shadow:inset 0 1px 0 #ffffff0d;filter:drop-shadow(0 3px 4px rgb(0 0 0 / .22));
+ }
+ #lampRig #fm{z-index:2}
+ #lampRig #sealRingFront{z-index:3}
+ #lampRig #sealRingBack,#lampRig #sealRingFront{
+  height:calc(var(--wrap-controls) + 24px);background-size:62px 298px; background-position:center top,center bottom;
+ }
+ #lampRig #sealRingBack{background-image:var(--wrap-back),var(--wrap-back)}
+ #lampRig #sealRingFront{background-image:var(--wrap-front),var(--wrap-front)}
+ #lampRig #fold.open::before,
+ #lampRig #fold.open :is(#fm,#sealRingBack,#sealRingFront){
+  opacity:1;visibility:visible;transition:opacity .22s ease .72s,visibility 0s linear .72s;
+ }
+ #lampRig #fold:not(.open) :is(#fm,#sealRingBack,#sealRingFront){transition:none}
+ html.cross-lamp-away #lampRig #fold::before{opacity:0;visibility:hidden;transition:none}
+ @media(pointer:coarse){#lampRig{--wrap-bulb-box:54px}}
+ @media(prefers-reduced-motion:reduce){#lampRig #fold.open::before{transition:none}}
 }
-@media(max-height:830px) and (pointer:coarse){#lampRig #fold{top:calc(50% - 23px)}}
 @media(prefers-reduced-motion:reduce){#lampRig #cord,#lampRig #fold :is(#fm,#sealRingBack,#sealRingFront),html.cross-lamp-away #lampRig #fold :is(#fm,#sealRingBack,#sealRingFront){transition:none!important}}
