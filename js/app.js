@@ -190,7 +190,35 @@ class UIManager{
     $('#bgs').onclick=e=>{const b=e.target.dataset.b;if(b)this.bg(b)};$('#ls').oninput=e=>this.lsize(+e.target.value);
     document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>this.tab(b.dataset.tab));
     const languageButton=$('#lb'),languageMenu=$('#lm');
-    const syncLanguageMenu=()=>{const open=languageMenu.classList.contains('open');languageMenu.inert=!open;languageButton.setAttribute('aria-expanded',String(open))};
+    const phoneLanguage=matchMedia('(hover:none) and (pointer:coarse) and (max-width:600px), (hover:none) and (pointer:coarse) and (max-height:500px) and (max-width:960px)');
+    let languageTimeout;
+    const syncLanguagePivot=()=>{
+      if(phoneLanguage.matches&&languageMenu.offsetWidth){
+        // offsetWidth is untransformed: the menu and suspension thread share one anchor.
+        languageMenu.parentElement.style.setProperty('--lang-suspend-x',languageMenu.offsetWidth/2+'px');
+      }
+    };
+    const armLanguageTimeout=()=>{
+      clearTimeout(languageTimeout);
+      languageTimeout=setTimeout(()=>languageMenu.classList.remove('open'),5000);
+    };
+    if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncLanguagePivot).observe(languageMenu);
+    ['pointerdown','keydown','scroll'].forEach(type=>languageMenu.addEventListener(type,()=>{
+      if(phoneLanguage.matches&&languageMenu.classList.contains('open'))armLanguageTimeout();
+    },{passive:true}));
+    const syncLanguageMenu=()=>{
+      const open=languageMenu.classList.contains('open');
+      languageMenu.inert=!open;
+      languageButton.setAttribute('aria-expanded',String(open));
+      if(open&&phoneLanguage.matches){
+        syncLanguagePivot();
+        if(languageTimeout===undefined)armLanguageTimeout();
+      }else{
+        clearTimeout(languageTimeout);
+        languageTimeout=undefined;
+      }
+    };
+    phoneLanguage.addEventListener('change',syncLanguageMenu);
     new MutationObserver(syncLanguageMenu).observe(languageMenu,{attributes:true,attributeFilter:['class']});
     languageButton.onclick=e=>{e.stopPropagation();languageMenu.classList.toggle('open')};document.addEventListener('click',()=>languageMenu.classList.remove('open'));
     $('#lm').onclick=e=>{const l=e.target.dataset.l;if(l){this.st.set('lang',l);this.i18n()}};
