@@ -35,3 +35,37 @@
 #pvSheet .at-map-label{font-weight:650;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 
 .at-more-refs{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.7rem}.at-more-refs span{width:100%;font-size:.75rem;color:var(--dim)}.at-more-refs .pv-go{font-size:.72rem}
+/* Complete, scalable constellation: every link is a star; books are filters,
+   not quotas. The detailed list remains accessible on touch and keyboard. */
+#pvSheet .at-full-constellation{aspect-ratio:300/220;max-height:310px}
+#pvSheet .at-full-constellation svg{cursor:default}
+#pvSheet .at-orbit{fill:none;stroke:currentColor;opacity:.16;stroke-width:.7}
+#pvSheet .at-orbit-inner{stroke-dasharray:2 5;opacity:.25}
+#pvSheet .at-thread{stroke:currentColor;stroke-width:.68;fill:none;opacity:.23}
+#pvSheet .at-thread-active{stroke-width:1.8;opacity:.95}
+#pvSheet .at-star{fill:currentColor;stroke:var(--bg);stroke-width:.6;opacity:.8;cursor:pointer}
+#pvSheet .at-star-active{stroke:var(--fg);stroke-width:1;opacity:1}
+#pvSheet .at-star-hub{stroke:currentColor;stroke-width:1;fill:var(--bg)}
+#pvSheet .at-hub-symbol{font-size:15px;fill:currentColor}
+#pvSheet .at-star-label{font:600 10px Manrope,sans-serif;fill:var(--fg);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+#pvSheet .at-network-controls{display:flex;flex-direction:column;gap:7px}
+#pvSheet .at-network-toolbar{display:flex;justify-content:space-between;align-items:center;min-width:0;gap:6px}
+#pvSheet .at-network-count{font:600 .82rem Manrope,sans-serif;color:var(--head)}
+#pvSheet .at-zoom{display:flex;gap:4px}
+#pvSheet .at-zoom button,#pvSheet .at-book-filters button,#pvSheet .at-ref-buttons button{min-width:44px;min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:12px;color:var(--fg);background:var(--bg);font:600 .73rem Manrope,sans-serif}
+#pvSheet .at-zoom button{font-size:1.25rem}
+#pvSheet .at-book-filters{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 5px;scrollbar-width:thin}
+#pvSheet .at-book-filters button{flex:none;padding:0 10px;white-space:nowrap}
+#pvSheet .at-book-filters button[aria-pressed=true],#pvSheet .at-ref-buttons button[aria-pressed=true]{color:var(--head);background:color-mix(in srgb,var(--head) 15%,var(--bg));border-color:var(--head)}
+#pvSheet .at-network-ref{border:1px solid var(--line);border-radius:12px;padding:0 9px}
+#pvSheet .at-network-ref summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 .78rem Manrope,sans-serif;color:var(--head)}
+#pvSheet .at-network-ref summary::before{content:'›';margin-right:8px}
+#pvSheet .at-network-ref[open] summary::before{content:'⌄'}
+#pvSheet .at-ref-buttons{display:flex;flex-wrap:wrap;gap:5px;padding:0 0 8px}
+#pvSheet .at-ref-buttons button{padding:6px 10px;max-width:100%;overflow-wrap:anywhere}
+#pvSheet .at-ref-buttons button:focus-visible,#pvSheet .at-zoom button:focus-visible,#pvSheet .at-book-filters button:focus-visible{outline:2px solid var(--head);outline-offset:-2px}
+#pvSheet .at-theme-item{padding:0 10px}
+#pvSheet .at-theme-item summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;color:var(--head)}
+#pvSheet .at-theme-item summary::after{content:'›';font-size:1.25rem;font-weight:400}
+#pvSheet .at-theme-item[open] summary::after{content:'⌄'}
+#pvSheet .at-theme-item .pv-go{margin:0 0 10px}

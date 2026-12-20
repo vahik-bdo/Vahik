@@ -60,12 +60,40 @@ window.__showParallels=function(book,ch,vs,refLabel,initial){mk();var l=L(),grou
    return'<article class="pv-item"><div class="pv-top"><div class="pv-lbl"><b class="pv-ref">'+esc(label(e))+'</b>'+(e.maybe?'<span class="pv-maybe">'+esc(l.maybe)+'</span>':'')+'</div>'+go(n)+'</div><p class="pv-text" data-q="'+id+'">'+esc(l.load)+'</p>'+(e.note?'<p class="pv-nt">'+esc(localText('notes',e.note))+'</p>':'')+'</article>'}).join('');
   return h+g.items.map(function(s){var n=cur.push(s)-1;return'<article class="pv-item"><div class="pv-top"><div class="pv-lbl"><b class="pv-ref">'+esc(label(s))+'</b></div>'+go(n)+'</div></article>'}).join('')}).join('')||'<p class="pv-nt">'+esc(l.none)+'</p>';
  if(supported){
-  var themes=window.__atlas.themes(book,ch,vs),graphGroups=groups.map(function(g){return{t:localText('titles',g.t),items:g.q.length?g.q:g.items}}).filter(function(g){return g.items.length}).concat(themes);
-  if(themes.length&&!groups.length)box.innerHTML='';themes.forEach(function(g){var h='<h4 class="pv-story">'+esc(g.t)+'</h4><p class="pv-nt">OpenBible.info · тематическая связь, не евангельская параллель.</p>';h+=g.items.map(function(e){var n=cur.push(e)-1,id=qs.push(e)-1;return '<article class="pv-item"><div class="pv-top"><b class="pv-ref">'+esc(label(e))+'</b>'+go(n)+'</div><p class="pv-text" data-q="'+id+'">'+esc(l.load)+'</p></article>'}).join('');box.insertAdjacentHTML('beforeend',h)});if(themes.length)box.insertAdjacentHTML('beforeend','<p class="at-footer"><a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noopener">OpenBible.info Cross References</a> · CC BY 4.0, выборка для VAHE.</p>');
-  tabs.innerHTML=['Список','Созвездие','Карта'].map(function(t,i){return '<button type="button" data-mode="'+i+'">'+t+'</button>'}).join('');
+  var graphBase=groups.map(function(g){return{t:localText('titles',g.t),items:g.q.length?g.q:g.items}}).filter(function(g){return g.items.length});
+  var graphGroups=graphBase.slice(),mode=-1,themeStarted=false,themeBusy=false,themeSet=[],shown=0;
+  var themeHost=document.createElement('section');themeHost.className='at-theme-list';box.appendChild(themeHost);
   function open(e){close();window.__readerNav?.(e.b,e.c1,e.v1)}
-  function activate(i){var list=i===0;box.hidden=!list;extra.hidden=list;tabs.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.mode===i))});host.scrollTop=0;extra.innerHTML='';if(i===1)window.__atlas.graph(extra,graphGroups,refLabel,open);if(i===2)window.__atlas.geography(extra,book,ch,open)}
-  tabs.onclick=function(e){var b=e.target.closest('button');if(b)activate(+b.dataset.mode)};activate(initial===2?2:0);
+  function overlap(a,b){return a.b===b.b&&(a.c1*1000+a.v1<=b.c2*1000+b.v2)&&(b.c1*1000+b.v1<=a.c2*1000+a.v2)}
+  function moreThemes(){
+   var old=themeHost.querySelector('.at-more-themes');old?.remove();
+   for(const g of themeSet.slice(shown,shown+4)){
+    var part=document.createElement('div');part.innerHTML='<h4 class="pv-story">'+esc(g.t)+' · '+g.items.length+'</h4><p class="pv-nt">Автоматически отобранные связи OpenBible.info по темам, словам и событиям; не толкование.</p>';
+    for(const e of g.items){var n=cur.push(e)-1;let item=document.createElement('details');item.className='pv-item at-theme-item';item.innerHTML='<summary><b class="pv-ref">'+esc(label(e))+'</b></summary><p class="pv-text">'+esc(l.load)+'</p>'+go(n);part.appendChild(item);
+     let loaded=false;item.ontoggle=function(){if(!item.open||loaded||my!==tok)return;loaded=true;text(e).then(function(t){if(my===tok&&item.isConnected)item.querySelector('.pv-text').textContent=plain(t)||'—'}).catch(function(){if(item.isConnected)item.querySelector('.pv-text').textContent='Текст недоступен.'})}
+    }
+    themeHost.appendChild(part);
+   }
+   shown+=4;
+   if(shown<themeSet.length){var btn=document.createElement('button');btn.className='pv-go at-more-themes';btn.type='button';btn.textContent='Ещё темы ('+Math.min(4,themeSet.length-shown)+')';btn.onclick=moreThemes;themeHost.appendChild(btn)}
+  }
+  function updateThemes(){
+   themeSet=window.__atlas.themes(book,ch,vs).map(function(g){return{...g,items:g.items.filter(function(s){return !graphBase.some(function(x){return x.items.some(function(t){return overlap(s,t)})})})}}).filter(function(g){return g.items.length});
+   graphGroups=graphBase.concat(themeSet);themeHost.innerHTML='';shown=0;
+   if(themeSet.length){themeHost.innerHTML='<p class="at-footer"><a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noopener">OpenBible.info Cross References</a> · CC BY 4.0, автоматический отбор VAHE.</p>';moreThemes()}
+   else if(!graphBase.length&&themeStarted&&!themeBusy)themeHost.textContent='Для выбранного стиха тематических подсказок пока нет.';
+  }
+  function ensureThemes(){
+   if(themeStarted)return;
+   themeStarted=themeBusy=true;
+   window.__atlas.loadThemes(book).then(function(){if(my!==tok)return;themeBusy=false;updateThemes();if(mode===1)activate(1)}).catch(function(){
+     if(my!==tok)return;themeStarted=themeBusy=false;
+     var retry=document.createElement('button');retry.type='button';retry.className='pv-go';retry.textContent='Повторить загрузку тематических подсказок';retry.onclick=function(){retry.remove();ensureThemes()};themeHost.appendChild(retry);if(mode===1){extra.innerHTML='<p class="pv-nt">Тематические подсказки не загрузились.</p>';extra.appendChild(retry)}
+   });
+  }
+  tabs.innerHTML=['Список','Созвездие','Карта'].map(function(t,i){return '<button type="button" data-mode="'+i+'">'+t+'</button>'}).join('');
+  function activate(i){mode=i;var list=i===0;box.hidden=!list;extra.hidden=list;tabs.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.mode===i))});host.scrollTop=0;extra.innerHTML='';if(i<2)ensureThemes();if(i===1){if(themeBusy)extra.innerHTML='<p class="pv-nt">Загрузка тематических подсказок…</p>';else window.__atlas.graph(extra,graphGroups,refLabel,open)}if(i===2)window.__atlas.geography(extra,book,ch,open)}
+  tabs.onclick=function(e){var b=e.target.closest('button');if(b)activate(+b.dataset.mode)};updateThemes();activate(initial===2?2:0);
  }else{tabs.innerHTML='';tabs.onclick=null}
  host.scrollTop=0;sc.classList.add('on');document.documentElement.classList.add('pv-open');requestAnimationFrame(function(){sh.classList.add('open')});
  qs.forEach(function(e,k){text(e).then(function(t){if(my!==tok)return;var p=box.querySelector('[data-q="'+k+'"]');if(p)p.textContent=plain(t)||'—'}).catch(function(){})})}
