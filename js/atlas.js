@@ -29,7 +29,7 @@ function graph(box,groups,sourceLabel,open){
  }draw()
 }
 function geography(box,b,c,open){
- let g=A.maps[b+'.'+c];if(!g){box.innerHTML='<p class="at-empty">Карта этой главы пока не подготовлена.</p><p class="at-note">Подготовлены выборки для 70 глав четырёх Евангелий, а также Деян 17. Отсутствие точки не означает, что место неизвестно.</p>'+geoSources;return}
+ let g=A.maps[b+'.'+c];if(!g){box.innerHTML='<p class="at-empty">Карта этой главы пока не подготовлена.</p><p class="at-note">Подготовлены выборки для 70 глав четырёх Евангелий и 28 глав Деяний. Отсутствие точки не означает, что место неизвестно.</p>'+geoSources;return}
  box.innerHTML='<p class="at-note">Места главы · проверенная выборка ('+g.marks.length+')</p><div class="at-map"></div><div class="at-places"></div><div class="at-detail"></div>'+geoSources;
  let stage=box.querySelector('.at-map'),list=box.querySelector('.at-places'),card=box.querySelector('.at-detail');
  function draw(i){let m=g.marks[i];if(g.unplaced){stage.innerHTML='<div class="at-unplaced"><b>Нет подтверждённой точки</b><span>Географические области и спорные места описаны в карточках ниже.</span></div>'}

@@ -67,16 +67,8 @@ body.desktop-torch #veil {
 body.desktop-torch[data-theme="warm-parchment"] #veil { --torch-shade: 40, 24, 13; }
 body.desktop-torch[data-theme="ice"] #veil { --torch-shade: 19, 25, 39; }
 @media (hover:hover) and (pointer:fine) {
-  #fm .btn#lCandle { font-size: 0; }
-  #fm .btn#lCandle::before {
-    content: "";
-    position: absolute;
-    inset: 4px 5px 5px;
-    background:
-      url(../assets/torch/handle.webp) center bottom / auto 19px no-repeat,
-      url(../assets/torch/flame.webp) center top / 8px 12px no-repeat;
-    pointer-events: none;
-  }
+  #fm .atmo-candle{display:none}
+  #fm .atmo-torch{display:inline}
   body.desktop-torch:has(> #torchScene.is-visible) { cursor: none; }
   body.desktop-torch:has(> #torchScene.is-visible) * { cursor: none !important; }
   body.desktop-torch:has(> #torchScene.is-visible)

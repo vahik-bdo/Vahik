@@ -660,6 +660,35 @@ var XC=false;
 Object.defineProperty(AudioController.prototype,'c',{configurable:true,get(){const had=!!this.ctx,c=og.call(this);if(!had){const bus=c.createGain();bus.connect(c.destination);Object.defineProperty(c,'destination',{value:bus,configurable:true});this.bus=bus;this.busv()}return c}});
 AudioController.prototype.busv=function(){if(this.bus)this.bus.gain.value=this.st.d.vol/.4};
 AudioController.prototype.vol=function(v){ov.call(this,v);this.busv()}})();
+/* One outline icon family for the lamp menu. Keep the original buttons,
+   translated names, handlers, track IDs and playback indicators. */
+function atmosphereIcons(){
+ const paths={
+  wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5"/>',
+  birds:'<path d="M3 15c3.5 0 5-1.5 6-4 1.5 2 3 3 5 3 1.7-3.5 4.3-5.5 7-5.5-1.3 5.2-4.4 8.5-9 8.5H5"/><path d="m4 15-2-1"/>',
+  bolt:'<path d="m13 2-8 12h7l-1 8 8-12h-7l1-8Z"/>',
+  lRain:'<path d="M6 15a4 4 0 1 1 .7-7.9 5.5 5.5 0 0 1 10.5 1.4A3.3 3.3 0 1 1 18 15"/><path d="m8 17-1 3m5-3-1 3m5-3-1 3"/>',
+  lFire:'<path d="M12 3c1 4-2 5.5-2 8 2.5-.6 3.5-2.5 4-4 3.3 3 5 5.5 5 8.5A7 7 0 0 1 5 15c0-3 1.7-5.4 4-8 0 2.2 1 3 1 3"/><path d="M12 21c-2.5 0-3.5-1.8-3-3.5.4-1.3 1.7-2.2 3-4 1.5 1.8 3 3 3 4.7A3 3 0 0 1 12 21Z"/>',
+  lChoir:'<path d="M9 17V5l10-2v12M9 9l10-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="16" cy="15.5" rx="3" ry="2.5"/>',
+  lSea:'<path d="M2 15c4 0 4-3 7-3 1.5 0 2.5 1 3.5 2.2C14 8.5 17.5 6 21 8c-2.5 0-3.5 2-3 4.5.4 1.8 1.4 2.5 4 2.5M2 20c2.5 0 2.5-1.5 5-1.5S9.5 20 12 20s2.5-1.5 5-1.5 2.5 1.5 5 1.5"/>',
+  lBell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-2 7-3 9h18c-1-2-3-2-3-9M10 20a2 2 0 0 0 4 0M12 2V1"/>',
+  lCandle:'<g class="atmo-candle"><path d="M8 21h8M9 21V11h6v10M12 11V9M12 2c-2 2.5-3 3.8-3 5a3 3 0 1 0 6 0c0-1.2-1-2.5-3-5Z"/></g><g class="atmo-torch"><path d="m9 12 2 9h2l2-9M8 12h8M10 9l-2-3 3 1 1-5 3 5 1-1v2a4 4 0 0 1-8 0"/></g>',
+  lClassic:'<path d="M3 5h18v14H3zM7 5v14M12 5v14M17 5v14M6 5v7h2V5M11 5v7h2V5M16 5v7h2V5"/>',
+  lStorm:'<path d="M7 14a4 4 0 1 1 .4-7.9A5.5 5.5 0 0 1 18 7.5 3.3 3.3 0 0 1 18 14h-2M7 17l-1 3m12-3-1 3m-6-8-3 5h4l-1 5 5-7h-4l1-3"/>',
+  lOwn:'<path d="M3 6a2 2 0 0 1 2-2h4l2.5 3H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 9h18"/>'
+ };
+ for(const [id,path] of Object.entries(paths)){
+  const button=document.getElementById(id);
+  if(button)button.innerHTML='<svg class="atmo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+path+'</svg>';
+ }
+ // Preserve the settings routes (they call the existing controls) while
+ // putting the visible keyboard order in the same order as the grid.
+ const grid=document.getElementById('fm');
+ for(const id of ['bolt','lBell','lCandle','lClassic','lStorm','lOwn'])document.getElementById(id).hidden=true;
+ for(const [i,id] of ['lRain','lFire','birds','lSea','lChoir','wind'].entries()){
+  const b=document.getElementById(id);b.style.setProperty('--i',i);grid.append(b);
+ }
+}
 function xInit2(){const $$=s=>document.querySelector(s);
 Object.assign(XT,{torch:['Факел','Torch','Ջահ','Pochodnia','Fackel','Fáklya'],candle:['Свеча','Candle','Մոմ','Świeca','Kerze','Gyertya'],wind:['Ветер','Wind','Քամի','Wiatr','Wind','Szél'],birds:['Птицы','Birds','Թռչուններ','Ptaki','Vögel','Madarak'],thunder:['Удар грома','Thunderclap','Որոտ','Grzmot','Donner','Mennydörgés']});
 $$('#fm').insertAdjacentHTML('beforeend','<button class="btn rnd" id="lCandle" style="--i:8">\u{1F56F}</button><button class="btn rnd" id="lClassic" style="--i:9">\u{1F3BC}</button><button class="btn rnd" id="lStorm" style="--i:10">\u26C8\uFE0F</button><button class="btn rnd" id="lOwn" style="--i:11">\u{1F4C1}</button>');
@@ -688,6 +717,6 @@ new MutationObserver(st).observe(pr,{attributes:true,attributeFilter:['class']})
 const tt=(i,k)=>{const e=$$('#'+i);if(e)e.title=e.ariaLabel=xl(k)};tt('bNotes','notes');tt('bPr','prayers');tt('bSet','settings');tt('bNew','newnote');tt('bFs','fs');tt('bFind','find')}
 const state=new State(),fx=new ParticleEngine($('#fx')),audio=new AudioController(state),ui=new UIManager(state,fx,audio);
 addEventListener('storage',e=>{if(e.key===State.KEY){state.sync();try{ui.renderNotes()}catch(_){}}});
-const sh=new SelectionHandler(state,ui);$('#bNew').onclick=()=>sh.newNote();window.__noteVerse=(t,r,k)=>sh.newNote(t,r,k);window.__noteKeys=()=>{const m={};state.d.notes.forEach(x=>{if(x.k)m[x.k]=(m[x.k]||0)+1});return m};new Weather(audio);new Flame();LC=new LightController(state,fx);ui.i18n();xInit();xInit2();xInit3();
+const sh=new SelectionHandler(state,ui);$('#bNew').onclick=()=>sh.newNote();window.__noteVerse=(t,r,k)=>sh.newNote(t,r,k);window.__noteKeys=()=>{const m={};state.d.notes.forEach(x=>{if(x.k)m[x.k]=(m[x.k]||0)+1});return m};new Weather(audio);new Flame();LC=new LightController(state,fx);ui.i18n();xInit();xInit2();atmosphereIcons();xInit3();
 
 ;(function(){document.addEventListener('click',function(e){if(e.target!==document.documentElement)return;['panel','npanel','ppanel','hpanel','rpanel'].forEach(function(id){var p=document.getElementById(id);if(p)p.classList.remove('open')})})})();

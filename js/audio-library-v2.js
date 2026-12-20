@@ -138,12 +138,12 @@ const audioLibrary=(()=>{
  function listenIcon(button,chapter=false){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
-  svg.innerHTML=chapter
-   ? '<path fill="currentColor" stroke="none" d="M4.8 4.6a1.15 1.15 0 0 1 1.75-.99l11 7.36a1.22 1.22 0 0 1 0 2.06l-11 7.36a1.15 1.15 0 0 1-1.75-.99z"/><path d="M17.6 8a6 6 0 0 1 0 8m2-10.3a9.3 9.3 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" opacity=".68"/>'
-   : '<path fill="currentColor" stroke="none" d="M6 4.6a1.25 1.25 0 0 1 1.88-1.08l12 7.4a1.26 1.26 0 0 1 0 2.16l-12 7.4A1.25 1.25 0 0 1 6 19.4z"/>';
+  // The primary listening action has one clear play glyph and a localized
+  // text label. Verse-group actions stay glyph-only to keep the text uncluttered.
+  svg.innerHTML='<path fill="currentColor" stroke="none" d="M7 5.5a1.1 1.1 0 0 1 1.7-.92l10.2 6.5a1.1 1.1 0 0 1 0 1.84l-10.2 6.5A1.1 1.1 0 0 1 7 18.5z"/>';
   button.replaceChildren(svg);
-  if(!chapter&&(!button.classList.contains('com-group-listen')||button.classList.contains('single'))){
-   button.append(el('span',null,['Слушать','Listen','Լսել','Anhören'][lang]));
+  if(!button.classList.contains('com-group-listen')||button.classList.contains('single')){
+   button.append(el('span','listen-label',['Слушать','Listen','Լսել','Anhören'][lang]));
   }
  }
  function bindSheet(){

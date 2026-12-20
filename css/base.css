@@ -307,7 +307,43 @@ body.candle:not([data-theme=warm-parchment]):not([data-theme=ice]) #text{text-sh
 #wick{position:fixed;left:0;top:0;z-index:5;width:15px;height:26px;margin:-26px 0 0 -7px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(ellipse at 50% 72%,#fff8d8 0,#ffc861 38%,rgba(255,120,30,.7) 72%,transparent 100%);filter:blur(.5px) drop-shadow(0 0 10px #ffa43c);display:none;pointer-events:none;transform-origin:50% 100%;animation:wk .17s ease-in-out infinite alternate}
 @keyframes wk{from{transform:scale(1,1) skewX(-3deg)}to{transform:scale(.9,1.1) skewX(3deg)}}
 @media(pointer:fine){body.candle #wick{display:block}}
-#fm{grid-template-columns:repeat(3,40px)}#xsnd .btn:disabled{opacity:.6}
+/* Align the complete 3×2 menu to the lamp's settled bulb center, not
+   the viewport center. The lamp and cord retain their existing animations. */
+#fold{
+ --atmo-cell:46px;--atmo-gap:10px;
+ --atmo-half:calc(var(--atmo-cell) + .5 * var(--atmo-gap));
+ --atmo-bulb-center:calc(50vh + env(safe-area-inset-top,0px) - 42px);
+ top:clamp(calc(env(safe-area-inset-top,0px) + var(--atmo-half) + 8px),var(--atmo-bulb-center),calc(100vh - env(safe-area-inset-bottom,0px) - var(--atmo-half) - 8px));
+ top:clamp(calc(env(safe-area-inset-top,0px) + var(--atmo-half) + 8px),var(--atmo-bulb-center),calc(100dvh - env(safe-area-inset-bottom,0px) - var(--atmo-half) - 8px));
+}
+@media(pointer:coarse){#fold{--atmo-bulb-center:calc(50vh + env(safe-area-inset-top,0px) - 36px)}}
+#fm{grid-template-columns:repeat(3,var(--atmo-cell));gap:var(--atmo-gap)}
+#fm .btn{width:var(--atmo-cell);height:var(--atmo-cell);min-width:44px;min-height:44px;padding:0}
+#fm .btn .atmo-icon{width:21px;height:21px;display:block;flex:none}
+#fm .atmo-torch{display:none}
+/* Secondary controls stay available in Settings. They no longer occupy
+   space/focus in the quick atmosphere grid. Six deliberately distinct sounds. */
+#fm :is(#bolt,#lBell,#lCandle,#lClassic,#lStorm,#lOwn){display:none!important}
+#fm #lRain{order:0;--i:0!important}
+#fm #lFire{order:1;--i:1!important}
+#fm #birds{order:2;--i:2!important}
+#fm #lSea{order:3;--i:3!important}
+#fm #lChoir{order:4;--i:4!important}
+#fm #wind{order:5;--i:5!important}
+@media(max-height:160px) and (min-width:420px){
+ #fold{--atmo-half:calc(.5 * var(--atmo-cell))}
+ #fm{grid-template-columns:repeat(6,var(--atmo-cell))}
+}
+/* On narrow readers the menu can overlap the text. Give it its own local,
+   opaque theme surface rather than letting letters show through the controls. */
+@media(max-width:600px){
+ #fm{isolation:isolate}
+ #fm::before{content:"";position:absolute;inset:-7px;z-index:-1;border-radius:22px;pointer-events:none;opacity:0;
+  background:var(--look-surface,var(--panel));border:1px solid var(--look-line,var(--line));box-shadow:0 8px 24px rgb(0 0 0 / .13);transition:opacity .16s ease}
+ #fold.open #fm::before{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){#fm::before{transition:none}}
+#xsnd .btn:disabled{opacity:.6}
 #prayer .btn{pointer-events:none}#prayer.ready .btn{pointer-events:auto}
 #bNotes{position:relative}#nc{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--bg);font:600 10px/17px Manrope,sans-serif;font-style:normal;text-align:center}
 #npanel>#bNew{margin-bottom:.7rem}

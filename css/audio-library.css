@@ -188,3 +188,79 @@ body:has(#brSearch.open,#brHist.open,#brPop.open,#rpanel.open,#prayer:not(.off),
   background:linear-gradient(transparent,var(--bg) 16px);pointer-events:none
  }
 }
+
+/* Listening controls: one visual language, unchanged native click handlers. */
+#brMeta .chapter-listen,#brComBody .com-auth>.listen-inline{
+ --listen-ink:var(--head);
+ position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ box-sizing:border-box;flex:0 0 auto;width:auto;height:44px;min-width:44px;min-height:44px;
+ padding:0 11px;border:0;border-radius:13px;background:transparent;color:var(--listen-ink);
+ font:600 12px/1.15 Manrope,system-ui,sans-serif;letter-spacing:.015em;text-transform:none;white-space:nowrap;
+ cursor:pointer;touch-action:manipulation;transform:none!important;transition:color .18s;
+}
+#brMeta .chapter-listen{margin:-4px 0}
+#brComBody .com-auth>.listen-inline{margin-inline-start:0}
+#brMeta .chapter-listen svg,#brComBody .com-auth>.listen-inline svg{
+ position:relative;display:block;width:15px;height:15px;flex:none;pointer-events:none;
+}
+#brMeta .chapter-listen .listen-label,#brComBody .com-auth>.listen-inline .listen-label{position:relative;pointer-events:none}
+#brMeta .chapter-listen::before,#brComBody .com-auth>.listen-inline::before{
+ content:"";position:absolute;inset:7px 0;border-radius:12px;pointer-events:none;
+ border:1px solid transparent;background:transparent;box-shadow:none;
+ transform:none!important;transition:background-color .18s,border-color .18s;
+}
+#brMeta .chapter-listen:focus-visible,#brComBody .com-auth>.listen-inline:focus-visible{
+ outline:2px solid var(--listen-ink);outline-offset:-2px;
+}
+#brMeta .chapter-listen:is(:hover,:active,[aria-busy="true"])::before,
+#brComBody .com-auth>.listen-inline:is(:hover,:active,[aria-busy="true"])::before{transform:none!important}
+#brComBody .com-group-listen:not(.single){
+ position:relative;display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;
+ padding:0;margin:-5px 2px;background:transparent;border:0;transform:none!important;
+}
+#brComBody .com-group-listen:not(.single)::before{
+ content:"";position:absolute;inset:6px;border:1px solid color-mix(in srgb,var(--head) 18%,transparent);
+ background:color-mix(in srgb,var(--head) 8%,transparent);border-radius:11px;pointer-events:none;
+}
+#brComBody .com-group-listen:not(.single) svg{position:relative;width:15px;height:15px}
+@media(forced-colors:active){
+ #brMeta .chapter-listen,#brComBody .com-auth>.listen-inline{color:ButtonText}
+ #brMeta .chapter-listen::before,#brComBody .com-auth>.listen-inline::before{border-color:ButtonText}
+}
+/* Chapter metadata — shared glass capsule, separate source and audio targets. */
+html body.br-mode #brMeta:has(>.chapter-listen){
+ position:relative;isolation:isolate;display:flex;align-items:center;gap:0;
+ width:fit-content;max-width:100%;min-width:0;padding:0 3px 0 12px;
+ margin-inline:auto!important;flex-wrap:nowrap;
+}
+html body.br-mode #brMeta:has(>.chapter-listen)::after{
+ content:"";position:absolute;inset:4px 0;z-index:-1;pointer-events:none;border-radius:20px;
+ border:1px solid color-mix(in srgb,var(--head) 23%,transparent);
+ background:linear-gradient(135deg,color-mix(in srgb,var(--head) 8%,transparent),color-mix(in srgb,var(--head) 3%,transparent));
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 8%,transparent);
+}
+html body.br-mode #brMeta:has(>.chapter-listen) .br-src-l{min-width:0;margin-inline-end:8px;flex-shrink:1}
+#brMeta .chapter-listen{margin:0 0 0 8px;padding-inline:11px 10px;border-radius:16px}
+#brMeta .chapter-listen::after{
+ content:"";position:absolute;left:0;top:13px;bottom:13px;width:1px;pointer-events:none;
+ background:color-mix(in srgb,var(--head) 28%,transparent);
+}
+#brMeta .chapter-listen::before{
+ inset:7px 2px 7px 4px;border:0;border-radius:13px;
+ background-color:color-mix(in srgb,var(--listen-ink) 8%,transparent);
+}
+#brMeta .chapter-listen:is(:hover,:active,[aria-busy="true"])::before{
+ background-color:color-mix(in srgb,var(--listen-ink) 16%,transparent);
+}
+
+/* Commentary — independent quiet listening action beside the author name. */
+#brComBody .com-auth>.listen-inline::before{
+ border-color:color-mix(in srgb,var(--listen-ink) 22%,transparent);
+ background-color:color-mix(in srgb,var(--listen-ink) 7%,transparent);
+}
+#brComBody .com-auth>.listen-inline:is(:hover,:active,[aria-busy="true"])::before{
+ background-color:color-mix(in srgb,var(--listen-ink) 15%,transparent);
+ border-color:color-mix(in srgb,var(--listen-ink) 38%,transparent);
+}
+#brComBody .com-auth:has(>.listen-inline){flex-wrap:nowrap;gap:8px}
+#brComBody .com-auth:has(>.listen-inline)::after{min-width:0}
