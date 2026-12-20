@@ -623,70 +623,26 @@ function atmosphereIcons(){
   const b=document.getElementById(id);b.style.setProperty('--i',i);grid.append(b);
  }
 }
-/* A fixed ring and a rigid, damped seal. Sample the interpolated pose once
-   when the reader acts; the compositor/CSS handles the rest of the motion. */
 // The quick atmosphere control delegates to its existing Settings track.
 // Only that synchronous nested click is exempt from outside-click dismissal.
 var atmoQuickRoute=0;
-function initSealMotion(){
- const fold=document.getElementById('fold'),fm=document.getElementById('fm'),rig=document.getElementById('lampRig');
- if(!fold||!fm||!rig)return;
+function initLampReturnMotion(){
+ const rig=document.getElementById('lampRig');if(!rig)return;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),typed=typeof CSS.registerProperty==='function';
- if(!typed)rig.classList.add('seal-no-angle');
- const choices=new Set(['lRain','lFire','birds','lSea','lChoir','wind']);
- let motion=null,rigMotion=null,returnMotion=null,wasOpen=fold.classList.contains('open');
- const html=document.documentElement;let wasAway=html.classList.contains('cross-lamp-away');
- const pose=()=>{
-  const s=getComputedStyle(fm);
-  return {offset:s.getPropertyValue('--seal-offset').trim()||'0deg',counter:s.getPropertyValue('--seal-counter').trim()||'.65'};
- };
- function move(frames,duration,easing='linear'){
-  motion?.cancel();motion=null;
-  if(reduce.matches||!fm.animate)return;
-  const mapped=typed?frames.map(f=>({'--seal-offset':f.angle,'--seal-counter':String(f.counter??.65),offset:f.at})):
-   frames.map(f=>({transform:'rotate('+f.angle+')',offset:f.at}));
-  motion=fm.animate(mapped,{duration,easing});
- }
- new MutationObserver(()=>{
-  const open=fold.classList.contains('open');
-  if(open===wasOpen)return;wasOpen=open;
-  const current=pose();
-  if(open){
-   fold.classList.remove('seal-stable');rigMotion?.cancel();rigMotion=null;
-   const counter=Number(current.counter);
-   move([{angle:current.offset,counter,at:0},{angle:'-5deg',at:.17},{angle:'3.6deg',at:.36},{angle:'-1.9deg',at:.57},{angle:'.7deg',at:.78},{angle:'0deg',at:1}],1320,'ease-in-out');
-  }else{
-   move([{angle:current.offset,counter:Number(current.counter),at:0},{angle:'-4deg',counter:Number(current.counter),at:1}],250,'ease-out');
-  }
- }).observe(fold,{attributes:true,attributeFilter:['class']});
- // Separate, one-shot release of the pendant. The underlying idle sway keeps
- // its original phase. Both angles are inherited by the same ring/plate pivot.
+ let returnMotion=null;const html=document.documentElement;let wasAway=html.classList.contains('cross-lamp-away');
+ // The original one-shot return swing remains exactly as before. The bound
+ // plate shares the rig and needs no independent animation or pose sampling.
  new MutationObserver(()=>{
   const away=html.classList.contains('cross-lamp-away');
   if(away===wasAway)return;wasAway=away;
   const angle=getComputedStyle(rig).getPropertyValue('--lamp-return-angle').trim()||'0deg';
   returnMotion?.cancel();returnMotion=null;
-  if(away){motion?.cancel();motion=null;}
   if(reduce.matches||!typed||!rig.animate)return;
   const keys=away?[[angle,0],['0deg',1]]:
    [[angle,0],['-.3deg',.23],['-2.8deg',.43],['1.55deg',.62],['-.65deg',.80],['.22deg',.92],['0deg',1]];
   returnMotion=rig.animate(keys.map(([a,offset],i)=>({'--lamp-return-angle':a,offset,easing:i?'ease-in-out':'ease-out'})),{duration:away?180:1850});
-  // An untouched seal trails the pendulum by ~80ms. A selected seal remains
-  // perfectly upright, including through the additional return motion.
-  if(!away&&wasOpen&&!fold.classList.contains('seal-stable')){
-   const p=pose(),counter=Number(p.counter);
-   move([{angle:p.offset,counter,at:0},{angle:p.offset,counter,at:.055},{angle:'1.4deg',at:.48},{angle:'-.7deg',at:.67},{angle:'.25deg',at:.85},{angle:'0deg',at:1}],1850);
-  }
  }).observe(html,{attributes:true,attributeFilter:['class']});
- reduce.addEventListener?.('change',()=>{if(reduce.matches){returnMotion?.cancel();returnMotion=null;motion?.cancel();motion=null;rigMotion?.cancel();rigMotion=null;}});
- fm.addEventListener('click',e=>{
-  const button=e.target.closest?.('button');
-  if(!button||!choices.has(button.id)||button.disabled||!fold.classList.contains('open')||fold.classList.contains('seal-stable'))return;
-  const current=pose(),oldRig=!typed?getComputedStyle(rig).transform:null;
-  fold.classList.add('seal-stable');
-  move([{angle:current.offset,counter:Number(current.counter),at:0},{angle:'0deg',counter:1,at:1}],520,'cubic-bezier(.22,.75,.25,1)');
-  if(!typed&&!reduce.matches&&rig.animate){rigMotion?.cancel();rigMotion=rig.animate([{transform:oldRig},{transform:'none'}],{duration:520,easing:'ease-out'})}
- },true);
+ reduce.addEventListener?.('change',()=>{if(reduce.matches){returnMotion?.cancel();returnMotion=null;}});
 }
 function xInit2(){const $$=s=>document.querySelector(s);
 Object.assign(XT,{torch:['Факел','Torch','Ջահ','Pochodnia','Fackel','Fáklya'],candle:['Свеча','Candle','Մոմ','Świeca','Kerze','Gyertya'],wind:['Ветер','Wind','Քամի','Wiatr','Wind','Szél'],birds:['Птицы','Birds','Թռչուններ','Ptaki','Vögel','Madarak'],thunder:['Удар грома','Thunderclap','Որոտ','Grzmot','Donner','Mennydörgés']});
@@ -716,6 +672,6 @@ new MutationObserver(st).observe(pr,{attributes:true,attributeFilter:['class']})
 const tt=(i,k)=>{const e=$$('#'+i);if(e)e.title=e.ariaLabel=xl(k)};tt('bNotes','notes');tt('bPr','prayers');tt('bSet','settings');tt('bNew','newnote');tt('bFs','fs');tt('bFind','find')}
 const state=new State(),fx=new ParticleEngine($('#fx')),audio=new AudioController(state),ui=new UIManager(state,fx,audio);
 addEventListener('storage',e=>{if(e.key===State.KEY){state.sync();try{ui.applyTheme();ui.renderNotes()}catch(_){}}});
-const sh=new SelectionHandler(state,ui);$('#bNew').onclick=()=>sh.newNote();window.__noteVerse=(t,r,k,mode,keys)=>sh.newNote(t,r,k,mode,keys);window.__noteEntries=()=>state.d.notes.filter(x=>x.k).map(x=>({k:x.k,ks:x.ks,mode:x.mode}));new Weather(audio);new Flame();LC=new LightController(state,fx);ui.i18n();xInit();xInit2();atmosphereIcons();initSealMotion();xInit3();
+const sh=new SelectionHandler(state,ui);$('#bNew').onclick=()=>sh.newNote();window.__noteVerse=(t,r,k,mode,keys)=>sh.newNote(t,r,k,mode,keys);window.__noteEntries=()=>state.d.notes.filter(x=>x.k).map(x=>({k:x.k,ks:x.ks,mode:x.mode}));new Weather(audio);new Flame();LC=new LightController(state,fx);ui.i18n();xInit();xInit2();atmosphereIcons();initLampReturnMotion();xInit3();
 
 ;(function(){document.addEventListener('click',function(e){if(e.target!==document.documentElement)return;['panel','npanel','ppanel','hpanel','rpanel'].forEach(function(id){var p=document.getElementById(id);if(p)p.classList.remove('open')})})})();

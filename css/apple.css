@@ -206,8 +206,8 @@ html.cross-reading body.idle > :is(#brRail,#fold,#dock).cross-layer {
 html.cross-reading #lang{opacity:0!important;pointer-events:none!important}
 
 /* Lamp: slides up out of view when the cross study opens, drops back in from the top when it closes. */
-#lampRig{translate:0 0;transition:translate .95s cubic-bezier(.34,.05,.3,1)}
-html.cross-lamp-away #lampRig{translate:0 -120%;transition:translate .6s cubic-bezier(.55,0,.75,.2)}
+#lampRig{translate:0 0;transition:translate .95s cubic-bezier(.34,.05,.3,1),left .34s cubic-bezier(.2,.8,.25,1)}
+html.cross-lamp-away #lampRig{translate:0 -120%;transition:translate .6s cubic-bezier(.55,0,.75,.2),left .34s cubic-bezier(.2,.8,.25,1)}
 @media(prefers-reduced-motion:reduce){#lampRig,html.cross-lamp-away #lampRig{transition:none}}
 
 /* Page layers behind the cross study move on the compositor only: no re-raster of the chapter on each frame of the flight. */
