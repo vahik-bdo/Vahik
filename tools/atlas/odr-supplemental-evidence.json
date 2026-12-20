@@ -1,0 +1,599 @@
+{
+  "sourceId": "odr-1609",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://github.com/janvier-s/original-douay-rheims/blob/5bcc57fa20aae5acdc494c13b047b6287fec0b29/LICENSE",
+  "sourceCommit": "5bcc57fa20aae5acdc494c13b047b6287fec0b29",
+  "sourceURL": "https://github.com/janvier-s/original-douay-rheims/tree/5bcc57fa20aae5acdc494c13b047b6287fec0b29/bible/raw",
+  "sourceStatus": "beta transcription; actual historic cross_refs only, no editorial annotations or Sancta additions; source references not a new theological assertion",
+  "vaheCommit": "5780b13bb172671121669f843637d8af4002d805",
+  "sourceBlobSHAs": {
+    "wisdom": "8efcb79ec18d50432c92839ae366fa944f9f6dac",
+    "2-machabees": "f7f1c8ba3ba8188056892b67a9d0e7678bd01a35",
+    "original-spelling/wisdom": "978676afd7d829446a211d50630b2c9b9465d6d8",
+    "original-spelling/2-machabees": "fc16d98c0c14c079f9c317ee04bfefe3cc5de18d"
+  },
+  "vaheSynBlobSHAs": {
+    "eccl": "f1e12d8f0a9b9d29d7402226dd8f5ffadf70439c",
+    "heb": "bfec2178ea5011f5b676a47b2ca57dd430d30351",
+    "gal": "9b0954ba971052a4cfcb8e084e829d038f1eddc8",
+    "jer": "26d712156c7031cd1ce8c4ab12d203e3dc64b549",
+    "2chr": "454ea944e7de0e9005eb42fe7a3f1dbcef1f1d50",
+    "ex": "6b8441c4adef6c624c2b00a549ef4f4f726b4ede",
+    "mt": "ba2b2ccabe869c6eb4d0234de6301e80b51499ec",
+    "lev": "8a49026431e8955c954ac673ca96736d78256da8",
+    "1chr": "f8a0a4e055821e8d030aa93f562ee5b49e53290f",
+    "1kgs": "8aa05e133dac6f44f002066a0141d075433c007c",
+    "wis": "5afc66e26c6405f606c3ed7a5004fa07fd208c80",
+    "2macc": "d49fef2ac1caceaeee7b8fc275740da3aa3620b8",
+    "rom": "1d7757e8b94db4640ef5d387bd79d8db01c828f0",
+    "deut": "6f7ec54f5828b28b0f677366a709ee30568673d9",
+    "prov": "bbe75fdd66c456ee76122d0f10eca8e21201ac17"
+  },
+  "accepted": [
+    {
+      "sourceRaw": "wisdom.1.6",
+      "rawReference": "Gal. 5. v. 22.",
+      "originalSpellingReference": "Gal. 5. v. 22.",
+      "sourceTag": null,
+      "source": "wis.1.6",
+      "evidence": "spirit gentle/benignity; historical thematic link, not quotation",
+      "odrSourceExcerpt": "For the spirit of wisdom is gentle, and will not deliver the curser from his lips: because God is witness of his reins, and he is a true sea",
+      "synSourceExcerpt": "Человеколюбивый дух — премудрость, но не оставит безнаказанным богохульствующего устами, потому что Бог есть свидетель внутренних чувств его",
+      "targets": [
+        {
+          "raw": "galatians.5.22",
+          "normalized": "gal.5.22",
+          "odrTargetExcerpt": "But the fruit of the Spirit is, Charity, joy, peace, patience, benignity, goodness, longanimity,",
+          "synTargetExcerpt": "Плод же духа: любовь, радость, мир, долготерпение, благость, милосердие, вера,"
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.2.13",
+      "rawReference": "Mat. 27. v. 43.",
+      "originalSpellingReference": "Mat. 27. v. 43.",
+      "sourceTag": null,
+      "source": "wis.2.13",
+      "evidence": "calling himself Son of God",
+      "odrSourceExcerpt": "He boasteth that he hath the knowledge of God, and nameth himself the son of God.",
+      "synSourceExcerpt": "объявляет себя имеющим познание о Боге и называет себя сыном Господа;",
+      "targets": [
+        {
+          "raw": "matthew.27.43",
+          "normalized": "mt.27.43",
+          "odrTargetExcerpt": "He trusted in God; let him now deliver him if he will: for he said, that I am the Son of God.",
+          "synTargetExcerpt": "уповал на Бога; пусть теперь избавит Его, если Он угоден Ему. Ибо Он сказал: Я Божий Сын."
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.3.7",
+      "rawReference": "Mat. 13. v. 43.",
+      "originalSpellingReference": "Mat. 13. v. 43.",
+      "sourceTag": null,
+      "source": "wis.3.7",
+      "evidence": "righteous shine",
+      "odrSourceExcerpt": "The just shall shine, and as sparks in a place of reeds they shall run abroad.",
+      "synSourceExcerpt": "Во время воздаяния им они воссияют как искры, бегущие по стеблю.",
+      "targets": [
+        {
+          "raw": "matthew.13.43",
+          "normalized": "mt.13.43",
+          "odrTargetExcerpt": "Then shall the just shine as the sun, in the Kingdom of their Father. He that hath ears to hear, let him hear.",
+          "synTargetExcerpt": "тогда праведники воссияют, как солнце, в Царстве Отца их. Кто имеет уши слышать, да слышит!"
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.5.4",
+      "rawReference": "Chap. 3. v. 2.",
+      "originalSpellingReference": "Chap. 3. v. 2.",
+      "sourceTag": null,
+      "source": "wis.5.4",
+      "evidence": "unwise wrongly estimate the death of righteous",
+      "odrSourceExcerpt": "We senseless esteemed their life madness, and their end without honour.",
+      "synSourceExcerpt": "Безумные, мы почитали жизнь его сумасшествием и кончину его бесчестною!",
+      "targets": [
+        {
+          "raw": "wisdom.3.2",
+          "normalized": "wis.3.2",
+          "odrTargetExcerpt": "They seemed in the eyes of the unwise to die: and their decease was counted affliction:",
+          "synTargetExcerpt": "В глазах неразумных они казались умершими, и исход их считался погибелью,"
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.5.11",
+      "rawReference": "Pro. 30. v. 19.",
+      "originalSpellingReference": "Pro. 30. v. 19.",
+      "sourceTag": null,
+      "source": "wis.5.11",
+      "evidence": "bird/eagle paths through air",
+      "odrSourceExcerpt": "or as a bird, that flyeth through in the air, of which there is no token can be found of her passage, but only a sound of the wings beating ",
+      "synSourceExcerpt": "или как от птицы, пролетающей по воздуху, никакого не остается знака ее пути, но легкий воздух, ударяемый крыльями и рассекаемый быстротою д",
+      "targets": [
+        {
+          "raw": "proverbs.30.19",
+          "normalized": "prov.30.19",
+          "odrTargetExcerpt": "The way of an eagle in the air, the way of a serpent upon a rock, the way of a ship in the midst of the sea, and the way",
+          "synTargetExcerpt": "пути орла на небе, пути змея на скале, пути корабля среди моря и пути мужчины к девице."
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.7.8",
+      "rawReference": "3. Reg. 3. v. 9.",
+      "originalSpellingReference": "3. Reg. 3. v. 9.",
+      "sourceTag": null,
+      "source": "wis.7.8",
+      "evidence": "wisdom preferred over royal riches; Solomon requests understanding to rule",
+      "odrSourceExcerpt": "and I preferred her before Kingdoms and thrones, and riches I counted to be nothing in comparison of her.",
+      "synSourceExcerpt": "Я предпочел ее скипетрам и престолам и богатство почитал за ничто в сравнении с нею;",
+      "targets": [
+        {
+          "raw": "3-kings.3.9",
+          "normalized": "1kgs.3.9",
+          "odrTargetExcerpt": "Thou shalt therefore give to thy servant a docible heart, that he may judge the people, and discern between good & evil.",
+          "synTargetExcerpt": "даруй же рабу Твоему сердце разумное, чтобы судить народ Твой и различать, что добро и что зло; ибо кто может управлять "
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.7.26",
+      "rawReference": "Heb. 1. v. 3.",
+      "originalSpellingReference": "Heb. 1. v. 3.",
+      "sourceTag": null,
+      "source": "wis.7.26",
+      "evidence": "radiance and image",
+      "odrSourceExcerpt": "For she is the brightness of eternal light, & the unspotted glass of God's majesty, and the image of his goodness.",
+      "synSourceExcerpt": "Она есть отблеск вечного света и чистое зеркало действия Божия и образ благости Его.",
+      "targets": [
+        {
+          "raw": "hebrews.1.3",
+          "normalized": "heb.1.3",
+          "odrTargetExcerpt": "Who being the brightness of his glory, and the figure of his substance, and carrying all things by the word of his power",
+          "synTargetExcerpt": "Сей, будучи сияние славы и образ ипостаси Его и держа все словом силы Своей, совершив Собою очищение грехов наших, воссе"
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.9.2",
+      "rawReference": "3. Reg. 3. v. 9. 12.",
+      "originalSpellingReference": "3. Reg. 3. v. 9. 12.",
+      "sourceTag": null,
+      "source": "wis.9.2",
+      "evidence": "wisdom and dominion/ruling, thematic",
+      "odrSourceExcerpt": "and by thy Wisdom didst appoint man, that he should have dominion of the creature, that was made by thee,",
+      "synSourceExcerpt": "и премудростию Твоею устроивший человека, чтобы он владычествовал над созданными Тобою тварями",
+      "targets": [
+        {
+          "raw": "3-kings.3.9",
+          "normalized": "1kgs.3.9",
+          "odrTargetExcerpt": "Thou shalt therefore give to thy servant a docible heart, that he may judge the people, and discern between good & evil.",
+          "synTargetExcerpt": "даруй же рабу Твоему сердце разумное, чтобы судить народ Твой и различать, что добро и что зло; ибо кто может управлять "
+        },
+        {
+          "raw": "3-kings.3.12",
+          "normalized": "1kgs.3.12",
+          "odrTargetExcerpt": "behold I have done unto thee according to thy words, and have given thee a wise heart and intelligent, in so much that n",
+          "synTargetExcerpt": "вот, Я сделаю по слову твоему: вот, Я даю тебе сердце мудрое и разумное, так что подобного тебе не было прежде тебя, и п"
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.9.7",
+      "rawReference": "1. Para. 28. v. 5.",
+      "originalSpellingReference": "1. Para. 28. v. 5.",
+      "sourceTag": null,
+      "source": "wis.9.7",
+      "evidence": "Solomon chosen king",
+      "odrSourceExcerpt": "Thou hast chosen me king to thy people, and judge of thy sons and daughters:",
+      "synSourceExcerpt": "Ты избрал меня царем народа Твоего и судьею сынов Твоих и дщерей;",
+      "targets": [
+        {
+          "raw": "1-paralipomenon.28.5",
+          "normalized": "1chr.28.5",
+          "odrTargetExcerpt": "Yea and of my sons (for our Lord hath given me many sons) he hath chosen Salomon my son, to sit in the throne of the Kin",
+          "synTargetExcerpt": "из всех же сыновей моих, — ибо много сыновей дал мне Господь, — Он избрал Соломона, сына моего, сидеть на престоле царст"
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.9.9",
+      "rawReference": "Prov. 8. v. 22.",
+      "originalSpellingReference": "Prov. 8. v. 22.",
+      "sourceTag": null,
+      "source": "wis.9.9",
+      "evidence": "wisdom present before creation",
+      "odrSourceExcerpt": "and thy wisdom with thee, which knew thy works, which then also was present when thou madest the round world, and knew what was pleasing to ",
+      "synSourceExcerpt": "С Тобою премудрость, которая знает дела Твои и присуща была, когда Ты творил мир, и ведает, что угодно пред очами Твоими и что право по запо",
+      "targets": [
+        {
+          "raw": "proverbs.8.22",
+          "normalized": "prov.8.22",
+          "odrTargetExcerpt": "Our Lord possessed me in the beginning of his ways, before he had made any thing from the beginning.",
+          "synTargetExcerpt": "Господь имел меня началом пути Своего, прежде созданий Своих, искони;"
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.11.18",
+      "rawReference": "Levi. 26. v. 22. Iere. 8. v. 17.",
+      "originalSpellingReference": "Levi. 26. v. 22. Iere. 8. v. 17.",
+      "sourceTag": null,
+      "source": "wis.11.18",
+      "evidence": "divine judgment by beasts; both targets explicitly listed, not same event",
+      "odrSourceExcerpt": "For thine omnipotent hand, which made the world of invisible matter, was not unable to send upon them a multitude of bears, or fierce lions,",
+      "synSourceExcerpt": "Не невозможно было бы для всемогущей руки Твоей, создавшей мир из необразного вещества, наслать на них множество медведей или свирепых львов",
+      "targets": [
+        {
+          "raw": "leviticus.26.22",
+          "normalized": "lev.26.22",
+          "odrTargetExcerpt": "& I will send in upon you the beasts of the field, which may consume you, & your cattle, and may bring all things to a s",
+          "synTargetExcerpt": "пошлю на вас зверей полевых, которые лишат вас детей, истребят скот ваш и вас уменьшат, так что опустеют дороги ваши."
+        },
+        {
+          "raw": "jeremie.8.17",
+          "normalized": "jer.8.17",
+          "odrTargetExcerpt": "For behold I will send you serpents basilisks, for which there is no enchantment: and they shall bite you, saith our Lor",
+          "synTargetExcerpt": "Ибо вот, Я пошлю на вас змеев, василисков, против которых нет заговариванья, и они будут уязвлять вас, говорит Господь."
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.12.24",
+      "rawReference": "Rom. 1. v. 23.",
+      "originalSpellingReference": "Rom. 1. v. 23.",
+      "sourceTag": null,
+      "source": "wis.12.24",
+      "evidence": "idolatry, worship/likeness of animals",
+      "odrSourceExcerpt": "For they wandered long in the way of error, esteeming for gods those things, that in beasts are superfluous, living after the manner of sens",
+      "synSourceExcerpt": "ибо они очень далеко уклонились на путях заблуждения, обманываясь, подобно неразумным детям, и почитая за богов тех из животных, которые и у",
+      "targets": [
+        {
+          "raw": "romans.1.23",
+          "normalized": "rom.1.23",
+          "odrTargetExcerpt": "And they changed the glory of the incorruptible God, into a similitude of the image of a corruptible man, and of fowls a",
+          "synTargetExcerpt": "и славу нетленного Бога изменили в образ, подобный тленному человеку, и птицам, и четвероногим, и пресмыкающимся, —"
+        }
+      ]
+    },
+    {
+      "sourceRaw": "wisdom.19.19",
+      "rawReference": "Exo. 9. v. 24.",
+      "originalSpellingReference": "Exo. 9. v. 24.",
+      "sourceTag": null,
+      "source": "wis.19.19",
+      "evidence": "fire retains force in water; hail and fire, thematic",
+      "odrSourceExcerpt": "The fire had force in water above his power, and the water forgot her quenching nature.",
+      "synSourceExcerpt": "Огонь в воде удерживал свою силу, а вода теряла угашающее свое свойство;",
+      "targets": [
+        {
+          "raw": "exodus.9.24",
+          "normalized": "ex.9.24",
+          "odrTargetExcerpt": "And the hail and fire mixed together did drive: and it was of so great bigness as never before appeared in the whole Lan",
+          "synTargetExcerpt": "и был град и огонь между градом, [град] весьма сильный, какого не было во всей земле Египетской со времени населения ее."
+        }
+      ]
+    },
+    {
+      "sourceRaw": "2-machabees.2.11",
+      "rawReference": "Levit. 9. v. 24.",
+      "originalSpellingReference": "Levit. 9. v. 24.",
+      "sourceTag": null,
+      "source": "2macc.2.11",
+      "evidence": "sacrificial offering consumed by fire",
+      "odrSourceExcerpt": "And Moyses said: Because that which was for sin, was not eaten, it was consumed.",
+      "synSourceExcerpt": "И сказал Моисей: так как жертва о грехе не употреблена в пищу, то потреблена огнем.",
+      "targets": [
+        {
+          "raw": "leviticus.9.24",
+          "normalized": "lev.9.24",
+          "odrTargetExcerpt": "& behold a fire coming forth from our Lord, devoured the holocaust, and the fat that was upon the altar: Which thing, wh",
+          "synTargetExcerpt": "и вышел огонь от Господа и сжег на жертвеннике всесожжение и тук; и видел весь народ, и воскликнул от радости, и пал на "
+        }
+      ]
+    },
+    {
+      "sourceRaw": "2-machabees.5.18",
+      "rawReference": "ch. 3. v. 23. 27.",
+      "originalSpellingReference": "ch. 3. v. 23. 27.",
+      "sourceTag": null,
+      "source": "2macc.5.18",
+      "evidence": "same Heliodorus treasury episode",
+      "odrSourceExcerpt": "otherwise unless it had chanced them to have been wrapped in many sins, as Heliodorus, who was sent of Seleucus the king to spoil the treasu",
+      "synSourceExcerpt": "Если бы они не были объяты многими грехами, тогда,подобно Илиодору, посланному царем Селевком осмотреть сокровищницу, и он, лишь только бы в",
+      "targets": [
+        {
+          "raw": "2-machabees.3.23",
+          "normalized": "2macc.3.23",
+          "odrTargetExcerpt": "But Heliodorus exercised that which he had decreed in the same place himself present with his guard about the treasury.",
+          "synTargetExcerpt": "А Илиодор исполнял предположенное."
+        },
+        {
+          "raw": "2-machabees.3.27",
+          "normalized": "2macc.3.27",
+          "odrTargetExcerpt": "And Heliodorus suddenly fell on the ground, and they took him being covered round about with much darkness, and being se",
+          "synTargetExcerpt": "Когда он внезапно упал на землю и объят был великою тьмою, тогда подняли его и положили на носилки."
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "sourceRaw": "wisdom.1.1",
+      "rawReference": "3. Reg. 3. Isa. 56. 2. Para. 15.",
+      "originalSpellingReference": "3. Reg. 3. Iſa. 56. 2. Para. 15.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.1.6",
+      "rawReference": "Gal. 5. v. 21",
+      "originalSpellingReference": "Gal. 5. v. 21",
+      "sourceTag": "sancta",
+      "reason": "Modern Sancta-tagged edition: separate rights/provenance not established for this batch."
+    },
+    {
+      "sourceRaw": "wisdom.5.11",
+      "rawReference": "Prov. 3. v. 19",
+      "originalSpellingReference": "Prov. 3. v. 19",
+      "sourceTag": "sancta",
+      "reason": "Modern Sancta-tagged edition: separate rights/provenance not established for this batch."
+    },
+    {
+      "sourceRaw": "wisdom.6.1",
+      "rawReference": "Eccle. 9. v. 18.",
+      "originalSpellingReference": "Eccle. 9. v. 18.",
+      "sourceTag": null,
+      "reason": "The source line on wisdom/strength is absent in Syn; current Syn 6:1 addresses rulers. Printed Eccl9:18 is not an exact quotation either. No independent UI verse invented."
+    },
+    {
+      "sourceRaw": "wisdom.7.11",
+      "rawReference": "3. Reg. 3",
+      "originalSpellingReference": "3. Reg. 3",
+      "sourceTag": "sancta",
+      "reason": "Modern Sancta-tagged edition: separate rights/provenance not established for this batch."
+    },
+    {
+      "sourceRaw": "wisdom.8.3",
+      "rawReference": "3. Re. 3.",
+      "originalSpellingReference": "3. Re. 3.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.9.8",
+      "rawReference": "2. Par. 1. v. 9.",
+      "originalSpellingReference": "2. Par. 1. v. 9.",
+      "sourceTag": null,
+      "reason": "Explicit printed 2Par1:9 is prayer about Solomon's enthronement and promise, not the temple command in the source; too weak for strict pilot."
+    },
+    {
+      "sourceRaw": "wisdom.10.1",
+      "rawReference": "Gen. 1. v. 27",
+      "originalSpellingReference": "Gen. 1. v. 27",
+      "sourceTag": "sancta",
+      "reason": "Modern Sancta-tagged edition: separate rights/provenance not established for this batch."
+    },
+    {
+      "sourceRaw": "wisdom.10.3",
+      "rawReference": "Gen. 4. v. 8",
+      "originalSpellingReference": "Gen. 4. v. 8",
+      "sourceTag": "sancta",
+      "reason": "Modern Sancta-tagged edition: separate rights/provenance not established for this batch."
+    },
+    {
+      "sourceRaw": "wisdom.10.4",
+      "rawReference": "Gen. 6.",
+      "originalSpellingReference": "Gen. 6.",
+      "sourceTag": "sancta",
+      "reason": "Modern Sancta-tagged edition: separate rights/provenance not established for this batch."
+    },
+    {
+      "sourceRaw": "wisdom.10.6",
+      "rawReference": "Gen. 19.",
+      "originalSpellingReference": "Gen. 19.",
+      "sourceTag": "sancta",
+      "reason": "Modern Sancta-tagged edition: separate rights/provenance not established for this batch."
+    },
+    {
+      "sourceRaw": "wisdom.10.13",
+      "rawReference": "Gen. 37.",
+      "originalSpellingReference": "Gen. 37.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.10.14",
+      "rawReference": "Gen. 41.",
+      "originalSpellingReference": "Gen. 41.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.10.16",
+      "rawReference": "Exo. 1. Exo. 3.",
+      "originalSpellingReference": "Exo. 1. Exo. 3.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.10.18",
+      "rawReference": "Exo. 14.",
+      "originalSpellingReference": "Exo. 14.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.10.20",
+      "rawReference": "Exo. 12. Exo. 15.",
+      "originalSpellingReference": "Exo. 12. Exo. 15.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.11.1",
+      "rawReference": "Exo. 16. Exo. 27.",
+      "originalSpellingReference": "Exo. 16. Exo. 27.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.11.4",
+      "rawReference": "Num. 20.",
+      "originalSpellingReference": "Num. 20.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.11.18",
+      "rawReference": "Levit. v. 11",
+      "originalSpellingReference": "Levit. v. 11",
+      "sourceTag": "sancta",
+      "reason": "Modern Sancta-tagged edition: separate rights/provenance not established for this batch."
+    },
+    {
+      "sourceRaw": "wisdom.12.9",
+      "rawReference": "Exo. 23. Deu. 7.",
+      "originalSpellingReference": "Exo. 23. Deu. 7.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.13.1",
+      "rawReference": "Rom. 1.",
+      "originalSpellingReference": "Rom. 1.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.13.2",
+      "rawReference": "Deut. 4.",
+      "originalSpellingReference": "Deut. 4.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.13.10",
+      "rawReference": "Isa. 4.",
+      "originalSpellingReference": "Iſa. 4.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.13.11",
+      "rawReference": "Ier. 10.",
+      "originalSpellingReference": "Ier. 10.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.13.11",
+      "rawReference": "Isa. 44.",
+      "originalSpellingReference": "Iſa. 44.",
+      "sourceTag": "sancta",
+      "reason": "Modern Sancta-tagged edition: separate rights/provenance not established for this batch."
+    },
+    {
+      "sourceRaw": "wisdom.17.2",
+      "rawReference": "Exo. 1. & 10.",
+      "originalSpellingReference": "Exo. 1. & 10.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.18.20",
+      "rawReference": "Num. 16.",
+      "originalSpellingReference": "Num. 16.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.19.2",
+      "rawReference": "Exo. 14.",
+      "originalSpellingReference": "Exo. 14.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.19.12",
+      "rawReference": "Exo. 16.",
+      "originalSpellingReference": "Exo. 16.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "wisdom.19.20",
+      "rawReference": "Exo. 19. v. 21.",
+      "originalSpellingReference": "Exo. 19. v. 21.",
+      "sourceTag": null,
+      "reason": "Printed Ex19:21 concerns warning against approaching the mountain, not food/fire. No guessed correction."
+    },
+    {
+      "sourceRaw": "wisdom.19.20",
+      "rawReference": "Exo. 16. v. 21",
+      "originalSpellingReference": "Exo. 16. v. 21",
+      "sourceTag": "sancta",
+      "reason": "Modern Sancta-tagged edition: separate rights/provenance not established for this batch."
+    },
+    {
+      "sourceRaw": "2-machabees.2.8",
+      "rawReference": "Exo. 40. 3. Reg. 8.",
+      "originalSpellingReference": "Exo. 40. 3. Reg. 8.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "2-machabees.7.6",
+      "rawReference": "Deut. 32. v. 43.",
+      "originalSpellingReference": "Deut. 32. v. 43.",
+      "sourceTag": null,
+      "reason": "Printed Deut32:43 differs from quoted phrase about mercy to servants found in Deut32:36 (both ODR and Syn); no corrected target invented."
+    },
+    {
+      "sourceRaw": "2-machabees.8.19",
+      "rawReference": "4. Reg. 19.",
+      "originalSpellingReference": "4. Reg. 19.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "2-machabees.10.5",
+      "rawReference": "c. 4. v. 5",
+      "originalSpellingReference": "c. 4. v. 5",
+      "sourceTag": "sancta",
+      "reason": "Modern Sancta-tagged edition: separate rights/provenance not established for this batch."
+    },
+    {
+      "sourceRaw": "2-machabees.12.15",
+      "rawReference": "Iosue. 6.",
+      "originalSpellingReference": "Ioſue. 6.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    },
+    {
+      "sourceRaw": "2-machabees.15.22",
+      "rawReference": "4. Reg. 19.",
+      "originalSpellingReference": "4. Reg. 19.",
+      "sourceTag": null,
+      "reason": "Chapter-level or open-ended reference only; no exact verse address inferred."
+    }
+  ],
+  "directedLinks": 18,
+  "targetBlobSHAs": {
+    "galatians": "7ebaaf4356425cab11fcc6a2e5c048754a495d6d",
+    "matthew": "279c8710d194bfc9d3e5b0e2a395069126d6b83b",
+    "proverbs": "66be749adf01ff8d2db355ee159e6ee43c21c747",
+    "3-kings": "35870e4b9a714f28383b5c9c32f30fb696aac702",
+    "hebrews": "6f43bfebbd35c399e0cbc49f4524ed2bc222b29a",
+    "1-paralipomenon": "4397ccdc41cdb510f4f50bd57f29003a3500ddfa",
+    "leviticus": "1da5e6d9240d0174fd46a64dd844c3c971354538",
+    "jeremie": "6ab28082691bee837a70a04964535c641bda86d3",
+    "romans": "4f8855f100892076b69b0fde6ed0660d0a3afa65",
+    "exodus": "8833ca5e438819e39c5e4ed14d2572fb36812703",
+    "deuteronomy": "b057e4bb28528ba610ed90b5f163663b7680146a",
+    "ecclesiastes": "ebba6b3da089fcf059fafb36ce40880745176285",
+    "2-paralipomenon": "f6a4d4ebba685f6a8451866704ae768defc34ee8"
+  }
+}

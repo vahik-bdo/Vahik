@@ -2,22 +2,34 @@
 (function(){
 const A=window.__VAHE_ATLAS, themeData=new Map(),themeJobs=new Map(),themeBooks=new Set('gen ex lev num deut josh judg ruth 1sam 2sam 1kgs 2kgs 1chr 2chr ezra neh esth job ps prov eccl song isa jer lam ezek dan hos joel amos obad jonah mic nah hab zeph hag zech mal mt mk lk jn acts rom 1cor 2cor gal eph phil col 1th 2th 1tim 2tim tit phlm heb jas 1pet 2pet 1jn 2jn 3jn jude rev'.split(' '));
 const ownScript=new URL(document.currentScript?.src||'js/atlas.js',location.href);
-async function loadThemes(book){
- if(!themeBooks.has(book)||themeData.has(book))return;
- if(!themeJobs.has(book))themeJobs.set(book,(async()=>{
-  const url=new URL('atlas-links/'+book+'.json',ownScript);
+function loadThemeSource(book,key,dir){
+ if(themeData.has(key))return;
+ if(!themeJobs.has(key))themeJobs.set(key,(async()=>{
+  const url=new URL(dir+book+'.json',ownScript);
   const version=ownScript.searchParams.get('v');if(version)url.searchParams.set('v',version);
   const response=await fetch(url,{credentials:'same-origin'});if(!response.ok)throw new Error('Atlas '+response.status);
   const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Atlas schema');
-  themeData.set(book,data);
- })().catch(e=>{themeJobs.delete(book);throw e}));
- return themeJobs.get(book);
+  themeData.set(key,data);
+ })().catch(e=>{themeJobs.delete(key);throw e}));
+ return themeJobs.get(key);
+}
+async function loadThemes(book){
+ const jobs=[];
+ if(themeBooks.has(book))jobs.push(loadThemeSource(book,book,'atlas-links/'));
+ if(window.__activeTranslation?.()==='syn')for(const source of supplementalSources)if(source.books.has(book))jobs.push(loadThemeSource(book,source.id+':'+book,source.dir));
+ await Promise.all(jobs);
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ref=k=>{let [b,c,v]=k.split('.'),[v1,v2]=v.split('-').map(Number);return {b,c1:+c,c2:+c,v1,v2:v2||v1}};
 const fmt=s=>window.__canonicalRefLabel?.(s.b,s.c1,s.v1,s.c2,s.v2)||((window.__bookNames?.()||{})[s.b]||s.b)+' '+s.c1+':'+s.v1+(s.c2!==s.c1?'–'+s.c2+':'+s.v2:s.v2!==s.v1?'–'+s.v2:'');
 const src=(title,body)=>'<section class="at-footer"><details><summary>'+title+'</summary>'+body+'</details></section>';
 const thematicSources=src('Источники тематических связей','<p>Автоматически отобранные связи по темам, словам и событиям; не толкование и не доказательство тождества событий. Выборка из <a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noopener">OpenBible.info Cross References</a> (CC BY 4.0), отобрано и переведено для VAHE. Тематические связи не являются синоптическими параллелями. Нумерация сверена с Синодальным переводом; неоднозначные и неохваченные источником места пропущены.</p>');
+// Independent public-domain historical/editorial datasets. Do not mix with OpenBible.
+const supplementalSources=[
+ {id:'web',books:new Set(['2ezra','3ezra']),dir:'atlas-web-links/',label:'WEB',title:'Перекрёстная ссылка WEB',url:'https://ebible.org/web/',footer:src('Источник перекрёстных ссылок WEB','<p>Редакторские перекрёстные ссылки из <a href="https://ebible.org/web/" target="_blank" rel="noopener">World English Bible</a> (public domain), исходные теги USFM. Нумерация проверена по Синодальному тексту. Отдельный источник, не OpenBible.info. Связь не является толкованием.</p>')},
+ {id:'odr',books:new Set(['wis','2macc','tob','bar','sir','1macc']),dir:'atlas-odr-links/',label:'Дуэ–Реймс',title:'Историческая ссылка Дуэ–Реймс',url:'https://github.com/janvier-s/original-douay-rheims/tree/5bcc57fa20aae5acdc494c13b047b6287fec0b29/bible/raw',footer:src('Источник исторических ссылок Дуэ–Реймс','<p>Перекрёстные ссылки исторического издания 1609–1610, из <a href="https://github.com/janvier-s/original-douay-rheims/tree/5bcc57fa20aae5acdc494c13b047b6287fec0b29/bible/raw" target="_blank" rel="noopener">Original Douay-Rheims</a> (цифровая транскрипция CC0). Сверены реальные адреса стихов в Синодальном переводе; спорные, неполные и поздние добавления пропущены. Это не OpenBible.info и не толкование.</p>')}
+];
+const supplementalSource=g=>supplementalSources.find(s=>s.id===g.provenance);
 const geoSources=src('Источники карты','<p>OpenBible.info Bible Geocoding Data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener">Natural Earth</a> (public domain), береговая линия обрезана и упрощена. Современная физическая подложка, не реконструкция древних границ или маршрута.</p>');
 function plain(s){return String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}
 let session=0;
@@ -26,11 +38,24 @@ function detail(box,e,title,note,source,open){const id=++session;
  const button=box.querySelector('button');button.disabled=true;button.onclick=async()=>{if(!await open(e)){button.disabled=true;button.title=window.__referenceUnavailable?.()||'Текст недоступен.'}};Promise.resolve(window.__canonicalCanOpen?.(e.b,e.c1,e.v1,e.c2,e.v2)).then(ok=>{if(id===session&&button.isConnected){button.disabled=!ok;if(!ok){button.textContent='Место недоступно полностью';button.title=window.__referenceUnavailable?.()||'Текст недоступен.'}}}).catch(()=>{if(id===session&&button.isConnected)button.textContent='Место недоступно полностью'});
  Promise.resolve(window.__canonicalVerseText?.(e.b,e.c1,e.v1,e.c2,e.v2)).then(t=>{if(id===session&&box.isConnected)box.querySelector('.at-verse').textContent=plain(t)||'Текст недоступен.'}).catch(()=>{if(id===session&&box.isConnected)box.querySelector('.at-verse').textContent='Текст недоступен.'});
 }
-function themes(b,c,vs){const data=themeData.get(b)||{};return [...new Set(vs)].flatMap(v=>{const k=b+'.'+c+'.'+v,items=[...new Set([...(A.edges[k]||[]),...(data[k]||[])])];return items?.length?[{t:'Тематические подсказки · '+fmt(ref(k)),src:fmt(ref(k)),thematic:true,items:items.map(ref)}]:[]})}
+function themes(b,c,vs){
+ const data=themeData.get(b)||{};
+ return [...new Set(vs)].flatMap(v=>{
+  const k=b+'.'+c+'.'+v,label=fmt(ref(k)),groups=[];
+  const group=(items,source)=>({t:(source?source.label:'Тематические подсказки')+' · '+label,src:label,thematic:true,...(source?{provenance:source.id}:{}),items:[...new Set(items)].map(ref)});
+  const items=[...(A.edges[k]||[]),...(data[k]||[])];
+  if(items.length)groups.push(group(items));
+  if(window.__activeTranslation?.()==='syn')for(const source of supplementalSources){
+   const extra=themeData.get(source.id+':'+b)?.[k]||[];
+   if(extra.length)groups.push(group(extra,source));
+  }
+  return groups;
+ });
+}
 /* Full constellation: every reference remains reachable. At overview we
    draw every star/edge, then let the reader filter by canonical book and
    inspect individual verses. Zoom is a view, not a result limit. */
-const canonical='gen ex lev num deut josh judg ruth 1sam 2sam 1kgs 2kgs 1chr 2chr ezra neh esth job ps prov eccl song isa jer lam ezek dan hos joel amos obad jonah mic nah hab zeph hag zech mal mt mk lk jn acts rom 1cor 2cor gal eph phil col 1th 2th 1tim 2tim tit phlm heb jas 1pet 2pet 1jn 2jn 3jn jude rev'.split(' ');
+const canonical='gen ex lev num deut josh judg ruth 1sam 2sam 1kgs 2kgs 1chr 2chr ezra neh esth job ps prov eccl song isa jer lam ezek dan hos joel amos obad jonah mic nah hab zeph hag zech mal 2ezra tob jdt wis sir epjer bar 1macc 2macc 3macc 3ezra mt mk lk jn acts rom 1cor 2cor gal eph phil col 1th 2th 1tim 2tim tit phlm heb jas 1pet 2pet 1jn 2jn 3jn jude rev'.split(' ');
 function constellation(stage,pages,card,credit,g,source,open){
  let book='',selected=0,zoom=1,cx=150,cy=110,drag=null;
  const indexed=g.items.map((r,i)=>({r,i})),ordered=indexed.slice().sort((a,b)=>(canonical.indexOf(a.r.b)-canonical.indexOf(b.r.b))||a.r.c1-b.r.c1||a.r.v1-b.r.v1||a.i-b.i);
@@ -55,7 +80,7 @@ function constellation(stage,pages,card,credit,g,source,open){
   if(book||search.value)summary.textContent+=' ('+statusCount(a)+')';
   empty.hidden=!!a.length;
  }
- function select(i){selected=i;drawStars();[...refs.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.ref===selected)));const e=g.items[i];detail(card,e,g.thematic?'Тематическая подсказка':'Параллель VAHE',e.note,g.thematic?'https://www.openbible.info/labs/cross-references/':'',open);card.querySelector('.at-verse')?.setAttribute('tabindex','0')}
+ function select(i){selected=i;drawStars();[...refs.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.ref===selected)));const e=g.items[i];detail(card,e,supplementalSource(g)?.title||(g.thematic?'Тематическая подсказка':'Параллель VAHE'),e.note,supplementalSource(g)?.url||(g.thematic?'https://www.openbible.info/labs/cross-references/':''),open);card.querySelector('.at-verse')?.setAttribute('tabindex','0')}
  function drawStars(){
   const listItems=ordered,n=listItems.length,matching=new Set(visible().map(x=>x.i));
   const points=listItems.map((x,k)=>{const a=2*Math.PI*k/n-Math.PI/2,ring=n>30?1-(k%3)*.16:n>15?1-(k%2)*.14:1;return {...x,x:150+122*ring*Math.cos(a),y:110+88*ring*Math.sin(a)}});
@@ -74,20 +99,20 @@ function constellation(stage,pages,card,credit,g,source,open){
  function filter(){book=bookSelect.value;const a=visible(),previous=selected;if(a.length&&!a.some(x=>x.i===selected))selected=a[0].i;updateControls();drawRefs();refs.scrollTop=0;reset();if(previous!==selected)select(selected);else drawStars();list.open=true}
  bookSelect.onchange=filter;search.oninput=filter;
  toolbar.querySelector('.at-zoom').onclick=e=>{const b=e.target.closest('button');if(!b)return;const z=+b.dataset.z;if(!z)reset();else{zoom=Math.max(1,Math.min(3,zoom+z*.5));applyView()}};
- updateControls();drawRefs();select(selected);credit.innerHTML=(g.thematic?thematicSources:'<p class="at-note">Евангельская таблица VAHE. Пунктир — возможная параллель.</p>')+'<p class="at-note">Все звёзды сохранены. Пустые контуры — неполные или недоступные ссылки; поиск выделяет совпадения. + приближает, ⌂ возвращает общий вид.</p>';
+ updateControls();drawRefs();select(selected);credit.innerHTML=(g.thematic?(supplementalSource(g)?.footer||thematicSources):'<p class="at-note">Евангельская таблица VAHE. Пунктир — возможная параллель.</p>')+'<p class="at-note">Все звёзды сохранены. Пустые контуры — неполные или недоступные ссылки; поиск выделяет совпадения. + приближает, ⌂ возвращает общий вид.</p>';
 }
 function graph(box,groups,sourceLabel,open){
  let gi=0,pg=0,sel=0;
  if(!groups.length){box.innerHTML='<p class="pv-nt">Для выбранного места нет проверенных связей в атласе. Данные пока неполные.</p>';return}
  box.innerHTML='<div class="at-choose"><label>Группа <select></select></label></div><div class="at-graph"></div><div class="at-detail"></div><div class="at-pages"></div><div class="at-credit"></div>';
  const choose=box.querySelector('select'),stage=box.querySelector('.at-graph'),pages=box.querySelector('.at-pages'),card=box.querySelector('.at-detail'),credit=box.querySelector('.at-credit');
- groups.forEach((g,i)=>choose.add(new Option(g.thematic?'Тема · '+g.src:g.t,i)));choose.onchange=()=>{gi=+choose.value;pg=0;sel=0;draw()};
+ groups.forEach((g,i)=>choose.add(new Option(g.thematic?(supplementalSource(g)?.label||'Тема')+' · '+g.src:g.t,i)));choose.onchange=()=>{gi=+choose.value;pg=0;sel=0;draw()};
  function draw(){box.querySelector('.at-network-toolbar')?.remove();let g=groups[gi],items=g.items.slice(pg*6,pg*6+6),root=g.src||sourceLabel;stage.classList.remove('at-full-constellation');pages.classList.remove('at-network-controls');if(g.thematic||g.items.length>6){constellation(stage,pages,card,credit,g,root,open);return}
  stage.innerHTML='<svg viewBox="0 0 300 220" aria-hidden="true"><defs><pattern id="atDust" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="currentColor" opacity=".17"/></pattern></defs><rect width="300" height="220" fill="url(#atDust)"/><ellipse cx="150" cy="110" rx="110" ry="68" fill="none" stroke="currentColor" opacity=".15"/><ellipse cx="150" cy="110" rx="70" ry="44" fill="none" stroke="currentColor" opacity=".3" stroke-dasharray="2 5"/>'+items.map((s,i)=>{let a=2*Math.PI*i/items.length-Math.PI/2,x=150+106*Math.cos(a),y=110+82*Math.sin(a);return '<path d="M150 110 Q'+((150+x)/2+12)+' '+((110+y)/2-9)+' '+x+' '+y+'" stroke="currentColor" stroke-width="'+(sel===i?'1.8':'1')+'" opacity="'+(sel===i?'.9':'.35')+'" fill="none" '+(s.maybe?'stroke-dasharray="4 4"':'')+'/>'}).join('')+'</svg><div class="at-hub"><span>✧</span><b>'+esc(root)+'</b></div>';
- items.forEach((s,i)=>{let a=2*Math.PI*i/items.length-Math.PI/2,btn=document.createElement('button');btn.type='button';btn.className='at-node';btn.style.left=(50+35*Math.cos(a))+'%';btn.style.top=(50+37*Math.sin(a))+'%';btn.textContent=fmt(s);btn.setAttribute('aria-pressed',String(i===sel));btn.title=s.maybe?'Возможная параллель':g.thematic?'Тематическая подсказка':'Параллель VAHE';btn.onclick=()=>{sel=i;draw();stage.querySelectorAll('button')[i]?.focus({preventScroll:true})};stage.appendChild(btn)});
+ items.forEach((s,i)=>{let a=2*Math.PI*i/items.length-Math.PI/2,btn=document.createElement('button');btn.type='button';btn.className='at-node';btn.style.left=(50+35*Math.cos(a))+'%';btn.style.top=(50+37*Math.sin(a))+'%';btn.textContent=fmt(s);btn.setAttribute('aria-pressed',String(i===sel));btn.title=s.maybe?'Возможная параллель':supplementalSource(g)?.title||(g.thematic?'Тематическая подсказка':'Параллель VAHE');btn.onclick=()=>{sel=i;draw();stage.querySelectorAll('button')[i]?.focus({preventScroll:true})};stage.appendChild(btn)});
  pages.innerHTML='';if(g.items.length>6){for(const [name,d] of [['←',-1],['→',1]]){const btn=document.createElement('button');btn.className='pv-go';btn.textContent=name;btn.disabled=pg+d<0||(pg+d)*6>=g.items.length;btn.onclick=()=>{pg+=d;sel=0;draw()};pages.appendChild(btn)}}
  if(items[sel])detail(card,items[sel],g.thematic?'Тематическая подсказка':items[sel].maybe?'Возможная параллель':'Параллель VAHE',items[sel].note,'',open);
- credit.innerHTML=g.thematic?thematicSources:'<p class="at-note">Евангельская таблица VAHE. Пунктир — возможная параллель.</p>';
+ credit.innerHTML=g.thematic?(supplementalSource(g)?.footer||thematicSources):'<p class="at-note">Евангельская таблица VAHE. Пунктир — возможная параллель.</p>';
  }draw()
 }
 const mapJobs=new Map(),loadedMaps=new Set();

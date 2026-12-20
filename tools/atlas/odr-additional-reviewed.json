@@ -1,0 +1,177 @@
+{
+  "status": "9 reviewed historical source-to-target references; exact raw ODR and local Synodal verse atoms independently checked; all nine integrated in candidate",
+  "sourceCommit": "5bcc57fa20aae5acdc494c13b047b6287fec0b29",
+  "sourceLicense": "CC0 1.0; historic unmarked cross_refs only, no Sancta",
+  "vaheCommit": "fe78bb1a18aad29fd0585fac2d8f692f5d176382",
+  "rawCounts": {
+    "tobias": {
+      "unmarked": 22,
+      "explicitVerse": 1,
+      "numericMarkers": 21
+    },
+    "judith": {
+      "unmarked": 10,
+      "explicitVerse": 0
+    },
+    "ecclesiasticus": {
+      "unmarked": 128,
+      "explicitVerse": 14
+    },
+    "baruchIncludingLetterJeremiah": {
+      "unmarked": 8,
+      "explicitVerse": 7
+    },
+    "firstMaccabees": {
+      "unmarked": 18,
+      "explicitVerse": 1
+    },
+    "thirdEsdrasODR": {
+      "unmarked": 0,
+      "sancta": 32
+    },
+    "fourthEsdrasODR": {
+      "unmarked": 0,
+      "sancta": 62
+    }
+  },
+  "sourceBlobs": {
+    "tobias": "9ecbe17999629979cf8b8e4948ffb44021cd1cae",
+    "baruch": "c343a9dc8f35d707627974ab23f32f84e0664b62",
+    "ecclesiasticus": "efbefb523c0337d77628ef35390b02459c6684e7",
+    "1-machabees": "0376477125f5fb05560e7bc1ae791967337df732"
+  },
+  "synBlobs": {
+    "tob": "cb22bf95b349af81314a65a5d6c38b5950e744a4",
+    "bar": "2fc4e7c9bbcc22a8701335be15d05ef0dbd35c59",
+    "sir": "a675b8d86f60abd2fdff2b65694e5dc5031b116e",
+    "1macc": "10131e90321c6a2ac290c939a96f32565c2ce7c8"
+  },
+  "records": [
+    {
+      "rawSource": "tobias.2.6",
+      "rawReference": [
+        "Amos 8. v. 10."
+      ],
+      "source": "tob.2.6",
+      "rawTarget": "amos.8.10",
+      "target": "amos.8.10",
+      "sourceOdr": "remembering that word which our Lord said by Amos the Prophet: Your festival days shall be turned into lamentation & mourning.",
+      "sourceSyn": "И вспомнил я пророчество Амоса, как он сказал: праздники ваши обратятся в скорбь, и все увеселения ваши — в плач.",
+      "targetOdr": "And I will turn your festivities into mourning, and all your songs into lamentation: and I will bring in upon every back of yours sackcloth, and upon every head baldness: and I will lay it as the mourning of an only begotten son, & the later end thereof as a bitter day.",
+      "targetSyn": "И обращу праздники ваши в сетование и все песни ваши в плач, и возложу на все чресла вретище и плешь на всякую голову; и произведу <i>в стране</i> плач, как о единственном сыне, и конец ее будет — как горький день."
+    },
+    {
+      "rawSource": "baruch.2.5",
+      "rawReference": [
+        "Deu. 28. v. 43."
+      ],
+      "source": "bar.2.5",
+      "rawTarget": "deuteronomy.28.43",
+      "target": "deut.28.43",
+      "sourceOdr": "And we are made underneath, and not above: because we have sinned to the Lord our God, in not obeying his voice.",
+      "sourceSyn": "И мы оказались внизу, а не наверху, потому что мы согрешили пред Господом Богом нашим, не слушая гласа Его.",
+      "targetOdr": "The stranger that liveth with thee in the Land, shall ascend over thee, and shall be higher: and thou shalt descend downward, and be inferior.",
+      "targetSyn": "Пришелец, который среди тебя, будет возвышаться над тобою выше и выше, а ты опускаться будешь ниже и ниже;"
+    },
+    {
+      "rawSource": "baruch.2.29",
+      "rawReference": [
+        "Deut. 28. v. 62."
+      ],
+      "source": "bar.2.29",
+      "rawTarget": "deuteronomy.28.62",
+      "target": "deut.28.62",
+      "sourceOdr": "saying: If you will not hear my voice, this great multitude shall be turned into a very little one among the Gentiles, whither I will disperse them:",
+      "sourceSyn": "«если вы не послушаете гласа Моего, то это великое и многое множество <i>народа</i> обратится в малое среди народов, между которыми Я рассею их.",
+      "targetOdr": "& you shall remain few in number, which before was as the stars of heaven for multitude, because thou heardest not the voice of our Lord thy God.",
+      "targetSyn": "и останется вас немного, тогда как множеством вы подобны были звездам небесным, ибо ты не слушал гласа Господа Бога твоего."
+    },
+    {
+      "rawSource": "ecclesiasticus.7.38",
+      "rawReference": [
+        "Rom. 12. v. 15."
+      ],
+      "source": "sir.7.37",
+      "rawTarget": "romans.12.15",
+      "target": "rom.12.15",
+      "sourceOdr": "Want not in consolation to them that weep, and walk with them that mourn.",
+      "sourceSyn": "Не устраняйся от плачущих и с сетующими сетуй.",
+      "targetOdr": "To rejoice with them that rejoice, to weep with them that weep.",
+      "targetSyn": "Радуйтесь с радующимися и плачьте с плачущими."
+    },
+    {
+      "rawSource": "ecclesiasticus.15.16",
+      "rawReference": [
+        "Mat. 19. v. 17."
+      ],
+      "source": "sir.15.15",
+      "rawTarget": "matthew.19.17",
+      "target": "mt.19.17",
+      "sourceOdr": "If thou wilt keep the commandment, and keep acceptable fidelity for ever, they shall preserve thee.",
+      "sourceSyn": "Если хочешь, соблюдешь заповеди и сохранишь благоугодную верность.",
+      "targetOdr": "Who said to him: What askest thou me of good? One is good, God. But if thou wilt enter into life, keep the commandments.",
+      "targetSyn": "Он же сказал ему: что ты называешь Меня благим? Никто не благ, как только один Бог. Если же хочешь войти в жизнь <i>вечную,</i> соблюди заповеди."
+    },
+    {
+      "rawSource": "ecclesiasticus.50.22",
+      "rawReference": [
+        "Num. 6. v. 23."
+      ],
+      "source": "sir.50.22",
+      "rawTarget": "numbers.6.23",
+      "target": "num.6.23",
+      "sourceOdr": "Then coming down, he lifted up his hands over all the congregation of the children of Israel, to give glory to God from his lips, and to glory in his name,",
+      "sourceSyn": "Тогда он, сойдя, поднимал руки свои на все собрание сынов Израилевых, чтобы устами своими преподать благословение Господа и похвалиться именем Его;",
+      "targetOdr": "Speak to Aaron and his sons: Thus shall you bless the children of Israel, and you shall say to them:",
+      "targetSyn": "скажи Аарону и сынам его: так благословляйте сынов Израилевых, говоря им:"
+    },
+    {
+      "rawSource": "ecclesiasticus.8.19",
+      "rawReference": [
+        "Prov. 22. v. 24."
+      ],
+      "source": "sir.8.19",
+      "rawTarget": "proverbs.22.24",
+      "target": "prov.22.24",
+      "sourceOdr": "With an angry man make no brawl, and with the audacious go not into the desert: because blood is as nothing before him, and where there is no help, he will overthrow thee.",
+      "sourceSyn": "Не заводи ссоры со вспыльчивым и не проходи с ним чрез пустыню; потому что кровь — как ничто в глазах его, и где нет помощи, он поразит тебя.",
+      "targetOdr": "Be not friend to an angry man, nor walk with a furious man:",
+      "targetSyn": "Не дружись с гневливым и не сообщайся с человеком вспыльчивым,"
+    },
+    {
+      "rawSource": "ecclesiasticus.14.9",
+      "rawReference": [
+        "Prov. 27. v. 20."
+      ],
+      "source": "sir.14.9",
+      "rawTarget": "proverbs.27.20",
+      "target": "prov.27.20",
+      "sourceOdr": "The eye of the covetous man insatiable in a portion of iniquity, will not be satisfied till he consume his own soul withering it.",
+      "sourceSyn": "Глаза любостяжательного не насыщаются какою-либо частью, и неправда злого иссушает душу.",
+      "targetOdr": "Hell and perdition are never filled: in like manner also the eyes of men are unsatiable.",
+      "targetSyn": "Преисподняя и Аваддон — ненасытимы; так ненасытимы и глаза человеческие. [Мерзость пред Господом дерзко поднимающий глаза, и неразумны невоздержанные языком.]"
+    },
+    {
+      "rawSource": "1-machabees.9.46",
+      "rawReference": [
+        "2. Par. 20. v. 3."
+      ],
+      "source": "1macc.9.46",
+      "rawTarget": "2-paralipomenon.20.3",
+      "target": "2chr.20.3",
+      "sourceOdr": "Now therefore cry ye unto heaven, that you may be delivered out of the hand of your enemies. And battle was joined.",
+      "sourceSyn": "Итак, теперь воззовите на небо, чтобы избавиться вам от руки врагов ваших.",
+      "targetOdr": "And Josaphat being frighted with fear, betook him wholly to beseech our Lord, and he proclaimed a fast to all Juda.",
+      "targetSyn": "И убоялся Иосафат, и обратил лице свое взыскать Господа, и объявил пост по всей Иудее."
+    }
+  ],
+  "notes": [
+    "Tobit2:6→Amos8:10 occurs also in WEB explicit cross_ref. If both sources retained, combine attribution or separate labelled groups without duplicating a same-source star; not part of current 24 Ezra WEB batch.",
+    "ODR Sir7:38→Syn7:37 and 15:16→15:15, but 8:19,14:9,50:22 are unchanged. Do not extrapolate a chapter/book-wide constant offset.",
+    "Sir34:21 content near Syn34:18, while Sir41:27 crosses Syn41:26–27; exclude until exact complete range and source semantics are proven. Sir14:18 wording varies across editions; hold.",
+    "Baruch chapter6 is Letter of Jeremiah, represented by separate epjer book in VAHE; do not import as bar.6, map each exact anchor individually. Omitted open-ended '&c' and weak or unmatched targets.",
+    "No invented verses for chapter-only references. ODR Ezra files all source:sancta; separate provenance/license unclear, keep legal WEB batch.",
+    "1Macc9:46→2Chr20:3 is an explicit historic topic link, not a textual equivalence or same event. No reversed edges, scores, or OpenBible attribution.",
+    "Stop here: no whole-corpus reprocessing, no source patch or publication."
+  ]
+}
