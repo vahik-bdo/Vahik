@@ -594,6 +594,7 @@
     mark(key);
     set('sessionStorage', VISIT, ++shownThisVisit);
     nextHintAt = performance.now() + 7000 + Math.random() * 6000;
+    if(shownThisVisit>=2)stopHintPolling();
   }
   function allowedButtons(current) {
     const {key,target}=current;
@@ -725,11 +726,14 @@
   window.visualViewport?.addEventListener('scroll', onScroll, { passive: true });
   addEventListener('scroll', onScroll, { passive: true });
 
-  let approaching = false;
-  setInterval(async () => {
-    if (preview || approaching || scene || zen || shownThisVisit>=2 || q('#hna')) return;
+  let approaching = false, hintPoll = 0;
+  function stopHintPolling(){if(hintPoll)clearInterval(hintPoll);hintPoll=0}
+  function startHintPolling(){if(!preview&&!hintPoll&&shownThisVisit<2&&Number.isFinite(nextHintAt))hintPoll=setInterval(pollHints,500)}
+  async function pollHints(){
+    if (preview || shownThisVisit>=2 || !Number.isFinite(nextHintAt)){stopHintPolling();return}
+    if (approaching || scene || zen) return;
     const now=performance.now();
-    if (!calm() || now-lastScroll<650 || now<nextHintAt) return;
+    if (now-lastScroll<650 || now<nextHintAt || q('#hna') || !calm()) return;
     const view = viewport();
     const initialY = scrollY;
     approaching = true;
@@ -742,7 +746,7 @@
     } finally {
       approaching = false;
     }
-  }, 500);
+  }
 
   // Засчитываем результат действия, когда читалка действительно изменила состояние.
   new MutationObserver(records => {
@@ -851,6 +855,7 @@
       } catch (_) {}
       shownThisVisit = 0;
       nextHintAt = performance.now() + 900;
+      startHintPolling();
       q('#dock')?.classList.remove('open');
       closeHelp(false);
     });
