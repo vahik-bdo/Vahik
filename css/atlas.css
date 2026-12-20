@@ -1,0 +1,37 @@
+#pvSheet .at-tabs{display:flex;gap:4px;margin:.75rem 0 .1rem;padding:3px;border:1px solid var(--line);border-radius:999px}
+#pvSheet .at-tabs button,#pvSheet .at-places button{flex:1;min-height:42px;border:0;border-radius:999px;color:var(--fg);background:transparent;cursor:pointer;font:600 .76rem Manrope,sans-serif}
+#pvSheet .at-tabs button[aria-pressed=true],#pvSheet .at-places button[aria-pressed=true]{background:color-mix(in srgb,var(--head) 17%,var(--bg));color:var(--head)}
+#pvSheet .at-choose label{display:flex;align-items:center;gap:8px;font:600 .76rem Manrope,sans-serif;color:var(--dim)}
+#pvSheet .at-choose select{width:100%;min-width:0;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:9px;border-radius:9px}
+#pvSheet .at-graph,#pvSheet .at-map{isolation:isolate;position:relative;border:1px solid var(--line);border-radius:15px;overflow:hidden;margin:8px 0;background:radial-gradient(ellipse,color-mix(in srgb,var(--head) 11%,var(--bg)),var(--bg));color:var(--head);aspect-ratio:300/220;max-height:300px}
+#pvSheet .at-graph svg,#pvSheet .at-map svg{height:100%;width:100%;position:absolute;inset:0}
+#pvSheet .at-node,#pvSheet .at-hub{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;font:700 .66rem/1.25 Manrope,sans-serif;width:29%;max-width:110px;min-height:44px;white-space:normal;overflow-wrap:anywhere;color:var(--fg)}
+#pvSheet .at-node{border:1px solid var(--line);border-radius:9px;background:var(--bg);cursor:pointer;padding:4px}
+#pvSheet .at-node[aria-pressed=true]{color:var(--head);border-color:var(--head)}
+#pvSheet .at-hub{pointer-events:none;color:var(--head);width:37%;max-width:125px;background:var(--bg);border-radius:50%;padding:6px}
+#pvSheet .at-hub span{font-size:1.25rem}
+#pvSheet .at-pages{display:flex;justify-content:center;gap:8px}
+#pvSheet .at-detail{padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+#pvSheet .at-detail h4{margin:0 0 .2rem;font:400 1.25rem/1.35 var(--f-elegant,Georgia,serif);color:var(--head)}
+#pvSheet .at-detail b{font:700 .8rem Manrope,sans-serif;color:var(--head)}
+#pvSheet .at-verse{font:400 .96rem/1.55 Literata,Georgia,serif;margin:.7rem 0}
+#pvSheet .at-note,#pvSheet .at-footer,#pvSheet .at-source{font:500 .77rem/1.5 Manrope,sans-serif;color:var(--dim,var(--fg))}
+#pvSheet .at-footer a,#pvSheet .at-source{text-decoration:underline;text-underline-offset:3px}
+#pvSheet .at-open{margin-top:.7rem;display:block}
+#pvSheet .at-places{display:flex;flex-wrap:wrap;gap:5px}
+#pvSheet .at-places button{flex:0 1 auto;padding:0 12px;border:1px solid var(--line)}
+#pvSheet .at-sea{fill:color-mix(in srgb,#527d87 32%,var(--bg));stroke:var(--line)}
+#pvSheet .at-land{fill:color-mix(in srgb,#96976a 28%,var(--bg));stroke:color-mix(in srgb,var(--head) 40%,var(--line));stroke-width:.65}
+#pvSheet .at-marker{fill:var(--head);stroke:var(--bg);stroke-width:1}
+#pvSheet .at-marker-active{fill:var(--head);stroke:var(--fg);stroke-width:1.5}
+#pvSheet .at-unplaced{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;gap:8px;text-align:center;padding:14px}
+#pvSheet .at-unplaced span{font:500 .8rem Manrope,sans-serif;color:var(--dim)}
+#pvSheet .at-empty{font:400 1.2rem var(--f-elegant,Georgia,serif);color:var(--head)}
+#pvSheet .at-tabs[hidden]{display:none}
+#pvSheet button:focus-visible,#pvSheet select:focus-visible,#pvSheet a:focus-visible{outline:2px solid var(--head);outline-offset:2px}
+#pvSheet .at-graph,#pvSheet .at-map{max-width:410px;max-height:none;margin-inline:auto}
+#pvSheet .at-graph{width:100%}
+#pvSheet .at-hub{left:50%;top:50%;width:30%;max-width:105px;border:1px solid color-mix(in srgb,var(--head) 45%,var(--line))}
+#pvSheet .at-map-label{font-weight:650;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+
+.at-more-refs{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.7rem}.at-more-refs span{width:100%;font-size:.75rem;color:var(--dim)}.at-more-refs .pv-go{font-size:.72rem}

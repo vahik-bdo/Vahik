@@ -32,12 +32,12 @@ function names(b){var n=window.__bookNames&&window.__bookNames();return(n&&n[b])
 function label(s){var r=names(s.b)+' '+s.c1+':'+s.v1;if(s.c2!==s.c1)r+='–'+s.c2+':'+s.v2;else if(s.v2!==s.v1)r+='–'+s.v2;return r}
 var sh=null,sc=null,tok=0;
 function mk(){if(sh)return;sc=document.createElement('div');sc.id='pvScrim';sh=document.createElement('section');sh.id='pvSheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-labelledby','pvTitle');
- sh.innerHTML='<div class="pv-grab" aria-hidden="true"></div><header class="pv-head"><h3 class="pv-title" id="pvTitle"></h3><p class="pv-sub"></p></header><div class="pv-list"></div>';
+ sh.innerHTML='<div class="pv-grab" aria-hidden="true"></div><header class="pv-head"><h3 class="pv-title" id="pvTitle"></h3><p class="pv-sub"></p><div class="at-tabs" hidden></div></header><div class="pv-list"></div>';
  document.body.appendChild(sc);document.body.appendChild(sh);sc.onclick=close;
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sh.classList.contains('open'))close()});
  sh.querySelector('.pv-list').addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(!b)return;var s=cur[+b.dataset.i];close();if(s&&window.__readerNav)window.__readerNav(s.b,s.c1,s.v1)})}
 var cur=[];
-function close(){if(!sh)return;sh.classList.remove('open');sc.classList.remove('on');document.documentElement.classList.remove('pv-open')}
+function close(){if(!sh)return;tok++;sh.classList.remove('open');sc.classList.remove('on');document.documentElement.classList.remove('pv-open')}
 function text(s){var f=window.__verseText;return f?f(s.b,s.c1,s.v1,s.c2,s.v2):Promise.resolve('')}
 var VR=null,VX=/^(\w+) (\d+):(\d+)(?:-(?:(\d+):)?(\d+))?$/;
 /* строки таблицы «стих к стиху»: основные (__PV_VERSES) и «сомнительные» (__PV_MAYBE); после последней ссылки может идти « — пояснение» */
@@ -50,15 +50,23 @@ function quotes(title,book,ch,vs){var out=[],seen={};vrows().forEach(function(r)
  r.els.forEach(function(e){if(e.b===book)return;var k=e.b+e.c1+':'+e.v1+'-'+e.c2+':'+e.v2;if(seen[k])return;seen[k]=1;out.push({b:e.b,c1:e.c1,v1:e.v1,c2:e.c2,v2:e.v2,note:r.note,maybe:r.maybe})})});
  return out.sort(cmp)}
 window.__parallelsFor=function(book,ch,vs){return find(book,ch,vs).length};
-window.__showParallels=function(book,ch,vs,refLabel){mk();var l=L(),groups=find(book,ch,vs),my=++tok,qs=[];cur=[];
- sh.querySelector('.pv-title').textContent=l.t;sh.querySelector('.pv-sub').textContent=refLabel||'';
- var box=sh.querySelector('.pv-list');
+window.__showParallels=function(book,ch,vs,refLabel,initial){mk();var l=L(),groups=find(book,ch,vs),my=++tok,qs=[];cur=[];
+ sh.querySelector('.pv-title').textContent=initial===2&&document.documentElement.lang==='ru'?'Атлас главы':l.t;sh.querySelector('.pv-sub').textContent=refLabel||'';
+ var host=sh.querySelector('.pv-list');var tabs=sh.querySelector('.at-tabs');var supported=document.documentElement.lang==='ru'&&window.__atlas;tabs.hidden=!supported;host.innerHTML='<div class="at-list"></div><div class="at-extra" hidden></div>';var box=host.querySelector('.at-list'),extra=host.querySelector('.at-extra');
  function go(n){return'<button type="button" class="pv-go" data-i="'+n+'">'+esc(l.open)+'</button>'}
  box.innerHTML=groups.map(function(g){var h='<h4 class="pv-story">'+esc(localText('titles',g.t))+'</h4>';
   /* есть соответствия стих к стиху — показываем именно эти стихи с текстом; иначе — места истории целиком */
   if(g.q.length)return h+g.q.map(function(e){var n=cur.push(e)-1,id=qs.push(e)-1;
    return'<article class="pv-item"><div class="pv-top"><div class="pv-lbl"><b class="pv-ref">'+esc(label(e))+'</b>'+(e.maybe?'<span class="pv-maybe">'+esc(l.maybe)+'</span>':'')+'</div>'+go(n)+'</div><p class="pv-text" data-q="'+id+'">'+esc(l.load)+'</p>'+(e.note?'<p class="pv-nt">'+esc(localText('notes',e.note))+'</p>':'')+'</article>'}).join('');
   return h+g.items.map(function(s){var n=cur.push(s)-1;return'<article class="pv-item"><div class="pv-top"><div class="pv-lbl"><b class="pv-ref">'+esc(label(s))+'</b></div>'+go(n)+'</div></article>'}).join('')}).join('')||'<p class="pv-nt">'+esc(l.none)+'</p>';
- box.scrollTop=0;sc.classList.add('on');document.documentElement.classList.add('pv-open');requestAnimationFrame(function(){sh.classList.add('open')});
+ if(supported){
+  var themes=window.__atlas.themes(book,ch,vs),graphGroups=groups.map(function(g){return{t:localText('titles',g.t),items:g.q.length?g.q:g.items}}).filter(function(g){return g.items.length}).concat(themes);
+  if(themes.length&&!groups.length)box.innerHTML='';themes.forEach(function(g){var h='<h4 class="pv-story">'+esc(g.t)+'</h4><p class="pv-nt">OpenBible.info · тематическая связь, не евангельская параллель.</p>';h+=g.items.map(function(e){var n=cur.push(e)-1,id=qs.push(e)-1;return '<article class="pv-item"><div class="pv-top"><b class="pv-ref">'+esc(label(e))+'</b>'+go(n)+'</div><p class="pv-text" data-q="'+id+'">'+esc(l.load)+'</p></article>'}).join('');box.insertAdjacentHTML('beforeend',h)});if(themes.length)box.insertAdjacentHTML('beforeend','<p class="at-footer"><a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noopener">OpenBible.info Cross References</a> · CC BY 4.0, выборка для VAHE.</p>');
+  tabs.innerHTML=['Список','Созвездие','Карта'].map(function(t,i){return '<button type="button" data-mode="'+i+'">'+t+'</button>'}).join('');
+  function open(e){close();window.__readerNav?.(e.b,e.c1,e.v1)}
+  function activate(i){var list=i===0;box.hidden=!list;extra.hidden=list;tabs.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.mode===i))});host.scrollTop=0;extra.innerHTML='';if(i===1)window.__atlas.graph(extra,graphGroups,refLabel,open);if(i===2)window.__atlas.geography(extra,book,ch,open)}
+  tabs.onclick=function(e){var b=e.target.closest('button');if(b)activate(+b.dataset.mode)};activate(initial===2?2:0);
+ }else{tabs.innerHTML='';tabs.onclick=null}
+ host.scrollTop=0;sc.classList.add('on');document.documentElement.classList.add('pv-open');requestAnimationFrame(function(){sh.classList.add('open')});
  qs.forEach(function(e,k){text(e).then(function(t){if(my!==tok)return;var p=box.querySelector('[data-q="'+k+'"]');if(p)p.textContent=plain(t)||'—'}).catch(function(){})})}
 })();

@@ -58,7 +58,7 @@ function mk(){if(bar)return;bar=document.createElement('div');bar.id='msBar';bar
 '<button type="button" id="msNote" class="ms-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 6l4 4"/></svg></button>'+
 '<button type="button" id="msPar" class="ms-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H6a4 4 0 0 0 0 8h3"/><path d="M15 7h3a4 4 0 0 1 0 8h-3"/><path d="M8.5 11h7"/></svg></button>';document.body.appendChild(bar);
 bar.querySelector('#msShare').onclick=go;bar.querySelector('#msNote').onclick=note;bar.querySelector('#msPar').onclick=par}
-function upd(){mk();var n=Object.keys(sel).length;var share=bar.querySelector('#msShare'),count=share.querySelector('.ms-share-count');share.querySelector('.ms-share-label').textContent=lg()[0];count.textContent=n;count.hidden=!n;var picture={ru:'Поделиться картинкой',en:'Share as an image',hy:'Կիսվել որպես պատկեր',de:'Als Bild teilen'}[document.documentElement.lang]||'Share as an image';share.title=picture;share.ariaLabel=n?picture+', '+n:picture;share.disabled=!n;var t=bar.querySelector('#msNote'),q=bar.querySelector('#msPar');t.title=t.ariaLabel=lg()[1];q.title=q.ariaLabel=lg()[2];var has=false;try{var i0=window.__verseInfo&&n&&window.__verseInfo(sel[Object.keys(sel)[0]]);if(i0){var kk=i0.k.split('.');has=!!window.__parallelsFor&&Object.keys(sel).every(function(v){return window.__parallelsFor(kk[0],+kk[1],[+v])})}}catch(x){}q.disabled=!has;if(!n)exit()}
+function upd(){mk();var n=Object.keys(sel).length;var share=bar.querySelector('#msShare'),count=share.querySelector('.ms-share-count');share.querySelector('.ms-share-label').textContent=lg()[0];count.textContent=n;count.hidden=!n;var picture={ru:'Поделиться картинкой',en:'Share as an image',hy:'Կիսվել որպես պատկեր',de:'Als Bild teilen'}[document.documentElement.lang]||'Share as an image';share.title=picture;share.ariaLabel=n?picture+', '+n:picture;share.disabled=!n;var t=bar.querySelector('#msNote'),q=bar.querySelector('#msPar');t.title=t.ariaLabel=lg()[1];q.title=q.ariaLabel=document.documentElement.lang==='ru'?'Параллели и карта':lg()[2];var has=false;try{var i0=window.__verseInfo&&n&&window.__verseInfo(sel[Object.keys(sel)[0]]);if(i0){var kk=i0.k.split('.');has=!!window.__parallelsFor&&Object.keys(sel).every(function(v){return window.__parallelsFor(kk[0],+kk[1],[+v])})}}catch(x){}q.disabled=!has&&document.documentElement.lang!=='ru';if(!n)exit()}
 function enter(a){on=true;skip=1;setTimeout(function(){skip=0},1500);document.body.classList.add('msel-on');tog(a,true);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}requestAnimationFrame(function(){bar&&bar.classList.add('on')})}
 function tog(a,force){var k=num(a),v=force!==undefined?force:!sel[k];if(v){sel[k]=a;a.classList.add('msel')}else{delete sel[k];a.classList.remove('msel')}upd()}
 function exit(){on=false;sel={};document.body.classList.remove('msel-on');document.querySelectorAll('.br-verse.msel').forEach(function(a){a.classList.remove('msel')});if(bar){bar.classList.remove('on')}}
@@ -146,7 +146,7 @@ window.readerFallback=setTimeout(window.revealReader,4000);
 <link rel="stylesheet" href="css/interaction.css">
 <link rel="stylesheet" href="css/vahe-finish.css">
 <link rel="stylesheet" href="css/mobile-nav-b.css">
-</head>
+<link rel="stylesheet" href="css/atlas.css"></head>
 <body>
 <div id="bg"></div><canvas id="fx"></canvas><canvas id="fx2"></canvas>
 <div id="bar"><div id="bf"></div></div>
@@ -267,6 +267,8 @@ window.readerFallback=setTimeout(window.revealReader,4000);
 <script src="js/reader.js?v=0e91745b2c"></script>
 <script src="js/parallels-verses.js?v=0e91745b2c"></script>
 <script src="js/parallels-i18n.js?v=0e91745b2c"></script>
+<script src="js/atlas-data.js"></script>
+<script src="js/atlas.js"></script>
 <script src="js/parallels.js?v=0e91745b2c"></script>
 <script src="js/scroll-reveal.js?v=0e91745b2c"></script>
 <script src="js/scroll-blur.js?v=0e91745b2c"></script>
