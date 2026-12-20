@@ -700,7 +700,8 @@ function initSealMotion(){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),typed=typeof CSS.registerProperty==='function';
  if(!typed)rig.classList.add('seal-no-angle');
  const choices=new Set(['lRain','lFire','birds','lSea','lChoir','wind']);
- let motion=null,rigMotion=null,wasOpen=fold.classList.contains('open');
+ let motion=null,rigMotion=null,returnMotion=null,wasOpen=fold.classList.contains('open');
+ const html=document.documentElement;let wasAway=html.classList.contains('cross-lamp-away');
  const pose=()=>{
   const s=getComputedStyle(fm);
   return {offset:s.getPropertyValue('--seal-offset').trim()||'0deg',counter:s.getPropertyValue('--seal-counter').trim()||'.65'};
@@ -718,11 +719,32 @@ function initSealMotion(){
   const current=pose();
   if(open){
    fold.classList.remove('seal-stable');rigMotion?.cancel();rigMotion=null;
-   move([{angle:'-9deg',at:0},{angle:'5deg',at:.22},{angle:'-3deg',at:.44},{angle:'1.8deg',at:.64},{angle:'-.6deg',at:.82},{angle:'0deg',at:1}],1550,'cubic-bezier(.25,.72,.31,1)');
+   const counter=Number(current.counter);
+   move([{angle:current.offset,counter,at:0},{angle:'-5deg',at:.17},{angle:'3.6deg',at:.36},{angle:'-1.9deg',at:.57},{angle:'.7deg',at:.78},{angle:'0deg',at:1}],1320,'ease-in-out');
   }else{
    move([{angle:current.offset,counter:Number(current.counter),at:0},{angle:'-4deg',counter:Number(current.counter),at:1}],250,'ease-out');
   }
  }).observe(fold,{attributes:true,attributeFilter:['class']});
+ // Separate, one-shot release of the pendant. The underlying idle sway keeps
+ // its original phase. Both angles are inherited by the same ring/plate pivot.
+ new MutationObserver(()=>{
+  const away=html.classList.contains('cross-lamp-away');
+  if(away===wasAway)return;wasAway=away;
+  const angle=getComputedStyle(rig).getPropertyValue('--lamp-return-angle').trim()||'0deg';
+  returnMotion?.cancel();returnMotion=null;
+  if(away){motion?.cancel();motion=null;}
+  if(reduce.matches||!typed||!rig.animate)return;
+  const keys=away?[[angle,0],['0deg',1]]:
+   [[angle,0],['-.3deg',.23],['-2.8deg',.43],['1.55deg',.62],['-.65deg',.80],['.22deg',.92],['0deg',1]];
+  returnMotion=rig.animate(keys.map(([a,offset],i)=>({'--lamp-return-angle':a,offset,easing:i?'ease-in-out':'ease-out'})),{duration:away?180:1850});
+  // An untouched seal trails the pendulum by ~80ms. A selected seal remains
+  // perfectly upright, including through the additional return motion.
+  if(!away&&wasOpen&&!fold.classList.contains('seal-stable')){
+   const p=pose(),counter=Number(p.counter);
+   move([{angle:p.offset,counter,at:0},{angle:p.offset,counter,at:.055},{angle:'1.4deg',at:.48},{angle:'-.7deg',at:.67},{angle:'.25deg',at:.85},{angle:'0deg',at:1}],1850);
+  }
+ }).observe(html,{attributes:true,attributeFilter:['class']});
+ reduce.addEventListener?.('change',()=>{if(reduce.matches){returnMotion?.cancel();returnMotion=null;motion?.cancel();motion=null;rigMotion?.cancel();rigMotion=null;}});
  fm.addEventListener('click',e=>{
   const button=e.target.closest?.('button');
   if(!button||!choices.has(button.id)||button.disabled||!fold.classList.contains('open')||fold.classList.contains('seal-stable'))return;

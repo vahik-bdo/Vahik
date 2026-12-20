@@ -273,13 +273,15 @@ h2:not(.in){opacity:0;transform:translateY(24px);filter:blur(10px)}h2{transition
 /* Same lamp transform/easing as before; the typed angle is inherited only
    by the little seal rig, so the plate can cancel rotation without reads. */
 @property --lamp-angle{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --lamp-return-angle{syntax:"<angle>";inherits:true;initial-value:0deg}
+#lampRig{rotate:var(--lamp-return-angle)}
 @property --seal-offset{syntax:"<angle>";inherits:false;initial-value:0deg}
 @property --seal-counter{syntax:"<number>";inherits:false;initial-value:.65}
 @keyframes sway{
  0%,100%{transform:rotate(0deg);--lamp-angle:0deg}
  50%{transform:rotate(2.2deg);--lamp-angle:2.2deg}
 }
-#lampRig:has(>#fold.open){animation-duration:3.2s}
+/* Keep the idle oscillator phase continuous, even when the seal opens. */
 @media(prefers-reduced-motion:reduce){#lampRig{animation:none}}
 
 /* Mobile + desktop optimisation */
@@ -465,7 +467,7 @@ body.idle #panel.open,body.idle #npanel.open,body.idle #ppanel.open,body.idle #x
 #lampRig #fm{
  top:0;grid-template-columns:repeat(2,44px);gap:6px;
  --seal-offset:0deg;--seal-counter:.65;
- opacity:0;transform:rotate(calc(var(--seal-offset) - var(--lamp-angle,0deg) * var(--seal-counter)));
+ opacity:0;transform:rotate(calc(var(--seal-offset) - (var(--lamp-angle,0deg) + var(--lamp-return-angle,0deg)) * var(--seal-counter)));
  transform-origin:50% -13px;z-index:1;transition:opacity .22s ease;
 }
 #lampRig #fold.open #fm{opacity:1}
