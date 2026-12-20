@@ -420,7 +420,7 @@ q('#brMeta').innerHTML=`<span class="br-src-l"${m==='cass'?' role="button" tabin
     </svg>
     <span class="br-info-t">${esc(window.TrInfo.label())}</span>
   </button>`:'');
-if(COMBK.includes(br.book))audioLibrary.chapter(q('#brMeta'),lang(),m,br.book,br.chapter);
+if(COMBK.includes(br.book))audioLibrary.chapter(q('#brMeta'),lang(),m,br.book,br.chapter,()=>request===renderId,true);
 if(NTBK[mode+'/'+book]?.err){
  const container=q('#brReader');showRetry(container,()=>{delete NTBK[mode+'/'+book];render()});
  if(!navigator.onLine){

@@ -535,6 +535,14 @@ const audioLibrary=(()=>{
   const selected=api.mode();
   return api.books(selected).some(b=>b.k===book&&chapter<=b.n)?{book,chapter,mode:selected}:null;
  }
+ function refreshReadAction(s,v){
+  const target=readerTarget(s,v),action=$('#openChapter');
+  action.hidden=!target;
+  if(target){
+   const book=window.__bookNames?.()[s.d.work.bookKey]||s.d.work.title;
+   action.textContent=t('readChapter');action.ariaLabel=t('readChapter')+': '+book+' '+target.chapter;
+  }
+ }
  function openPlayingChapter(){
   const s=player.snapshot(),target=s.p&&readerTarget(s,display(s));
   if(!target)return;
@@ -588,9 +596,7 @@ const audioLibrary=(()=>{
    $('#mt').title=q.title;
    updateText('#msource',fullSource);
    $('.label').ariaLabel=summary;
-   const target=readerTarget(s,v),action=$('#openChapter');
-   action.hidden=!target;
-   if(target){action.textContent=t('readChapter');action.ariaLabel=t('readChapter')+': '+book+' '+target.chapter}
+   refreshReadAction(s,v);
   }
   // Keep keyboard focus if a press reaches the boundary; the action becomes inert.
   for(const [id,direction] of transport){
@@ -667,11 +673,14 @@ const audioLibrary=(()=>{
    }).catch(()=>{}); // A failed lookup can be retried with the button.
   }
  }
- function chapter(node,locale,mode,key,n,isCurrent){
+ function chapter(node,locale,mode,key,n,isCurrent,eager=false){
   const collection={cass:'cassian',syn:'synodal',rbo:'rbo'}[mode];
-  const bind=()=>{setLanguage(locale);init();if(collection)link(node,collection,key,n,'chapter')};
-  if(!isCurrent){bind();return}
-  if(!collection||!node)return;
+  setLanguage(locale);
+  if(eager)init(); // Preserve the NT path's existing player restoration.
+  // Reader changes can occur while paused, when the player emits no updates.
+  if(root&&currentState?.p)refreshReadAction(currentState,display(currentState));
+  const bind=()=>{init();link(node,collection,key,n,'chapter')};
+  if(!collection||!node||!isCurrent)return;
   const source=node.querySelector('.br-src-l');
   if(!source)return;
   // Don't expose a chapter button for an unavailable edition, unmapped
