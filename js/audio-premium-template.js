@@ -42,11 +42,13 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 #mplay path{transition:opacity .24s}
 #mplay[data-icon=play] .pause,#mplay[data-icon=pause] .play{opacity:0}
 .label{width:auto;height:44px;display:block;text-align:left;color:inherit;font:inherit;border-radius:10px;cursor:pointer}
-#handle,#elapsed,#remaining{display:none}
+#handle,#elapsed,#remaining,#dismissPlayer{display:none}
 #handle{width:100%;height:32px;touch-action:none;cursor:grab;transform:none}
 #handle:before{content:"";display:block;width:48px;height:4px;border-radius:8px;background:currentColor;opacity:.38}
 .expanded #pl{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:24px;padding:0 24px 18px;align-items:center;max-height:calc(100dvh - var(--lift,12px) - 16px);overflow:auto}
 .expanded #handle{display:grid;grid-column:1/-1}
+.expanded #dismissPlayer{display:grid;position:absolute;right:4px;top:1px;width:44px;height:40px;z-index:2;font-size:22px;line-height:1;color:var(--fg)}
+
 .expanded .row{display:contents}
 .expanded #fold{display:none}
 .expanded .label{grid-area:2/1;text-align:center;height:auto;cursor:default;padding:4px}
@@ -123,7 +125,7 @@ svg{width:20px;height:20px;fill:currentColor;display:block}
 </style>
 <div class="shell">
 <aside id="pl" hidden><span class="glint" aria-hidden="true"></span>
- <button id="handle"></button>
+ <button id="handle"></button><button type="button" id="dismissPlayer">×</button>
  <div class="row">
  <button id="fold"><svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 3v24M8 7h8M4 12h16M8 22l8-4"/></svg></button>
  <button class="label" aria-expanded="false" aria-describedby="ms"><small id="msource"></small><b id="mt"></b><small id="ms"></small></button>
