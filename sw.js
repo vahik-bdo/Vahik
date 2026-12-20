@@ -19,12 +19,11 @@ const isAsset = u => /\.(css|js)$/.test(u);
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CORE);
-    /* css/js кладём под двумя ключами: «чистым» и с ?v=BUILD (так их просит index.html после bump.js) */
+    // The cache name already identifies the build. Store each core asset once.
     await Promise.all(CORE_FILES.map(async u => {
       const r = await fetch(new Request(u, {cache: 'reload'}));
       if (!r.ok) throw new Error(u + ' ' + r.status);
-      await c.put(u, r.clone());
-      if (isAsset(u)) await c.put(u + '?v=' + BUILD, r.clone());
+      await c.put(u, r);
     }));
     /* перенос уже скачанных данных и звуков из старых кэшей (чтобы у прежних пользователей офлайн не пропал) */
     try {
@@ -176,7 +175,11 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const isData = /\/(data|assets)\//.test(url.pathname) && !isReflection && !corePaths.has(url.pathname);
     const c = await caches.open(isData ? DATA : CORE);
-    const hit = await c.match(req);               /* точное совпадение (с ?v=) */
+    // Only bump.js's exact URL for this build aliases its precached base path.
+    // An older/newer build or any other query still takes the usual network path.
+    const ownVersion = !isData && corePaths.has(url.pathname) && isAsset(url.pathname) && url.search === '?v=' + BUILD;
+    const key = ownVersion ? url.origin + url.pathname : req;
+    const hit = await c.match(key);
     if (isData && /\/data\//.test(url.pathname)) {   /* тексты: онлайн — свежие сразу, офлайн/медленно — из кэша */
       return preferNetwork(e, c, hit, 3000);
     }
@@ -186,7 +189,7 @@ self.addEventListener('fetch', e => {
     }
     try {                                          /* такого адреса нет в кэше: берём из сети (это новая версия) */
       const r = await fetch(req);
-      if (r.ok) c.put(req, r.clone());
+      if (r.ok) c.put(key, r.clone());
       return r;
     } catch (_) {                                  /* офлайн: пробуем без параметров */
       const any = await c.match(req, {ignoreSearch: true});

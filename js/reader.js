@@ -881,7 +881,29 @@ en:/(?:ingly|edly|ness|ing|ed|es|ly|s)$/,
 de:/(?:ungen|ung|heit|keit|lich|en|er|em|es|st|te|e|n|s|t)$/,
 hy:/(?:ներից|ներին|ներով|ների|ներ|երի|ից|ին|ում|ով|ը|ի|ն|ս|դ)$/};
 function stemW(w,L,latin){if(w.length<4)return w;if(latin&&L==='hy')return w;const re=SUF[L]||SUF.en;let s=w;for(let i=0;i<2;i++){const t=s.replace(re,'');if(t.length>=3&&t!==s)s=t;else break}return s}
-function lev(a,b,mx){if(Math.abs(a.length-b.length)>mx)return mx+1;const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){let v=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,d[i-2][j-2]+1);d[i][j]=v}return d[m][n]}
+// Fuzzy matching only asks whether the original adjacent-transposition
+// distance is within 1 or 2. Cells outside that diagonal band cannot qualify.
+// Reuse the three short rows for the entire vocabulary scan (UTF-16 as before).
+function withinEdits(a,b,max,rows){
+ const m=a.length,n=b.length,miss=max+1,mid=max+1;
+ if(Math.abs(m-n)>max)return false;
+ let older=rows[0],prev=rows[1],cur=rows[2];
+ prev.fill(miss);
+ for(let j=0;j<=Math.min(n,max);j++)prev[mid+j]=j;
+ for(let i=1;i<=m;i++){
+  cur.fill(miss);
+  if(i<=max)cur[mid-i]=i;
+  const c=a.charCodeAt(i-1),earlier=a.charCodeAt(i-2);
+  for(let j=Math.max(1,i-max),end=Math.min(n,i+max);j<=end;j++){
+   const d=mid+j-i,x=b.charCodeAt(j-1);
+   let v=Math.min(prev[d+1]+1,cur[d-1]+1,prev[d]+(c===x?0:1));
+   if(i>1&&j>1&&c===b.charCodeAt(j-2)&&earlier===x)v=Math.min(v,older[d]+1);
+   cur[d]=v;
+  }
+  const reuse=older;older=prev;prev=cur;cur=reuse;
+ }
+ return prev[mid+n-m]<=max;
+}
 let searchGeneration=0;
 const SIDX={};
 const indexJobs=new Map();
@@ -907,7 +929,10 @@ async function buildIndex(kind,data,L,HL){const key=kind+(HL?'/L':''),old=SIDX[k
 /* расширение слова запроса до слов словаря с весами */
 function expand(tok,ix){const m=new Map(),st=stemW(tok,ix.L,ix.HL);let strong=false;
  for(const w of ix.vocab){let wt=0;if(w===tok)wt=3;else{const s2=ix.stems.get(w);if(st.length>=3&&s2===st)wt=2.3;else if(tok.length>=3&&w.length>tok.length&&w.startsWith(tok))wt=1.9;else if(st.length>=4&&s2.length>=4&&(s2.startsWith(st)||st.startsWith(s2)))wt=1.5}if(wt){m.set(w,wt);strong=true}}
- if(!m.has(tok)&&tok.length>=5){const mx=tok.length>=9?2:1;for(const w of ix.vocab){if(Math.abs(w.length-tok.length)>mx)continue;if(!m.has(w)&&lev(tok,w,mx)<=mx)m.set(w,1.1)}}
+ if(!m.has(tok)&&tok.length>=5){
+  const mx=tok.length>=9?2:1,rows=Array.from({length:3},()=>new Uint8Array(2*mx+3));
+  for(const w of ix.vocab)if(Math.abs(w.length-tok.length)<=mx&&!m.has(w)&&withinEdits(tok,w,mx,rows))m.set(w,1.1);
+ }
  return m}
 /* ---------- ссылки на стихи ---------- */
 const ABBR={gen:'быт бытие gen genesis 1mo 1mose',ex:'исх исход ex exo exodus 2mo 2mose',lev:'лев левит lev leviticus 3mo 3mose',num:'чис числа num numbers 4mo 4mose',deut:'втор deut dt deuteronomy 5mo 5mose',josh:'нав иисусновин josh joshua jos',judg:'суд судей judg judges ri',ruth:'руф руфь ruth rut',
