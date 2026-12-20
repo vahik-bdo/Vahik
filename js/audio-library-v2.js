@@ -69,6 +69,7 @@ const audioLibrary=(()=>{
   const pl=$('#pl');
   const apply=()=>{
    shell.classList.toggle('expanded',on);
+   host.toggleAttribute('data-mobile-expanded',on);
    $('.label').setAttribute('aria-expanded',String(on));
    $('.label').tabIndex=on?-1:0;
    hover=preview=null;
@@ -212,6 +213,8 @@ const audioLibrary=(()=>{
   const rect=shell.getBoundingClientRect();
   const center=rect.left+rect.width/2;
   let bottom=compact?18:12;
+  const navigation=document.getElementById('vaheMobileNav');
+  if(!panel&&!shell.classList.contains('expanded')&&navigation?.offsetWidth)bottom=Math.max(bottom,Math.ceil(innerHeight-navigation.getBoundingClientRect().top)+8);
   for(const id of panel?['brComTop','brComPrev','brComNext']:[compact?'dt':'dock','brRt','fold','lamp','lang']){
    const e=document.getElementById(id);
    if(!e||!e.offsetWidth||getComputedStyle(e).visibility==='hidden')continue;
@@ -236,7 +239,7 @@ const audioLibrary=(()=>{
   syncSite();labels();$('#curtain').inert=true;
   new MutationObserver(syncSite).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
   const resize=new ResizeObserver(place);
-  for(const x of document.querySelectorAll('#dock,#dt,#brComTop,.br-com-foot,#brCommentary,#brRt,#vahePremiumHost'))resize.observe(x);
+  for(const x of document.querySelectorAll('#dock,#dt,#brComTop,.br-com-foot,#brCommentary,#brRt,#vahePremiumHost,#vaheMobileNav'))resize.observe(x);
   new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['class']});
   window.addEventListener('resize',place);
   const panel=document.getElementById('brCommentary');
@@ -718,5 +721,12 @@ const audioLibrary=(()=>{
   if(!grouped||v==null)link(body.querySelector('.com-auth'),collection,key,n,'commentary',mode);
   if(grouped&&v!==0)verseGroups(body,key,n,v);
  }
- return {chapter,commentary};
+ function mobileOpen(){
+  init();
+  if(currentState?.p){fold(false);expand(true);return}
+  const chapter=document.querySelector('#brMeta .chapter-listen');
+  if(chapter){chapter.click();return}
+  toast(t('missing'));
+ }
+ return {chapter,commentary,mobileOpen};
 })();
