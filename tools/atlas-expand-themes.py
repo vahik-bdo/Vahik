@@ -8,7 +8,7 @@ P=pathlib.Path
 mapping=dict(zip("Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev".split(),"mt mk lk jn acts rom 1cor 2cor gal eph phil col 1th 2th 1tim 2tim tit phlm heb jas 1pet 2pet 1jn 2jn 3jn jude rev".split()))
 ot_mapping=dict(zip("Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal".split(),"gen ex lev num deut josh judg ruth 1sam 2sam 1kgs 2kgs 1chr 2chr ezra neh esth job ps prov eccl song isa jer lam ezek dan hos joel amos obad jonah mic nah hab zeph hag zech mal".split()))
 nt_books=set(mapping.values());ot_books=set(ot_mapping.values());mapping.update(ot_mapping);sources=set(mapping.values())
-crosswalk=json.loads(P(sys.argv[2]).read_text());assert len(crosswalk['mapping'])==22568 and len(crosswalk['excluded'])==577
+crosswalk=json.loads(P(sys.argv[2]).read_text());assert len(crosswalk['mapping'])==22720 and len(crosswalk['excluded'])==425
 def parse_addr(s):
  b,c,v=s.split('.');return b,int(c),int(v)
 ot_exact={parse_addr(k):parse_addr(v) for k,v in crosswalk['mapping'].items()}

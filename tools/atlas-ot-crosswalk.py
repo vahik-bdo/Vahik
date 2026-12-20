@@ -82,9 +82,24 @@ for k,vs in cw.items():
  for v in vs:ci[v].add(k)
 badch=be|br|{('ISA',3),('PSA',114),('PSA',9)}
 fail=collections.Counter();kept={};changed=[]
+# Esther was independently text-checked against Protestant WEB EST, actual
+# Synodal and RBO editions. Equal chapter counts alone are not sufficient.
+# The Greek additions remain in synExtras and have no separate UI verse IDs.
+ESTHER_BLOCKED={('EST',c,v) for c,vs in {
+ 1:[1,6,7,8,12,13], 3:[13], 4:[8,17], 5:[1,2,3,4], 8:[12], 10:[3]
+}.items() for v in vs}
+# 1:6-8 and 1:12-13 have split/merged boundaries. All other blocked
+# anchors have Greek additions or an adjacent mixed reception narrative.
+ESTHER_COUNTS=dict(enumerate([22,23,15,17,14,14,10,17,32,3],1))
+assert all(C[d]['EST']==ESTHER_COUNTS for d in ('eng','rso','org'))
+assert {int(c):len(vs) for c,vs in V['EST'].items()}==ESTHER_COUNTS
+assert len(ESTHER_BLOCKED)==15
 for a in e:
  k,ch,v=a;why=None;t=None
- if k=='EST':why='Esther pending'
+ if k=='EST':
+  if a in ESTHER_BLOCKED:why='Esther split/Greek addition'
+  elif str(v) not in V[k].get(str(ch),{}):why='VAHE missing Esther'
+  else:t=a
  elif (k,ch) in badch:why='known problematic chapter'
  else:
   o=e[a]
@@ -103,6 +118,6 @@ for a in e:
  kept[a]=t
  if a!=t:changed.append((a,t))
 def key(a):return f'{M[a[0]]}.{a[1]}.{a[2]}'
-assert len(kept)==22568 and len(changed)==2445,(len(kept),len(changed))
+assert len(kept)==22720 and len(changed)==2445,(len(kept),len(changed))
 print(json.dumps({'mapping':{key(a):key(t) for a,t in sorted(kept.items())},'excluded':{key(a):True for a in sorted(set(e)-set(kept))},'provenance':dict(zip(F,HASH))},separators=(',',':')))
 print('kept',len(kept),'shifted',len(changed),'rejected',dict(fail),file=sys.stderr)

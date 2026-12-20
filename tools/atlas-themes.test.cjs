@@ -9,7 +9,7 @@ test('generated themes: existing Synodal verse targets, supported books, no dupl
  for(const [k,links]of Object.entries(d)){const s=parse(k);exists(s);assert.equal(s.b,b);assert(links.length>=1);const seen=new Set();for(const x of links){const r=parse(x);exists(r);assert(r.v2-r.v1<20);assert(!seen.has(x),x);seen.add(x);for(let i=r.v1;i<=r.v2;i++){const v=r.b+'.'+r.c+'.'+i;assert.notEqual(v,k)}}n+=links.length;sources++}
  if(b==='acts')assert(d['acts.26.18'].length>=71);
  }
- assert.equal(n,324161);assert.equal(sources,28666);
+ assert.equal(n,325618);assert.equal(sources,28806);
 });
 
 test('known moved and ambiguous NT verse boundaries are handled conservatively',()=>{
@@ -21,12 +21,19 @@ test('known moved and ambiguous NT verse boundaries are handled conservatively',
  }
 });
 
-test('cross-covenant examples use actual Synodal numbering; unsupported Esther has no dataset',()=>{
+test('cross-covenant examples use actual Synodal numbering; Esther excludes mixed versification',()=>{
  const get=b=>JSON.parse(fs.readFileSync(path.join(root,'js/atlas-links',b+'.json')));
  assert(get('mt')['mt.27.46'].includes('ps.21.2'));
  assert(get('jn')['jn.19.24'].includes('ps.21.19'));
  assert(get('acts')['acts.2.17'].includes('joel.2.28-32'));
  assert(get('mt')['mt.12.40'].includes('jonah.2.1'));
- assert(!fs.existsSync(path.join(root,'js/atlas-links/esth.json')));
- assert.equal(fs.readdirSync(path.join(root,'js/atlas-links')).filter(x=>x.endsWith('.json')).length,65);
+ assert(fs.existsSync(path.join(root,'js/atlas-links/esth.json')));
+ assert.equal(fs.readdirSync(path.join(root,'js/atlas-links')).filter(x=>x.endsWith('.json')).length,66);
+});
+test('Esther adds exactly audited directed links without changing any prior edge order',()=>{
+ const pilot=JSON.parse(fs.readFileSync(path.join(root,'tools/atlas/esther-links-reviewed.json'))),actual=[],blocked=new Set(pilot.blocked),files=fs.readdirSync(path.join(root,'js/atlas-links')).filter(n=>n.endsWith('.json')).sort(),h=require('node:crypto').createHash('sha256');
+ assert.equal(pilot.allowed.length,152);assert.equal(blocked.size,15);
+ for(const name of files){const d=JSON.parse(fs.readFileSync(path.join(root,'js/atlas-links',name)));const original={};for(const [s,ts] of Object.entries(d)){const old=[];for(const t of ts){if(s.startsWith('esth.')||t.startsWith('esth.')){actual.push(s+'|'+t);for(const v of [s,t]){const r=parse(v);if(r.b==='esth')for(let i=r.v1;i<=r.v2;i++)assert(!blocked.has('esth.'+r.c+'.'+i));}}else old.push(t)}if(old.length)original[s]=old;}if(name!=='esth.json')h.update('js/atlas-links/'+name+'\n'+JSON.stringify(original)+'\n')}
+ assert.deepEqual(actual.sort(),pilot.links.map(r=>r.source+'|'+r.target).sort());assert.equal(actual.length,1457);
+ assert.equal(h.digest('hex'),'f9715409e836f71eb081849368f4a0273408634c426a623724724939a4133f8f');
 });
