@@ -1316,6 +1316,27 @@ window.__verseText=async(b,c1,v1,c2,v2)=>{const mode=br.mode,book=BOOKS.find(x=>
 window.__readerNav=async(b,c,v)=>{const mode=br.mode,book=BOOKS.find(x=>x.k===b);if(!REF_AUDIT.modeBooks[mode]?.includes(b)||!bookAvailable(book,mode)||+c<1||+c>chapterCount(book,mode))return false;await loadBook(mode,b);if(br.mode!==mode||!bookReady(mode,b)||!NTDATA[mode]?.[b]?.[c]||(v&&!readLocalRef(mode,{b,c:+c,v:+v})))return false;br.book=b;br.chapter=+c;br.verse=v?+v:null;closePop();q('#brRail')?.classList.remove('open');await render();if(br.mode===mode&&br.book===b&&br.chapter===+c){if(v)focusVerse(+v,true);else toTop();return true}return false};
 async function canonicalTarget(b,c,v,c2=c,v2=v){const mode=br.mode,book=BOOKS.find(x=>x.k===b);c=+c;v=+v;c2=+c2;v2=+v2;if(![c,v,c2,v2].every(Number.isSafeInteger)||c<1||v<1||v2<1||c2<c||(c2===c&&v2<v)||!bookAvailable(book,mode)||!REF_AUDIT.modeBooks[mode]?.includes(b))return null;await Promise.all([loadBook('syn',b),loadBook(mode,b)]);if(br.mode!==mode)return null;const keys=[];for(let ch=c;ch<=c2;ch++){const src=NTDATA.syn?.[b]?.[ch];if(!src)return null;for(let n=ch===c?v:1,end=ch===c2?v2:Math.max(...Object.keys(src).map(Number));n<=end;n++){if(!Object.hasOwn(src,n))return null;keys.push(refKey(b,ch,n))}}const refs=canonicalGroup(mode,keys);if(!refs?.length||refs.some(r=>!readLocalRef(mode,r)))return null;return refs[0]}
 window.__canonicalCanOpen=async(b,c,v,c2=c,v2=v)=>!!await canonicalTarget(b,c,v,c2,v2);
+// Thematic dataset addresses have been validated against the Synodal corpus.
+// This is a local-edition mapping hint, not permission to open the passage:
+// canonicalCanOpen and canonicalReaderNav still validate every loaded verse.
+window.__canonicalAvailabilityHint=(b,c1,v1,c2,v2,audited=false)=>{
+ const mode=br.mode,book=BOOKS.find(x=>x.k===b);
+ c1=+c1;v1=+v1;c2=+c2;v2=+v2;
+ if(!bookAvailable(book,mode)||!REF_AUDIT.modeBooks[mode]?.includes(b))return 'unavailable';
+ if(![c1,v1,c2,v2].every(Number.isSafeInteger)||c1<1||v1<1||v2<1||c2<c1||(c2===c1&&v2<v1))return 'unavailable';
+ const source=NTDATA.syn?.[b],keys=[];
+ if(!source&&(!audited||c1!==c2))return 'unknown';
+ for(let c=c1;c<=c2;c++){
+  const ch=source?.[c];if(source&&!ch)return 'unavailable';
+  const start=c===c1?v1:1,end=c===c2?v2:Math.max(...Object.keys(ch).map(Number));
+  for(let v=start;v<=end;v++){if(ch&&!Object.hasOwn(ch,v))return 'unavailable';keys.push(refKey(b,c,v))}
+ }
+ const localOK=r=>!bookReady(mode,r.b)||!!readLocalRef(mode,r);
+ const full=canonicalGroup(mode,keys);if(full?.length&&full.every(localOK))return 'available';
+ const available=keys.some(k=>{const p=unpackRef(k),refs=canonicalRefs(mode,p.b,p.c,p.v);return refs.length&&refs.every(localOK)});
+ return available?'partial':'unavailable'
+};
+
 window.__canonicalReaderNav=async(b,c,v,c2=c,v2=v)=>{const first=await canonicalTarget(b,c,v,c2,v2);return first?window.__readerNav(first.b,first.c,first.v):false};
 
 window.__markNotes=()=>{const marks=new Set();try{for(const x of window.__noteEntries?.()||[]){for(const key of x.ks?.length?x.ks:[x.k]){if(!/^\w+\.\d+\.\d+$/.test(key||''))continue;const r=unpackRef(key);if(x.mode===br.mode){if(r.b===br.book&&r.c===+br.chapter&&readLocalRef(br.mode,r))marks.add(r.v);continue}const canon=favoriteCanon({...r,mode:x.mode});for(const c of canon){for(const t of canonicalRefs(br.mode,c.b,c.c,c.v)){if(t.b===br.book&&t.c===+br.chapter&&readLocalRef(br.mode,t))marks.add(t.v)}}}}}catch(e){}qa('#brReader .br-verse').forEach(a=>a.classList.toggle('has-note',marks.has(+a.id.slice(4))))};

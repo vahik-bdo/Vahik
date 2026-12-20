@@ -69,3 +69,37 @@
 #pvSheet .at-theme-item summary::after{content:'›';font-size:1.25rem;font-weight:400}
 #pvSheet .at-theme-item[open] summary::after{content:'⌄'}
 #pvSheet .at-theme-item .pv-go{margin:0 0 10px}
+
+/* Dense chapters keep the complete index without forcing the detail off-screen. */
+#pvSheet .at-place-search{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--dim);font:600 .75rem Manrope,sans-serif}
+#pvSheet .at-place-search input{flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);padding:0 11px;font:500 .81rem Manrope,sans-serif}
+#pvSheet .at-place-search input:focus-visible{outline:2px solid var(--head);outline-offset:2px}
+#pvSheet .at-place-search>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#pvSheet .at-place-count{min-width:48px;text-align:right;white-space:nowrap}
+#pvSheet .at-places-dense{max-height:141px;overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;padding:2px 3px 5px 2px;scrollbar-width:thin}
+#pvSheet .at-places-dense button[hidden]{display:none}
+#pvSheet .at-source-aliases{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
+
+/* Large constellations retain every star. Search filters the list only. */
+#pvSheet .at-network-toolbar{align-items:flex-start}
+#pvSheet .at-network-count{line-height:1.3;max-width:100%;min-width:0}
+#pvSheet .at-network-find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px}
+#pvSheet .at-network-find label{display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--dim);font:600 .7rem Manrope,sans-serif}
+#pvSheet .at-network-find input,#pvSheet .at-network-find select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);padding:6px;font:600 .73rem Manrope,sans-serif}
+#pvSheet .at-network-find input:focus-visible,#pvSheet .at-network-find select:focus-visible,#pvSheet .at-network-ref summary:focus-visible{outline:2px solid var(--head);outline-offset:2px}
+#pvSheet .at-network-ref summary{display:flex;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#pvSheet .at-ref-buttons{display:flex;flex-wrap:wrap;align-content:flex-start;max-height:clamp(130px,32vh,240px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;gap:5px;padding:2px 3px 8px}
+#pvSheet .at-ref-buttons button{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;text-align:left;min-height:44px;max-width:100%;gap:2px;line-height:1.25}
+#pvSheet .at-ref-buttons button small{font:500 .62rem Manrope,sans-serif;color:var(--dim);text-align:left}
+#pvSheet .at-ref-buttons button[data-status="partial"],#pvSheet .at-ref-buttons button[data-status="unavailable"],#pvSheet .at-ref-buttons button[data-status="unknown"]{border-style:dashed}
+#pvSheet .at-network-empty{font:500 .76rem Manrope,sans-serif;color:var(--dim);padding:6px}
+#pvSheet .at-network-empty[hidden]{display:none}
+#pvSheet .at-full-constellation .at-star-unavailable,#pvSheet .at-full-constellation .at-star-partial,#pvSheet .at-full-constellation .at-star-unknown{fill:var(--bg);stroke:currentColor;stroke-width:.85;stroke-dasharray:1.4 1;opacity:.77}
+#pvSheet .at-full-constellation .at-thread-unavailable,#pvSheet .at-full-constellation .at-thread-partial,#pvSheet .at-full-constellation .at-thread-unknown{stroke-dasharray:2 3;opacity:.16}
+#pvSheet .at-full-constellation .at-filter-muted{opacity:.10}
+#pvSheet .at-full-constellation .at-star-active{opacity:1;stroke-width:1.2}
+#pvSheet .at-full-constellation .at-thread-active{opacity:.95}
+#pvSheet .at-full-constellation+.at-detail .at-verse{max-height:clamp(112px,22vh,210px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#pvSheet .at-full-constellation+.at-detail .at-verse:focus-visible{outline:2px solid var(--head);outline-offset:2px}
+@media(max-width:360px){#pvSheet .at-network-find{grid-template-columns:1fr}}
+#pvSheet .at-open:disabled{opacity:.58;cursor:not-allowed}

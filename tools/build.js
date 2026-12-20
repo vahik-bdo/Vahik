@@ -38,6 +38,17 @@ if (fs.existsSync(out) && fs.readdirSync(out).length) {
   }
 })(src, out);
 fs.writeFileSync(path.join(out,marker),stamp);
+// Keep source data intact for audit; partition the deployment map payload by book.
+const atlasFile=path.join(out,'js/atlas-data.js');
+if(fs.existsSync(atlasFile)){
+ const rawAtlas=fs.readFileSync(atlasFile,'utf8'),match=/window\.__VAHE_ATLAS\s*=\s*([\s\S]+);\s*$/.exec(rawAtlas);
+ if(!match)throw Error('Invalid atlas source data');const atlas=JSON.parse(match[1]);
+ if(!atlas.maps||!atlas.land||!atlas.edges)throw Error('Invalid atlas fields');
+ const books={};for(const [k,map] of Object.entries(atlas.maps)){const b=k.split('.')[0];if(!/^[a-z0-9]+$/.test(b))throw Error('Invalid atlas book');(books[b]??={})[k]=map;}
+ const folder=path.join(out,'js/atlas-maps');fs.mkdirSync(folder,{recursive:true});
+ for(const [book,maps] of Object.entries(books))fs.writeFileSync(path.join(folder,book+'.json'),JSON.stringify(maps)+'\n');
+ fs.writeFileSync(atlasFile,'window.__VAHE_ATLAS='+JSON.stringify({...atlas,maps:{},mapBooks:Object.keys(books).sort()})+';\n');
+}
 require('./offline-sizes.cjs')(out);
 
 const idx = path.join(out, 'index.html');
