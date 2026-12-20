@@ -22,7 +22,7 @@
     instBox:{live:()=>true,modal:true,initial:'button.on,button',fallback:'#bInst,#dt'},
     brPop:{initial:'button.on,button',fallback:'#mbBooks,#brRt,#brChapterTitle'},
     dm:{live:()=>open('dock'),noFocus:true},
-    fm:{live:()=>open('fold'),noFocus:true},
+    fm:{live:()=>open('fold')&&byId('fold')?.classList.contains('tag-ready'),noFocus:true},
     brRail:{live:()=>railOverlay.matches&&railOpen(),modal:true,initial:'#brRt',fallback:'#brRt',managedInert:false},
     brRb:{live:railOpen,noFocus:true,restore:true,fallback:'#brRt'},
     msBar:{live:e=>e.classList.contains('on'),noFocus:true}

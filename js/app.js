@@ -625,6 +625,23 @@ function atmosphereIcons(){
 var atmoQuickRoute=0;
 function initLampReturnMotion(){
  const rig=document.getElementById('lampRig');if(!rig)return;
+ const fold=document.getElementById('fold'),cord=document.getElementById('cord'),doc=document.documentElement;
+ // The fold is visible during travel, but partial/offscreen controls are
+ // inert until both the cord and the rig have finished their transitions.
+ let tagEpoch=0,tagWanted=null;
+ function tagAccess(){
+  const wanted=fold.classList.contains('open')&&!doc.classList.contains('cross-lamp-away');
+  if(wanted===tagWanted)return;tagWanted=wanted;
+  const epoch=++tagEpoch;fold.classList.remove('tag-ready');if(!wanted)return;
+  requestAnimationFrame(()=>{
+   if(epoch!==tagEpoch)return;
+   const moves=[...cord.getAnimations(),...rig.getAnimations()].filter(a=>a.transitionProperty==='height'||a.transitionProperty==='translate');
+   Promise.allSettled(moves.map(a=>a.finished)).then(()=>{if(epoch===tagEpoch&&tagWanted)fold.classList.add('tag-ready')});
+  });
+ }
+ const accessObserver=new MutationObserver(tagAccess);
+ accessObserver.observe(fold,{attributes:true,attributeFilter:['class']});
+ accessObserver.observe(doc,{attributes:true,attributeFilter:['class']});tagAccess();
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),typed=typeof CSS.registerProperty==='function';
  let returnMotion=null;const html=document.documentElement;let wasAway=html.classList.contains('cross-lamp-away');
  // The original one-shot return swing remains exactly as before. The bound
