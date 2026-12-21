@@ -353,8 +353,10 @@ function renderSynodal(){
  /* служебные строки в данных: # — заголовок, ~ — надписание псалма, ^ — сноска; без приставки — вставка между стихами */
  const note=t=>{t=String(t);const c=t[0],b=t.slice(1);return c==='#'?`<h4 class="br-syn-h">${txt(b)}</h4>`:c==='~'?`<p class="br-syn-title">${txt(b)}</p>`:c==='^'?`<p class="br-syn-fn">${txt(b)}</p>`:`<p class="br-syn-extra">${txt(t)}</p>`};
  const notes=v=>(extras[v]||[]).map(note).join('');
- const all=Object.values((SYNODAL[br.book]||{})[br.chapter]||{}).join(' ')+Object.values(extras).flat().join(' ');
- const ital=/<i>/.test(all),brk=!!B().ot&&/\[/.test(all);
+ const verses=Object.values((SYNODAL[br.book]||{})[br.chapter]||{});
+ const all=verses.join(' ')+Object.values(extras).flat().join(' ');
+ // Explain italic words only when the actual verse text contains a nonempty source marker.
+ const ital=verses.some(v=>/<i>\s*[^<\s][^<]*<\/i>/.test(v)),brk=!!B().ot&&/\[/.test(all);
  const legend=(ital||brk)?`<p class="br-syn-legend">${ital?'<i>Курсив</i> — слова, которых нет в подлиннике: переводчики добавили их для ясности речи.':''}${ital&&brk?' ':''}${brk?'[В скобках] — места, которых нет в еврейском тексте, но есть в греческой Септуагинте и церковнославянской Библии.':''}</p>`:'';
  return renderVerseMap(SYNODAL,'syn',notes)+legend
 }
@@ -401,7 +403,12 @@ function render(){
  if(!bookReady(mode,book)){
   // A previous edition's DOM must not stay actionable once br.mode/book
   // changes: selection, notes and favorites resolve against the new state.
-  q('#brReader').innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';
+  const reader=q('#brReader');
+  // Keep the current reading area from collapsing during an asynchronous switch.
+  // The old text itself is removed, not just visually hidden.
+  if(reader.getAttribute('aria-busy')!=='true')reader.style.minHeight=reader.offsetHeight+'px';
+  reader.setAttribute('aria-busy','true');
+  reader.replaceChildren();
   // Saints use a nonempty initial title as the reader-ready gate.
   const title=q('#brChapterTitle');
   if(title.textContent.trim()){
@@ -428,6 +435,8 @@ q('#brMeta').innerHTML=`<span class="br-src-l"${m==='cass'?' role="button" tabin
     <span class="br-info-t">${esc(window.TrInfo.label())}</span>
   </button>`:'');
 if(COMBK.includes(br.book))audioLibrary.chapter(q('#brMeta'),lang(),m,br.book,br.chapter,()=>request===renderId,true);
+q('#brReader').removeAttribute('aria-busy');
+q('#brReader').style.removeProperty('min-height');
 if(NTBK[mode+'/'+book]?.err){
  const container=q('#brReader');showRetry(container,()=>{delete NTBK[mode+'/'+book];render()});
  if(!navigator.onLine){
@@ -1112,7 +1121,7 @@ const HIST={"ru":["Для славян Евангелие зазвучало н�
 
 const IC={book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',chap:'<path d="M5 7h14M5 12h14M5 17h9"/>',tr:'<path d="M4 6h8M8 4v2M6 6c0 4 3 7 6 8M11 6c0 3-2 6-6 8M13 20l4-9 4 9M14.5 17h5"/>',find:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',hist:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',com:'<path d="M5 5h14v10h-8l-4 4v-4H5z"/>'};
 function fire(s,v){const e=q(s);e.value=v;e.dispatchEvent(new Event('change'))}
-function closePop(){const p=q('#brPop');p&&p.classList.remove('open')}
+function closePop(){const p=q('#brPop');if(p){p.classList.remove('open');p.removeAttribute('aria-busy')}}
 function openHist(){q('#brHb').innerHTML='<div class="bh-orn">✦</div><h3 id="brHistTitle">'+esc(hl('hit'))+'</h3>'+(HIST[lang()]||HIST.ru).map((t,i)=>`<p style="--i:${i}">${t}</p>`).join('');q('#brHist').classList.add('open')}
 function closeHist(){const h=q('#brHist');h&&h.classList.remove('open')}
 function ensureRail(){if(q('#brRail'))return;
@@ -1235,12 +1244,10 @@ function navPickCh(c){const p=q('#brPop');nav.ch=c;
  if(!bookReady(br.mode,nav.book)){
   const pending=nav,book=nav.book,mode=br.mode;
   const current=()=>navLive()&&nav===pending&&nav.book===book&&nav.ch===c&&br.mode===mode;
-  const wt=setTimeout(()=>{
-   if(current()&&!bookReady(mode,book))p.innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';
-  },1200);
+  // Keep the chapter choices available while the book loads.
+  p.setAttribute('aria-busy','true');
   loadBible(mode,book).then(()=>{
-   clearTimeout(wt);
-   if(current())navPickCh(c);
+   if(current()){p.removeAttribute('aria-busy');navPickCh(c)}
   });
   return
  }
@@ -1255,6 +1262,7 @@ function navOpen(){const p=q('#brPop');nav={step:'book',book:br.book,ch:br.chapt
   else if(d.all)navGo(nav.book,nav.ch,0)};
  p.classList.add('open');navDraw(0)}
 function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>names[k]||BRBN.ru[k]||k,bo=BOOKS.find(b=>b.k===nav.book)||B(),single=chapterCount(bo)===1;if(nav.step!=='book'&&!bookReady(br.mode,nav.book))loadBible(br.mode,nav.book);
+ p.removeAttribute('aria-busy');
  const crumb=(s,t)=>`<button type="button" class="nv-c" data-nvs="${s}">${esc(t)}</button><i>›</i>`,here=t=>`<span class="nv-c on">${esc(t)}</span>`;
  let cr='',body='';
  if(nav.step==='book'){cr=here(T('book'));
@@ -1269,7 +1277,7 @@ function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>name
 }
 function popToggle(k){const p=q('#brPop');if(p.classList.contains('open')&&p.dataset.k===k){closePop();return}
 navResize?.cancel();
-p.dataset.k=k;if(k==='nav'){navOpen();return}const names=BRBN[lang()]||BRBN.ru;let h='';
+p.removeAttribute('aria-busy');p.dataset.k=k;if(k==='nav'){navOpen();return}const names=BRBN[lang()]||BRBN.ru;let h='';
 if(k==='book'){for(const g of GROUPS)if(BOOKS.some(b=>b.group===g&&bookOk(b)))h+=`<h5>${esc(T(g))}</h5><div class="bp-list">`+BOOKS.filter(b=>b.group===g&&bookOk(b)).map(b=>`<button type="button" class="bp-i${b.k===br.book?' on':''}" data-b="${b.k}">${esc(names[b.k]||BRBN.ru[b.k])}</button>`).join('')+'</div>'}
 else if(k==='chap'){h=`<h5>${esc(names[br.book]||BRBN.ru[br.book])}</h5><div class="bp-grid">`+Array.from({length:chapterCount(B())},(_,i)=>`<button type="button" class="bp-n${i+1===br.chapter?' on':''}" data-c="${i+1}">${i+1}</button>`).join('')+'</div>'}
 else if(k==='cmp')h=cmpPop();
