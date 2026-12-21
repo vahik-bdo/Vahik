@@ -26,7 +26,7 @@
   ].join(',');
   function closeInterface() {
     const audioHost = document.getElementById('vahePremiumHost');
-    const audio = audioHost?.checkVisibility?.() && audioHost.shadowRoot?.querySelector('.expanded #handle');
+    const audio = audioHost?.checkVisibility?.() && audioHost.shadowRoot?.querySelector('#options:not([hidden]) #rate, .shell:not(.folded) #fold');
     const shadows = [...document.querySelectorAll('.crossw .cross-relief')].map(el=>el.shadowRoot);
     const native = [...document.querySelectorAll('dialog[open]'), ...shadows.flatMap(root=>[...(root?.querySelectorAll('dialog[open]')||[])])]
       .filter(el=>el.getClientRects().length && getComputedStyle(el).visibility!=='hidden').at(-1);

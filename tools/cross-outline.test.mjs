@@ -21,7 +21,7 @@ const bounds=parts=>{
 
 test('every hotspot has an independent bounded vector and four clear sampling borders',()=>{
   assert.equal(zones.length,20);
-  const counts=[1,1,1,4,1,16,7,1,1,2,2,67,3,2,1,6,1,1,1,1];
+  const counts=[1,1,1,4,1,16,1,1,1,2,2,67,3,2,1,6,1,1,1,1];
   for (const [i,hit] of zones.entries()){
     const optical=opticalZone(i);
     assert.notEqual(optical.p,hit.p);
@@ -30,6 +30,12 @@ test('every hotspot has an independent bounded vector and four clear sampling bo
     assert.match(outlineFor(i),/^M[\d .LZM-]+Z$/);
     const lines=outlinePoints(i);
     assert.equal(lines.length,counts[i]);
+    if(i===6){
+      // One close-fitting halo silhouette: metal stays inside, the face and surrounding air outside.
+      for(const [x,y] of [[188,199],[161,226],[211,222]]) assert.ok(inside(lines,x,y));
+      for(const [x,y] of [[188,223],[198,234],[155,201],[218,241]]) assert.ok(exterior(lines,x,y));
+      assert.ok(near(area(lines[0]),1433.4,.2));
+    }
     let size=0;
     const [x,y,w,h]=optical.b;
     for(const component of lines){
@@ -86,13 +92,15 @@ test('elongated masks measure the same physical distance along each axis',()=>{
     if(previous)globalThis.Path2D=previous;else delete globalThis.Path2D;
   }
 });
-test('dark and light facets stay champagne-neutral rather than blue',()=>{
+test('dark and light optical facets stay neutral, theme-aware and independent of the heading accent',()=>{
   for(const t of ['dark-black','dark-sky','warm-parchment','ice']){
     const m=graphiteFor(t,null,'#9fb8ff','#f2a25c');
-    for(const [r,g,b] of Object.values(m.facet)){
-      assert.ok(r>=g&&g>=b);
-      assert.ok(r-b<.15);
+    assert.deepEqual(m.facet,graphiteFor(t,null,'#9fb8ff','#0000ff').facet);
+    for(const channels of Object.values(m.facet)){
+      assert.ok(channels.every(c=>c>=0&&c<=1));
+      assert.ok(Math.max(...channels)-Math.min(...channels)<=.05);
     }
+    assert.ok(m.facet.edge[2]>m.facet.edge[0] === (t!=='warm-parchment'));
     assert.ok(m.facet.edge[0]-m.facet.cut[0]>.48);
   }
 });

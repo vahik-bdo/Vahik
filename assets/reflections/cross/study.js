@@ -18,6 +18,7 @@ const dialog=document.createElement('dialog');
 dialog.innerHTML=`<main id="study">
   <canvas id="scene" aria-label="Крест Господень"></canvas>
   <section id="panel" aria-labelledby="title" hidden>
+    <button class="cross-grabber" id="crossGrab" hidden aria-label="Закрыть толкование"></button>
     <div class="top" id="handle">
       <h2 id="title"></h2>
       <button class="glass circle" id="home" aria-label="Вернуться к общему плану"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button>
@@ -68,7 +69,7 @@ face.innerHTML=`<defs>
 </defs>
 <use href="#reader-plate-surface"/>
 <g id="reader-cross-highlight">
-  <g clip-path="url(#reader-cross-zone)"><use id="reader-refraction" href="#reader-plate-surface" opacity=".84"/></g>
+  <g clip-path="url(#reader-cross-zone)"><use id="reader-refraction" href="#reader-plate-surface" opacity=".32"/></g>
   <g id="reader-outline-edge">
     <use href="#reader-glass-shape" fill="none" stroke="var(--facet-cut)" stroke-opacity=".65" stroke-width="3.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     <use href="#reader-glass-shape" fill="none" stroke="url(#reader-glass-bevel)" stroke-width="1.85" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
@@ -77,14 +78,14 @@ face.innerHTML=`<defs>
 mountPlateMask(face.querySelector('#reader-plate-ink'));
 const highlight=face.querySelector('#reader-cross-highlight'),readerEdge=face.querySelector('#reader-outline-edge');
 const glassShape=face.querySelector('#reader-glass-shape'),refraction=face.querySelector('#reader-refraction');
-let marked=-1,glassShift='',hoverFlight;
+let marked=-1,glassShift='',hoverFlight,pressFlight;
 function renderHighlight(index,level,pressed){
   if(index!==marked){
     glassShape.setAttribute('d',outlineFor(index)||'');marked=index;
   }
   if(level>0){
     // Match the small screen-space bend at the start of the original glass flight.
-    const d=(.62+pressed*.65)/view.scale;
+    const d=(.30+pressed*.22)/view.scale;
     const shift='translate('+(-.78*d)+' '+(.54*d)+')';
     if(shift!==glassShift){refraction.setAttribute('transform',shift);glassShift=shift;}
   }
@@ -107,6 +108,7 @@ function localize(host){
   dialog.lang=host.lang;
   zones.forEach((z,i)=>{z.ru=host.captions[i]||z.ru});
   $('#home').setAttribute('aria-label',ui[5]);
+  $('#crossGrab').setAttribute('aria-label',ui[5]);
   $('#scene').setAttribute('aria-label',ui[6]);
   heading.title=ui[7];
   ['prev','next'].forEach((id,i)=>$('#'+id).setAttribute('aria-label',host.labels[i]));
@@ -184,18 +186,20 @@ function press(index){
   if(readerLift)return;
   if(dialog.open||!view)return;
   if(index<0&&!lensState.amount)return;
-  takeHover();
+  const prevOpacity=Number(getComputedStyle(highlight).opacity);
+  pressFlight?.cancel();pressFlight=null;takeHover();
   if(index>=0)renderer.warm(index);
   if(index<0)lensState.amount=0;
   else{
     lensState=glassAt(view,{index},0);
-    lensState.amount=.82;
+    lensState.amount=.48;
   }
   render();
+  if(!less.matches){const target=Number(highlight.style.opacity);pressFlight=highlight.animate([{opacity:prevOpacity},{opacity:target}],{duration:125,easing:'ease-out'});const run=pressFlight;run.onfinish=()=>{if(pressFlight===run)pressFlight=null};}
 }
 function hover(index){
   if(dialog.open||readerLift||hovered===index||!view)return;
-  takeHover();hovered=index;
+  pressFlight?.cancel();pressFlight=null;takeHover();hovered=index;
   if(index>=0)renderer.warm(index);
   if(index>=0&&index!==lensState.index){
     lensState.index=index;view.hover=0;
@@ -343,10 +347,11 @@ function animate(time){
     const k=enter?ramp(.035,.865,t):source.morph*(1-ramp(0,.9,t));
     lensState=glassAt(view,exit&&source.morph===1?source:box,k);
     if(enter){
-      lensState.amount=mix(source.amount,1,ramp(0,.11,t));
+      lensState.amount=ramp(.035,.45,t);
       panel.style.opacity=ramp(.53,.83,t);
-      view.hover=from.hover*(1-ramp(0,.14,view.detail));
-      view.accent=ramp(.22,.54,t);
+      // The selected feature remains anchored as the clear pane emerges.
+      view.hover=from.hover*(1-ramp(.12,.55,t));
+      view.accent=ramp(.10,.47,t);
       view.phase=ramp(.34,.98,t);
     }else{
       // A close can interrupt a change of card height or a text fade.
@@ -361,6 +366,13 @@ function animate(time){
     view.accent=t<.2?from.accent*(1-ramp(0,.2,t)):ramp(.2,.62,t);
     view.phase=t<.2?from.phase:ramp(.28,1,t);
   }
+  // Drive one restrained optical pulse on the existing camera clock.
+  // This never owns a frame loop and is absent for reduced-motion.
+  const rise=enter?ramp(.13,.39,t):ramp(0,.22,t);
+  const fall=1-ramp(enter?.55:.43,.92,t);
+  lensState.flow=mix(source.flow||0,rise*fall,ramp(0,.15,t));
+  const sweep=ramp(.08,.86,t);
+  lensState.flowX=mix(source.flowX??sweep,exit?1-sweep:sweep,ramp(0,.17,t));
   if(enter||exit){
     const dx=lensState.cx-box.cx,dy=lensState.cy-box.cy;
     const base=stacked.matches?'translateX(50%)':'translateY(-50%)';
@@ -467,14 +479,11 @@ function requestOpen(index){
     cancelLead();openDetail(index);return;
   }
   if(readerLift&&leadIndex===index)return;
-  cancelLead();takeHover();leadIndex=index;renderHighlight(index,1,.72);
-  const y=4/Math.max(.05,view.scale);
-  const jump=readerEdge.animate([
-    {transform:'translateY(0)',opacity:.7,offset:0,easing:'cubic-bezier(.16,.83,.28,1)'},
-    {transform:'translateY('+(-y)+'px)',opacity:1,offset:.46,easing:'cubic-bezier(.25,.28,.49,1)'},
-    {transform:'translateY('+(-y*.36)+'px)',opacity:.93,offset:.76},
-    {transform:'translateY(0)',opacity:.9,offset:1}
-  ],{duration:155});
+  const prevOpacity=Number(getComputedStyle(highlight).opacity);
+  pressFlight?.cancel();pressFlight=null;cancelLead();takeHover();leadIndex=index;
+  renderHighlight(index,1,.40);
+  // An aligned glass response, never shifting the edge away from its object.
+  const jump=highlight.animate([{opacity:prevOpacity},{opacity:1}],{duration:155,easing:'cubic-bezier(.25,.65,.35,1)'});
   readerLift=jump;
   jump.onfinish=()=>{if(readerLift===jump){cancelLead();openDetail(index)}};
 }
@@ -494,7 +503,7 @@ function openDetail(index){
     dialog.showModal();
     measure(!less.matches);
     capturePage();
-    const light=hovered===index?view.hover:0;
+    const light=less.matches?0:Math.max(.72,hovered===index?view.hover:0);
     hovered=-1;
     view={...overview(),hover:light};
     lensState.index=index;
@@ -532,7 +541,14 @@ $('#home').onclick=()=>openDetail(-1);
 $('#prev').onclick=()=>step(-1);
 $('#next').onclick=()=>step(1);
 let swipe;
-const handle=$('#handle');
+const handle=$('#handle'),grab=$('#crossGrab');
+function syncGrab(){grab.hidden=!stacked.matches;$('#home').hidden=stacked.matches;}
+stacked.addEventListener('change',syncGrab);syncGrab();
+let grabStart=null;
+grab.onclick=()=>openDetail(-1);
+grab.onpointerdown=e=>{grab.setPointerCapture(e.pointerId);grabStart=e.clientY};
+grab.onpointerup=e=>{if(grabStart!==null&&e.clientY-grabStart>18)openDetail(-1);grabStart=null};
+grab.onpointercancel=()=>{grabStart=null};
 handle.onpointerdown=e=>{
   if(e.target.closest('button'))return;
   handle.setPointerCapture(e.pointerId);

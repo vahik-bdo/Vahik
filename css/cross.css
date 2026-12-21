@@ -1,3 +1,19 @@
 :root{--cross-mask:url(../icons/cross.webp)}
 /* крест показываем, когда его картинка-маска загрузилась (скрипт в <head> ставит html.xm): без этого мелькал бы сплошной цветной блок */
 .cross{visibility:hidden}html.xm .cross{visibility:visible}
+
+/* Shared optical glass tokens for the two approved surfaces only. */
+html :is(.cross-relief,#vahePremiumHost){
+ --crystal-surface:color-mix(in srgb,var(--bg) 37%,transparent);
+ --crystal-scrim:color-mix(in srgb,var(--bg) 94%,var(--fg) 6%);
+ --crystal-hi:rgba(255,255,255,.66);
+ --crystal-rim:rgba(255,255,255,.19);
+ --crystal-shade:rgba(0,0,0,.52);
+ --crystal-lustre:color-mix(in srgb,var(--head) 14%,transparent);
+ --crystal-in:inset 0 2px 2px -1px var(--crystal-hi),inset 1px 0 3px -1px var(--crystal-rim),inset 0 -2px 2px -1px var(--crystal-rim),inset -2px 0 3px -2px var(--crystal-shade),inset 0 0 8px 1px var(--crystal-lustre);
+}
+html:is([data-theme=warm-parchment],[data-theme=ice]) :is(.cross-relief,#vahePremiumHost){
+ --crystal-surface:color-mix(in srgb,var(--bg) 45%,transparent);
+ --crystal-hi:rgba(255,255,255,.96);--crystal-rim:rgba(255,255,255,.62);--crystal-shade:rgba(56,39,22,.36);
+ --crystal-lustre:rgba(255,255,255,.27)
+}

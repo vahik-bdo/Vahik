@@ -66,16 +66,15 @@ export function graphiteFor(theme, palette, heading, warmth) {
     edgeTint:tone(.853,.30),
     roughness:1.24
   };
-  // The gold/amber UI token contributes only a small warm bias. Never
-  // inherit the room's blue reflection into the perimeter of an object.
-  const warm=fromHex(warmth) ?? [.84,.63,.40];
-  const gold=Math.max(.025,Math.min(.085,(warm[0]-warm[2])*.14));
-  const cream=(gray,tint=1)=>[gray+gold*.42*tint,gray,gray-gold*tint];
+  // Neutral optical glass, not the warm/yellow UI accent. A very small
+  // room-reflection bias follows the theme without colouring the engraving.
+  const glassHue=room.edgeTint.map(c=>Math.max(-.035,Math.min(.035,c-luminance(room.edgeTint))));
+  const glassTone=(gray,tint=1)=>glassHue.map(c=>Math.max(0,Math.min(1,gray+c*tint)));
   const facet={
-    cut:cream(room.daylight?.22:.15,.56),
-    mid:cream(room.daylight?.59:.77,.92),
-    edge:cream(room.daylight?.72:.89),
-    glint:cream(room.daylight?.93:.975,.63)
+    cut:glassTone(room.daylight?.26:.12,.7),
+    mid:glassTone(room.daylight?.65:.74,.6),
+    edge:glassTone(room.daylight?.84:.91,.6),
+    glint:glassTone(.98,.24)
   };
   return {...room, metal, facet};
 }

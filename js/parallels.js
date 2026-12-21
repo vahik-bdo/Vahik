@@ -30,14 +30,26 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 function plain(s){return String(s==null?'':s).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}
 function names(b){var n=window.__bookNames&&window.__bookNames();return(n&&n[b])||b}
 function label(s){const actual=window.__canonicalRefLabel?.(s.b,s.c1,s.v1,s.c2,s.v2);if(actual)return actual;var r=names(s.b)+' '+s.c1+':'+s.v1;if(s.c2!==s.c1)r+='–'+s.c2+':'+s.v2;else if(s.v2!==s.v1)r+='–'+s.v2;return r}
-var sh=null,sc=null,tok=0;
+var sh=null,sc=null,tok=0,returnFocus=null;
 function mk(){if(sh)return;sc=document.createElement('div');sc.id='pvScrim';sh=document.createElement('section');sh.id='pvSheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-labelledby','pvTitle');
- sh.innerHTML='<div class="pv-grab" aria-hidden="true"></div><header class="pv-head"><h3 class="pv-title" id="pvTitle"></h3><p class="pv-sub"></p><div class="at-tabs" hidden></div></header><div class="pv-list"></div>';
- document.body.appendChild(sc);document.body.appendChild(sh);sc.onclick=close;
- document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sh.classList.contains('open'))close()});
+ sh.innerHTML='<button type="button" class="pv-grab"></button><header class="pv-head"><h3 class="pv-title" id="pvTitle"></h3><p class="pv-sub"></p><div class="at-tabs" hidden></div></header><div class="pv-list"></div>';
+ document.body.appendChild(sc);document.body.appendChild(sh);sc.onclick=function(){close(true)};
+ var grab=sh.querySelector('.pv-grab'),start=null,touchStart=null,suppress=false;
+ grab.onclick=function(e){if(!suppress||!e.detail)close(true);suppress=false};
+ grab.onpointerdown=function(e){suppress=false;if(e.pointerType==='touch')return;start=e.clientY;grab.setPointerCapture(e.pointerId)};
+ grab.onpointerup=grab.onpointercancel=function(e){if(e.type==='pointerup'&&start!==null&&e.clientY-start>25){suppress=true;close(true)}start=null};
+ // On touch, keep the handle mounted until touchend. Cancel only our downward
+ // drag so the browser cannot carry a synthetic fling into the next menu tap.
+ grab.addEventListener('touchstart',function(e){touchStart=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
+ grab.addEventListener('touchmove',function(e){if(touchStart!==null&&e.touches.length===1&&e.touches[0].clientY-touchStart>14)e.preventDefault()},{passive:false});
+ grab.addEventListener('touchend',function(e){if(touchStart!==null&&e.changedTouches[0]&&e.changedTouches[0].clientY-touchStart>25){e.preventDefault();suppress=true;close(true)}touchStart=null},{passive:false});
+ grab.addEventListener('touchcancel',function(){touchStart=null},{passive:true});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sh.classList.contains('open'))close(true)});
  sh.querySelector('.pv-list').addEventListener('click',async function(e){var b=e.target.closest('[data-i]');if(!b)return;var s=cur[+b.dataset.i];if(!s)return;if(await window.__canonicalReaderNav?.(s.b,s.c1,s.v1,s.c2,s.v2)){close();return}let p=b.closest('.pv-item')?.querySelector('.pv-text');if(!p){p=document.createElement('p');p.className='pv-text';b.closest('.pv-item')?.append(p)}if(p)p.textContent=window.__referenceUnavailable?.()||'—'})}
 var cur=[];
-function close(){if(!sh)return;tok++;sh.classList.remove('open');sc.classList.remove('on');document.documentElement.classList.remove('pv-open')}
+function close(restore=false){if(!sh)return;tok++;sh.classList.remove('open');sc.classList.remove('on');document.documentElement.classList.remove('pv-open');
+ if(restore){var active=returnFocus?.checkVisibility?.()?returnFocus:document.querySelector('#mbMore');if(active?.checkVisibility?.())active.focus({preventScroll:true})}
+ returnFocus=null}
 function text(s){var f=window.__canonicalVerseText;return f?f(s.b,s.c1,s.v1,s.c2,s.v2):Promise.resolve('')}
 var VR=null,VX=/^(\w+) (\d+):(\d+)(?:-(?:(\d+):)?(\d+))?$/;
 /* строки таблицы «стих к стиху»: основные (__PV_VERSES) и «сомнительные» (__PV_MAYBE); после последней ссылки может идти « — пояснение» */
@@ -50,7 +62,8 @@ function quotes(title,book,ch,vs){var out=[],seen={};vrows().forEach(function(r)
  r.els.forEach(function(e){if(e.b===book)return;var k=e.b+e.c1+':'+e.v1+'-'+e.c2+':'+e.v2;if(seen[k])return;seen[k]=1;out.push({b:e.b,c1:e.c1,v1:e.v1,c2:e.c2,v2:e.v2,note:r.note,maybe:r.maybe})})});
  return out.sort(cmp)}
 window.__parallelsFor=function(book,ch,vs){return find(book,ch,vs).length};
-window.__showParallels=function(book,ch,vs,refLabel,initial){mk();const originalCh=ch,M=window.__canonicalSelection?.(book,ch,vs),blocked=!M;if(initial!==2){if(M){book=M.book;ch=M.ch;vs=M.vs}else vs=[]}else if(M&&M.ch===originalCh)vs=M.vs;else vs=[];var l=L(),groups=find(book,ch,vs),my=++tok,qs=[];cur=[];
+window.__showParallels=function(book,ch,vs,refLabel,initial){mk();if(!sh.classList.contains('open'))returnFocus=document.activeElement;const originalCh=ch,M=window.__canonicalSelection?.(book,ch,vs),blocked=!M;if(initial!==2){if(M){book=M.book;ch=M.ch;vs=M.vs}else vs=[]}else if(M&&M.ch===originalCh)vs=M.vs;else vs=[];var l=L(),groups=find(book,ch,vs),my=++tok,qs=[];cur=[];
+ sh.querySelector('.pv-grab').ariaLabel=({ru:'Закрыть',en:'Close',hy:'Փակել',de:'Schließen'})[document.documentElement.lang]||'Close';
  sh.querySelector('.pv-title').textContent=initial===2&&document.documentElement.lang==='ru'?'Атлас главы':l.t;sh.querySelector('.pv-sub').textContent=refLabel||'';
  var host=sh.querySelector('.pv-list');var tabs=sh.querySelector('.at-tabs');var supported=document.documentElement.lang==='ru'&&window.__atlas;tabs.hidden=!supported;host.innerHTML='<div class="at-list"></div><div class="at-extra" hidden></div>';var box=host.querySelector('.at-list'),extra=host.querySelector('.at-extra');
  function go(n){return'<button type="button" class="pv-go" data-i="'+n+'">'+esc(l.open)+'</button>'}
@@ -95,6 +108,6 @@ window.__showParallels=function(book,ch,vs,refLabel,initial){mk();const original
   function activate(i){mode=i;var list=i===0;box.hidden=!list;extra.hidden=list;tabs.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.mode===i))});host.scrollTop=0;extra.innerHTML='';if(i<2)ensureThemes();if(i===1){if(themeBusy)extra.innerHTML='<p class="pv-nt">Загрузка тематических подсказок…</p>';else window.__atlas.graph(extra,graphGroups,refLabel,open)}if(i===2)window.__atlas.geography(extra,book,ch,open)}
   tabs.onclick=function(e){var b=e.target.closest('button');if(b)activate(+b.dataset.mode)};updateThemes();activate(initial===2?2:0);
  }else{tabs.innerHTML='';tabs.onclick=null}
- host.scrollTop=0;sc.classList.add('on');document.documentElement.classList.add('pv-open');requestAnimationFrame(function(){sh.classList.add('open')});
+ host.scrollTop=0;sc.classList.add('on');document.documentElement.classList.add('pv-open');requestAnimationFrame(function(){if(my!==tok)return;sh.classList.add('open');sh.querySelector('.pv-grab').focus({preventScroll:true})});
  qs.forEach(function(e,k){text(e).then(function(t){if(my!==tok)return;var p=box.querySelector('[data-q="'+k+'"]');if(p)p.textContent=plain(t)||'—'}).catch(function(){})})}
 })();

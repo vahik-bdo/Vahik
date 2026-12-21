@@ -363,17 +363,17 @@ void main(){
    float screenMetric=length(vec2(dFdx(sd),dFdy(sd)))*screenDensity;
    if(selected>0. && abs(sd)<6.0*px){
      float d=sd/max(screenMetric,px*.32),aa=clamp(.68/screenDensity,.24,.72);
-     float cut=contourBand(d,.65,1.93,aa);
-     float facet=contourBand(d,-.72,1.27,aa);
-     float edge=contourBand(d,.10,.93,aa);
+     float cut=contourBand(d,.75,2.40,aa);
+     float facet=contourBand(d,-1.45,1.45,aa);
+     float edge=contourBand(d,-.18,.95,aa);
      float direction=clamp(.64-.30*local.x-.32*local.y,0.,1.);
      // The same reflected beam follows the existing camera/lens phase.
      // Once phase settles, the separate masked beam can move without this pass.
      float sweep=bell((local.x+.26*local.y+.31-1.78*phase)*5.2)
        *smoothstep(.025,.18,phase)*(1.-smoothstep(.79,1.,phase));
      vec3 spec=mix(facetTint[2],facetTint[3],min(1.,direction*.42+sweep*.65));
-     lighted=mix(lighted,facetTint[0],selected*cut*.67);
-     lighted=mix(lighted,facetTint[1],selected*facet*(.19+.12*direction+.13*sweep));
+     lighted=mix(lighted,facetTint[0],selected*cut*.72);
+     lighted=mix(lighted,facetTint[1],selected*facet*(.24+.15*direction+.13*sweep));
      lighted=mix(lighted,spec,selected*edge*.92);
    }
  }
@@ -392,6 +392,7 @@ uniform sampler2D film,mask;
 uniform vec3 room,haze,edgeTint,glassBase,facetGlint;
 uniform vec2 viewport,focusPoint,focusSlope;
 uniform float detail,density,amount,morph,daylight,resolved;
+uniform vec2 glassFlow;
 uniform vec4 card;
 in vec2 uv;
 out vec4 color;
@@ -412,11 +413,11 @@ float lensDistance(vec2 pt){
   float radius=min(34.,min(halfSize.x,halfSize.y));
   vec2 delta=abs(pt)-halfSize+radius;
   float rounded=length(max(delta,0.))+min(max(delta.x,delta.y),0.)-radius;
-  if(morph>=.24)return rounded;
+  if(morph>=.40)return rounded;
   vec2 sampleAt=pt/card.zw+.5;
   float contour=glassSDF(mask,sampleAt)*min(card.z,card.w);
   contour+=length(max(abs(pt)-halfSize,0.));
-  return mix(contour,rounded,smoothstep(.0,.24,morph));
+  return mix(contour,rounded,smoothstep(.04,.40,morph));
 }
 void main(){
   vec4 layer=textureLod(film,uv,0.);
@@ -448,29 +449,37 @@ void main(){
     float sd=lensDistance(pt);
     float aa=clamp(.65*fwidth(sd),.45/density,1.25);
     float opacity=1.-smoothstep(-aa,aa,sd);
-    float shade=.22*amount*smoothstep(0.,.4,morph)*exp(-max(sd,0.)*.044);
+    float shade=.12*amount*smoothstep(0.,.4,morph)*exp(-max(sd,0.)*.044);
     pixel*=1.-shade;
     alpha+=shade*(1.-alpha);
     vec2 gradient=vec2(dFdx(sd),-dFdy(sd));
     if(sd<aa){
       vec2 norm=normalize(gradient+vec2(.00001));
-      float lip=exp(min(0.,sd)*.16);
+      float lip=exp(min(0.,sd)*.20);
       float frost=smoothstep(.09,.92,morph);
-      vec2 shift=norm*(3.+frost*18.)*lip+pt*.055;
+      // Clear outer 12-20px lens with sharply bent scene; no cloudy mip.
+      // Only the near edge has transient optical shear. The tint and text core
+      // do not change, and the settled path remains precisely the same.
+      float motionWave=0.;
+      if(glassFlow.x>0.&&sd> -18.){
+        float travel=clamp(.5+.65*pt.x/card.z+.65*pt.y/card.w,0.,1.);
+        motionWave=glassFlow.x*exp(-pow((travel-glassFlow.y)/.22,2.));
+      }
+      vec2 shift=norm*(3.+frost*(12.+9.*motionWave))*lip+pt*.025*(1.-frost);
       vec2 sampleAt=uv-shift*vec2(1.,-1.)/viewport;
-      float blur=mix(.7,log2(21.*density),frost)*(1.-.58*lip);
+      float blur=1.25*frost*smoothstep(.06,.64,amount);
       vec3 refracted=sampleScene(sampleAt,blur);
-      float sheen=clamp(.5-pt.y/card.w-.6*pt.x/card.z,0.,1.);
-      vec3 tint=edgeTint*(.13+.135*sheen);
-      vec3 glass=mix(refracted,tint,.19+(.49+.16*room.r)*frost);
-      vec3 lensSpec=mix(facetGlint,vec3(.91,.955,1.),smoothstep(.04,.52,morph));
-      glass+=lensSpec*(.105*(1.-frost)+.045*lip);
-      float reflection=pow(abs(dot(norm,vec2(.57,.8216))),4.);
-      float spec=exp(-abs(sd+1.)*1.08)*(.115+.35*reflection)+lip*reflection*.105;
-      glass+=spec*lensSpec*mix(.32,1.,smoothstep(.02,.48,morph));
-      glass+=frost*.056*vec3(.72,.84,1.)*exp(-length((pt/card.zw-vec2(.28,.55))*vec2(5.,13.)));
-      vec3 frostedPaper=mix(refracted,glassBase,.86)+vec3(spec*.18);
-      glass=mix(glass,frostedPaper,daylight*frost);
+      // Uniform whole-pane tint; no text-area mask, no material seam.
+      float tintWeight=mix(.035,mix(.68,.61,daylight),frost);
+      vec3 tint=mix(glassBase,room,.10);
+      vec3 glass=mix(refracted,tint,tintWeight);
+      vec3 lensSpec=mix(facetGlint,mix(edgeTint,vec3(.97,.97,.96),.74),frost);
+      float reflection=pow(abs(dot(norm,vec2(.31,.9507))),4.);
+      float spec=exp(-abs(sd+1.2)*1.05)*(.095+.38*reflection);
+      float bevel=lip*reflection*.095;
+      glass+=(spec+bevel+.24*motionWave*lip*mix(.4,1.,reflection))*lensSpec*mix(.46,1.,frost);
+      // A secondary dark edge conveys optical depth without a second ring.
+      glass*=1.-.11*lip*(1.-reflection)*frost;
       float coverage=opacity*amount;
       pixel=mix(pixel,glass,coverage);
       alpha=mix(alpha,1.,coverage);
@@ -659,7 +668,7 @@ function createRenderer(canvas){
   let lastW=0,lastH=0,painted;
   const loc={},post={};
   for(const name of ['daylight','finish','edgeTint','roughness','faceCut','faceGlint','facetTint[0]','faceInk[0]','bounds','screenDensity','accent','hover','phase','focalLength','aim','viewport','camera','axes','center','range','detail','light','scale','exposure','studyRect','studyGrid','studyDensity','insetRect','insetGrid'])loc[name]=gl.getUniformLocation(program,name);
-  for(const name of ['room','haze','edgeTint','glassBase','facetGlint','daylight','film','density','viewport','focusPoint','focusSlope','detail','resolved','amount','card','mask','morph'])post[name]=gl.getUniformLocation(lens,name);
+  for(const name of ['room','haze','edgeTint','glassBase','facetGlint','daylight','film','density','viewport','focusPoint','focusSlope','detail','resolved','amount','card','mask','morph','glassFlow'])post[name]=gl.getUniformLocation(lens,name);
   canvas.dataset.render='3d';canvas.dataset.baseEdge=String(rows);
   const draw=(v,w,h,lensState,material,settled)=>{
     const W=canvas.width,H=canvas.height;
@@ -734,6 +743,7 @@ function createRenderer(canvas){
     gl.uniform1i(post.film,2);gl.uniform1i(post.mask,3);
     gl.uniform1f(post.amount,amount);
     gl.uniform1f(post.morph,morph);
+    gl.uniform2f(post.glassFlow,lensState.flow||0,lensState.flowX||0);
     gl.uniform4f(post.card,cx,cy,width,height);
     gl.uniform1f(post.density,W/w);
     gl.uniform2f(post.viewport,w,h);

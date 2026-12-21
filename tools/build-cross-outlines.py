@@ -6,7 +6,7 @@ Where two objects share one ink path, the specifications crop the exact
 engraved edge at its joint and bridge across that joint, not across open space.
 """
 from pathlib import Path
-import math, re
+import hashlib, math, re
 
 ROOT = Path(__file__).resolve().parents[1]
 CROSS = ROOT / 'assets/reflections/cross'
@@ -145,5 +145,11 @@ export const outlinePoints=index=>resolve(index).lines;
 export const opticalZone=index=>resolve(index).zone;
 export const opticalBounds=index=>opticalZone(index).b;
 """
-(CROSS/'object-outlines.js').write_text(banner+''.join('  "'+''.join(square(p) for p in parts)+'",\n' for parts in design)+runtime)
-print('Components per detail:',[len(p) for p in design])
+paths=[''.join(square(p) for p in parts) for parts in design]
+# Accepted, single-mask nimbus joined at 12x with a 2.6-unit closing.
+# Pin it to the seven specific source fields; never silently reuse if the engraving changes.
+if hashlib.sha256(paths[6].encode()).hexdigest()!='e085ac5dc5e2b470a3e868fc7a476e3fd048ee8ab7c552f77c9f484463b599ea':
+    raise ValueError('Nimbus source changed: regenerate and verify its optical contour')
+paths[6]='M186.25 193.42L190.33 193.58L193.42 194.17L197.42 195.25L200.08 196.42L200.67 197.00L203.42 198.25L204.92 199.25L207.83 201.67L210.08 203.92L213.08 207.83L214.42 209.83L215.25 211.50L215.33 212.17L216.08 213.42L216.17 214.33L216.58 215.08L217.17 216.92L218.08 222.75L218.00 229.25L216.33 235.92L215.75 237.00L215.08 237.00L214.08 235.75L213.08 234.92L211.50 234.25L209.42 233.83L209.58 233.17L209.42 231.50L208.42 229.67L206.92 227.75L204.33 225.33L203.00 224.92L202.25 224.42L201.58 224.33L200.75 223.33L199.92 221.67L198.50 220.08L194.67 217.83L192.83 216.00L192.83 215.83L189.83 213.00L186.42 211.83L184.50 211.58L183.83 211.33L183.08 211.33L182.42 211.58L181.83 211.58L180.92 211.25L180.00 211.33L175.75 212.25L172.50 213.42L169.42 215.08L168.17 216.17L167.00 217.67L166.75 218.33L165.83 219.50L164.92 221.50L164.58 223.17L164.17 224.25L164.25 225.33L163.92 227.42L164.00 233.67L164.50 235.83L165.58 237.92L162.50 241.17L160.92 241.92L159.67 242.08L158.58 240.50L156.33 235.67L155.25 231.67L154.67 227.83L154.75 220.50L155.17 219.42L155.42 217.42L157.00 213.00L159.08 208.75L160.08 207.17L162.42 204.25L165.50 201.17L167.50 199.58L169.25 198.50L170.00 198.75L170.67 198.75L171.83 198.33L172.67 197.50L173.00 196.75L173.00 196.33L173.25 196.17L175.50 195.17L178.67 194.25L182.42 193.58Z'
+(CROSS/'object-outlines.js').write_text(banner+''.join('  "'+path+'",\n' for path in paths)+runtime)
+print('Components per detail:',[path.count('M') for path in paths])

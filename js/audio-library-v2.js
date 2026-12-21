@@ -4,6 +4,8 @@ const audioLibrary=(()=>{
  Object.assign(S,{collections:['Коллекции','Collections','Հավաքածուներ','Sammlungen'],books:['Книги','Books','Գրքեր','Bücher'],recordings:['записей','recordings','ձայնագրություններ','Aufnahmen'],works:['произведений','works','ստեղծագործություններ','Werke'],group:['коллекций','collections','հավաքածուներ','Sammlungen'],continueListening:['Продолжить слушать','Continue listening','Շարունակել լսել','Weiterhören'],allChapters:['Главы','Chapters','Գլուխներ','Kapitel'],collapse:['Свернуть','Minimize','Փոքրացնել','Minimieren'],theme:['Сменить тему','Switch theme','Փոխել թեման','Design wechseln'],lite:['Облегчённые эффекты','Reduced effects','Թեթև էֆեկտներ','Reduzierte Effekte'],bookScale:['Шкала книги','Book timeline','Գրքի ժամանակագիծ','Buch-Zeitleiste'],chapterScale:['Шкала главы / раздела','Chapter / unit timeline','Գլխի / բաժնի ժամանակագիծ','Kapitel-/Abschnittszeitleiste'],decor:['Декоративная шкала, не анализ звука','Decorative timeline, not audio analysis','Դեկորատիվ ժամանակագիծ','Dekorative Zeitleiste, keine Audioanalyse'],noHistory:['История пока пуста','No listening history yet','Պատմությունը դատարկ է','Noch kein Verlauf'],minus:['Назад на 15 секунд','Back 15 seconds','Հետ 15 վրկ','15 Sekunden zurück'],plus:['Вперёд на 15 секунд','Forward 15 seconds','Առաջ 15 վրկ','15 Sekunden vor'],loading:['Загрузка каталога…','Loading catalogue…','Բեռնվում է…','Katalog wird geladen…']});
  S.remoteMissing=['Запись отсутствует на сервере. Попробуйте позже.','Recording missing on the server. Try again later.','Ձայնագրությունը սերվերում բացակայում է։ Փորձեք ավելի ուշ։','Aufnahme auf dem Server nicht gefunden. Bitte später erneut versuchen.'];
  Object.assign(S,{
+  settings:['Настройки воспроизведения','Playback settings','Նվագարկման կարգավորումներ','Wiedergabeeinstellungen'],
+  stop:['Завершить прослушивание','Stop listening','Ավարտել լսումը','Wiedergabe beenden'],
   openPlayer:['Открыть плеер','Open player','Բացել նվագարկիչը','Player öffnen'],
   listenChapter:['Слушать главу','Listen to chapter','Լսել գլուխը','Kapitel anhören'],
   readChapter:['Открыть текст главы','Read this chapter','Կարդալ այս գլուխը','Kapitel lesen'],
@@ -33,10 +35,12 @@ const audioLibrary=(()=>{
  function toast(v){host.hidden=false;const n=$('#toast');n.textContent=v;n.classList.add('on');clearTimeout(toast.timer);toast.timer=setTimeout(()=>{n.classList.remove('on');if(!listeningSession&&!previewOpen&&!currentState?.desired)host.hidden=true},3000)}
  function setLanguage(l){const n=Math.max(0,['ru','en','hy','de'].indexOf(l));if(n!==lang){lang=n;if(root){labels();if(currentState)renderPlayer(currentState)}}}
  function labels(){
-  for(const [id,key] of Object.entries({prev:'prev',next:'next',rewind:'minus',forward:'plus',handle:'collapse',fold:'collapse',seek:'seek',pl:'title'})){
+  for(const [id,key] of Object.entries({prev:'prev',next:'next',rewind:'minus',forward:'plus',fold:'collapse',seek:'seek',pl:'title'})){
    $('#'+id).ariaLabel=t(key);
   }
-  $('#dismissPlayer').ariaLabel=t('close');
+  $('#playerOptions').ariaLabel=t('settings');$('#rateLabel').textContent=t('speed');$('#volumeLabel').textContent=t('volume');
+  $('#stopPlayer').textContent=t('stop');$('#rate').ariaLabel=t('speed');$('#volume').ariaLabel=t('volume');
+  $('#fold').ariaLabel=t('collapse');
   $('#curtain').ariaLabel=['Показать плеер','Show player','Ցույց տալ նվագարկիչը','Player zeigen'][lang];
  }
  let seekKey,preview=null,hover=null;
@@ -51,86 +55,26 @@ const audioLibrary=(()=>{
   updateText('#elapsed',fmt(elapsed));updateText('#remaining','−'+fmt(v.duration-elapsed));
   aim(preview==null?hover:elapsed/Math.max(.01,v.duration));
  }
- let sheetMotion,curtainHandoff;
- const mobileSheet=matchMedia('(max-width:880px) and (pointer:coarse), (max-width:880px) and (hover:none)');
- const sheetInside={transform:'translateY(0)',clipPath:'inset(0px 0px 0px 0px round 18px)'};
- function sheetOutside(pl){
-  if(!mobileSheet.matches)return {transform:'translateY('+(innerHeight-pl.getBoundingClientRect().top+8)+'px)'};
-  // Keep a narrow piece of the same glass inside its settled bottom edge.
-  const offset=Math.max(0,pl.offsetHeight-24);
-  return {transform:'translateY('+offset+'px)',clipPath:'inset(0px 0px '+offset+'px 0px round 18px)'};
- }
- function releaseCurtainHandoff(){
-  if(!curtainHandoff)return;
-  const prior=curtainHandoff;curtainHandoff=null;prior.cancel();
-  const curtain=$('#curtain');curtain.style.removeProperty('display');curtain.style.removeProperty('pointer-events');
- }
- function expand(on,drag=0,automatic=false){
-  if(!on&&!shell.classList.contains('expanded'))return;
-  if(shell.classList.contains('expanded')===on&&!sheetMotion)return;
-  sheetMotion?.cancel();sheetMotion=null;
-  const pl=$('#pl');
-  const apply=()=>{
-   shell.classList.toggle('expanded',on);
-   host.toggleAttribute('data-mobile-expanded',on);
-   $('.label').setAttribute('aria-expanded',String(on));
-   $('.label').tabIndex=on?-1:0;
-   hover=preview=null;
-   if(currentState?.p)clock(display(currentState));
-   voice?.sync();place();if(on)armIdle();
-  };
-  if(!motion()){apply();if(!automatic&&root.activeElement)(on?$('#handle'):$('.label')).focus({preventScroll:true});return}
-  const enter=()=>{
-   const inside=mobileSheet.matches?sheetInside:{transform:'translateY(0)'};
-   sheetMotion=pl.animate([{...sheetOutside(pl),opacity:mobileSheet.matches ? .7 : .4},{...inside,opacity:1}],{duration:on?470:380,easing:'cubic-bezier(.19,.85,.22,1.04)'});
-   sheetMotion.onfinish=()=>{sheetMotion=null};
-  };
-  const offset=innerHeight-pl.getBoundingClientRect().top+8;
-  const inside=mobileSheet.matches?{...sheetInside,transform:'translateY('+drag+'px)'}:{transform:'translateY('+drag+'px)'};
-  sheetMotion=pl.animate([inside,sheetOutside(pl)],{duration:on?175:Math.max(110,300*(1-drag/offset)),fill:'forwards',easing:'cubic-bezier(.48,0,.77,.4)'});
-  sheetMotion.onfinish=()=>{
-   sheetMotion.cancel();sheetMotion=null;apply();enter();
-   if(!automatic&&root.activeElement)(on?$('#handle'):$('.label')).focus({preventScroll:true});
-  };
- }
- function morph(on){
-  const pl=$('#pl');
-  if(!motion()||host.hidden||pl.hidden)return;
-  const w=pl.offsetWidth,h=pl.offsetHeight;
-  const clip=(width,height)=>'inset('+(h-height)+'px '+((w-width)/2)+'px 0px round '+(height/2)+'px)';
-  const frames=[
-   {clipPath:clip(w,h),borderRadius:'32px',opacity:1,offset:0},
-   {clipPath:clip(w*.78,h*.89),borderRadius:'42px',opacity:1,offset:.34},
-   {clipPath:clip(w*.42,22),borderRadius:'20px',opacity:.45,offset:.62},
-   {clipPath:clip(112,12),borderRadius:'12px',opacity:0,offset:.82},
-   {clipPath:clip(112,9),borderRadius:'9px',opacity:0,offset:1}
-  ];
-  // Keep the full fold transition; a deliberate tap should reopen much sooner.
-  const timing={duration:on?620:280,direction:on?'normal':'reverse',easing:on?'cubic-bezier(.35,.04,.24,1)':'cubic-bezier(.75,0,.82,.26)'};
-  if(!on&&mobileSheet.matches){
-   // Keep the folded shape as paint only until the player is in view.
-   // The existing 280ms morph and the two interaction states stay unchanged.
-   const curtain=$('#curtain');curtain.style.display='block';curtain.style.pointerEvents='none';
-   const fade=curtain.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:timing.duration});
-   curtainHandoff=fade;fade.onfinish=()=>{if(curtainHandoff===fade)releaseCurtainHandoff()};
-  }
-  $('.glint').animate([{transform:'translateX(-70%)',opacity:0},{opacity:.82,offset:.5},{transform:'translateX(35%)',opacity:0}],timing);
-  pl.animate(frames.map(f=>({visibility:'visible',transform:'none',...f})),timing);
-  for(const part of [$('.row'),$('.track')])part.animate([{opacity:1},{opacity:0,offset:.42},{opacity:0}],timing);
+ function options(on,focus=false){
+  const pane=$('#options');
+  pane.hidden=!on;
+  for(const node of [$('.label'),$('#playerOptions')])node.setAttribute('aria-expanded',String(on));
+  if(focus)(on?$('#rate'):$('#playerOptions')).focus({preventScroll:true});
+  armIdle();
  }
  function bindCurtain(){
   const folded=()=>shell.classList.contains('folded');
-  const isCurtain=()=>shell.classList.contains('curtain');
+ 
   // Folding always lands on the curtain; there is no intermediate state.
   function sync(){
    shell.classList.toggle('curtain',folded());
    $('#curtain').inert=!folded();
    place();
   }
-  curtainCtl={sync,isCurtain};
+  curtainCtl={sync};
   const cur=$('#curtain');let cy0=null;
   cur.onclick=()=>fold(false);
-  cur.onpointerdown=e=>{cy0=e.clientY};
+  cur.onpointerdown=e=>{cy0=e.clientY;cur.setPointerCapture(e.pointerId)};
   cur.onpointermove=e=>{if(cy0!=null&&cy0-e.clientY>12){cy0=null;fold(false)}};
   cur.onpointerup=cur.onpointercancel=()=>{cy0=null};
  }
@@ -146,24 +90,20 @@ const audioLibrary=(()=>{
   }
  }
  function bindSheet(){
-  const handle=$('#handle'),seek=$('#seek');
-  $('.label').onclick=()=>expand(true);
+  const seek=$('#seek'),foldButton=$('#fold');
+  $('.label').onclick=$('#playerOptions').onclick=()=>options($('#options').hidden);
   $('#openChapter').onclick=openPlayingChapter;
-  let suppress=false;handle.onclick=e=>{if(!suppress||!e.detail)expand(false);suppress=false};
   root.addEventListener('keydown',e=>{
-   // In the commentary panel, its own left/right shortcuts must not also
-   // turn the page when an arrow key is adjusting the playback position.
    if(e.target===seek&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))e.stopPropagation();
-   if(e.key==='Escape'&&shell.classList.contains('expanded')){e.stopPropagation();handle.click()}
+   if(e.key==='Escape'&&!$('#options').hidden){e.stopPropagation();options(false,true)}
+   else if(e.key==='Escape'&&!shell.classList.contains('folded')){e.stopPropagation();fold(true)}
   });
-  let start=null;
-  handle.onpointerdown=e=>{suppress=false;start=e.clientY;handle.setPointerCapture(e.pointerId)};
-  handle.onpointermove=e=>{
-   if(start!==null&&motion())$('#pl').style.transform='translateY('+Math.max(0,Math.min(innerHeight,e.clientY-start))+'px)';
-  };
-  handle.onpointerup=handle.onpointercancel=e=>{
-   $('#pl').style.transform='';
-   if(e.type==='pointerup'&&start!==null&&e.clientY-start>20){suppress=true;expand(false,e.clientY-start)}
+  document.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(host)&&!$('#options').hidden)options(false)});
+  let start=null,suppress=false;
+  foldButton.onclick=e=>{if(!suppress||!e.detail)fold(true);suppress=false};
+  foldButton.onpointerdown=e=>{start=e.clientY;suppress=false;foldButton.setPointerCapture(e.pointerId)};
+  foldButton.onpointerup=foldButton.onpointercancel=e=>{
+   if(e.type==='pointerup'&&start!==null&&e.clientY-start>16){suppress=true;fold(true)}
    start=null;
   };
 
@@ -189,23 +129,17 @@ const audioLibrary=(()=>{
  function armIdle(){
   clearTimeout(idle);
   if(!holding&&!host.hidden&&!shell.classList.contains('folded'))
-   idle=setTimeout(()=>{
-    if(shell.classList.contains('expanded')){
-     expand(false,0,true);clearTimeout(idle);
-     idle=setTimeout(()=>fold(true),1500);
-    }else fold(true);
-   },20000);
+   idle=setTimeout(()=>{if($('#options').hidden)fold(true)},20000);
  }
  function fold(on,instant){
   if(on&&!listeningSession&&!currentState?.desired){previewOpen=false;if(currentState)renderPlayer(currentState);return}
-  const hadFocus=root.activeElement;if(on)expand(false);
+  const hadFocus=root.activeElement;
+  if(on&&!$('#options').hidden)options(false);
   const change=on!==shell.classList.contains('folded');
-  if((on||instant)&&curtainHandoff)releaseCurtainHandoff();
-  if(change&&!instant)morph(on);
   shell.classList.toggle('folded',on);
   $('#pl').inert=on;
   if(change)curtainCtl?.sync();
-  if(hadFocus)(on?$('#curtain'):$('#mplay')).focus({preventScroll:true});
+  if(change&&hadFocus)(on?$('#curtain'):$('#mplay')).focus({preventScroll:true});
   voice?.sync();place();armIdle();
  }
  function place(){
@@ -215,18 +149,18 @@ const audioLibrary=(()=>{
   host.classList.toggle('panel',!!panel);
   host.style.setProperty('--panel-width',panel?panel.offsetWidth+'px':'100%');
   const rect=shell.getBoundingClientRect();
-  const center=rect.left+rect.width/2;
-  let bottom=compact?18:12;
+  let bottom=12;
   const navigation=document.getElementById('vaheMobileNav');
-  if(!panel&&!shell.classList.contains('expanded')&&navigation?.offsetWidth)bottom=Math.max(bottom,Math.ceil(innerHeight-navigation.getBoundingClientRect().top)+8);
-  for(const id of panel?['brComTop','brComPrev','brComNext']:[compact?'dt':'dock','brRt','fold','lamp','lang']){
+  if(!panel&&navigation?.offsetWidth)bottom=Math.max(bottom,Math.ceil(innerHeight-navigation.getBoundingClientRect().top)+8);
+  for(const id of panel?['brComTop','brComPrev','brComNext']:['dock','dt','brRt','fold','lamp','lang']){
    const e=document.getElementById(id);
    if(!e||!e.offsetWidth||getComputedStyle(e).visibility==='hidden')continue;
    const r=e.getBoundingClientRect();
-   if((panel||r.top>innerHeight*.55)&&r.top<innerHeight&&(panel||r.right>(compact?center-58:rect.left-10)&&r.left<(compact?center+58:rect.right+10)))
+   if((panel||r.top>innerHeight*.55)&&r.top<innerHeight&&(panel||r.right>(rect.left-10)&&r.left<(rect.right+10)))
     bottom=Math.max(bottom,Math.ceil(innerHeight-r.top)+10);
   }
   host.style.setProperty('--lift',bottom+'px');
+  shell.style.setProperty('--fold-x',Math.min(1,112/Math.max(112,$('#pl').offsetWidth)));
   const lift=innerHeight-host.getBoundingClientRect().bottom;
   document.documentElement.style.setProperty('--listen-gap',(lift+(compact?($('#curtain').offsetHeight+6):$('#pl').offsetHeight+16))+'px');
  }
@@ -252,8 +186,8 @@ const audioLibrary=(()=>{
   window.addEventListener('resize',place);
   const panel=document.getElementById('brCommentary');
   if(panel)new MutationObserver(place).observe(panel,{attributes:true,attributeFilter:['class']});
-  $('#fold').onclick=()=>fold(true);
-  $('#dismissPlayer').onclick=()=>{
+  $('#stopPlayer').onclick=()=>{
+   options(false);
    listeningSession=heardAudio=previewOpen=false;player.pause();
    const more=document.getElementById('mbMore');
    (more?.offsetWidth?more:document.querySelector('#brMeta .chapter-listen'))?.focus({preventScroll:true});
@@ -275,6 +209,9 @@ const audioLibrary=(()=>{
   bindSheet();
   voice=createVoiceWave(shell,$('.voice'),$('#voice-bars'),$('.curtain-wave'));
   player=createAudioPlayerV2(renderPlayer,audioPremiumRanges,voice);
+  for(const rate of player.rates){const option=el('option','',rate+'×');option.value=rate;$('#rate').append(option)}
+  $('#rate').onchange=()=>player.speed(Number($('#rate').value));
+  $('#volume').oninput=()=>player.volume(Number($('#volume').value));
   const restoreRequest=request;
   audioProgress.migrateLegacy().catch(()=>{}).then(async legacy=>{
    const mainId=audioProgress.get().last;
@@ -447,7 +384,7 @@ const audioLibrary=(()=>{
   function resize(){
    width=svg.clientWidth;
    if(!width)return;
-   const count=Math.max(1,Math.floor(width/(shell.classList.contains('expanded')?8:5)));
+   const count=Math.max(1,Math.floor(width/5));
    rest=Array.from({length:count},(_,i)=>.55+1.5*Math.abs(Math.sin(i*1.77)*Math.cos(i*.21)));
    levels=rest.slice();draw();sync();
   }
@@ -548,7 +485,7 @@ const audioLibrary=(()=>{
   if(!target)return;
   document.querySelector('#brCommentary.open #brComClose')?.click();
   window.__planAPI.go(target.book,target.chapter,target.mode);
-  expand(false,0,true);
+  options(false);
   requestAnimationFrame(()=>{
    const heading=document.getElementById('brChapterTitle');
    if(heading){
@@ -574,13 +511,13 @@ const audioLibrary=(()=>{
   shell.toggleAttribute('data-play',s.playing);
   voice.setPlaying(s.playing&&!s.status,s.volume===0);
   if(!has){
-   clearTimeout(idle);sheetMotion?.cancel();sheetMotion=null;releaseCurtainHandoff();
-   shell.classList.remove('expanded','folded','curtain');host.removeAttribute('data-mobile-expanded');
-   $('.label').setAttribute('aria-expanded','false');$('.label').tabIndex=0;
+   clearTimeout(idle);options(false);
+   shell.classList.remove('folded','curtain');
    $('#pl').inert=false;$('#curtain').inert=true;
    document.documentElement.style.removeProperty('--listen-gap');return
   }
   if(first)fold(false,true);
+  $('#rate').value=s.rate;$('#volume').value=s.volume;$('#volumeRow').hidden=!s.volumeSupported;
   const {d,p}=s,v=display(s),q=d.work,chapter=v.chapter?.chapter,unit=v.unit?.u;
   const tag=chapter?t('chapter')+' '+chapter:unit?name(unit,d):t('bookScale');
   const cue=s.context?.verseCues?.findLast(c=>c.at<=p.globalSec+.015);
@@ -594,7 +531,7 @@ const audioLibrary=(()=>{
    const summary=fullSource+' · '+book+' · '+positionTag;
    updateText('#mt',book);
    $('#mt').title=q.title;
-   updateText('#msource',fullSource);
+   updateText('#msource',fullSource);updateText('#sourceInfo',fullSource);
    $('.label').ariaLabel=summary;
    refreshReadAction(s,v);
   }
@@ -611,7 +548,7 @@ const audioLibrary=(()=>{
    if(motion())$('.voice').animate([{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'none'}],240)
   }
   const error=['failed','remoteMissing','unsupported','durationMismatch','gesture','missingFile'].includes(s.status);
-  updateText('#ms',error?t(s.status):positionTag+' · '+fmt(v.elapsed)+' / '+fmt(v.duration));
+  updateText('#ms',error?t(s.status):positionTag);
   if(key!==seekKey){seekKey=key;preview=hover=null}
   clock(v);if(preview!==null)return;
   $('#pl').style.setProperty('--f',v.duration?v.elapsed/v.duration:0);
@@ -658,7 +595,7 @@ const audioLibrary=(()=>{
     fold(false);
     labels();
     await player.select(d,e.position,{auto:!asPreview,checkpoint:!asPreview,context:{chapter:n,fallback:!!e.fallbackReason,entryGlobal:e.position.globalSec}});
-    if(asPreview&&token===request&&previewOpen)expand(true);
+
    }catch{
     if(token===request&&b.isConnected){toast(t('failed'))}
    }finally{
@@ -775,7 +712,7 @@ const audioLibrary=(()=>{
  }
  function mobileOpen(){
   init();
-  if(currentState?.p){previewOpen=true;renderPlayer(currentState);fold(false);expand(true);return}
+  if(currentState?.p){previewOpen=true;renderPlayer(currentState);fold(false);return}
   const chapter=document.querySelector('#brMeta .chapter-listen');
   const preview=chapter&&chapterPreviews.get(chapter);
   if(preview){preview();return}
