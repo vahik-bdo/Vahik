@@ -148,7 +148,10 @@ function ensureOverlays(){
  };
  document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.isComposing||q('dialog[open],#modal.open'))return;
-  if(e.key==='Escape'){closeOverlays();return}
+  if(e.key==='Escape'){
+   if(q('#brSearch.open,#brCommentary.open')){e.preventDefault();closeOverlays()}
+   return;
+  }
   const commentary=q('#brCommentary.open');
   const otherPanel=q('#brHist.open,#brPop.open,#lm.open,#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#xp.open,#ctm.open');
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='f'){
@@ -1169,7 +1172,13 @@ document.addEventListener('pointerup',e=>{if(!document.body.classList.contains('
  if(n>=3){n=0;swallow=now;zenOff();try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}}},{capture:true,passive:true});
 document.addEventListener('click',e=>{if(Date.now()-swallow<500&&e.isTrusted){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('scroll',()=>{n=0},{passive:true,capture:true})})();
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('dialog[open]')&&document.body.classList.contains('zen'))zenOff()});
+// A single Back/Escape dismisses the reader sheet, not the reading mode below it.
+// Check both live sheets and the consumed event: handlers may run in either order.
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||!document.body.classList.contains('zen'))return;
+ if(q('dialog[open],#modal.open,#brCommentary.open,#brSearch.open'))return;
+ e.preventDefault();zenOff();
+});
 function buildRail(){const b=q('#brRb');if(!b)return;{const t=q('#brRt');if(t)t.setAttribute('aria-label',tr('a_menu'))}const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['nav',svg(IC.book),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en],...(lang()==='ru'?[['atlas',svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/>'),'Атлас главы']]:[])];
 b.innerHTML='<div id="brRpos"></div>'+it.map(([a,i,l])=>`<button type="button" class="br-rb" data-a="${a}">${i}<span>${esc(l)}</span></button>`).join('');

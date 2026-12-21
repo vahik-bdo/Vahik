@@ -221,7 +221,9 @@ const terrainRegions=[
  {id:'jerusalem',bounds:[34.85,31.529052582545283,35.77,31.990372568799962],mpp:111.63911199545547,water:[35.49,31.72,'Мёртвое море']},
  {id:'rome',bounds:[11.925,41.66350381976061,12.955,42.115695937456714],mpp:109.43004744781209,water:[12.12,41.76,'Тирренское море']},
  {id:'central-levant',bounds:[34.05,31.37279397109039,36.15,32.4242037164224],mpp:254.44218144632052,water:[34.45,32.0,'Средиземное море'],extraWater:[[35.49,31.60,'Мёртвое море']],minSeparation:60,groupClose:true,selectedLabelOnly:true},
- {id:'levant-overview',bounds:[32.75,31.248001740265742,37.75,33.73480923446705],mpp:601.8327326171841,water:[33.9,32.6,'Средиземное море'],minSeparation:60,groupClose:true,selectedLabelOnly:true}
+ {id:'levant-overview',bounds:[32.75,31.248001740265742,37.75,33.73480923446705],mpp:601.8327326171841,water:[33.9,32.6,'Средиземное море'],minSeparation:60,groupClose:true,selectedLabelOnly:true},
+ {id:'west-anatolia',bounds:[25.4,37.096896759573376,30.6,39.5031460421071],mpp:582.3257532589621,water:[26.4,38.10,'Эгейское море'],minSeparation:60,groupClose:true,selectedLabelOnly:true,source:'natural-earth',wideScale:true},
+ {id:'aegean-overview',bounds:[19.7,36.53819477928158,30.7,41.57199620505981],mpp:1218.3076917084247,water:[25.15,38.6,'Эгейское море'],minSeparation:60,groupClose:true,selectedLabelOnly:true,source:'natural-earth',wideScale:true}
 ];
 function terrainRegion(g){
  const pins=g?.marks?.filter(m=>Array.isArray(m.xy))||[];
@@ -250,6 +252,7 @@ const churchShrines={"schema":1,"kind":"church-tradition","sites":{"holySepulchr
 function churchChapter(b,c){if(!churchShrines.verifiedTranslations.includes(window.__activeTranslation?.()))return [];return (churchShrines.chapters[b+'.'+c]||[]).map(a=>{const s=churchShrines.sites[a.site];return {...s,...a,label:s.name,xy:s.shrineXY,kind:'T',markerId:'T:'+s.id}})}
 function churchTerrainRegion(g,church){const r=terrainRegions.find(x=>x.id==='jerusalem');if(!r||!church.length)return null;const [l,b,h,t]=r.bounds,dx=(h-l)*.07,dy=(t-b)*.07;const all=[...g.marks.filter(m=>Array.isArray(m.xy)),...church];return all.every(m=>Number.isFinite(m.xy[0])&&Number.isFinite(m.xy[1])&&m.xy[0]>=l+dx&&m.xy[0]<=h-dx&&m.xy[1]>=b+dy&&m.xy[1]<=t-dy)?r:null}
 const terrainCredit='<section class="at-footer at-terrain-source"><details><summary>Современный рельеф · источники</summary><p>Современная физическая география, не реконструкция древности. <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a>; <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener">Natural Earth</a> (public domain). Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</p></details></section>';
+const aegeanTerrainCredit='<section class="at-footer at-terrain-source"><details><summary>Эгейское море · о карте</summary><p>Показаны современный рельеф, острова и берега, а не их древний облик или маршрут путешествия. <a href="https://www.naturalearthdata.com/downloads/10m-raster-data/10m-shaded-relief/" target="_blank" rel="noopener">Рельеф Natural Earth</a>, <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/" target="_blank" rel="noopener">суша и озёра</a> (public domain). Цвета адаптированы для VAHE.</p></details></section>';
 function mountTerrain(stage,g,r,selected,onSelect,tradition,onTradition,church=[],onChurch=()=>{}){
  const W=780,H=460,MIN=1,MAX=3.5,NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
  const el=(tag,attrs={},txt)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(txt!==undefined)e.textContent=txt;return e};
@@ -269,7 +272,7 @@ function mountTerrain(stage,g,r,selected,onSelect,tradition,onTradition,church=[
  const hints=document.createElement('p');hints.className='at-note at-terrain-hint';hints.textContent='Колесо или два пальца · приблизить. Один палец · прокрутить страницу.';
  let extra=null;
  if(tradition){const lab=document.createElement('label'),ch=document.createElement('input');ch.type='checkbox';lab.append(ch,document.createTextNode(' Церковное предание'));controls.append(lab);extra=document.createElement('button');extra.type='button';extra.className='pv-go';extra.textContent='Табха · храм';extra.hidden=true;extra.onclick=()=>onTradition();controls.append(extra);ch.onchange=()=>{showTrad=ch.checked;extra.hidden=!showTrad;if(!showTrad&&sel==='T')onSelect(lastBiblical);else render()}}
- stage.after(controls,hints);hints.insertAdjacentHTML('afterend',terrainCredit);const creditNode=hints.nextElementSibling;
+ stage.after(controls,hints);hints.insertAdjacentHTML('afterend',r.source==='natural-earth'?aegeanTerrainCredit:terrainCredit);const creditNode=hints.nextElementSibling;
  function label(x,y,text,klass='at-terrain-label',anchor='start',size=25){return el('text',{x,y,'text-anchor':anchor,'font-size':size,class:klass},text)}
  function render(){
   if(!svg.isConnected)return;
@@ -359,7 +362,7 @@ function mountTerrain(stage,g,r,selected,onSelect,tradition,onTradition,church=[
     const bb=node.getBBox();if(!bb.width||!bb.height||boxes.some(b=>overlap(bb,b)))node.remove();else boxes.push(bb)
    }
   }
-  const ppm=view.z/r.mpp,goal=135/ppm,meters=[1000,2000,5000,10000,20000,50000].reduce((a,b)=>Math.abs(b-goal)<Math.abs(a-goal)?b:a),a=23,y=H-22,c=a+meters*ppm,d='M'+a+' '+(y-7)+'v14 M'+a+' '+y+'H'+c+' M'+c+' '+(y-7)+'v14';scale.append(el('path',{d,class:'at-terrain-scale-halo'}),el('path',{d,class:'at-terrain-scale-line'}),label((a+c)/2,y-13,'≈ '+(meters/1000)+' км','at-terrain-label','middle',20),label(W-22,32,'С ↑','at-terrain-label','end',20));reset.disabled=view.z===1;
+  const ppm=view.z/r.mpp,goal=135/ppm,meters=(r.wideScale?[20000,50000,100000,200000]:[1000,2000,5000,10000,20000,50000]).reduce((a,b)=>Math.abs(b-goal)<Math.abs(a-goal)?b:a),a=23,y=H-22,c=a+meters*ppm,d='M'+a+' '+(y-7)+'v14 M'+a+' '+y+'H'+c+' M'+c+' '+(y-7)+'v14';scale.append(el('path',{d,class:'at-terrain-scale-halo'}),el('path',{d,class:'at-terrain-scale-line'}),label((a+c)/2,y-13,'≈ '+(meters/1000)+' км','at-terrain-label','middle',20),label(W-22,32,'С ↑','at-terrain-label','end',20));reset.disabled=view.z===1;
   if(extra)extra.setAttribute('aria-pressed',String(sel==='T'));
   const groupFor=i=>{const g=[...activePlaceGroups.values()].find(g=>g.members.some(p=>p.i===+i));return g?placeNodes.get(g.key):null};
   if(focused!==undefined)(overlay.querySelector('[data-terrain-marker="'+focused+'"]')||groupFor(focused)||(churchIds.has(focused)?clusterNode:null)||svg).focus({preventScroll:true});else if(focusedCluster)(clusterNode||overlay.querySelector('[data-terrain-marker="'+(churchIds.has(sel)?sel:church[0]?.markerId)+'"]')||svg).focus({preventScroll:true});else if(focusedPlaces){const previous=focusedPlaces.split(',').map(Number),i=previous.includes(sel)?sel:previous[0];(placeNodes.get(focusedPlaces)||groupFor(i)||overlay.querySelector('[data-terrain-marker="'+i+'"]')||svg).focus({preventScroll:true})}
