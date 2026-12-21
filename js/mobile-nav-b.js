@@ -30,8 +30,19 @@
   close();if(b.id==='mbBooks')activate('nav');if(b.id==='mbSearch')activate('find');if(b.id==='mbZen'){activate('zen');by('mbZenExit').focus({preventScroll:true})}
  });
  menu().addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.id==='mbClose'){close(true);return}if(b.dataset.tab!=null){tab=Number(b.dataset.tab);render();return}if(b.dataset.action){close();activate(b.dataset.action)}});
- document.addEventListener('click',e=>{if(!e.target.closest('#vaheMobileMore,#vaheMobileNav'))close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu().hidden){close(true);e.preventDefault()}});
+ document.addEventListener('click',e=>{if(!e.target.closest('#vaheMobileMore,#vaheMobileNav'))close(e.target.id==='mbSurface')});
+ document.addEventListener('keydown',e=>{
+  if(menu().hidden||!compact.matches)return;
+  if(e.key==='Escape'){close(true);e.preventDefault();return}
+  if(e.key!=='Tab'||e.defaultPrevented)return;
+  // More has a pointer-blocking backdrop. Keep its keyboard traversal inside
+  // the visible controls until dismissal, including reversed traversal.
+  const options=[...menu().querySelectorAll('button:not([disabled])')].filter(b=>b.getClientRects().length);
+  const i=options.indexOf(document.activeElement);
+  if(options.length&&(i<0||(e.shiftKey?i===0:i===options.length-1))){
+   e.preventDefault();options[e.shiftKey?options.length-1:0].focus();
+  }
+ });
  compact.addEventListener('change',()=>close());
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();

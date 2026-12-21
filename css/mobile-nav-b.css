@@ -39,5 +39,9 @@ html body.br-mode #vahePremiumHost:not(.panel)::before{display:none}
 /* The player animates its own glass; the reserved anchor never interpolates through the toolbar. */
 html body.br-mode #vahePremiumHost:not(.panel){transition:none!important}
 /* Keep the geometric reading/audio gap, but do not paint a full-width band. */
-html body.br-mode:has(#vaheMobileMore:not([hidden])){overflow:hidden}
+html:has(body.br-mode #vaheMobileMore:not([hidden])),
+html body.br-mode:has(#vaheMobileMore:not([hidden])){overflow:hidden;overscroll-behavior:none}
+body.br-mode:has(#vaheMobileMore:not([hidden])) #mbSurface{
+ display:block;position:fixed;inset:0;z-index:43;touch-action:none;
+}
 }

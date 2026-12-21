@@ -82,3 +82,9 @@ html body :is(#panel,#npanel,#hpanel,#ppanel,#rpanel,#brPop,#brSearch,#brComment
 #panel > .tabs{background:transparent;position:relative;top:auto}
 #panel > .tabs button[data-tab]{background:transparent;color:color-mix(in srgb,var(--fg) 80%,transparent)}
 #panel > .tabs button[data-tab].on{color:var(--head)}
+
+/* A swipe on the atlas/parallels backdrop must not move the reader underneath.
+   Keep the sheet's own scroll area untouched, and taps still dismiss. */
+@media (max-width:560px), (max-width:880px) and (pointer:coarse) {
+  #pvScrim.on { touch-action:none }
+}

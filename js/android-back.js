@@ -21,7 +21,7 @@
   const overlays = [
     '#brSearch.open','#brCommentary.open','#brHist.open','#brPop.open','#brRail.open',
     '#panel.open','#npanel.open','#ppanel.open','#hpanel.open','#rpanel.open','#xp.open',
-    '#vaheMobileMore:not([hidden])','#modal.open','#lm.open','#ctm.open','#pvSheet.open','#fold.open','#instBox',
+    '#vaheMobileMore:not([hidden])','#hlp','#hna.on:not(.leaving)','#modal.open','#lm.open','#ctm.open','#pvSheet.open','#fold.open','#instBox',
     '.tri-ov','#msBar.on','body.zen',
   ].join(',');
   function closeInterface() {

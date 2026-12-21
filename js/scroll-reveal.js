@@ -15,9 +15,14 @@ function edge(id,dir){const d=document.createElement('div');d.id=id;d.className=
  d.appendChild(f);document.body.appendChild(d)}
 edge('ebT','to bottom');edge('ebB','to top');
 if(COARSE||!window.IntersectionObserver)return;
-const io=new IntersectionObserver(es=>es.forEach(e=>{const t=e.target;
+// The cross camera transforms the reader, not its scroll position. Do not
+// let those synthetic intersections replay verse reveals on the return trip.
+const tracked=new Set();
+const crossOpen=()=>document.documentElement.classList.contains('cross-reading');
+let suspended=crossOpen();
+const io=new IntersectionObserver(es=>{if(suspended||crossOpen())return;es.forEach(e=>{const t=e.target;
  if(e.isIntersecting){t.classList.remove('sv-up');t.classList.add('sv-in');if(t.__sd){t.__sd=0;setTimeout(()=>t.style.removeProperty('--sd'),1600)}}
- else{t.classList.remove('sv-in','sv-done');t.classList.toggle('sv-up',e.boundingClientRect.top<innerHeight/2)}}),{rootMargin:'-3% 0px -3% 0px',threshold:0});
+ else{t.classList.remove('sv-in','sv-done');t.classList.toggle('sv-up',e.boundingClientRect.top<innerHeight/2)}})},{rootMargin:'-3% 0px -3% 0px',threshold:0});
 const pending=new Set();
 let raf=0;
 function arm(){
@@ -28,7 +33,7 @@ function arm(){
   node.__sd=1;
   node.classList.add('sv');
   node.style.setProperty('--sd',(Math.min(order++,6)*.07).toFixed(2)+'s');
-  io.observe(node);
+  tracked.add(node);if(!suspended&&!crossOpen())io.observe(node);
  }
  pending.clear();
 }
@@ -39,7 +44,7 @@ function visit(node,callback){
 }
 function release(node){
  pending.delete(node);
- io.unobserve(node);
+ tracked.delete(node);io.unobserve(node);
 }
 const reader=document.getElementById('bookBody');
 if(!reader)return;
@@ -51,6 +56,11 @@ new MutationObserver(records=>{
  if(pending.size&&!raf)raf=requestAnimationFrame(arm);
 }).observe(reader,{childList:true,subtree:true});
 visit(reader,node=>pending.add(node));
+new MutationObserver(()=>{
+ const next=crossOpen();if(next===suspended)return;suspended=next;
+ io.takeRecords();io.disconnect();
+ if(!suspended)for(const node of tracked)if(node.isConnected)io.observe(node);
+}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 document.addEventListener('transitionend',e=>{const t=e.target;if(e.propertyName==='filter'&&t.classList&&t.classList.contains('sv-in'))t.classList.add('sv-done')},true);
 arm();
 })();

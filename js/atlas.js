@@ -112,16 +112,65 @@ function constellation(stage,pages,card,credit,g,source,open){
   if(book||search.value)summary.textContent+=' ('+statusCount(a)+')';
   empty.hidden=!!a.length;
  }
- function select(i){selected=i;drawStars();[...refs.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.ref===selected)));const e=g.items[i];detail(card,e,supplementalSource(g)?.title||(g.thematic?'Тематическая подсказка':'Параллель VAHE'),e.note,supplementalSource(g)?.url||(g.thematic?'https://www.openbible.info/labs/cross-references/':''),open);card.querySelector('.at-verse')?.setAttribute('tabindex','0')}
+ function select(i){selected=i;refreshStars();[...refs.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.ref===selected)));const e=g.items[i];detail(card,e,supplementalSource(g)?.title||(g.thematic?'Тематическая подсказка':'Параллель VAHE'),e.note,supplementalSource(g)?.url||(g.thematic?'https://www.openbible.info/labs/cross-references/':''),open);card.querySelector('.at-verse')?.setAttribute('tabindex','0')}
+ // A selection changes only active and filtered styles, never the geometry.
+ // Keep the existing SVG and its input listeners rather than rebuild every star.
+ let liveSVG=null;const n=ordered.length,points=ordered.map((x,k)=>{const a=2*Math.PI*k/n-Math.PI/2,ring=n>30?1-(k%3)*.16:n>15?1-(k%2)*.14:1;return {...x,x:150+122*ring*Math.cos(a),y:110+88*ring*Math.sin(a)}});
+ function refreshStars(){
+  const svg=stage.querySelector('svg');if(!svg||svg!==liveSVG){drawStars();return}
+  const matching=new Set(visible().map(x=>x.i)),paths=svg.querySelectorAll('.at-thread'),stars=svg.querySelectorAll('[data-star] .at-star');
+  if(paths.length!==n||stars.length!==n){drawStars();return}
+  points.forEach((p,k)=>{const active=p.i===selected,muted=!matching.has(p.i)&&!active;
+   paths[k].classList.toggle('at-thread-active',active);paths[k].classList.toggle('at-filter-muted',muted);
+   stars[k].classList.toggle('at-star-active',active);stars[k].classList.toggle('at-filter-muted',muted);
+   const radius=String(active?5:n>30?2.5:3.5);if(stars[k].getAttribute('r')!==radius)stars[k].setAttribute('r',radius);
+  });
+  const active=points.find(p=>p.i===selected),label=svg.querySelector('.at-star-label');
+  if(active&&label){label.setAttribute('x',Math.max(50,Math.min(250,active.x)));label.setAttribute('y',Math.max(15,Math.min(210,active.y-9)));label.textContent=short(active.r)}
+ }
  function drawStars(){
-  const listItems=ordered,n=listItems.length,matching=new Set(visible().map(x=>x.i));
-  const points=listItems.map((x,k)=>{const a=2*Math.PI*k/n-Math.PI/2,ring=n>30?1-(k%3)*.16:n>15?1-(k%2)*.14:1;return {...x,x:150+122*ring*Math.cos(a),y:110+88*ring*Math.sin(a)}});
+  const matching=new Set(visible().map(x=>x.i));
   const paths=points.map(p=>'<path class="at-thread'+(p.i===selected?' at-thread-active':'')+' at-thread-'+p.status+(!matching.has(p.i)&&p.i!==selected?' at-filter-muted':'')+'" d="M150 110 Q'+((150+p.x)/2+9)+' '+((110+p.y)/2-7)+' '+p.x.toFixed(2)+' '+p.y.toFixed(2)+'" '+(p.r.maybe?'stroke-dasharray="3 3"':'')+'/>').join('');
   const stars=points.map(p=>'<g data-star="'+p.i+'"><circle cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="'+(p.i===selected?5:n>30?2.5:3.5)+'" class="at-star'+(p.i===selected?' at-star-active':'')+' at-star-'+p.status+(!matching.has(p.i)&&p.i!==selected?' at-filter-muted':'')+'"/><title>'+esc(fmt(p.r)+' · '+statusText[p.status])+'</title></g>').join('');
   let active=points.find(p=>p.i===selected);
   stage.classList.add('at-full-constellation');stage.innerHTML='<svg viewBox="0 0 300 220" role="img" aria-label="'+esc('Созвездие: '+n+' связей')+'"><defs><pattern id="atFullDust" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".5" fill="currentColor" opacity=".18"/></pattern><radialGradient id="atFullGlow"><stop stop-color="currentColor" stop-opacity=".17"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><rect width="300" height="220" fill="url(#atFullDust)"/><ellipse cx="150" cy="110" rx="105" ry="72" fill="url(#atFullGlow)"/><ellipse cx="150" cy="110" rx="122" ry="88" class="at-orbit"/><ellipse cx="150" cy="110" rx="91" ry="64" class="at-orbit at-orbit-inner"/>'+paths+stars+'<circle cx="150" cy="110" r="16" class="at-star-hub"/><text x="150" y="114" text-anchor="middle" class="at-hub-symbol">✧</text>'+(active?'<text x="'+Math.max(50,Math.min(250,active.x))+'" y="'+Math.max(15,Math.min(210,active.y-9))+'" text-anchor="middle" class="at-star-label">'+esc(short(active.r))+'</text>':'')+'</svg>';
-  const svg=stage.querySelector('svg');applyView();
-  svg.addEventListener('click',e=>{if(drag?.moved||pinch||performance.now()<ignoreClickUntil)return;const point=e.target.closest('[data-star]');if(point){const i=+point.dataset.star;if(!visible().some(x=>x.i===i)){book='';bookSelect.value='';search.value='';updateControls();drawRefs()}select(i)}});
+  const svg=stage.querySelector('svg');liveSVG=svg;applyView();
+  // A single stationary finger may land next to a painted star. Leave all
+  // visible geometry and the direct mouse/painted-star interaction intact.
+  // Distances are CSS pixels at the current viewBox (including letterboxing).
+  let finger=null,touchClick=null;
+  const closeTo=(t,x,y)=>Math.hypot(t.clientX-x,t.clientY-y)<=7;
+  svg.addEventListener('touchstart',e=>{touchClick=null;const t=e.changedTouches[0];finger=e.touches.length===1&&t?{id:t.identifier,x:t.clientX,y:t.clientY}:null},{passive:true});
+  svg.addEventListener('touchmove',e=>{if(!finger)return;const t=[...e.touches].find(q=>q.identifier===finger.id);if(e.touches.length!==1||!t||!closeTo(t,finger.x,finger.y))finger=null},{passive:true});
+  svg.addEventListener('touchend',e=>{const t=finger&&[...e.changedTouches].find(q=>q.identifier===finger.id);if(t&&!e.touches.length&&closeTo(t,finger.x,finger.y))touchClick={x:t.clientX,y:t.clientY,time:performance.now()};finger=null},{passive:true});
+  svg.addEventListener('touchcancel',()=>{finger=null;touchClick=null},{passive:true});
+  function nearbyStar(x,y){
+   const hit=document.elementFromPoint(x,y);
+   if(!hit||!svg.contains(hit)||hit.closest('.at-star-hub,.at-hub-symbol,.at-star-label,[data-star]'))return null;
+   const label=svg.querySelector('.at-star-label')?.getBoundingClientRect();
+   if(label&&x>=label.left&&x<=label.right&&y>=label.top&&y<=label.bottom)return null;
+   const matrix=svg.getScreenCTM();if(!matrix)return null;
+   const v=svg.viewBox.baseVal,p=new DOMPoint(x,y).matrixTransform(matrix.inverse()),within=(a,b)=>a>=v.x&&a<=v.x+v.width&&b>=v.y&&b<=v.y+v.height;
+   if(!within(p.x,p.y))return null;
+   let nearest=null,first=Infinity,second=Infinity;
+   for(const star of svg.querySelectorAll('[data-star] .at-star')){
+    const sx=+star.getAttribute('cx'),sy=+star.getAttribute('cy');if(!within(sx,sy))continue;
+    const q=new DOMPoint(sx,sy).matrixTransform(matrix),d=Math.hypot(q.x-x,q.y-y);
+    if(d<first){second=first;first=d;nearest=star}else if(d<second)second=d;
+   }
+   // Muted stars still compete for nearest: a miss must never clear a filter
+   // or select a more distant match over the star the reader aimed at.
+   if(!nearest||first>14||second-first<4||nearest.classList.contains('at-filter-muted'))return null;
+   return +nearest.closest('[data-star]').dataset.star;
+  }
+  svg.addEventListener('click',e=>{
+   const t=touchClick;touchClick=null;
+   if(drag?.moved||pinch||performance.now()<ignoreClickUntil)return;
+   const point=e.target.closest('[data-star]');
+   if(point){const i=+point.dataset.star;if(!visible().some(x=>x.i===i)){book='';bookSelect.value='';search.value='';updateControls();drawRefs()}select(i);return}
+   if(!t||performance.now()-t.time>450||(e.pointerType&&e.pointerType!=='touch')||e.sourceCapabilities?.firesTouchEvents===false||!closeTo(e,t.x,t.y))return;
+   const i=nearbyStar(t.x,t.y);if(i!==null&&i!==selected&&visible().some(q=>q.i===i))select(i);
+  });
   svg.addEventListener('wheel',e=>{if(!Number.isFinite(e.deltaY)||!e.deltaY)return;if(e.cancelable)e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?svg.getBoundingClientRect().height:1);zoomAt(svg,zoom*Math.exp(-dy*.003),e.clientX,e.clientY)},{passive:false});
   // Keep one-finger vertical scrolling native. Only a two-touch gesture beginning inside this graph consumes touch events.
   function startPinch(e){if(pinch)return;const touches=touchPair(e,svg);if(touches.length!==2)return;const [a,b]=touches,[x,y,dist]=midpoint(a,b);if(dist<4)return;const [u,v]=graphPoint(svg,x,y);pinch={a:a.identifier,b:b.identifier,dist,zoom,wx:cx+u*300/zoom,wy:cy+v*220/zoom};ignoreClickUntil=performance.now()+300;if(e.cancelable)e.preventDefault()}
@@ -135,7 +184,7 @@ function constellation(stage,pages,card,credit,g,source,open){
  }
  function short(r,full=fmt(r)){const abbr={gen:'Быт',ex:'Исх',lev:'Лев',num:'Числ',deut:'Втор',josh:'Нав',judg:'Суд',ruth:'Руф','1sam':'1 Цар','2sam':'2 Цар','1kgs':'3 Цар','2kgs':'4 Цар','1chr':'1 Пар','2chr':'2 Пар',ezra:'Езд',neh:'Неем',job:'Иов',ps:'Пс',prov:'Притч',eccl:'Еккл',song:'Песн',isa:'Ис',jer:'Иер',lam:'Плач',ezek:'Иез',dan:'Дан',hos:'Ос',joel:'Иоил',amos:'Ам',obad:'Авд',jonah:'Ион',mic:'Мих',nah:'Наум',hab:'Авв',zeph:'Соф',hag:'Агг',zech:'Зах',mal:'Мал',mt:'Мф',mk:'Мк',lk:'Лк',jn:'Ин',acts:'Деян',rom:'Рим','1cor':'1 Кор','2cor':'2 Кор',gal:'Гал',eph:'Еф',phil:'Флп',col:'Кол','1th':'1 Фес','2th':'2 Фес','1tim':'1 Тим','2tim':'2 Тим',tit:'Тит',phlm:'Флм',heb:'Евр',jas:'Иак','1pet':'1 Пет','2pet':'2 Пет','1jn':'1 Ин','2jn':'2 Ин','3jn':'3 Ин',jude:'Иуд',rev:'Откр'};const name=nm(r.b);return full.startsWith(name+' ')?(abbr[r.b]||name)+full.slice(name.length):full}
  function drawRefs(){refs.replaceChildren();for(const x of visible()){const b=document.createElement('button');b.type='button';b.dataset.ref=x.i;b.dataset.status=x.status;const label=fmt(x.r),name=document.createElement('span');name.textContent=label;b.append(name);if(x.status!=='available'){const hint=document.createElement('small');hint.textContent=statusText[x.status];b.append(hint)}b.setAttribute('aria-label',label+(x.status==='available'?'':', '+statusText[x.status]));b.setAttribute('aria-pressed',String(x.i===selected));b.onclick=()=>{select(x.i);const title=card.querySelector('h4');if(title){title.tabIndex=-1;title.focus({preventScroll:true});card.scrollIntoView({block:'nearest',behavior:'instant'})}};refs.append(b)}}
- function filter(){book=bookSelect.value;const a=visible(),previous=selected;if(a.length&&!a.some(x=>x.i===selected))selected=a[0].i;updateControls();drawRefs();refs.scrollTop=0;reset();if(previous!==selected)select(selected);else drawStars();list.open=true}
+ function filter(){book=bookSelect.value;const a=visible(),previous=selected;if(a.length&&!a.some(x=>x.i===selected))selected=a[0].i;updateControls();drawRefs();refs.scrollTop=0;reset();if(previous!==selected)select(selected);else refreshStars();list.open=true}
  bookSelect.onchange=filter;search.oninput=filter;
  updateControls();drawRefs();select(selected);credit.innerHTML=(g.thematic?(supplementalSource(g)?.footer||thematicSources):'<p class="at-note">Евангельская таблица VAHE. Пунктир — возможная параллель.</p>')+'<p class="at-note">Все звёзды сохранены. Пустые контуры — неполные или недоступные ссылки; поиск выделяет совпадения. Масштаб — колесо мыши или жест двумя пальцами; при фокусе графика клавиши +, − и 0 (сброс).</p>';
 }
@@ -170,12 +219,24 @@ function loadGeography(book){
 const terrainRegions=[
  {id:'galilee',bounds:[35.09,32.581616495137965,35.97,33.017848393314566],mpp:105.56778554661734,water:[35.60,32.82,'Галилейское море']},
  {id:'jerusalem',bounds:[34.85,31.529052582545283,35.77,31.990372568799962],mpp:111.63911199545547,water:[35.49,31.72,'Мёртвое море']},
- {id:'rome',bounds:[11.925,41.66350381976061,12.955,42.115695937456714],mpp:109.43004744781209,water:[12.12,41.76,'Тирренское море']}
+ {id:'rome',bounds:[11.925,41.66350381976061,12.955,42.115695937456714],mpp:109.43004744781209,water:[12.12,41.76,'Тирренское море']},
+ {id:'central-levant',bounds:[34.05,31.37279397109039,36.15,32.4242037164224],mpp:254.44218144632052,water:[34.45,32.0,'Средиземное море'],extraWater:[[35.49,31.60,'Мёртвое море']],minSeparation:60,groupClose:true,selectedLabelOnly:true},
+ {id:'levant-overview',bounds:[32.75,31.248001740265742,37.75,33.73480923446705],mpp:601.8327326171841,water:[33.9,32.6,'Средиземное море'],minSeparation:60,groupClose:true,selectedLabelOnly:true}
 ];
 function terrainRegion(g){
  const pins=g?.marks?.filter(m=>Array.isArray(m.xy))||[];
  if(g?.unplaced||!pins.length)return null;
- return terrainRegions.find(r=>{const [l,b,h,t]=r.bounds,dx=(h-l)*.07,dy=(t-b)*.07;return pins.every(m=>Number.isFinite(m.xy[0])&&Number.isFinite(m.xy[1])&&m.xy[0]>=l+dx&&m.xy[0]<=h-dx&&m.xy[1]>=b+dy&&m.xy[1]<=t-dy)})||null;
+ return terrainRegions.find(r=>{const [l,b,h,t]=r.bounds,dx=(h-l)*.07,dy=(t-b)*.07;if(!pins.every(m=>Number.isFinite(m.xy[0])&&Number.isFinite(m.xy[1])&&m.xy[0]>=l+dx&&m.xy[0]<=h-dx&&m.xy[1]>=b+dy&&m.xy[1]<=t-dy))return false;if(!r.minSeparation||r.groupClose)return true;const merc=y=>Math.asinh(Math.tan(y*Math.PI/180)),p=pins.map(m=>[(m.xy[0]-l)/(h-l)*780,(merc(t)-merc(m.xy[1]))/(merc(t)-merc(b))*460]);for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)if(Math.hypot(p[i][0]-p[j][0],p[i][1]-p[j][1])<r.minSeparation)return false;return true})||null;
+}
+// Only the wider central region uses ordinary-place grouping. Every member
+// remains an original record; centroid is a display group, not a new place.
+function groupTerrainPlaces(points,gap=60){
+ let groups=points.map(p=>({members:[p],x:p.x,y:p.y}));
+ function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+ function make(members){const sorted=members.slice().sort((a,b)=>a.i-b.i),n=sorted.length;return {members:sorted,x:sorted.reduce((s,p)=>s+p.x,0)/n,y:sorted.reduce((s,p)=>s+p.y,0)/n}}
+ // Deterministic merging also catches centroids that are closer than any
+ // original pair. All final display centres are at least gap units apart.
+ for(;;){let hit=null;for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){const a=groups[i],b=groups[j],d=distance(a,b);if(d<gap||a.members.some(p=>b.members.some(q=>distance(p,q)<gap))){if(!hit||d<hit.d)hit={i,j,d}}}if(!hit)return groups;const {i,j}=hit;groups[i]=make([...groups[i].members,...groups[j].members]);groups.splice(j,1)}
 }
 const terrainAsset=(r,theme)=>{const u=new URL('atlas-terrain/'+r.id+'-'+theme+'.webp',ownScript),v=ownScript.searchParams.get('v');if(v)u.searchParams.set('v',v);return u.href};
 const terrainLoads=new Map();
@@ -193,7 +254,7 @@ function mountTerrain(stage,g,r,selected,onSelect,tradition,onTradition,church=[
  const W=780,H=460,MIN=1,MAX=3.5,NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
  const el=(tag,attrs={},txt)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(txt!==undefined)e.textContent=txt;return e};
  const merc=lat=>Math.asinh(Math.tan(lat*Math.PI/180)),geo=([lon,lat])=>[(lon-r.bounds[0])/(r.bounds[2]-r.bounds[0])*W,(merc(r.bounds[3])-merc(lat))/(merc(r.bounds[3])-merc(r.bounds[1]))*H];
- const clip=(v,a,b)=>Math.max(a,Math.min(b,v));let view={z:1,x:0,y:0},showTrad=false,showChurch=false,sel=selected,lastBiblical=selected;
+ const clip=(v,a,b)=>Math.max(a,Math.min(b,v));let view={z:1,x:0,y:0},showTrad=false,showChurch=false,sel=selected,lastBiblical=selected,activePlaceGroups=new Map();
  const bound=v=>{const z=clip(v.z,MIN,MAX);return{z,x:clip(v.x,W*(1-z),0),y:clip(v.y,H*(1-z),0)}};
  const local=(x,y)=>{const q=svg.getBoundingClientRect();return[(x-q.left)*W/q.width,(y-q.top)*H/q.height]};
  const project=p=>[p[0]*view.z+view.x,p[1]*view.z+view.y];
@@ -212,10 +273,10 @@ function mountTerrain(stage,g,r,selected,onSelect,tradition,onTradition,church=[
  function label(x,y,text,klass='at-terrain-label',anchor='start',size=25){return el('text',{x,y,'text-anchor':anchor,'font-size':size,class:klass},text)}
  function render(){
   if(!svg.isConnected)return;
-  const focused=document.activeElement?.closest?.('[data-terrain-marker]')?.dataset.terrainMarker,focusedCluster=!!document.activeElement?.closest?.('[data-terrain-cluster]');
+  const focused=document.activeElement?.closest?.('[data-terrain-marker]')?.dataset.terrainMarker,focusedCluster=!!document.activeElement?.closest?.('[data-terrain-cluster]'),focusedPlaces=document.activeElement?.closest?.('[data-terrain-place-group]')?.dataset.terrainPlaceGroup;
   base.setAttribute('transform','translate('+view.x+' '+view.y+') scale('+view.z+')');overlay.replaceChildren();scale.replaceChildren();
-  const [wx,wy]=project(geo(r.water));const occupied=[];
-  if(wx>130&&wx<W-130&&wy>25&&wy<H-25){overlay.append(label(wx,wy,r.water[2],'at-terrain-water','middle',21));occupied.push([wx-r.water[2].length*5.7,wy-22,wx+r.water[2].length*5.7,wy+3])}
+  const occupied=[];
+  if(!r.selectedLabelOnly)for(const water of [r.water,...(r.extraWater||[])]){const [wx,wy]=project(geo(water));if(wx>130&&wx<W-130&&wy>25&&wy<H-25){const bb=[wx-water[2].length*5.7,wy-22,wx+water[2].length*5.7,wy+3];if(!occupied.some(o=>o[0]<bb[2]+5&&o[2]>bb[0]-5&&o[1]<bb[3]+5&&o[3]>bb[1]-5)){overlay.append(label(wx,wy,water[2],'at-terrain-water','middle',21));occupied.push(bb)}}}
   const marks=g.marks.flatMap((m,i)=>Array.isArray(m.xy)?[{m,i}]:[]);if(showTrad)marks.push({m:tabghaTradition,i:'T'});if(showChurch)for(const m of church)marks.push({m,i:m.markerId});
   // Label selected first, then others; the selected exact marker is painted last.
   // Two nearby modern shrines occupy one *grouping*, never a fabricated place.
@@ -226,7 +287,18 @@ function mountTerrain(stage,g,r,selected,onSelect,tradition,onTradition,church=[
    clustered=pairVisible&&pairDistance<34,closePair=pairVisible&&!clustered&&pairDistance<100,
    churchIds=new Set(church.map(m=>m.markerId));
   const visibleMarks=clustered?marks.filter(x=>!churchIds.has(x.i)):marks;
-  const order=[...visibleMarks].sort((a,b)=>(b.i===sel)-(a.i===sel)),groups=new Map();
+  activePlaceGroups=new Map();const grouped=new Set(),placeNodes=new Map();
+  if(r.groupClose){
+   const points=visibleMarks.filter(x=>typeof x.i==='number').flatMap(({m,i})=>{const [x,y]=project(geo(m.xy));return x>=0&&x<=W&&y>=0&&y<=H?[{m,i,x,y}]:[]});
+   for(const group of groupTerrainPlaces(points,r.minSeparation)){
+    if(group.members.length<2)continue;
+    const key=group.members.map(p=>p.i).join(',');for(const p of group.members)grouped.add(p.i);
+    const exact=group.members.every(p=>p.m.xy[0]===group.members[0].m.xy[0]&&p.m.xy[1]===group.members[0].m.xy[1]);
+    const canExpand=view.z<MAX-1e-6&&!exact&&groupTerrainPlaces(group.members.map(p=>({...p,x:p.x*MAX/view.z,y:p.y*MAX/view.z})),r.minSeparation).length>1;
+    activePlaceGroups.set(key,{...group,key,exact,canExpand})
+   }
+  }
+  const dense=activePlaceGroups.size>0,displayMarks=visibleMarks.filter(m=>!grouped.has(m.i)),order=[...displayMarks].sort((a,b)=>(b.i===sel)-(a.i===sel)),groups=new Map();
   for(const {m,i} of order){
    const [x,y]=project(geo(m.xy));if(x<0||x>W||y<0||y>H)continue;
    const cls=m.kind==='V'?'at-terrain-point at-terrain-version':m.kind==='T'?'at-terrain-point at-terrain-tradition':'at-terrain-point';
@@ -235,12 +307,39 @@ function mountTerrain(stage,g,r,selected,onSelect,tradition,onTradition,church=[
    if(i===sel&&!nearChurch)v.append(el('circle',{cx:x,cy:y,r:22,class:'at-terrain-ring'}));
    if(m.kind==='T'){const diamond=el('path',{d:'M'+x+' '+(y-15)+'L'+(x+15)+' '+y+' '+x+' '+(y+15)+' '+(x-15)+' '+y+'Z',class:'at-terrain-dot'});if(nearChurch&&i===sel)diamond.style.fill='currentColor';v.append(diamond)}
    else v.append(el('circle',{cx:x,cy:y,r:i===sel?12:10,class:'at-terrain-dot'}));
-   if((i===sel||occupied.length<5)&&(!nearChurch||i===sel||(!churchIds.has(sel)&&i===church[0].markerId))){
+   if(!dense&&(i===sel||(!r.selectedLabelOnly&&occupied.length<5))&&(!nearChurch||i===sel||(!churchIds.has(sel)&&i===church[0].markerId))){
     const full=m.kind==='T'?(m.marker||'Табха'):m.label,name=full.length>32?full.slice(0,30)+'…':full,tw=name.length*13;
     for(const [tx,ty,a] of [[x+19,y-19,'start'],[x-19,y-19,'end'],[x,y-31,'middle'],[x,y+43,'middle']]){const left=a==='start'?tx:a==='end'?tx-tw:tx-tw/2,bb=[left,ty-25,left+tw,ty+6];if(bb[0]<8||bb[1]<4||bb[2]>W-8||bb[3]>H-4||occupied.some(o=>o[0]<bb[2]+5&&o[2]>bb[0]-5&&o[1]<bb[3]+5&&o[3]>bb[1]-5))continue;v.append(label(tx,ty,name));occupied.push(bb);break}
    }groups.set(i,v)
   }
-  for(const {i} of visibleMarks)if(i!==sel&&groups.has(i))overlay.append(groups.get(i));if(groups.has(sel))overlay.append(groups.get(sel));
+  for(const {i} of displayMarks)if(i!==sel&&groups.has(i))overlay.append(groups.get(i));if(groups.has(sel))overlay.append(groups.get(sel));
+  // The count badge is an aggregate, never a historical site marker.
+  if(r.groupClose){
+   for(const group of activePlaceGroups.values()){
+    const {x,y,key,members,exact,canExpand}=group,n=members.length,active=members.some(p=>p.i===sel),names=members.map(p=>p.m.label+(p.m.kind==='V'?' · версия':'')).join('; ');
+    const groupTitle=exact?'Совпадающие координаты: '+n+' (записей)':'Группа из '+n+' близких мест',instruction=canExpand?'Приблизить для отдельных меток.':'Выберите нужное место в списке.';
+    const node=el('g',{role:'button',tabindex:0,class:'at-terrain-point','data-terrain-place-group':key,'data-place-group-coincident':String(exact),'data-place-group-expand':String(canExpand),'aria-label':groupTitle+': '+names+'. '+instruction,'aria-pressed':String(active),'aria-description':exact?'Координаты совпадают, это не утверждение тождества мест.':'Общая метка близких мест, не координата одного места.'});
+    const dot=el('circle',{cx:x,cy:y,r:20,class:'at-terrain-dot','data-place-group-dot':''});dot.style.fill=active?'currentColor':'var(--terrain-halo)';dot.style.stroke='currentColor';dot.style.strokeWidth='3.5px';
+    node.append(el('title',{},groupTitle+' · '+names),el('circle',{cx:x,cy:y,r:30,fill:'transparent'}),dot,el('text',{x,y:y+8,'text-anchor':'middle','font-size':25,'font-weight':700,fill:active?'var(--terrain-halo)':'currentColor','pointer-events':'none'},n));
+    overlay.append(node);placeNodes.set(key,node)
+   }
+   if(dense){
+    // Prefer a single selected label. Measure real SVG boxes after all
+    // point/group glyphs are attached; no synthetic marker offset.
+    const selectedGroup=[...activePlaceGroups.values()].find(g=>g.members.some(p=>p.i===sel)),selectedPoint=displayMarks.find(p=>p.i===sel);
+    const targetNode=selectedGroup?placeNodes.get(selectedGroup.key):selectedPoint?groups.get(sel):null;
+    if(targetNode){
+     const [x,y]=selectedGroup?[selectedGroup.x,selectedGroup.y]:project(geo(selectedPoint.m.xy));
+     const full=selectedGroup?(selectedGroup.exact?'Совпадающие координаты':'Места рядом'):(selectedPoint.m.label),name=full.length>32?full.slice(0,30)+'…':full;
+     const gap=7,obstacles=[...overlay.querySelectorAll('.at-terrain-dot,.at-terrain-ring')].map(n=>n.getBBox()),intersects=(a,b)=>a.x<b.x+b.width+gap&&a.x+a.width+gap>b.x&&a.y<b.y+b.height+gap&&a.y+a.height+gap>b.y;
+     for(const [tx,ty,a] of [[x,y-34,'middle'],[x+28,y-24,'start'],[x-28,y-24,'end'],[x,y+48,'middle']]){
+      const text=label(tx,ty,name);text.setAttribute('text-anchor',a);targetNode.append(text);const bb=text.getBBox();
+      if(bb.width&&bb.height&&bb.x>=4&&bb.y>=4&&bb.x+bb.width<=W-4&&bb.y+bb.height<=H-4&&!obstacles.some(b=>intersects(bb,b)))break;text.remove()
+     }
+    }
+   }
+   hints.textContent=dense?'Число — группа близких или совпадающих меток. Касайтесь группы либо выбирайте место в списке. Два пальца · приблизить.':'Колесо или два пальца · приблизить. Один палец · прокрутить страницу.';
+  }
   let clusterNode=null;
   if(clustered){
    const x=(pair[0].p[0]+pair[1].p[0])/2,y=(pair[0].p[1]+pair[1].p[1])/2,names=church.map(m=>m.label).join('; ');
@@ -248,17 +347,31 @@ function mountTerrain(stage,g,r,selected,onSelect,tradition,onTradition,church=[
    clusterNode.append(el('title',{},'2 святыни рядом · '+names),el('circle',{cx:x,cy:y,r:30,fill:'transparent'}),el('circle',{cx:x,cy:y,r:20,class:'at-terrain-dot'}),el('text',{x,y:y+8,'text-anchor':'middle','font-size':25,'font-weight':700,fill:'currentColor','pointer-events':'none'},'2'),label(x,y-31,'Святыни рядом','at-terrain-label','middle',25));
    overlay.append(clusterNode)
   }
+  // In the new wider region, place the selected real point's label first.
+  // Water labels are lower-priority and stay on their actual coordinates.
+  // Measure the rendered SVG glyph box (not a character-count estimate).
+  if(r.selectedLabelOnly){
+   const gap=9,overlap=(a,b)=>a.x<b.x+b.width+gap&&a.x+a.width+gap>b.x&&a.y<b.y+b.height+gap&&a.y+a.height+gap>b.y;
+   const boxes=[...overlay.querySelectorAll('[data-terrain-marker] .at-terrain-label,[data-terrain-marker] .at-terrain-dot,[data-terrain-place-group] .at-terrain-label,[data-terrain-place-group] .at-terrain-dot')].map(n=>n.getBBox());
+   for(const water of [r.water,...(r.extraWater||[])]){
+    const [x,y]=project(geo(water));if(x<=130||x>=W-130||y<=25||y>=H-25)continue;
+    const node=label(x,y,water[2],'at-terrain-water','middle',21);overlay.append(node);
+    const bb=node.getBBox();if(!bb.width||!bb.height||boxes.some(b=>overlap(bb,b)))node.remove();else boxes.push(bb)
+   }
+  }
   const ppm=view.z/r.mpp,goal=135/ppm,meters=[1000,2000,5000,10000,20000,50000].reduce((a,b)=>Math.abs(b-goal)<Math.abs(a-goal)?b:a),a=23,y=H-22,c=a+meters*ppm,d='M'+a+' '+(y-7)+'v14 M'+a+' '+y+'H'+c+' M'+c+' '+(y-7)+'v14';scale.append(el('path',{d,class:'at-terrain-scale-halo'}),el('path',{d,class:'at-terrain-scale-line'}),label((a+c)/2,y-13,'≈ '+(meters/1000)+' км','at-terrain-label','middle',20),label(W-22,32,'С ↑','at-terrain-label','end',20));reset.disabled=view.z===1;
   if(extra)extra.setAttribute('aria-pressed',String(sel==='T'));
-  if(focused!==undefined)(overlay.querySelector('[data-terrain-marker="'+focused+'"]')||(churchIds.has(focused)?clusterNode:null)||svg).focus({preventScroll:true});else if(focusedCluster)(clusterNode||overlay.querySelector('[data-terrain-marker="'+(churchIds.has(sel)?sel:church[0]?.markerId)+'"]')||svg).focus({preventScroll:true});
+  const groupFor=i=>{const g=[...activePlaceGroups.values()].find(g=>g.members.some(p=>p.i===+i));return g?placeNodes.get(g.key):null};
+  if(focused!==undefined)(overlay.querySelector('[data-terrain-marker="'+focused+'"]')||groupFor(focused)||(churchIds.has(focused)?clusterNode:null)||svg).focus({preventScroll:true});else if(focusedCluster)(clusterNode||overlay.querySelector('[data-terrain-marker="'+(churchIds.has(sel)?sel:church[0]?.markerId)+'"]')||svg).focus({preventScroll:true});else if(focusedPlaces){const previous=focusedPlaces.split(',').map(Number),i=previous.includes(sel)?sel:previous[0];(placeNodes.get(focusedPlaces)||groupFor(i)||overlay.querySelector('[data-terrain-marker="'+i+'"]')||svg).focus({preventScroll:true})}
  }
  function choose(i){sel=i;if(typeof i==='number')lastBiblical=i;const m=i==='T'?tabghaTradition:typeof i==='string'?church.find(x=>x.markerId===i):g.marks[i];if(m?.xy){const q=geo(m.xy),[x,y]=project(q);if(x<35||x>W-35||y<35||y>H-35)view=bound({z:view.z,x:W/2-q[0]*view.z,y:H/2-q[1]*view.z})}render()}
  function activate(i){if(i==='T'){if(showTrad)onTradition()}else if(i.startsWith('T:')){if(showChurch)onChurch(i)}else onSelect(+i)}
  function expandCluster(){if(!showChurch||church.length!==2)return;const a=project(geo(church[0].xy)),b=project(geo(church[1].xy));zoom(MAX,[(a[0]+b[0])/2,(a[1]+b[1])/2],view,[W/2,H/2])}
+ function activatePlaceGroup(key){const group=activePlaceGroups.get(key);if(!group)return;if(group.canExpand){zoom(MAX,[group.x,group.y],view,[W/2,H/2]);return}const buttons=stage.parentNode?.querySelectorAll('.at-places button'),selected=group.members.find(p=>p.i===sel&&!buttons?.[p.i]?.hidden),first=selected||group.members.find(p=>!buttons?.[p.i]?.hidden)||group.members[0];onSelect(first.i);const btn=buttons?.[first.i];if(btn&&!btn.hidden){btn.focus({preventScroll:true});btn.scrollIntoView({block:'nearest',behavior:'instant'})}}
  let mouse=null,blocked=0,pinch=null;const touches=new Set();
- svg.addEventListener('click',e=>{if(performance.now()<blocked)return;if(e.target.closest('[data-terrain-cluster]')){expandCluster();return}const h=e.target.closest('[data-terrain-marker]');if(h)activate(h.dataset.terrainMarker)});
+ svg.addEventListener('click',e=>{if(performance.now()<blocked)return;if(e.target.closest('[data-terrain-cluster]')){expandCluster();return}const pg=e.target.closest('[data-terrain-place-group]');if(pg){activatePlaceGroup(pg.dataset.terrainPlaceGroup);return}const h=e.target.closest('[data-terrain-marker]');if(h)activate(h.dataset.terrainMarker)});
  svg.addEventListener('wheel',e=>{e.preventDefault();const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);zoom(view.z*Math.exp(-d*.0017),local(e.clientX,e.clientY))},{passive:false});
- svg.addEventListener('keydown',e=>{if(e.target.closest('[data-terrain-cluster]')&&[' ','Enter'].includes(e.key)){e.preventDefault();expandCluster();return}const h=e.target.closest('[data-terrain-marker]');if(h&&[' ','Enter'].includes(e.key)){e.preventDefault();activate(h.dataset.terrainMarker);return}const c=[W/2,H/2];if(['+','='].includes(e.key)){e.preventDefault();zoom(view.z*1.25,c)}else if(e.key==='-'){e.preventDefault();zoom(view.z/1.25,c)}else if(e.key==='0'){e.preventDefault();view={z:1,x:0,y:0};render()}else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pan(e.key==='ArrowLeft'?45:e.key==='ArrowRight'?-45:0,e.key==='ArrowUp'?45:e.key==='ArrowDown'?-45:0)}});
+ svg.addEventListener('keydown',e=>{if(e.target.closest('[data-terrain-cluster]')&&[' ','Enter'].includes(e.key)){e.preventDefault();expandCluster();return}const pg=e.target.closest('[data-terrain-place-group]');if(pg&&[' ','Enter'].includes(e.key)){e.preventDefault();activatePlaceGroup(pg.dataset.terrainPlaceGroup);return}const h=e.target.closest('[data-terrain-marker]');if(h&&[' ','Enter'].includes(e.key)){e.preventDefault();activate(h.dataset.terrainMarker);return}const c=[W/2,H/2];if(['+','='].includes(e.key)){e.preventDefault();zoom(view.z*1.25,c)}else if(e.key==='-'){e.preventDefault();zoom(view.z/1.25,c)}else if(e.key==='0'){e.preventDefault();view={z:1,x:0,y:0};render()}else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pan(e.key==='ArrowLeft'?45:e.key==='ArrowRight'?-45:0,e.key==='ArrowUp'?45:e.key==='ArrowDown'?-45:0)}});
  svg.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;mouse={id:e.pointerId,pt:local(e.clientX,e.clientY),from:{...view},moved:false}});
  svg.addEventListener('pointermove',e=>{if(!mouse||mouse.id!==e.pointerId)return;if(e.buttons===0){mouse=null;return}const q=local(e.clientX,e.clientY),dx=q[0]-mouse.pt[0],dy=q[1]-mouse.pt[1];if(!mouse.moved&&Math.hypot(dx,dy)>8){mouse.moved=true;svg.setPointerCapture(e.pointerId);svg.classList.add('at-terrain-drag')}if(mouse.moved)pan(dx,dy,mouse.from)});
  function finish(e){if(mouse?.id!==e.pointerId)return;if(mouse.moved)blocked=performance.now()+180;mouse=null;svg.classList.remove('at-terrain-drag')}
@@ -285,7 +398,12 @@ function geography(box,b,c,open){
  if(chapterChurch.length){const group=document.createElement('div');group.className='at-terrain-controls at-church-controls';group.dataset.atProvenance='church-tradition';const label=document.createElement('label');churchToggle=document.createElement('input');churchToggle.type='checkbox';label.append(churchToggle,document.createTextNode(' Православное церковное предание'));group.append(label);for(const m of chapterChurch){const btn=document.createElement('button');btn.type='button';btn.className='pv-go';btn.dataset.churchId=m.markerId;btn.textContent=m.title;btn.hidden=true;btn.setAttribute('aria-pressed','false');btn.onclick=()=>showChurchMark(m.markerId);churchButtons.push(btn);group.append(btn)}churchStatus=document.createElement('p');churchStatus.className='at-note at-terrain-hint';churchStatus.textContent='Метки святыни отделены от библейских географических мест.';stage.after(group,churchStatus);churchToggle.onchange=async()=>{const enabled=churchToggle.checked;churchButtons.forEach(btn=>{btn.hidden=!enabled;btn.setAttribute('aria-pressed','false')});if(!enabled){churchSelected=null;if(!region&&terrain){terrain.dispose();terrain=null}else if(terrain)terrain.setChurch(false);churchStatus.textContent='Метки святыни отделены от библейских географических мест.';draw(selectedPlace);return}showChurchMark(chapterChurch[0].markerId);churchStatus.textContent='Координаты современных святынь, не точные места событий.';if(churchRegion){const t=await ensureTerrain(churchRegion);if(!churchToggle.checked)return;if(t){t.setChurch(true);if(churchSelected)t.choose(churchSelected)}else churchStatus.textContent='Рельеф сейчас недоступен. Сведения о святынях сохранены в карточках.'}else churchStatus.textContent='Координаты святынь доступны в источниках; общий достоверный обзор пока не подготовлен.'}}
  function draw(i){churchSelected=null;churchButtons.forEach(btn=>btn.setAttribute('aria-pressed','false'));selectedPlace=i;let m=g.marks[i];if(terrain)terrain.choose(i);else if(g.unplaced){stage.innerHTML='<div class="at-unplaced"><b>Нет подтверждённой точки</b><span>Географические области и спорные места описаны в карточках ниже.</span></div>'}
  else {const [lo,bot,hi,top]=g.bounds,cx=(lo+hi)/2,cy=(bot+top)/2,k=Math.cos(cy*Math.PI/180),p=Math.min(268/((hi-lo)*k),182/(top-bot)),X=x=>150+(x-cx)*p*k,Y=y=>110-(y-cy)*p;
- stage.innerHTML='<svg viewBox="0 0 300 220" aria-label="Современная физическая карта"><rect width="300" height="220" class="at-sea"/><g transform="matrix('+[p*k,0,0,p,150-cx*p*k,110+cy*p].join(' ')+')"><path d="'+A.land[g.land]+'" class="at-land" vector-effect="non-scaling-stroke" fill-rule="evenodd"/>'+(g.land==='galilee'?'<path d="'+A.land.lakes+'" class="at-sea" vector-effect="non-scaling-stroke" fill-rule="evenodd"/>':'')+'</g><path d="M284 34V14m-4 6 4-6 4 6" stroke="currentColor" fill="none"/><text x="280" y="11" fill="currentColor" font-size="8">С</text>'+g.marks.map((x,j)=>x.xy?'<g data-place="'+j+'" style="cursor:pointer"><circle cx="'+X(x.xy[0])+'" cy="'+Y(x.xy[1])+'" r="'+(j===i?8:4)+'" class="'+(j===i?'at-marker-active':'at-marker')+'" '+(x.kind==='V'||(!x.kind&&x.alt>2)?'stroke-dasharray="2 2"':'')+'/><title>'+esc(x.label)+'</title>'+(j===i?'<text x="'+Math.max(34,Math.min(266,X(x.xy[0])))+'" y="'+Math.max(13,Y(x.xy[1])-12)+'" text-anchor="middle" fill="currentColor" font-size="9" class="at-map-label">'+esc(x.label)+'</text>':'')+'</g>':'').join('')+'</svg>';stage.querySelectorAll('[data-place]').forEach(el=>el.addEventListener('click',()=>draw(+el.dataset.place)))}
+ stage.innerHTML='<svg viewBox="0 0 300 220" aria-label="Современная физическая карта"><rect width="300" height="220" class="at-sea"/><g transform="matrix('+[p*k,0,0,p,150-cx*p*k,110+cy*p].join(' ')+')"><path d="'+A.land[g.land]+'" class="at-land" vector-effect="non-scaling-stroke" fill-rule="evenodd"/>'+(g.land==='galilee'?'<path d="'+A.land.lakes+'" class="at-sea" vector-effect="non-scaling-stroke" fill-rule="evenodd"/>':'')+'</g><path d="M284 34V14m-4 6 4-6 4 6" stroke="currentColor" fill="none"/><text x="280" y="11" fill="currentColor" font-size="8">С</text>'+g.marks.map((x,j)=>x.xy?'<g data-place="'+j+'" style="cursor:pointer"><circle cx="'+X(x.xy[0])+'" cy="'+Y(x.xy[1])+'" r="'+(j===i?8:4)+'" class="'+(j===i?'at-marker-active':'at-marker')+'" '+(x.kind==='V'||(!x.kind&&x.alt>2)?'stroke-dasharray="2 2"':'')+'/><title>'+esc(x.label)+'</title>'+(j===i?'<text x="'+Math.max(34,Math.min(266,X(x.xy[0])))+'" y="'+Math.max(13,Y(x.xy[1])-12)+'" text-anchor="middle" fill="currentColor" font-size="9" class="at-map-label">'+esc(x.label)+'</text>':'')+'</g>':'').join('')+'</svg>';stage.querySelectorAll('[data-place]').forEach(el=>el.addEventListener('click',()=>draw(+el.dataset.place)));
+ // Full selected label, measured in SVG coordinates. Clamp the glyph box,
+ // not the marker or a fixed-width guess; keep space for the painted halo.
+ const selectedLabel=stage.querySelector('.at-map-label');
+ if(selectedLabel){const preferred=+selectedLabel.getAttribute('x'),fit=()=>{if(!selectedLabel.isConnected)return;selectedLabel.setAttribute('x',preferred);const bb=selectedLabel.getBBox(),pad=4;if(bb.width>0&&bb.width<=300-2*pad){const dx=Math.max(0,pad-bb.x)-Math.max(0,bb.x+bb.width-(300-pad));if(dx)selectedLabel.setAttribute('x',preferred+dx)}};fit();document.fonts?.ready.then(fit)}
+ }
  list.querySelectorAll('button').forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));if(!m){card.innerHTML='<p class="at-note">Для этой главы нет карты именованных мест. Доступен отдельный слой церковного предания.</p>';return}let r=ref(m.ref);const localCard=m.anchorSource==='vahe-synodal-text';detail(card,r,m.label,m.confidence+'. '+m.note,localCard?'':m.url,open);if(localCard){const node=document.createElement('div');node.className='at-source-aliases';node.dataset.atProvenance='local';const link=(url,label)=>{const a=document.createElement('a');a.className='at-source';a.href=url;a.target='_blank';a.rel='noopener';a.textContent=label+' ↗';node.append(a)};link(m.anchorUrl,'Источник стиха · Синодальный текст VAHE');if(m.geoSource)link(m.geoSource.url,m.geoSource.role==='identity-and-coordinate'?'География · OpenBible (локализация города)':'География · OpenBible (идентификация названия)');if(m.coordinateSource)link(m.coordinateSource.url,'Координата · '+m.coordinateSource.label);for(const [j,url] of (m.externalEvidence||[]).filter(url=>url!==m.coordinateSource?.url).entries())link(url,'Дополнительное географическое свидетельство '+(j+1));card.append(node)}if(m.sourceAliases?.length){const node=document.createElement('div');node.className='at-source-aliases';for(const a of m.sourceAliases){const link=document.createElement('a');link.className='at-source';link.href=a.url;link.target='_blank';link.rel='noopener';link.textContent='Дополнительный источник ↗';node.append(link)}card.append(node)}
  if(m.refs?.length>1){const more=document.createElement('div');more.className='at-more-refs';const cap=document.createElement('span');cap.textContent='Также в этой главе';more.append(cap);for(const k of m.refs.slice(1)){const e=ref(k),b=document.createElement('button');b.type='button';b.className='pv-go';b.textContent=fmt(e);b.onclick=async()=>{if(!await open(e))b.title=window.__referenceUnavailable?.()||'Текст недоступен.'};more.append(b)}card.append(more)}
  }

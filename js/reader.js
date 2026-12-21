@@ -399,13 +399,20 @@ function render(){
  buildBooks();
  const mode=br.mode,book=br.book;
  if(!bookReady(mode,book)){
-  const timer=setTimeout(()=>{
-   if(request===renderId&&!bookReady(mode,book)){
-    q('#brReader').innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';
-   }
-  },900);
+  // A previous edition's DOM must not stay actionable once br.mode/book
+  // changes: selection, notes and favorites resolve against the new state.
+  q('#brReader').innerHTML='<div class="br-empty">'+esc(NTWAIT[lang()]||NTWAIT.ru)+'</div>';
+  // Saints use a nonempty initial title as the reader-ready gate.
+  const title=q('#brChapterTitle');
+  if(title.textContent.trim()){
+   const names=BRBN[lang()]||BRBN.ru;
+   title.textContent=(names[book]||BRBN.ru[book]||book)+' '+br.chapter;
+   fitTitle();
+  }
+  q('#brMeta').innerHTML='<span class="br-src-l">'+esc(sourceLabel(mode))+'</span>';
+  qa('#brModes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+  syncChapterControls();
   return loadBible(mode,book).then(()=>{
-   clearTimeout(timer);
    if(request===renderId)return render();
   });
  }
@@ -1295,7 +1302,7 @@ const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;const f
 if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:`${nm} ${br.chapter}:${ref}`});return}catch(e){if(e&&e.name==='AbortError')return}}
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 window.__shareVerse=shareVerse;
-window.__verseInfo=a=>{const v=a.id.slice(4),n=a.querySelector('.br-vnum'),t=a.querySelector('.br-vtext'),nm=(BRBN[lang()]||BRBN.ru)[br.book]||'';return{mode:br.mode,k:br.book+'.'+br.chapter+'.'+v,ref:`${nm} ${br.chapter}:${n?n.textContent.trim():v}`,text:displayedVerse(t||a).trim()}};
+window.__verseInfo=a=>{if(!q('#brReader')?.contains(a))return null;const v=a.id.slice(4),n=a.querySelector('.br-vnum'),t=a.querySelector('.br-vtext'),nm=(BRBN[lang()]||BRBN.ru)[br.book]||'';return{mode:br.mode,k:br.book+'.'+br.chapter+'.'+v,ref:`${nm} ${br.chapter}:${n?n.textContent.trim():v}`,text:displayedVerse(t||a).trim()}};
 window.__bookNames=()=>BRBN[lang()]||BRBN.ru;
 /* Active translation bridge. Atlas/parallel keys remain Synodal; explicit
    exceptions are generated from reviewed edition data, not verse counts. */
@@ -1372,6 +1379,9 @@ ui.i18n=function(){
 };
 // Keep the four-language interface (ru, en, hy, de), prayer, notes, themes, particles, light/candle, audio, nature dock, fullscreen and all original controls.
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||q('dialog[open]')||q('#modal.open'))return;
+// Closing settings consumes Escape; an installed Android CloseWatcher would
+// otherwise receive the same key after the panel has closed and reset reading.
+if(q('#panel.open'))e.preventDefault();
 if(!q('#brPop.open'))q('#brRail')?.classList.remove('open');
 const f=q('#fold');if(f&&f.classList.contains('open')){f.classList.remove('open');q('#fb').setAttribute('aria-expanded',false)}['panel','npanel','ppanel','hpanel','rpanel','xp'].forEach(k=>{const n=q('#'+k);n&&n.classList.remove('open')});const lm=q('#lm');lm&&lm.classList.remove('open');const m=q('#modal');m&&m.classList.remove('open');closeHist();closePop()});
 /* ===== избранные стихи: двойное касание = сердце ===== */

@@ -123,7 +123,8 @@ function createAudioPlayerV2(view,navigation,visualizer){
   const next=navigation?.step(d,p,context,direction);
   if(next)return select(d,next.position,{auto:desired,context:next.context,logListening:false});
  }
- function toggle(force){if(!d)return;const start=force??!desired;if(start){if(!desired)pendingHistory=audioProgress.historyVersion();if(media.error||!ready&&!ownsSource())move(p,true);else play()}else pause()}
+ // An owned URL is not a validated recording. Retry rejected metadata through move/load.
+ function toggle(force){if(!d)return;const start=force??!desired;if(start){if(!desired)pendingHistory=audioProgress.historyVersion();if(media.error||!ready)move(p,true);else play()}else pause()}
  function advance(){if(!d||!p||!desired)return;const s=d.tl.spans[p.queueIndex];updatePosition({...p,localSec:s.endSec,globalSec:s.globalEnd});if(timerCheck())return;if(p.queueIndex+1<d.tl.spans.length){move(d.tl.at(s.globalEnd),true)}else{finished=true;pause('complete')}}
  media.addEventListener('loadedmetadata',()=>{if(!d||!p||!ownsSource())return;const expected=d.files[p.fileId].revision.durationSec;if(Number.isFinite(media.duration)&&Math.abs(media.duration-expected)>Math.max(.6,expected*.001)){pause('durationMismatch');return}try{media.currentTime=Math.min(p.localSec,media.duration);media.playbackRate=rate;ready=true}catch{pause('failed');return}notify()});
  media.addEventListener('timeupdate',()=>{if(!ready||!ownsSource()||!p||media.seeking)return;const span=d.tl.spans[p.queueIndex];if(media.currentTime<span.startSec-.1)return;const pos=d.tl.global(p.fileId,Math.min(span.endSec,media.currentTime),p.queueIndex);if(pos)updatePosition(pos);if(timerCheck())return;if(desired&&media.currentTime>=span.endSec-.02&&span.endSec<media.duration-.1){advance();return}save();positionState();notify()});

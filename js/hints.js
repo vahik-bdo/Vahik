@@ -139,6 +139,13 @@
       letter-spacing:0;text-wrap:wrap;
       overflow-wrap:anywhere}
     #hna h2,#hlp h2{opacity:1;transform:none;filter:none;padding:0;transition:none}
+    #hna .hna-caption h2{padding-inline-end:34px;min-height:30px}
+    #hna .hna-dismiss{position:absolute;top:4px;inset-inline-end:4px;width:44px;height:44px;
+      display:grid;place-items:center;padding:0;border:0;border-radius:50%;color:var(--hint-label);background:transparent;cursor:pointer}
+    #hna .hna-dismiss:hover{background:color-mix(in srgb,var(--head) 12%,transparent)}
+    #hna .hna-dismiss:focus-visible{outline:2px solid var(--hint-label);outline-offset:-4px}
+    #hna .hna-dismiss svg{width:16px;height:16px;pointer-events:none}
+
     :is(#hna,#hlp) h2::before,:is(#hna,#hlp) h2::after{display:none}
     #hna p,#hnt p{margin:.42em 0 0;
       font:500 clamp(17px,.59rem + 1.15vw,20px)/1.5 Manrope,'Noto Sans Armenian',system-ui,sans-serif;
@@ -201,6 +208,7 @@
       padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
       max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
       background:rgba(6,7,10,.72);animation:hna-fade .25s ease-out}
+    html:has(#hlp),html:has(#hlp) body{overflow:hidden!important;overscroll-behavior:none}
     #hlp .hc{width:min(510px,100%);max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;
       box-sizing:border-box;padding:20px;border:1px solid var(--hint-rule);border-radius:22px;background:var(--bg)}
     #hlp dl{margin:0}
@@ -527,10 +535,14 @@
       + (candidate.key === 'cross' ? '<svg class="hna-cross-light" aria-hidden="true" focusable="false"></svg>' : '')
       + '<svg class="hna-arrow" aria-hidden="true" focusable="false"></svg>'
       + (touch && ['com','rail','dock','like','swipe'].includes(candidate.key) ? '<div class="hna-gesture ' + (candidate.key === 'swipe' ? 'swipe' : 'tap') + '" aria-hidden="true"></div>' : '')
-      + '<div class="hna-caption"><h2></h2><p></p>'
+      + '<div class="hna-caption"><h2></h2><button type="button" class="hna-dismiss"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><p></p>'
       + (candidate.key === 'swipe' ? '<div class="hna-directions" role="group"><span aria-hidden="true"><b>←</b> <span></span></span><span aria-hidden="true"><span></span> <b>→</b></span></div>' : '')
       + '</div>';
     const locale = text();
+    const dismiss = el.querySelector('.hna-dismiss');
+    const dismissLabel = ({ru:'Завершить обучение',en:'End tutorial',hy:'Ավարտել ուսուցումը',de:'Einführung beenden'})[R.lang] || 'End tutorial';
+    dismiss.setAttribute('aria-label',dismissLabel);dismiss.title=dismissLabel;
+    dismiss.addEventListener('click',stopTraining);
     const key = candidate.key;
     const extra = extraCopy[R.lang] || extraCopy.en;
     const row = (key !== 'like' || touch ? extra[key] : null) || locale[key];
@@ -590,6 +602,17 @@
       setTimeout(() => el.remove(), 340);
     }
   }
+  function stopTraining() {
+    // Cancelling an optional tutorial is not a request to keep interrupting.
+    const target=scene?.target;
+    nextHintAt=Infinity;
+    stopHintPolling();
+    hideScene(true);
+    if(target?.isConnected&&target.matches('button,a[href],[tabindex]')&&target.getClientRects().length)
+      target.focus({preventScroll:true});
+    else [q('#mbMore'),q('#brRt'),q('#dt')].find(e=>e&&e.getClientRects().length&&!e.closest('[hidden],[inert]')&&getComputedStyle(e).visibility!=='hidden')?.focus({preventScroll:true});
+  }
+
   function rememberShown(key) {
     mark(key);
     set('sessionStorage', VISIT, ++shownThisVisit);
@@ -663,16 +686,17 @@
     if (!scene?.locked && !zen || preview && (event.key==='Escape'||event.target.closest?.('#hintPreviewControls'))) return;
     const {key}=event;
     if (key==='Tab') {
-      const buttons=zen?[zen.querySelector('button')]:allowedButtons(scene);
+      const buttons=zen?[zen.querySelector('button')]:[...allowedButtons(scene),scene.el.querySelector('.hna-dismiss')].filter(Boolean);
       const index=buttons.indexOf(D.activeElement), direction=event.shiftKey?-1:1;
       const next=index<0?(event.shiftKey?buttons.length-1:0):(index+direction+buttons.length)%buttons.length;
       buttons[next]?.focus({preventScroll:true});
       cancelInput(event);
       return;
     }
+    if (scene && key==='Escape') { stopTraining();cancelInput(event);return; }
     if (zen && !touch && key==='Escape') return;
     if (key==='Enter'||key===' ') {
-      if (zen?.contains(D.activeElement) || scene && allowedButtons(scene).includes(D.activeElement)) {startHintTimer();return;}
+      if (zen?.contains(D.activeElement) || scene && (allowedButtons(scene).includes(D.activeElement)||D.activeElement===scene.el.querySelector('.hna-dismiss'))) {startHintTimer();return;}
       cancelInput(event);
     } else if (['Escape','PageUp','PageDown','Home','End','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)) cancelInput(event);
   },true);
@@ -823,7 +847,11 @@
     if (!help) return;
     help.remove();
     help = null;
-    if (restoreFocus) q('#bSet')?.focus({ preventScroll: true });
+    if (restoreFocus) {
+      // The hidden settings trigger cannot receive focus on compact layouts.
+      const target=['#mbMore','#bSet','#dt'].map(q).find(e=>e&&e.getClientRects().length&&!e.closest('[inert],[hidden]')&&getComputedStyle(e).visibility!=='hidden');
+      target?.focus({ preventScroll: true });
+    }
   }
   function openHelp() {
     hideScene();

@@ -407,6 +407,8 @@ function transition(index,enter,exit,opacity){
     view=to;lensState=exit?glassAt(to,box):box;
     finish();if(dialog.open)settleFrame();return;
   }
+  // Measure the target without exposing its height before the next camera frame.
+  if(!enter&&!exit)panel.style.height=lensState.height+'px';
   if(!enter)measure(true);
   const distance=Math.hypot(to.x-view.x,to.y-view.y);
   motion={from:view,to,source:lensState,box,opacity,start:performance.now(),enter,exit,

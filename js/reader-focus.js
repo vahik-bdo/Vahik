@@ -3,11 +3,14 @@
   const byId=id=>document.getElementById(id);
   const open=id=>byId(id)?.classList.contains('open');
   const railOverlay=matchMedia('(max-width:560px), (max-width:880px) and (max-height:560px) and (pointer:coarse)');
+  const mobileSheet=matchMedia('(max-width:560px), (max-width:880px) and (pointer:coarse)');
   const railOpen=()=>open('brRail')&&!byId('brRail')?.classList.contains('rc-closing');
   const targets={
     prayer:{live:e=>!e.classList.contains('off'),modal:true,initial:'#pb',fallback:'#brChapterTitle'},
     lpk:{live:()=>true,modal:true,initial:'button',fallback:'#pb'},
     brCommentary:{modal:true,initial:'#brComClose',fallback:'#brChapterTitle'},
+    // The atlas/parallels sheet is a mobile modal, mounted outside the reader.
+    pvSheet:{live:e=>mobileSheet.matches&&e.classList.contains('open'),modal:true,initial:'#pvTitle',fallback:'#mbMore,#brRt,#brChapterTitle',managedInert:false},
     brSearch:{modal:true,initial:'#brSearchInput',fallback:'#mbSearch,#brRt,#bFind,#brChapterTitle'},
     brHist:{modal:true,initial:'#brHx',fallback:'#mbBooks,#brRt,#brChapterTitle'},
     modal:{modal:true,initial:'#mt',fallback:'#bNew,#dt'},
@@ -33,10 +36,10 @@
   let modal=null,lastTrigger=null,searchShortcutTrigger=null;
   const shown=e=>e&&e.isConnected&&!e.disabled&&!e.closest('[hidden],[inert],[aria-hidden=true]')&&
     e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
-  const focusEl=e=>{
+  const focusEl=(e,preventScroll=true)=>{
     if(!shown(e))return false;
     if(!e.matches(focusables))e.tabIndex=-1;
-    e.focus({preventScroll:true});
+    e.focus({preventScroll});
     return document.activeElement===e;
   };
   const list=e=>[...e.querySelectorAll(focusables)].filter(x=>x.tabIndex>=0&&shown(x));
@@ -60,7 +63,7 @@
         if(open('brPop'))rail.setAttribute('aria-owns','brPop');else rail.removeAttribute('aria-owns');
       }else for(const a of ['role','aria-modal','aria-labelledby','aria-owns'])rail.removeAttribute(a);
     }
-    const nextModal=['lpk','prayer','modal','ctm','instBox','brSearch','brCommentary','brHist','brRail']
+    const nextModal=['lpk','prayer','modal','ctm','instBox','pvSheet','brSearch','brCommentary','brHist','brRail']
       .map(byId).find(x=>x&&(targets[x.id].live?.(x)??open(x.id)))||null;
     // Release only the background inertness set by this controller. The per-panel
     // below recalculates its own closed state even when a top-level modal closes.
@@ -90,7 +93,7 @@
       }
     }
     if(modal)for(const e of document.body.children){
-      if(e===modal||e===companion(modal)||e.contains(modal)||e.matches('script,style,#brScrim')||modal.id==='brRail'&&e.id==='brRailVeil'||e.inert)continue;
+      if(e===modal||e===companion(modal)||e.contains(modal)||e.matches('script,style,#brScrim')||modal.id==='brRail'&&e.id==='brRailVeil'||modal.id==='pvSheet'&&e.id==='pvScrim'||e.inert)continue;
       e.inert=true;owned.add(e);
     }
     // The book/translation panel is a sibling; opening it must release only the inertness we own.
@@ -103,7 +106,14 @@
     if(!opening.length&&!modal)for(const [{el,trigger},d] of closing){
       const focused=document.activeElement;
       if(!focused||focused===document.body||el.contains(focused)||focused.closest('[inert]')){
-        if(!focusEl(trigger))focusEl(pick(document,d.fallback));
+        // Notes are rebuilt on save and cross-tab updates. Restore the semantic
+        // edit/copy/delete control rather than a detached DOM node.
+        let replacement=null;
+        if(el.id==='modal'&&trigger?.closest('.nn')&&!trigger.isConnected){
+          const action=['edit','copy','del'].find(k=>trigger.hasAttribute('data-'+k));
+          if(action)replacement=[...document.querySelectorAll('#npanel.open #notes [data-'+action+']')].find(b=>b.dataset[action]===trigger.dataset[action]);
+        }
+        if(!focusEl(trigger)&&!focusEl(replacement))focusEl(pick(document,d.fallback));
         if(document.activeElement!==document.body)break;
       }
     }
@@ -142,6 +152,13 @@
           if(!language.contains(document.activeElement))language.classList.remove('open');
         });
     }
+    if(modal?.id==='pvSheet'&&e.key==='Escape'){
+      // Use the same authoritative dismiss path as a backdrop tap. Do not run
+      // reader-wide Escape handlers underneath this modal.
+      e.preventDefault();e.stopImmediatePropagation();
+      byId('pvScrim')?.click();
+      return;
+    }
     if(modal?.id==='brRail'&&e.key==='Escape'){
       e.preventDefault();e.stopImmediatePropagation();
       const popup=companion(modal);
@@ -153,10 +170,24 @@
     const options=list(modal), audio=companion(modal);
     if(shown(audio))options.push(...list(audio.shadowRoot||audio));
     const i=options.indexOf(active());
+    // The sheet contains dynamically rendered links, SVG controls and details.
+    // Native traversal can hand focus to the browser from a closed details
+    // boundary; cycle only within the sheet and skip non-focusable candidates.
+    if(modal.id==='pvSheet'){
+      e.preventDefault();
+      const step=e.shiftKey?-1:1,start=i<0?(e.shiftKey?0:-1):i;
+      for(let n=1;n<=options.length;n++){
+        const index=(start+n*step+options.length)%options.length;
+        if(focusEl(options[index],false))return;
+      }
+      focusEl(modal);
+      return;
+    }
     if(!options.length||i<0||e.shiftKey&&i===0||!e.shiftKey&&i===options.length-1){
       e.preventDefault();focusEl(e.shiftKey?options.at(-1)||modal:options[0]||modal);
     }
   },true);
   railOverlay.addEventListener?.('change',sync);
+  mobileSheet.addEventListener?.('change',sync);
   attach();
 })();
