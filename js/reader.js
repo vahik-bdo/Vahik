@@ -597,6 +597,15 @@ function comChapterEntries(d){const out=new Map();for(const [s0,e] of Object.ent
 function comGrp(c,s,z){return z>s?`<div class="com-grp">${esc(comX('grp'))} ${esc(comLocalLabel(c,s,z))}</div>`:''}
 function comParas(arr){return arr.slice(1).map(p=>p[0]==='^'?'':p[0]==='~'?`<h4 class="com-lem">${esc(p.slice(1))}</h4>`:`<p>${esc(p)}</p>`).join('')}
 function comFs(d){let s=parseFloat(localStorage.getItem('brComFs'))||1.06;if(d){s=Math.max(.9,Math.min(1.7,Math.round((s+d)*100)/100));try{localStorage.setItem('brComFs',s)}catch(e){}}q('#brCommentary').style.setProperty('--cfs',s)}
+function adjacentComVerse(vs,v,n,d){
+ const at=vs.indexOf(v);if(at<0||(n!==-1&&n!==1))return null;
+ const from=d&&comEntry(d,v);
+ for(let i=at+n;i>=0&&i<vs.length;i+=n){
+  const to=from&&comEntry(d,vs[i]);
+  if(!from||!to||to.c!==from.c||to.s!==from.s)return vs[i];
+ }
+ return null
+}
 function comStep(n){
  if(comAuthor(br.book,lang())==='chrysostom'&&CHRYSOSTOM_CATALOGS.has(br.book)){
   const entries=COMDB[comKey(br.book,lang())]?.h;
@@ -607,7 +616,7 @@ function comStep(n){
   }
   return;
  }
- const vs=comVerses();if(br.comMode==='chapter'){stepChapter(n);return}const d=COMDB[comKey(br.book,lang())],f=d&&comEntry(d,br.verse||1);let i=vs.indexOf(br.verse||1)+n;while(f&&i>=0&&i<vs.length){const next=comEntry(d,vs[i]);if(!next||next.c!==f.c||next.s!==f.s)break;i+=n}if(i<0||i>=vs.length)return;br.verse=vs[i];save();focusVerse(br.verse,false);updateCommentary(n)}
+ if(br.comMode==='chapter'){stepChapter(n);return}const v=adjacentComVerse(comVerses(),br.verse||1,n,COMDB[comKey(br.book,lang())]);if(v===null)return;br.verse=v;save();focusVerse(v,false);updateCommentary(n)}
 function comInit(){const cm=q('#brCommentary');if(cm&&window.MutationObserver){const sync=()=>document.body.classList.toggle('com-open',cm.classList.contains('open'));new MutationObserver(sync).observe(cm,{attributes:true,attributeFilter:['class']});sync()}comFs(0);q('#brComFsM').onclick=()=>comFs(-.08);q('#brComFsP').onclick=()=>comFs(.08);q('#brComPrev').onclick=()=>comStep(-1);q('#brComNext').onclick=()=>comStep(1);
  const bd=q('#brComBody');const topBtn=q('#brComTop');if(topBtn){
   const sync=()=>{const hidden=bd.scrollTop<400;if(topBtn.hidden!==hidden)topBtn.hidden=hidden};
@@ -841,10 +850,10 @@ function updateCommentary(dir=0){const k=br.book,locale=lang(),names=BRBN[locale
  if(!COMDB[comKey(k,locale,authorKey)])body.innerHTML='<div class="com-skel"><i></i><i></i><i></i><i></i></div>';
  comLoad(k,locale,authorKey).then(d=>{if(seq!==comSeq||mode!==br.mode||chapter!==br.chapter||k!==br.book)return;foot.hidden=phrase.length>=2;if(phrase.length>=2){showChrysSearch(d,k,phrase);return}if(catalog){showHomilyCatalog(d,k,vm);revealChrysHit(k);return}const ch=d.c[br.chapter]||{},vs=comVerses(),cls='com-in'+(dir>0?' fwd':dir<0?' back':'');const author=authorKey==='default'&&locale==='ru'?(COMAUTH_RU[k]||COMAUTH_RU.default):d.a;let h=`<div class="${cls}" lang="${esc(locale)}"><div class="com-auth">${esc(author)}</div><div class="com-translation">${esc(sourceLabel(br.mode))}</div>${locale==='ru'?'':'<div class="com-translation">'+esc(comX('machine',locale))+'</div>'}`;
   
-if(vm){const v=br.verse||1,f=comEntry(d,v),i=vs.indexOf(v),row=readLocalRef(br.mode,{b:k,c:+br.chapter,v}),canon=row?localCanonical(br.mode,k,+br.chapter,v):[];
+if(vm){const v=br.verse||1,f=comEntry(d,v),row=readLocalRef(br.mode,{b:k,c:+br.chapter,v}),canon=row?localCanonical(br.mode,k,+br.chapter,v):[];
  if(f){const z=f.e[0]||f.s;h+=comGrp(f.c,f.s,z)+`<blockquote class="com-q"><b>${esc(comLocalLabel(f.c,f.s,z))}</b><span>${esc(comVText(f.c,f.s,z))}</span></blockquote>${comParas(f.e)}`}
  else h+=`<blockquote class="com-q"><b>${esc(row?.label||String(v))}</b><span>${esc(row?displayedRefText(refText(br.mode,row)):noRef())}</span></blockquote><div class="com-none">${esc(!canon.length||canon.length>1?noRef():comX('nov'))}</div><button type="button" class="com-go">${esc(comX('all'))}</button>`;
- q('#brComPos').textContent=`${v} / ${vs.length||'—'}`;q('#brComPrev').disabled=i<=0;q('#brComNext').disabled=i<0||i>=vs.length-1}
+ q('#brComPos').textContent=`${v} / ${vs.length||'—'}`;q('#brComPrev').disabled=adjacentComVerse(vs,v,-1,d)===null;q('#brComNext').disabled=adjacentComVerse(vs,v,1,d)===null}
 
 else{const keys=Object.keys(ch).map(Number).sort((a,b)=>a-b),pre=(d.p||[]).filter((p,i)=>i!==0||p.replace(/^~/,'').trim()!==comX('pre',locale));
    if(br.chapter===1&&pre.length)h+=`<details class="com-pre"><summary>${esc(comX('pre'))}</summary>${comParas([0,...pre])}</details>`;
@@ -1346,8 +1355,15 @@ window.__canonicalRefLabel=(b,c1,v1,c2,v2)=>{const names=BRBN[lang()]||BRBN.ru,n
 window.__canonicalVerseText=async(b,c1,v1,c2,v2)=>{const mode=br.mode,book=BOOKS.find(x=>x.k===b);if(!bookAvailable(book,mode)||!REF_AUDIT.modeBooks[mode]?.includes(b))return noRef();await Promise.all([loadBook('syn',b),loadBook(mode,b)]);if(br.mode!==mode)return noRef();const source=NTDATA.syn?.[b],keys=[];for(let c=+c1;c<=+c2;c++){const ch=source?.[c];if(!ch)return noRef();for(let v=Math.max(1,c===+c1?+v1:1),end=c===+c2?+v2:Math.max(...Object.keys(ch).map(Number));v<=end;v++){if(!Object.hasOwn(ch,v))return noRef();keys.push(refKey(b,c,v))}}const requested=new Set(keys),whole=REF_AUDIT.wholePassageExceptions.filter(g=>g.mode===mode&&g.canonical.every(k=>requested.has(k))),available=[],missing=[];for(const key of keys){const {b,c,v}=unpackRef(key),group=whole.find(g=>g.canonical.includes(key));const refs=group?group.local.map(unpackRef):canonicalRefs(mode,b,c,v),rows=refs.map(r=>readLocalRef(mode,r));if(!rows.length||rows.some(r=>!r)){missing.push(c+':'+v);continue}available.push(...rows)}const rows=uniqueRefs(available);if(!rows.length)return noRef();const text=rows.map(r=>((r.label!==String(r.v)||r.c!==+c1||r.v!==+v1||rows.length>1)?'['+r.c+':'+r.label+'] ':'')+refText(mode,r)).join(' ');return text+(missing.length?' ['+noRef()+' '+missing.join(', ')+']':'')};
 window.__verseText=async(b,c1,v1,c2,v2)=>{const mode=br.mode,book=BOOKS.find(x=>x.k===b);if(!bookAvailable(book,mode)||!REF_AUDIT.modeBooks[mode]?.includes(b))return noRef();await loadBook(mode,b);if(br.mode!==mode)return noRef();const out=[];for(let c=+c1;c<=+c2;c++){let ch=NTDATA[mode]?.[b]?.[c];if(!ch)return noRef();for(const v of Object.keys(ch).map(Number).sort((a,b)=>a-b)){if(c===+c1&&v<+v1||c===+c2&&v>+v2)continue;const r=readLocalRef(mode,{b,c,v});if(!r)return noRef();out.push(refText(mode,r))}}return out.join(' ')||noRef()};
 window.__readerNav=async(b,c,v)=>{const mode=br.mode,book=BOOKS.find(x=>x.k===b);if(!REF_AUDIT.modeBooks[mode]?.includes(b)||!bookAvailable(book,mode)||+c<1||+c>chapterCount(book,mode))return false;await loadBook(mode,b);if(br.mode!==mode||!bookReady(mode,b)||!NTDATA[mode]?.[b]?.[c]||(v&&!readLocalRef(mode,{b,c:+c,v:+v})))return false;br.book=b;br.chapter=+c;br.verse=v?+v:null;closePop();q('#brRail')?.classList.remove('open');await render();if(br.mode===mode&&br.book===b&&br.chapter===+c){if(v)focusVerse(+v,true);else toTop();return true}return false};
-async function canonicalTarget(b,c,v,c2=c,v2=v){const mode=br.mode,book=BOOKS.find(x=>x.k===b);c=+c;v=+v;c2=+c2;v2=+v2;if(![c,v,c2,v2].every(Number.isSafeInteger)||c<1||v<1||v2<1||c2<c||(c2===c&&v2<v)||!bookAvailable(book,mode)||!REF_AUDIT.modeBooks[mode]?.includes(b))return null;await Promise.all([loadBook('syn',b),loadBook(mode,b)]);if(br.mode!==mode)return null;const keys=[];for(let ch=c;ch<=c2;ch++){const src=NTDATA.syn?.[b]?.[ch];if(!src)return null;for(let n=ch===c?v:1,end=ch===c2?v2:Math.max(...Object.keys(src).map(Number));n<=end;n++){if(!Object.hasOwn(src,n))return null;keys.push(refKey(b,ch,n))}}const refs=canonicalGroup(mode,keys);if(!refs?.length||refs.some(r=>!readLocalRef(mode,r)))return null;return refs[0]}
-window.__canonicalCanOpen=async(b,c,v,c2=c,v2=v)=>!!await canonicalTarget(b,c,v,c2,v2);
+async function canonicalTarget(b,c,v,c2=c,v2=v,localTarget){const mode=br.mode,book=BOOKS.find(x=>x.k===b);c=+c;v=+v;c2=+c2;v2=+v2;if(![c,v,c2,v2].every(Number.isSafeInteger)||c<1||v<1||v2<1||c2<c||(c2===c&&v2<v)||!bookAvailable(book,mode)||!REF_AUDIT.modeBooks[mode]?.includes(b))return null;await Promise.all([loadBook('syn',b),loadBook(mode,b)]);if(br.mode!==mode)return null;const keys=[];for(let ch=c;ch<=c2;ch++){const src=NTDATA.syn?.[b]?.[ch];if(!src)return null;for(let n=ch===c?v:1,end=ch===c2?v2:Math.max(...Object.keys(src).map(Number));n<=end;n++){if(!Object.hasOwn(src,n))return null;keys.push(refKey(b,ch,n))}}const refs=canonicalGroup(mode,keys);if(!refs?.length||refs.some(r=>!readLocalRef(mode,r)))return null;
+ if(!localTarget)return refs[0];
+ // An exact Atlas search targets a displayed verse inside the validated range.
+ // Merged/local labels are resolved only from the edition's existing audit.
+ const {c:chapter,v:verse}=localTarget;
+ if(![chapter,verse].every(Number.isSafeInteger)||chapter<1||verse<1)return null;
+ return refs.find(r=>{if(r.c!==chapter)return false;const label=refGroup(mode,r.b,r.c,r.v);return verse>=label.start&&verse<=label.end})||null;
+}
+window.__canonicalCanOpen=async(b,c,v,c2=c,v2=v,localTarget)=>!!await canonicalTarget(b,c,v,c2,v2,localTarget);
 // Thematic dataset addresses have been validated against the Synodal corpus.
 // This is a local-edition mapping hint, not permission to open the passage:
 // canonicalCanOpen and canonicalReaderNav still validate every loaded verse.
@@ -1369,14 +1385,25 @@ window.__canonicalAvailabilityHint=(b,c1,v1,c2,v2,audited=false)=>{
  return available?'partial':'unavailable'
 };
 
-window.__canonicalReaderNav=async(b,c,v,c2=c,v2=v)=>{const first=await canonicalTarget(b,c,v,c2,v2);return first?window.__readerNav(first.b,first.c,first.v):false};
+window.__canonicalReaderNav=async(b,c,v,c2=c,v2=v,localTarget)=>{const first=await canonicalTarget(b,c,v,c2,v2,localTarget);return first?window.__readerNav(first.b,first.c,first.v):false};
 
 window.__markNotes=()=>{const marks=new Set();try{for(const x of window.__noteEntries?.()||[]){for(const key of x.ks?.length?x.ks:[x.k]){if(!/^\w+\.\d+\.\d+$/.test(key||''))continue;const r=unpackRef(key);if(x.mode===br.mode){if(r.b===br.book&&r.c===+br.chapter&&readLocalRef(br.mode,r))marks.add(r.v);continue}const canon=favoriteCanon({...r,mode:x.mode});for(const c of canon){for(const t of canonicalRefs(br.mode,c.b,c.c,c.v)){if(t.b===br.book&&t.c===+br.chapter&&readLocalRef(br.mode,t))marks.add(t.v)}}}}}catch(e){}qa('#brReader .br-verse').forEach(a=>a.classList.toggle('has-note',marks.has(+a.id.slice(4))))};
 // Replace the original content after the original interface has initialized.
 const originalI18n=ui.i18n.bind(ui);
 let languageChange=0;
+const RU_EDITION_KEY='vahe-primary-ru-v1';
 ui.i18n=function(){
  const revision=++languageChange,book=br.book,chapter=br.chapter;
+ const from=document.documentElement.lang,to=lang();
+ // The globe changes UI language; a temporary visit to another language
+ // does not revoke the reader's selected Russian edition.
+ try{
+  if(from==='ru'&&to!=='ru'&&CMPLANG[br.mode]==='ru')localStorage.setItem(RU_EDITION_KEY,br.mode);
+  if(from!=='ru'&&to==='ru'){
+   const remembered=localStorage.getItem(RU_EDITION_KEY);
+   if(CMPLANG[remembered]==='ru'&&bookAvailable(B(),remembered)&&chapter<=chapterCount(B(),remembered))br.mode=remembered;
+  }
+ }catch(e){}
  const line=Math.min(innerHeight*.4,320);
  const visibleVerse=qa('#brReader .br-verse').find(verse=>{
   const rect=verse.getBoundingClientRect();
@@ -1390,8 +1417,12 @@ ui.i18n=function(){
  Promise.resolve(ready).then(()=>{
   if(revision!==languageChange||br.book!==book||br.chapter!==chapter||br.verse)return;
   const verse=document.getElementById(visibleVerse.id);
-  if(verse)readingScroll(scrollY+verse.getBoundingClientRect().top-offset);
-  else toTop();
+  if(verse){
+   // The old chapter DOM was replaced. Restore its reading anchor in one
+   // step instead of visibly traveling through unrelated verses.
+   suppressPlace();
+   scrollTo({top:scrollY+verse.getBoundingClientRect().top-offset,behavior:'instant'});
+  }else toTop();
  });
 };
 // Keep the four-language interface (ru, en, hy, de), prayer, notes, themes, particles, light/candle, audio, nature dock, fullscreen and all original controls.
@@ -1409,7 +1440,7 @@ function readLikes(){
  catch(e){return []}
 }
 let likes=readLikes()||[];
-const sameLike=(a,b)=>{if(a.b===b.b&&+a.c===+b.c&&+a.v===+b.v&&a.mode===b.mode)return true;const aa=favoriteCanon(a),bb=favoriteCanon(b);return !!aa.length&&!!bb.length&&aa.map(r=>refKey(r.b,r.c,r.v)).join()===bb.map(r=>refKey(r.b,r.c,r.v)).join()};
+const sameLike=(a,b)=>{if(a.mode&&a.mode===b.mode)return a.b===b.b&&+a.c===+b.c&&+a.v===+b.v;if(!a.mode&&!b.mode&&a.b===b.b&&+a.c===+b.c&&+a.v===+b.v)return true;const aa=favoriteCanon(a),bb=favoriteCanon(b);return !!aa.length&&!!bb.length&&aa.map(r=>refKey(r.b,r.c,r.v)).join()===bb.map(r=>refKey(r.b,r.c,r.v)).join()};
 const isL=(b,c,v)=>likes.some(x=>sameLike(x,{b,c,v,mode:br.mode}));
 function writeLike(ref,on){
  // Apply just this verse's change to the newest stored list, not a tab's stale copy.
@@ -1423,7 +1454,7 @@ const LT={ru:{t:'Избранные стихи',rm:'Убрать',save:'Сохр
 const lt=()=>LT[lang()]||LT.en;
 function favoriteUnsafe(x){return ['cass','arar','nasb','elb','rbo'].some(m=>Object.hasOwn(REF_MAP[m],refKey(x.b,x.c,x.v))||Object.values(REF_MAP[m]).some(a=>a?.includes(refKey(x.b,x.c,x.v))))}
 function favoriteCanon(x){if(x.mode)return localCanonical(x.mode,x.b,+x.c,+x.v);return favoriteUnsafe(x)?[]:[{b:x.b,c:+x.c,v:+x.v}]}
-function favoriteRows(x){const canon=favoriteCanon(x);if(!canon.length)return[];const sets=canon.map(r=>canonicalRefs(br.mode,r.b,r.c,r.v));return sets.some(x=>!x.length)?[]:uniqueRefs(sets.flat())}
+function favoriteRows(x){if(x.mode&&x.mode===br.mode){const b=x.b,c=+x.c,v=+x.v;return [{b,c,v,label:refGroup(br.mode,b,c,v).label}]}const canon=favoriteCanon(x);if(!canon.length)return[];const sets=canon.map(r=>canonicalRefs(br.mode,r.b,r.c,r.v));return sets.some(x=>!x.length)?[]:uniqueRefs(sets.flat())}
 function displayedRefText(raw){const e=document.createElement('div');e.innerHTML=txt(raw);return e.textContent.trim()}
 function verseText(x){const mode=br.mode,book=BOOKS.find(b=>b.k===x.b),refs=favoriteRows(x);if(!refs.length||!bookAvailable(book,mode))return noRef();if(!bookReady(mode,x.b)){loadBible(mode,x.b).then(()=>{if(br.mode===mode&&bookReady(mode,x.b))renderLikes()});return NTWAIT[lang()]||NTWAIT.ru}const rows=refs.map(r=>readLocalRef(mode,r));if(rows.some(r=>!r))return noRef();return rows.map(r=>(r.label!==String(r.v)||rows.length>1?'['+r.c+':'+r.label+'] ':'')+displayedRefText(refText(mode,r))).join(' ')}
 function favoriteLabel(x){const refs=favoriteRows(x);if(!refs.length)return likeRef(x);const a=refs[0],z=refs.at(-1),name=(BRBN[lang()]||BRBN.ru)[a.b]||BRBN.ru[a.b]||a.b;return name+' '+a.c+':'+a.label+(a.c!==z.c?'–'+z.c+':'+z.label:a.v!==z.v?'–'+z.label:'')}
@@ -1544,9 +1575,23 @@ function cmpPop(){const k=cmpKey();
  let h='<h5>'+esc(CL('title'))+'</h5><div class="bp-list"><button type="button" class="bp-i'+(cmp.on?' on':'')+'" data-x="on" aria-pressed="'+cmp.on+'">'+'<span class="cmp-check" aria-hidden="true">\u2713</span><span>'+esc(CL('on'))+'</span>'+'</button></div>';
  if(cmp.on&&k){h+='<h5>'+esc(CL('second'))+'</h5><div class="bp-list">'+cmpOptions().map(x=>'<button type="button" class="bp-i'+(x===k?' on':'')+'" data-x="lang" aria-pressed="'+(x===k)+'" data-v="'+x+'">'+esc(cmpName(x))+'</button>').join('')+'</div><div class="bp-list"><button type="button" class="bp-i'+(cmp.stat?' on':'')+'" data-x="stat" aria-pressed="'+cmp.stat+'">'+'<span class="cmp-check" aria-hidden="true">\u2713</span><span>'+esc(CL('always'))+'</span>'+'</button></div><p class="bp-h">'+esc(cmp.stat?CL('hintStat'):CL('hintTap'))+'</p>'}
  return h}
-function cmpAct(a,v){if(a==='on')cmp.on=!cmp.on;else if(a==='lang')cmp.k=v;else if(a==='stat')cmp.stat=!cmp.stat;saveCmp();applyCmp()}
+function cmpAct(a,v){
+ // Inline comparison expands every preceding verse. Keep the primary text
+ // that was being read in place while changing that layout.
+ const line=Math.min(innerHeight*.35,140);
+ const row=a==='stat'||(a==='on'&&cmp.stat)?qa('#brReader .br-verse').find(verse=>{
+  const rect=verse.getBoundingClientRect();return rect.bottom>line&&rect.top<innerHeight*.65;
+ }):null;
+ const anchor=row?.querySelector(':scope>.br-vtext'),offset=anchor?.getBoundingClientRect().top;
+ if(a==='on')cmp.on=!cmp.on;else if(a==='lang')cmp.k=v;else if(a==='stat')cmp.stat=!cmp.stat;
+ saveCmp();applyCmp();
+ if(anchor?.isConnected){
+  const delta=anchor.getBoundingClientRect().top-offset;
+  if(Math.abs(delta)>.5){suppressPlace();scrollBy({top:delta,behavior:'instant'})}
+ }
+}
 /* tap on a verse toggles the second translation; delayed so a double-tap (like) does not flicker it */
-document.addEventListener('click',e=>{if(!cmp.on||cmp.stat)return;const t=e.target;if(!t.closest)return;const a=t.closest('#brReader .br-verse');if(!a||t.closest('button,a'))return;
+document.addEventListener('click',e=>{if(!cmp.on||cmp.stat||q('#brPop.open[data-k="cmp"]'))return;const t=e.target;if(!t.closest)return;const a=t.closest('#brReader .br-verse');if(!a||t.closest('button,a'))return;
  try{if(String(getSelection()).length)return}catch(x){}
  if(a._ct){clearTimeout(a._ct);a._ct=0;return}
  a._ct=setTimeout(()=>{a._ct=0;toggleAlt(a)},340)});

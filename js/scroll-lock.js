@@ -20,7 +20,9 @@ function lockTouchMove(e){
  if(t.closest('#themes')&&Math.abs(e.touches[0].clientX-startX)>Math.abs(y-startY))return;
  var pop=t.closest&&t.closest('#brPop.drag');
  if(pop){e.preventDefault();return}                 /* скольжение пальцем по списку: страница стоит */
- var s=scroller(t);
+ // The audio settings are a scroller inside a shadow root; the event target
+ // outside that root is the host, not the element that needs to scroll.
+ var s=(t.id==='vahePremiumHost'&&e.composedPath().find(n=>n.id==='options'&&n.getRootNode().host===t))||scroller(t);
  if(!s){e.preventDefault();return}                  /* жест вне прокручиваемого окна */
  var atTop=s.scrollTop<=0,atBot=s.scrollTop+s.clientHeight>=s.scrollHeight-1;
  if((atTop&&dy>0)||(atBot&&dy<0))e.preventDefault(); /* край списка: не передаём странице */

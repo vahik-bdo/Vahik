@@ -9,3 +9,24 @@ test('existing 1 Timothy → Romans Constellation edge converts both directions'
 test('split, merged, reordered and editorial verse addresses do not invent Scripture',async()=>{const {api,br}=fixture(),T=api.__canonicalVerseText;br.mode='cass';assert.match(await T('phil',1,16,1,16),/соперничать/);assert.match(await T('2cor',11,32,11,32),/\[11:33\]/);assert.match(await T('mt',17,21,17,21),/нет этого места/);assert.match(await T('mk',7,16,7,16),/нет этого места/);assert.match(await T('mt',21,28,21,28),/нет этого места/);assert.doesNotMatch(await T('mt',21,28,21,31),/нет этого места/);assert.match(await T('mt',17,20,17,22),/17:21/);br.mode='rbo';assert.match(await T('gen',18,3,18,3),/\[18:2–3\]/);assert.equal(await api.__canonicalReaderNav('gen',18,3),true);assert.equal(br.verse,2);assert.match(await T('jn',20,19,20,19),/\[20:20\]/);assert.match(await T('dan',3,24,3,24),/нет этого места/);assert.equal(await api.__canonicalReaderNav('dan',3,91),true);assert.equal(br.verse,24);assert.match(await T('zeph',3,20,3,20),/\[3:19–20\]/);br.mode='elb';assert.match(await T('lk',17,37,17,37),/Aas|Leichnam/);br.mode='nasb';assert.match(await T('2cor',13,13,13,13),/grace of the Lord/);});
 
 test('whole range navigation respects missing local text and grouped verses',async()=>{const {api,br}=fixture();br.mode='cass';assert.equal(await api.__canonicalCanOpen('acts',24,1,24,9),false);assert.equal(await api.__canonicalReaderNav('acts',24,1,24,9),false);assert.equal(br.book,'jn');assert.equal(await api.__canonicalCanOpen('mt',21,28,21,31),true);assert.equal(await api.__canonicalReaderNav('mt',21,28,21,31),true);assert.equal(br.book,'mt');assert.equal(await api.__canonicalCanOpen('rom',14,24,14,26),true);assert.equal(await api.__canonicalReaderNav('rom',14,24,14,26),true);assert.equal(br.chapter,16);assert.equal(br.verse,25);br.mode='syn';assert.equal(await api.__canonicalReaderNav('acts',24,1,24,9),true)});
+
+test('exact displayed targets stay inside audited ranges and handle shifted and merged verses',async()=>{
+ const {api,br}=fixture(),can=api.__canonicalCanOpen,nav=api.__canonicalReaderNav;
+ for(const [mode,c,v] of [['syn',14,25],['cass',16,26],['rbo',16,26]]){
+  br.mode=mode;
+  assert.equal(await can('rom',14,24,14,26,{c,v}),true);
+  assert.equal(await can('rom',14,24,14,26,{c,v:v+2}),false);
+  assert.equal(await nav('rom',14,24,14,26,{c,v}),true);
+  assert.deepEqual([br.mode,br.book,br.chapter,br.verse],[mode,'rom',c,v]);
+  assert.equal(await nav('rom',14,24,14,26,{c,v:v+2}),false);
+  assert.deepEqual([br.chapter,br.verse],[c,v]);
+ }
+ br.mode='cass';
+ assert.equal(await nav('2cor',11,32,11,32,{c:11,v:33}),true);
+ assert.equal(br.verse,33);
+ assert.equal(await can('acts',24,1,24,9,{c:24,v:2}),false);
+ assert.equal(await nav('acts',24,1,24,9,{c:24,v:2}),false);
+ br.mode='rbo';
+ assert.equal(await nav('gen',18,3,18,3,{c:18,v:3}),true);
+ assert.equal(br.verse,2);
+});

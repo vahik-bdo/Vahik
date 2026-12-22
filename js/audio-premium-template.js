@@ -66,6 +66,14 @@ button, .transport button{flex-shrink:0}
 }
 #playerOptions{font-size:21px;width:36px}
 #options{position:absolute;right:0;bottom:calc(100% + 8px);width:min(260px,100%);max-height:min(50dvh,330px);overflow:auto;padding:10px 12px;pointer-events:auto;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(20px);border:1px solid var(--edge);border-radius:18px;box-shadow:0 10px 25px #0003}
+/* In short landscape the close button above the player must remain tappable. */
+@media (max-width:880px) and (max-height:500px) and (orientation:landscape) and (pointer:coarse){
+ :host(.panel){left:max(12px,env(safe-area-inset-left),calc(100% - var(--panel-width) + 12px))}
+ :host(.panel) #options{
+  max-height:min(50dvh,max(44px,calc(100dvh - max(var(--lift,12px),env(safe-area-inset-bottom)) - var(--player-layout-height,74px) - 16px - max(var(--commentary-head-edge,0px),env(safe-area-inset-top)))));
+  overscroll-behavior-y:contain
+ }
+}
 #options button{width:100%;height:auto;min-height:38px;display:flex;text-align:left;justify-content:flex-start;border-radius:8px;padding:4px}
 #sourceInfo{display:block;color:var(--head);font-size:12px;padding:5px 4px 8px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
 #options label{display:flex;align-items:center;gap:8px;justify-content:space-between;min-height:42px;padding:4px}

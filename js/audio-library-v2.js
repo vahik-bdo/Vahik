@@ -2,6 +2,7 @@
 const audioLibrary=(()=>{
  const S={title:['Аудиобиблиотека','Audio library','Ձայնադարան','Audiothek'],back:['Назад','Back','Հետ','Zurück'],close:['Закрыть','Close','Փակել','Schließen'],chapter:['Глава','Chapter','Գլուխ','Kapitel'],homily:['Беседа','Homily','Ճառ','Homilie'],section:['Отдел','Section','Բաժին','Abschnitt'],part:['Часть','Part','Մաս','Teil'],play:['Слушать','Play','Լսել','Abspielen'],pause:['Пауза','Pause','Դադար','Pause'],resume:['Продолжить','Resume','Շարունակել','Fortsetzen'],start:['С начала','From start','Սկզբից','Von Anfang'],history:['История','History','Պատմություն','Verlauf'],clear:['Очистить историю','Clear history','Մաքրել պատմությունը','Verlauf löschen'],previous:['Предыдущая позиция','Previous position','Նախորդ դիրքը','Vorherige Position'],written:['К русскому тексту','Open Russian text','Դեպի ռուսերեն տեքստը','Zum russischen Text'],sleep:['Таймер сна','Sleep timer','Քնի ժամաչափ','Schlaftimer'],off:['Выключен','Off','Անջատված','Aus'],minutes:['мин','min','ր','Min.'],endChapter:['До конца главы','End of chapter','Մինչև գլխի վերջը','Kapitelende'],endUnit:['До конца беседы / отдела','End of unit','Մինչև բաժնի վերջը','Abschnittsende'],endBook:['До конца книги','End of book','Մինչև գրքի վերջը','Buchende'],waiting:['Загрузка…','Loading…','Բեռնվում է…','Laden…'],missingFile:['Прослушивание откроется после подтверждения прав на публикацию.','Playback awaits distribution clearance.','Լսումը հասանելի կլինի իրավունքների հաստատումից հետո։','Wiedergabe nach Freigabe der Rechte.'],missing:['Нет аудио','No audio','Ձայնագրություն չկա','Keine Aufnahme'],partial:['Неполная запись','Partial recording','Մասնակի ձայնագրություն','Unvollständige Aufnahme'],fallback:['Вход с начала раздела, не точная граница главы','Starts at unit, not exact chapter boundary','Բաժնի սկիզբը, ոչ գլխի ճշգրիտ սահմանը','Abschnittsbeginn, keine exakte Kapitelgrenze'],failed:['Не удалось воспроизвести или загрузить','Unable to play or load','Չհաջողվեց բեռնել կամ նվագարկել','Laden oder Wiedergabe fehlgeschlagen'],gesture:['Нажмите ▶ ещё раз','Press ▶ again','Կրկին սեղմեք ▶','Erneut ▶ drücken'],unsupported:['Формат не поддерживается браузером','Format not supported','Ձևաչափը չի աջակցվում','Format nicht unterstützt'],durationMismatch:['Длительность не совпадает с каталогом','Duration differs from catalogue','Տևողությունը չի համապատասխանում','Dauer weicht vom Katalog ab'],sleepDone:['Таймер завершён','Sleep timer ended','Ժամաչափն ավարտվել է','Schlaftimer beendet'],complete:['Прослушивание завершено','Finished','Ավարտված է','Abgeschlossen'],unknown:['Старая позиция не подтверждена; выберите главу','Old position unverified; select a chapter','Հին դիրքը հաստատված չէ. ընտրեք գլուխ','Alte Position ungeprüft; Kapitel wählen'],extra:['Вступления и приложения','Introductions and appendices','Նախաբաններ և հավելվածներ','Einleitungen und Anhänge'],units:['Авторские разделы','Author’s units','Հեղինակային բաժիններ','Autorenabschnitte'],speed:['Скорость','Speed','Արագություն','Tempo'],volume:['Громкость','Volume','Ձայն','Lautstärke'],seek:['Позиция','Position','Դիրք','Position'],prev:['Предыдущая запись','Previous track','Նախորդ ձայնագրություն','Vorherige Aufnahme'],next:['Следующая запись','Next track','Հաջորդ ձայնագրություն','Nächste Aufnahme']};
  Object.assign(S,{collections:['Коллекции','Collections','Հավաքածուներ','Sammlungen'],books:['Книги','Books','Գրքեր','Bücher'],recordings:['записей','recordings','ձայնագրություններ','Aufnahmen'],works:['произведений','works','ստեղծագործություններ','Werke'],group:['коллекций','collections','հավաքածուներ','Sammlungen'],continueListening:['Продолжить слушать','Continue listening','Շարունակել լսել','Weiterhören'],allChapters:['Главы','Chapters','Գլուխներ','Kapitel'],collapse:['Свернуть','Minimize','Փոքրացնել','Minimieren'],theme:['Сменить тему','Switch theme','Փոխել թեման','Design wechseln'],lite:['Облегчённые эффекты','Reduced effects','Թեթև էֆեկտներ','Reduzierte Effekte'],bookScale:['Шкала книги','Book timeline','Գրքի ժամանակագիծ','Buch-Zeitleiste'],chapterScale:['Шкала главы / раздела','Chapter / unit timeline','Գլխի / բաժնի ժամանակագիծ','Kapitel-/Abschnittszeitleiste'],decor:['Декоративная шкала, не анализ звука','Decorative timeline, not audio analysis','Դեկորատիվ ժամանակագիծ','Dekorative Zeitleiste, keine Audioanalyse'],noHistory:['История пока пуста','No listening history yet','Պատմությունը դատարկ է','Noch kein Verlauf'],minus:['Назад на 15 секунд','Back 15 seconds','Հետ 15 վրկ','15 Sekunden zurück'],plus:['Вперёд на 15 секунд','Forward 15 seconds','Առաջ 15 վրկ','15 Sekunden vor'],loading:['Загрузка каталога…','Loading catalogue…','Բեռնվում է…','Katalog wird geladen…']});
+ S.catalogRetry=['Не удалось загрузить каталог. Нажмите «Аудио» ещё раз.','Could not load the catalogue. Tap Audio to retry.','Չհաջողվեց բեռնել կատալոգը։ Նորից սեղմեք «Աուդիո»։','Katalog konnte nicht geladen werden. Zum Wiederholen auf Audio tippen.'];
  S.remoteMissing=['Запись отсутствует на сервере. Попробуйте позже.','Recording missing on the server. Try again later.','Ձայնագրությունը սերվերում բացակայում է։ Փորձեք ավելի ուշ։','Aufnahme auf dem Server nicht gefunden. Bitte später erneut versuchen.'];
  Object.assign(S,{
   settings:['Настройки воспроизведения','Playback settings','Նվագարկման կարգավորումներ','Wiedergabeeinstellungen'],
@@ -24,7 +25,7 @@ const audioLibrary=(()=>{
  const transport=[['prev',-1],['next',1]];
  let curtainCtl,lang=0,player,voice,host,root,shell,request=0,lastWave='',lastTitle='',currentState=null;
  // A restored position is not an active listening session. Keep the bookmark, not the curtain.
- let listeningSession=false,heardAudio=false,previewOpen=false;
+ let listeningSession=false,heardAudio=false,previewOpen=false,mobilePreviewTrigger=null;
  const chapterPreviews=new WeakMap();
  const t=k=>S[k]?.[lang]||k;
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
@@ -132,7 +133,12 @@ const audioLibrary=(()=>{
    idle=setTimeout(()=>{if($('#options').hidden)fold(true)},20000);
  }
  function fold(on,instant){
-  if(on&&!listeningSession&&!currentState?.desired){previewOpen=false;if(currentState)renderPlayer(currentState);return}
+  if(on&&!listeningSession&&!currentState?.desired){
+   const back=root.activeElement&&mobilePreviewTrigger;
+   mobilePreviewTrigger=null;previewOpen=false;if(currentState)renderPlayer(currentState);
+   if(back?.isConnected&&back.offsetWidth)back.focus({preventScroll:true});
+   return
+  }
   const hadFocus=root.activeElement;
   if(on&&!$('#options').hidden)options(false);
   const change=on!==shell.classList.contains('folded');
@@ -148,6 +154,11 @@ const audioLibrary=(()=>{
   const panel=document.querySelector('#brCommentary.open');
   host.classList.toggle('panel',!!panel);
   host.style.setProperty('--panel-width',panel?panel.offsetWidth+'px':'100%');
+  if(panel){
+   const head=panel.querySelector('.br-com-head');
+   host.style.setProperty('--commentary-head-edge',Math.ceil(head?.getBoundingClientRect().bottom||0)+'px');
+   host.style.setProperty('--player-layout-height',shell.offsetHeight+'px');
+  }
   const rect=shell.getBoundingClientRect();
   let bottom=12;
   const navigation=document.getElementById('vaheMobileNav');
@@ -181,7 +192,7 @@ const audioLibrary=(()=>{
   syncSite();labels();$('#curtain').inert=true;
   new MutationObserver(syncSite).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
   const resize=new ResizeObserver(place);
-  for(const x of document.querySelectorAll('#dock,#dt,#brComTop,.br-com-foot,#brCommentary,#brRt,#vahePremiumHost,#vaheMobileNav'))resize.observe(x);
+  for(const x of document.querySelectorAll('#dock,#dt,#brComTop,.br-com-head,.br-com-foot,#brCommentary,#brRt,#vahePremiumHost,#vaheMobileNav'))resize.observe(x);
   new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['class']});
   window.addEventListener('resize',place);
   const panel=document.getElementById('brCommentary');
@@ -494,10 +505,12 @@ const audioLibrary=(()=>{
    }
   });
  }
+ // A retained playback cursor is not an open listening session.
+ function hasPlayerView(s){return !!(s?.d&&s.p&&(listeningSession||previewOpen||s.desired))}
  function renderPlayer(s){
   const previous=currentState;
   currentState=s;
-  if(s.desired){listeningSession=true;previewOpen=false}
+  if(s.desired){listeningSession=true;previewOpen=false;mobilePreviewTrigger=null}
   if(s.playing)heardAudio=true;
   if(!s.desired&&['complete','sleepDone'].includes(s.status)&&previous?.status!==s.status){
    listeningSession=heardAudio=previewOpen=false;
@@ -505,7 +518,7 @@ const audioLibrary=(()=>{
   if(!s.desired&&!heardAudio&&previous?.desired&&['failed','remoteMissing','unsupported','durationMismatch','gesture','missingFile'].includes(s.status)){
    listeningSession=false;previewOpen=true;
   }
-  const has=!!s.d&&!!s.p&&(listeningSession||previewOpen||s.desired),first=host.hidden&&has;
+  const has=hasPlayerView(s),first=host.hidden&&has;
   $('#pl').hidden=host.hidden=!has;
   document.documentElement.classList.toggle('library-playing',s.playing);
   shell.toggleAttribute('data-play',s.playing);
@@ -604,6 +617,28 @@ const audioLibrary=(()=>{
   };
   b=inline(node,()=>run(false),kind);
   if(b&&kind==='chapter')chapterPreviews.set(b,()=>run(true));
+  // A work can have audio for some, but not all, of its written homilies.
+  if(b&&kind==='commentary'&&collection==='chrysostom'&&mode==='unit'){
+   const info=document.createElement('small');info.className='audio-unit-state';info.setAttribute('role','status');b.replaceWith(info);
+   const verify=async()=>{
+    info.textContent=t('loading');info.dataset.state='loading';
+    try{
+     const work=await audioCatalogV2.find(collection,key);
+     const d=work&&info.isConnected?await audioCatalogV2.get(work.id):null;
+     if(!info.isConnected)return;
+     const u=d&&audioCatalogV2.unitFor(d.work,n),p=u&&audioV2Core.unitEntry(d.work,d.tl,u.id);
+     if(p&&d.files[p.fileId]?.available){info.replaceWith(b);return}
+     if(u){info.dataset.state='unavailable';info.textContent=t('missing');return}
+     info.dataset.state='missing';
+     info.textContent=['Для этого текста нет аудио в каталоге','No recording in the catalogue for this text','Այս հատվածի ձայնագրությունը ձայնադարանում չկա','Für diesen Text ist keine Aufnahme im Katalog'][lang];
+    }catch{
+     if(!info.isConnected)return;
+     info.dataset.state='error';const retry=btn('btn',['Проверить аудио ещё раз','Retry audio lookup','Նորից ստուգել ձայնագրությունը','Audio erneut prüfen'][lang],verify);
+     info.replaceChildren(retry);
+    }
+   };
+   verify();return;
+  }
   if(b&&kind==='commentary'&&collection){
    audioCatalogV2.find(collection,key).then(work=>{
     if(!work&&b.isConnected)b.remove();
@@ -620,15 +655,57 @@ const audioLibrary=(()=>{
   if(!collection||!node||!isCurrent)return;
   const source=node.querySelector('.br-src-l');
   if(!source)return;
-  // Don't expose a chapter button for an unavailable edition, unmapped
-  // chapter or unpublished recording. Ignore results for an old view.
-  audioCatalogV2.find(collection,key).then(async item=>{
-   if(!item||!isCurrent())return;
-   const detail=await audioCatalogV2.get(item.id);
-   const entry=audioV2Core.chapterEntry(detail.work,detail.tl,n);
-   if(entry.status==='available'&&!entry.fallbackReason&&detail.files[entry.position?.fileId]?.available&&
-      isCurrent()&&source.isConnected&&source.parentElement===node)bind();
-  }).catch(()=>{}); // Loading the Bible text does not depend on the audio catalogue.
+  // The mobile menu can be used before the verified inline button is ready.
+  // Keep the probe on this render's source element, not on the reusable header.
+  const probe={state:'pending',live:()=>isCurrent()&&source.isConnected&&source.parentElement===node};
+  chapterAvailability.set(source,probe);
+  probe.load=()=>{
+   probe.state='pending';
+   probe.ready=(async()=>{
+    try{
+     const item=await audioCatalogV2.find(collection,key);
+     if(!probe.live())return;
+     if(!item){probe.state='missing';return}
+     const detail=await audioCatalogV2.get(item.id);
+     if(!probe.live())return;
+     const entry=audioV2Core.chapterEntry(detail.work,detail.tl,n);
+     if(entry.status==='available'&&!entry.fallbackReason&&detail.files[entry.position?.fileId]?.available){
+      bind();probe.state='ready';
+     }else probe.state='missing';
+    }catch{probe.state='failed'}
+   })();
+  };
+  probe.load();
+ }
+ const chapterAvailability=new WeakMap();
+ let catalogWait=null;
+ async function openMobileWhenReady(){
+  catalogWait?.abort();init();
+  if(hasPlayerView(currentState)||document.querySelector('#brMeta .chapter-listen'))return mobileOpen();
+  const source=document.querySelector('#brMeta .br-src-l'),probe=chapterAvailability.get(source);
+  if(!probe){toast(t(document.querySelector('#brReader[aria-busy="true"]')?'loading':'missing'));return}
+  if(probe.state==='failed')probe.load();
+  if(probe.state==='missing'){toast(t('missing'));return}
+  if(probe.state!=='pending')return mobileOpen();
+  const controller=new AbortController(),{signal}=controller;
+  catalogWait=controller;
+  const message=t('loading'),note=$('#toast');
+  toast(message);clearTimeout(toast.timer);
+  const cancel=()=>controller.abort();
+  for(const name of ['pointerdown','click','keydown'])document.addEventListener(name,cancel,{capture:true,signal});
+  window.addEventListener('pagehide',cancel,{signal});
+  signal.addEventListener('abort',()=>{
+   if(catalogWait!==controller)return;
+   catalogWait=null;
+   if(note.textContent===message){note.classList.remove('on');if($('#pl').hidden)host.hidden=true}
+  },{once:true});
+  await probe.ready;
+  if(signal.aborted)return;
+  controller.abort();
+  if(!probe.live())return;
+  if(probe.state==='ready')return mobileOpen();
+  toast(t(probe.state==='failed'?'catalogRetry':'missing'));
+
  }
  // group keys are written block starts, not necessarily individual verses.
  function commentaryScopeLabel(anchors,writtenBlocks){
@@ -710,13 +787,24 @@ const audioLibrary=(()=>{
   if(!grouped||v==null)link(body.querySelector('.com-auth'),collection,key,n,'commentary',mode);
   if(grouped&&v!==0)verseGroups(body,key,n,v,writtenBlocks);
  }
- function mobileOpen(){
+ async function mobileOpen(){
   init();
-  if(currentState?.p){previewOpen=true;renderPlayer(currentState);fold(false);return}
-  const chapter=document.querySelector('#brMeta .chapter-listen');
-  const preview=chapter&&chapterPreviews.get(chapter);
-  if(preview){preview();return}
-  toast(t('missing'));
+  const trigger=document.getElementById('mbMore'),origin=document.activeElement;
+  if(hasPlayerView(currentState)){previewOpen=true;renderPlayer(currentState);fold(false)}
+  else{
+   const chapter=document.querySelector('#brMeta .chapter-listen');
+   const preview=chapter&&chapterPreviews.get(chapter);
+   if(!preview){toast(t('missing'));return}
+   const pending=preview(),token=request;
+   await pending;
+   if(token!==request)return;
+  }
+  // More hides its action before the audio catalog resolves. Move focus to the
+  // opened player, unless the reader has since moved on to another control.
+  if(!host.offsetWidth||$('#pl').hidden||!trigger||
+     (document.activeElement!==origin&&document.activeElement!==document.body))return;
+  mobilePreviewTrigger=trigger;
+  $('#mplay').focus({preventScroll:true});
  }
- return {chapter,commentary,mobileOpen};
+ return {chapter,commentary,mobileOpen:openMobileWhenReady};
 })();

@@ -16,7 +16,7 @@ html.cross-reading #mbZenExit,body:has(#hnt,#brCommentary.open,dialog[open]) #mb
 }
 #vaheMobileNav{bottom:var(--mb-safe);height:var(--mb-nav);grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px;
  /* Tint is confined to the rounded control itself. */
- background:color-mix(in srgb,color-mix(in srgb,var(--bg) 90%,var(--fg)) 88%,transparent);
+ background:color-mix(in srgb,color-mix(in srgb,var(--bg) 90%,var(--fg)) 97%,transparent);
 }
 #vaheMobileNav button,#vaheMobileMore button{color:inherit;background:none;border:0;border-radius:15px;font:inherit;cursor:pointer;min-width:0;touch-action:manipulation;transform:none!important;translate:none!important;scale:none!important;animation:none!important}
 #vaheMobileNav button{display:grid;align-content:center;justify-items:center;gap:3px;font-size:10.5px;letter-spacing:-.025em;padding:1px}

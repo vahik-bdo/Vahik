@@ -47,8 +47,13 @@ function mk(){if(sh)return;sc=document.createElement('div');sc.id='pvScrim';sh=d
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sh.classList.contains('open'))close(true)});
  sh.querySelector('.pv-list').addEventListener('click',async function(e){var b=e.target.closest('[data-i]');if(!b)return;var s=cur[+b.dataset.i];if(!s)return;if(await window.__canonicalReaderNav?.(s.b,s.c1,s.v1,s.c2,s.v2)){close();return}let p=b.closest('.pv-item')?.querySelector('.pv-text');if(!p){p=document.createElement('p');p.className='pv-text';b.closest('.pv-item')?.append(p)}if(p)p.textContent=window.__referenceUnavailable?.()||'—'})}
 var cur=[];
+function focusReadingVerse(verse){
+ const focus=()=>{if(!sh.classList.contains('open')&&verse?.isConnected&&!verse.closest('[inert]')){if(!verse.hasAttribute('tabindex'))verse.tabIndex=-1;verse.focus({preventScroll:true})}};
+ // On mobile the focus controller releases the reader's inert state on close.
+ if(verse?.closest('[inert]'))queueMicrotask(focus);else focus();
+}
 function close(restore=false){if(!sh)return;tok++;sh.classList.remove('open');sc.classList.remove('on');document.documentElement.classList.remove('pv-open');
- if(restore){var active=returnFocus?.checkVisibility?.()?returnFocus:document.querySelector('#mbMore');if(active?.checkVisibility?.())active.focus({preventScroll:true})}
+ if(restore){var active=returnFocus?.checkVisibility?.()?returnFocus:document.querySelector('#mbMore');if(active?.matches?.('#brReader .br-verse'))focusReadingVerse(active);else if(active?.checkVisibility?.())active.focus({preventScroll:true})}
  returnFocus=null}
 function text(s){var f=window.__canonicalVerseText;return f?f(s.b,s.c1,s.v1,s.c2,s.v2):Promise.resolve('')}
 var VR=null,VX=/^(\w+) (\d+):(\d+)(?:-(?:(\d+):)?(\d+))?$/;
@@ -62,7 +67,7 @@ function quotes(title,book,ch,vs){var out=[],seen={};vrows().forEach(function(r)
  r.els.forEach(function(e){if(e.b===book)return;var k=e.b+e.c1+':'+e.v1+'-'+e.c2+':'+e.v2;if(seen[k])return;seen[k]=1;out.push({b:e.b,c1:e.c1,v1:e.v1,c2:e.c2,v2:e.v2,note:r.note,maybe:r.maybe})})});
  return out.sort(cmp)}
 window.__parallelsFor=function(book,ch,vs){return find(book,ch,vs).length};
-window.__showParallels=function(book,ch,vs,refLabel,initial){mk();if(!sh.classList.contains('open'))returnFocus=document.activeElement;const originalCh=ch,M=window.__canonicalSelection?.(book,ch,vs),blocked=!M;if(initial!==2){if(M){book=M.book;ch=M.ch;vs=M.vs}else vs=[]}else if(M&&M.ch===originalCh)vs=M.vs;else vs=[];var l=L(),groups=find(book,ch,vs),my=++tok,qs=[];cur=[];
+window.__showParallels=function(book,ch,vs,refLabel,initial){mk();if(!sh.classList.contains('open'))returnFocus=(initial!==2&&vs.length?document.getElementById('brv-'+vs[0]):null)||document.activeElement;const originalCh=ch,M=window.__canonicalSelection?.(book,ch,vs),blocked=!M;if(initial!==2){if(M){book=M.book;ch=M.ch;vs=M.vs}else vs=[]}else if(M&&M.ch===originalCh)vs=M.vs;else vs=[];var l=L(),groups=find(book,ch,vs),my=++tok,qs=[];cur=[];
  sh.querySelector('.pv-grab').ariaLabel=({ru:'Закрыть',en:'Close',hy:'Փակել',de:'Schließen'})[document.documentElement.lang]||'Close';
  sh.querySelector('.pv-title').textContent=initial===2&&document.documentElement.lang==='ru'?'Атлас главы':l.t;sh.querySelector('.pv-sub').textContent=refLabel||'';
  var host=sh.querySelector('.pv-list');var tabs=sh.querySelector('.at-tabs');var supported=document.documentElement.lang==='ru'&&window.__atlas;tabs.hidden=!supported;host.innerHTML='<div class="at-list"></div><div class="at-extra" hidden></div>';var box=host.querySelector('.at-list'),extra=host.querySelector('.at-extra');
@@ -76,12 +81,16 @@ window.__showParallels=function(book,ch,vs,refLabel,initial){mk();if(!sh.classLi
   var graphBase=groups.map(function(g){return{t:localText('titles',g.t),items:g.q.length?g.q:g.items}}).filter(function(g){return g.items.length});
   var graphGroups=graphBase.slice(),mode=-1,themeStarted=false,themeBusy=false,themeSet=[],shown=0;
   var themeHost=document.createElement('section');themeHost.className='at-theme-list';box.appendChild(themeHost);
-  async function open(e){if(await window.__canonicalReaderNav?.(e.b,e.c1,e.v1,e.c2,e.v2)){close();return true}return false}
+  async function open(e,localTarget){if(await window.__canonicalReaderNav?.(e.b,e.c1,e.v1,e.c2,e.v2,localTarget)){
+   close();
+   if(localTarget)focusReadingVerse(document.querySelector('#brReader .br-verse.target'));
+   return true
+  }return false}
   function overlap(a,b){return a.b===b.b&&(a.c1*1000+a.v1<=b.c2*1000+b.v2)&&(b.c1*1000+b.v1<=a.c2*1000+a.v2)}
   function moreThemes(){
    var old=themeHost.querySelector('.at-more-themes');old?.remove();
    for(const g of themeSet.slice(shown,shown+4)){
-    var part=document.createElement('div');part.innerHTML='<h4 class="pv-story">'+esc(g.t)+' · '+g.items.length+'</h4><p class="pv-nt">Автоматически отобранные связи OpenBible.info по темам, словам и событиям; не толкование.</p>';
+    var part=document.createElement('div');part.innerHTML='<h4 class="pv-story">'+esc(g.t)+' · '+g.items.length+'</h4><p class="pv-nt">'+esc(window.__atlas.themeAttribution(g).note)+'</p>';
     for(const e of g.items){var n=cur.push(e)-1;let item=document.createElement('details');item.className='pv-item at-theme-item';item.innerHTML='<summary><b class="pv-ref">'+esc(label(e))+'</b></summary><p class="pv-text">'+esc(l.load)+'</p>'+go(n);part.appendChild(item);
      let loaded=false;item.ontoggle=function(){if(!item.open||loaded||my!==tok)return;loaded=true;text(e).then(function(t){if(my===tok&&item.isConnected)item.querySelector('.pv-text').textContent=plain(t)||'—'}).catch(function(){if(item.isConnected)item.querySelector('.pv-text').textContent='Текст недоступен.'})}
     }
@@ -93,7 +102,7 @@ window.__showParallels=function(book,ch,vs,refLabel,initial){mk();if(!sh.classLi
   function updateThemes(){
    themeSet=window.__atlas.themes(book,ch,vs).map(function(g){return{...g,items:g.items.filter(function(s){return !graphBase.some(function(x){return x.items.some(function(t){return overlap(s,t)})})})}}).filter(function(g){return g.items.length});
    graphGroups=graphBase.concat(themeSet);themeHost.innerHTML='';shown=0;
-   if(themeSet.length){themeHost.innerHTML='<p class="at-footer"><a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noopener">OpenBible.info Cross References</a> · CC BY 4.0, автоматический отбор VAHE.</p>';moreThemes()}
+   if(themeSet.length){themeHost.innerHTML=Array.from(new Set(themeSet.map(g=>window.__atlas.themeAttribution(g).footer))).join('');moreThemes()}
    else if(!graphBase.length&&themeStarted&&!themeBusy)themeHost.textContent='Для выбранного стиха тематических подсказок пока нет.';
   }
   function ensureThemes(){
