@@ -1188,12 +1188,52 @@ document.addEventListener('keydown',e=>{
  if(q('dialog[open],#modal.open,#brCommentary.open,#brSearch.open'))return;
  e.preventDefault();zenOff();
 });
+// The bound modal is created only on demand. Back traverses life → shelf → Bible.
+const saintKey='vaheSaintsFolio', saintRoute=()=>history.state?.[saintKey];
+let saintShell, saintBody, saintTitle, saintBack, saintOrigin, saintPending, saintTicket=0, saintRetry=0;
+function saintVisit(r){
+ if(lang()!=='ru')return;
+ history.pushState({...history.state,[saintKey]:r},'');saintPaint()
+}
+function saintLaunch(trigger){if(lang()!=='ru'||saintRoute())return;saintOrigin=trigger;saintVisit({view:'shelf',id:'mary'})}
+function saintPaint(){
+ const r=saintRoute(),ticket=++saintTicket;
+ if(!r||lang()!=='ru'){
+  if(saintShell?.open){saintShell.close();saintBody.replaceChildren();const target=[saintOrigin,q('#mbMore'),q('#brRt')].find(n=>n?.getClientRects().length);target?.focus({preventScroll:true})}
+  return
+ }
+ if(!saintShell){
+  saintShell=document.createElement('dialog');saintShell.id='vaheSaintsFolio';saintShell.lang='ru';saintShell.setAttribute('aria-labelledby','saintFolioTitle');
+  const bar=document.createElement('header');bar.className='vp-bar';
+  saintTitle=document.createElement('h2');saintTitle.id='saintFolioTitle';
+  saintBack=document.createElement('button');saintBack.type='button';saintBack.className='vp-close';saintBack.onclick=()=>history.back();bar.append(saintTitle,saintBack);
+  saintBody=document.createElement('div');saintBody.className='vp-scroll';saintBody.setAttribute('role','region');saintBody.setAttribute('aria-label','Содержимое святцев');saintBody.tabIndex=0;
+  saintShell.addEventListener('cancel',e=>{e.preventDefault();history.back()});saintShell.append(bar,saintBody);document.body.append(saintShell);
+  new MutationObserver(()=>{if(saintRoute()&&lang()!=='ru'){const n=saintRoute().view==='life'?2:1;saintPaint();history.go(-n)}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ }
+ const style=document.getElementById('saintFolioStyle');if(!style){const l=document.createElement('link');l.rel='stylesheet';l.id='saintFolioStyle';l.href='assets/saints/folio-v2/reader.css';l.onerror=()=>l.remove();document.head.append(l)}
+ saintShell.dataset.theme=['ice','warm-parchment'].includes(document.documentElement.dataset.theme)?'day':'night';
+ saintShell.dataset.saint=r.id;
+ saintTitle.textContent=r.view==='life'?(({mary:'Мария Египетская',george:'Георгий Победоносец',mark:'Марк Евангелист'}[r.id]||'Житие')):'Лик и слово';saintBack.textContent=r.view==='life'?'К святцам':'Закрыть';
+ if(!saintShell.open)saintShell.showModal();saintBack.focus({preventScroll:true});
+ const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent='Открываются святцы…';saintBody.replaceChildren(msg);
+ const live=()=>ticket===saintTicket&&saintShell.open&&lang()==='ru';
+ const failure=()=>{if(!live())return;++saintTicket;msg.textContent=navigator.onLine?'Не удалось открыть раздел. Чтение Библии сохранено.':'Без сети этот раздел ещё недоступен. Чтение Библии сохранено.';const retry=document.createElement('button');retry.type='button';retry.textContent='Повторить';retry.onclick=saintPaint;saintBody.replaceChildren(msg,retry);retry.focus({preventScroll:true})};
+ let timer;
+ saintPending??=import(new URL('assets/saints/folio-v2/reader.mjs',document.baseURI).href+(saintRetry?'?retry='+saintRetry:'')).catch(e=>{saintPending=null;saintRetry++;throw e});
+ Promise.race([saintPending.then(m=>m.render({r,body:saintBody,dialog:saintShell,live,visit:saintVisit,select(id){history.replaceState({...history.state,[saintKey]:{view:'shelf',id}},'');saintPaint()}})),new Promise((_,bad)=>{timer=setTimeout(()=>bad(Error('timeout')),15000)})]).catch(failure).finally(()=>clearTimeout(timer))
+}
+addEventListener('popstate',()=>{if(saintRoute()||saintShell?.open)saintPaint()});
+if(saintRoute())addEventListener('load',saintPaint,{once:true});
 function buildRail(){const b=q('#brRb');if(!b)return;{const t=q('#brRt');if(t)t.setAttribute('aria-label',tr('a_menu'))}const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['nav',svg(IC.book),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en],...(lang()==='ru'?[['atlas',svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/>'),'Атлас главы']]:[])];
+if(lang()==='ru')it.push(['saints',svg(IC.book),'Святцы']);
 b.innerHTML='<div id="brRpos"></div>'+it.map(([a,i,l])=>`<button type="button" class="br-rb" data-a="${a}">${i}<span>${esc(l)}</span></button>`).join('');
+b.querySelector('[data-a="saints"]')?.setAttribute('aria-haspopup','dialog');
 b.onclick=e=>{const x=e.target.closest('[data-a]');if(!x)return;e.stopPropagation();rail(x.dataset.a)};railSync();cmpRail();actSync();syncChapterControls();const pp=q('#brPop');if(pp&&!pp._ao){pp._ao=1;new MutationObserver(actSync).observe(pp,{attributes:true,attributeFilter:['class','data-k']})}}
 function actSync(){const p=q('#brPop'),k=p&&p.classList.contains('open')?p.dataset.k:'';document.querySelectorAll('#brRb .br-rb').forEach(b=>b.classList.toggle('act',!!k&&b.dataset.a===k))}
 function rail(a){const R=q('#brRail');
+if(a==='saints'){closePop();R.classList.remove('open');saintLaunch([q('#mbMore'),q('#brRt')].find(n=>n?.getClientRects().length));return}
 if(a==='atlas'){closePop();R.classList.remove('open');window.__showParallels?.(br.book,br.chapter,Array.from(q('#brReader').querySelectorAll('.br-vnum[data-v]'),e=>+e.dataset.v),(BRBN[lang()]||BRBN.ru)[br.book]+' '+br.chapter,2);return}
 if(a==='zen'){closePop();R.classList.remove('open');zenOn();return}
 if(a==='notes'){closePop();R.classList.remove('open');const d=document.getElementById('dock');if(d&&!d.classList.contains('open'))document.getElementById('dt').click();document.getElementById('bNotes').click();return}

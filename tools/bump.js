@@ -31,7 +31,7 @@ h.update(strip(rd('index.html')));
 // and worker logic without feeding generated values back into their own hash.
 const worker = rd('sw.js').replace(/\/\* GEN:start[\s\S]*?\/\* GEN:end \*\//, '').replace(/const BUILD = '[^']*';/, 'const BUILD = "";');
 h.update(worker);
-for (const f of [...files,...walk('audio-v2'),...Object.values(TFILES).flat()].sort()) { h.update(f); h.update(fs.readFileSync(path.join(root, f))); }
+for (const f of [...files,...walk('assets/saints'),...walk('audio-v2'),...Object.values(TFILES).flat()].sort()) { h.update(f); h.update(fs.readFileSync(path.join(root, f))); }
 h.update(gen);
 const build = h.digest('hex').slice(0, 10);
 

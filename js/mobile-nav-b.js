@@ -16,6 +16,7 @@
   menu().querySelector('header strong').textContent=t(4);menu().querySelector('#mbClose').ariaLabel=t(19);
   menu().querySelectorAll('[data-tab]').forEach(e=>{e.textContent=t(5+Number(e.dataset.tab));e.setAttribute('aria-pressed',String(Number(e.dataset.tab)===tab))});
   menu().querySelector('.mb-actions').innerHTML=act.filter((a,i)=>tab?i>=5:i<5).filter(a=>a[1]==='audio'||(a[1].startsWith('b')?!!by(a[1]):!!q('#brRb [data-a="'+a[1]+'"]'))).map(([icon,id,n])=>'<button data-action="'+id+'">'+svg(icon)+'<span>'+(id==='atlas'?'Атлас главы':t(n))+'</span></button>').join('');
+  if(!tab&&document.documentElement.lang==='ru')menu().querySelector('.mb-actions').insertAdjacentHTML('beforeend','<button type="button" data-action="saints" aria-haspopup="dialog">'+svg('books')+'<span>Святцы</span></button>');
  }
  function activate(id){
   if(id==='audio'){by('brPop')?.classList.remove('open');audioLibrary.mobileOpen();return}
