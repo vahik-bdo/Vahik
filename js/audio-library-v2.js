@@ -607,7 +607,7 @@ const audioLibrary=(()=>{
     previewOpen=true;
     fold(false);
     labels();
-    await player.select(d,e.position,{auto:!asPreview,checkpoint:!asPreview,context:{chapter:n,fallback:!!e.fallbackReason,entryGlobal:e.position.globalSec}});
+    await player.select(d,e.position,{auto:!asPreview,checkpoint:!asPreview,preview:asPreview,context:{chapter:n,fallback:!!e.fallbackReason,entryGlobal:e.position.globalSec}});
 
    }catch{
     if(token===request&&b.isConnected){toast(t('failed'))}

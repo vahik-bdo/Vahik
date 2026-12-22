@@ -339,9 +339,10 @@ function buildChapters(){const n=chapterCount(B());br.chapter=Math.max(1,Math.mi
  select.dataset.options=key;
  select.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${esc(T('chapter'))} ${i+1}</option>`).join('');q('#brChapter').value=br.chapter}
 function renderCass(){const ch=(CASSIAN[br.book]||{})[br.chapter]||{},nums=Object.keys(ch).map(Number).sort((a,b)=>a-b);if(!nums.length)return `<div class="br-empty">${esc(T('nothing'))}</div>`;return nums.map(v=>`<article class="br-verse" id="brv-${v}"><button class="br-vnum" data-v="${v}">${v}</button><div class="br-src cass">${esc(sourceLabel('cass'))}</div><div class="br-vtext">${txt(ch[v])}</div></article>`).join('')}
-function renderVerseMap(data,kind,notes=()=>'' ){const ch=(data[br.book]||{})[br.chapter]||{},nums=Object.keys(ch).map(Number).sort((a,b)=>a-b);if(!nums.length)return `<div class="br-empty">${esc(T('nothing'))}</div>`;return notes(0)+nums.map(v=>{const rl=kind==='rbo'?((RBO_RANGES[br.book]||{})[br.chapter]||{})[v]:null;return `<article class="br-verse" id="brv-${v}"><button class="br-vnum${rl?' rng':''}" data-v="${v}">${rl||v}</button><div class="br-src ${kind}">${esc(sourceLabel(kind))}</div><div class="br-vtext">${verseMarkup(ch[v],kind)}</div></article>${notes(v)}`}).join('')}
-const RBO_RANGES={"mt":{"1":{"1":"1–6а","6":"6б–11","12":"12–16"}},"mk":{"3":{"14":"14–16"}},"lk":{"5":{"9":"9–10"},"23":{"50":"50–51"}},"acts":{"5":{"12":"12–15"}},"2cor":{"8":{"3":"3–4"}},"eph":{"3":{"6":"6–7"}},"phil":{"1":{"3":"3–4"}},"tit":{"1":{"1":"1–4"}},"jas":{"1":{"7":"7–8"}}},RBO_GAPS={"mt":{"17":"21","18":"11","21":"44","23":"14"},"mk":{"7":"16","9":"44, 46","11":"26","15":"28"},"lk":{"17":"36","23":"17"},"jn":{"5":"4"},"acts":{"8":"37","15":"34","24":"7","28":"29"},"rom":{"16":"24"}};
-const RBO_OT_RANGES={"gen":{"18":{"2":"2–3"},"19":{"1":"1–2"},"23":{"5":"5–6","17":"17–18"},"24":{"2":"2–3","26":"26–27","29":"29–30"},"26":{"2":"2–3"},"38":{"3":"3–4"},"40":{"7":"7–8"}},"ex":{"10":{"4":"4–5"}},"num":{"16":{"1":"1–2","4":"4–5"},"32":{"24":"24–25"},"34":{"4":"4–5"}},"deut":{"1":{"34":"34–35"},"28":{"36":"36–37"}},"judg":{"4":{"4":"4–5"},"16":{"24":"24–25"}},"1sam":{"1":{"9":"9–10"},"13":{"4":"4–5"}},"2sam":{"1":{"8":"8–9"},"13":{"8":"8–9"},"20":{"7":"7–8"},"21":{"8":"8–9"}},"1kgs":{"15":{"6":"6–7"},"6":{"4":"4–5"},"10":{"1":"1–2"},"11":{"4":"4–5"}},"2kgs":{"4":{"6":"6–7"},"18":{"6":"6–7"}},"1chr":{"28":{"11":"11–12"},"12":{"5":"5–6"}},"2chr":{"8":{"4":"4–5"},"36":{"7":"7–8"}},"job":{"36":{"27":"27–28"},"39":{"24":"24–25"}},"ps":{"17":{"1":"1–2"},"50":{"1":"1–2"},"51":{"1":"1–2"},"53":{"1":"1–2"}},"prov":{"13":{"13":"13–14"},"18":{"7":"7–8"}},"isa":{"30":{"5":"5–10"}},"ezek":{"40":{"8":"8–9","14":"14–15","30":"30–31"},"47":{"7":"7–8"}},"hag":{"1":{"9":"9–10"}}};for(const _b in RBO_OT_RANGES)RBO_RANGES[_b]=RBO_OT_RANGES[_b];
+function renderVerseMap(data,kind,notes=()=>'' ){const ch=(data[br.book]||{})[br.chapter]||{},nums=Object.keys(ch).map(Number).sort((a,b)=>a-b);if(!nums.length)return `<div class="br-empty">${esc(T('nothing'))}</div>`;return notes(0)+nums.map(v=>{const rl=displayRange(kind,br.book,br.chapter,v);return `<article class="br-verse" id="brv-${v}"><button class="br-vnum${rl?' rng':''}" data-v="${v}">${rl||v}</button><div class="br-src ${kind}">${esc(sourceLabel(kind))}</div><div class="br-vtext">${verseMarkup(ch[v],kind)}</div></article>${notes(v)}`}).join('')}
+// The same audited local label is used by the reader, both searches and the verse picker.
+function displayRange(mode,book,chapter,verse){return REF_AUDIT.localLabels[mode]?.[refKey(book,chapter,verse)]||null}
+const RBO_GAPS={"mt":{"17":"21","18":"11","21":"44","23":"14"},"mk":{"7":"16","9":"44, 46","11":"26","15":"28"},"lk":{"17":"36","23":"17"},"jn":{"5":"4"},"acts":{"8":"37","15":"34","24":"7","28":"29"},"rom":{"16":"24"}};
 const ARARAT_GAPS={lk:{17:'36'},acts:{24:'7',28:'29'},rom:{16:'24'}},NASB_GAPS={rev:{12:'18'}},ELB_GAPS={lk:{17:'37'},acts:{15:'34'}};
 const GAPMSG={hy:'Այս համարը բացակայում է այս թարգմանության տեքստում՝',en:'This verse is not present in the text of this translation:',de:'Dieser Vers fehlt im Text dieser Übersetzung:',ru:'Этого стиха нет в тексте этого перевода:'};
 function renderWithGaps(data,kind,gaps){const body=renderVerseMap(data,kind),gap=((gaps||{})[br.book]||{})[br.chapter];
@@ -468,7 +469,35 @@ function toTop(){readingScroll(0)}
 /* название главы всегда в одну строку: если не влезает, уменьшаем шрифт; только на совсем узких экранах разрешаем перенос */
 function fitTitle(){const h=q('#brChapterTitle');if(!h)return;const box=h.parentElement;h.style.fontSize='';h.style.whiteSpace='nowrap';const cs=getComputedStyle(box),avail=box.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);if(avail<=0)return;const w=h.scrollWidth;if(w>avail+1){const fs=parseFloat(getComputedStyle(h).fontSize),nf=Math.floor(fs*avail/w*10)/10;if(nf>=18)h.style.fontSize=nf+'px';else{h.style.fontSize='18px';h.style.whiteSpace='normal'}}}
 {let ft;const refit=()=>{clearTimeout(ft);ft=setTimeout(fitTitle,60)};addEventListener('resize',refit);addEventListener('orientationchange',refit);if(document.fonts){if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',refit);if(document.fonts.ready)document.fonts.ready.then(refit)}const mo=new MutationObserver(refit);mo.observe(document.documentElement,{attributes:true,attributeFilter:['style','lang','data-theme']});if(document.body)mo.observe(document.body,{attributes:true,attributeFilter:['style']})}
-function wire(){q('#brBook').onchange=e=>{br.book=e.target.value;br.chapter=1;br.verse=null;buildChapters();render();toTop()};q('#brChapter').onchange=e=>{br.chapter=+e.target.value;br.verse=null;render();toTop()};q('#brModes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;br.mode=b.dataset.mode;render()};q('#brPrev').onclick=()=>stepChapter(-1);q('#brNext').onclick=()=>stepChapter(1);q('#brSearchBtn').onclick=openSearch;q('#brChrysBtn').onclick=()=>openCommentary(null)}
+// Only an explicitly selected verse has an anchor. If the edition map cannot
+// name one destination row, keep the ordinary chapter view without a highlight.
+let pendingPrimaryAnchor=null;
+function switchPrimaryEdition(mode){
+ if(mode===br.mode)return render();
+ const book=B(),from=br.mode,c=+br.chapter,v=br.verse&&+br.verse;
+ const pending=pendingPrimaryAnchor;
+ pendingPrimaryAnchor=null;
+ let target=null,canon=[];
+ if(v&&bookAvailable(book,mode)){
+  if(readLocalRef(from,{b:br.book,c,v}))canon=localCanonical(from,br.book,c,v);
+  // If the new book has not loaded yet, a second mode click can reuse the
+  // last proven source, but never after any intervening render/navigation.
+  else if(pending?.request===renderId&&pending.mode===from&&pending.book===br.book&&pending.c===c&&pending.v===v)canon=pending.canon;
+  const rows=canon.length&&canonicalGroup(mode,canon.map(r=>refKey(r.b,r.c,r.v)));
+  if(rows?.length===1){
+   const row=rows[0];
+   if(row.b===br.book&&row.c<=chapterCount(book,mode)&&
+      !(REF_AUDIT.noteOnlyLocal[mode]||[]).includes(refKey(row.b,row.c,row.v))&&
+      (!NTDATA[mode]?.[row.b]||readLocalRef(mode,row)))target=row;
+  }
+ }
+ br.mode=mode;br.verse=target?.v||null;
+ if(target)br.chapter=target.c;
+ const ready=render();
+ if(target&&!NTDATA[mode]?.[target.b])pendingPrimaryAnchor={request:renderId,mode,book:target.b,c:target.c,v:target.v,canon};
+ return ready;
+}
+function wire(){q('#brBook').onchange=e=>{br.book=e.target.value;br.chapter=1;br.verse=null;buildChapters();render();toTop()};q('#brChapter').onchange=e=>{br.chapter=+e.target.value;br.verse=null;render();toTop()};q('#brModes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;switchPrimaryEdition(b.dataset.mode)};q('#brPrev').onclick=()=>stepChapter(-1);q('#brNext').onclick=()=>stepChapter(1);q('#brSearchBtn').onclick=openSearch;q('#brChrysBtn').onclick=()=>openCommentary(null)}
 function syncChapterControls(){
  const books=BOOKS.filter(bookOk),i=books.findIndex(b=>b.k===br.book);
  const prev=i<=0&&br.chapter<=1;
@@ -984,10 +1013,14 @@ function searchIndex(kind,data,L,HL){
  return indexJobs.get(key);
 }
 async function buildIndex(kind,data,L,HL){const key=kind+(HL?'/L':''),old=SIDX[key];if(old)return old;const verses=[],df=new Map(),stems=new Map();
+ const notes=new Set(REF_AUDIT.noteOnlyLocal[kind]||[]),prefixes=REF_AUDIT.optionalEditorialPrefix[kind]||{};
  let deadline=performance.now()+9;
  for(const b of BOOKS){const bd=data[b.k];if(!bd)continue;for(const ch of Object.keys(bd)){
   if(performance.now()>deadline){await yieldSearch();deadline=performance.now()+9}
-  const vv=bd[ch];for(const v of Object.keys(vv)){let t=verseSearchText(vv[v],kind);if(HL)t=String(HyLatin.conv(t));const w=toks(t);verses.push({bk:b.k,ch,v,t,w});const seen=new Set(w);seen.forEach(x=>{df.set(x,(df.get(x)||0)+1)})}}}
+  const vv=bd[ch];for(const v of Object.keys(vv)){
+   const key=refKey(b.k,ch,v);if(notes.has(key))continue;
+   const raw=vv[v],prefix=prefixes[key];
+   let t=verseSearchText(prefix&&raw.startsWith(prefix)?raw.slice(prefix.length):raw,kind);if(HL)t=String(HyLatin.conv(t));const w=toks(t);verses.push({bk:b.k,ch,v:displayRange(kind,b.k,ch,v)||v,t,w});const seen=new Set(w);seen.forEach(x=>{df.set(x,(df.get(x)||0)+1)})}}}
  for(const w of df.keys()){
   if(stems.size%128===0&&performance.now()>deadline){await yieldSearch();deadline=performance.now()+9}
   stems.set(w,stemW(w,L,HL));
@@ -1019,10 +1052,9 @@ function parseRef(raw){
 }
 function refVerses(data,kind,r){
  const chapter=data[r.bk]?.[r.ch]||{},out=[];
- const labels=kind==='rbo'?RBO_RANGES[r.bk]?.[r.ch]:null;
  let foundStart=r.v1===null,foundEnd=foundStart;
  for(const key of Object.keys(chapter)){
-  const label=labels?.[key]||key,nums=String(label).match(/\d+/g);
+  const label=displayRange(kind,r.bk,r.ch,key)||key,nums=String(label).match(/\d+/g);
   if(!nums)continue;
   const a=+nums[0],z=+nums[nums.length-1];
   if(r.v1!==null){
@@ -1328,7 +1360,7 @@ function navDraw(dir){const p=q('#brPop'),names=BRBN[lang()]||BRBN.ru,nm=k=>name
  else if(nav.step==='ch'){cr=crumb('book',nm(nav.book))+here(T('chapter'));
   body='<div class="bp-grid">'+Array.from({length:chapterCount(bo)},(_,i)=>`<button type="button" class="bp-n${nav.book===br.book&&i+1===br.chapter?' on':''}" data-nc="${i+1}">${i+1}</button>`).join('')+'</div>'}
  else{cr=crumb('book',nm(nav.book))+(single?'':crumb('ch',nm(nav.book).length>14?nav.ch:T('chapter')+' '+nav.ch))+here(NV('verse'));
-  body=`<button type="button" class="nv-all" data-all="1">${esc(NV('all'))}${single?'':' '+nav.ch}</button><div class="bp-grid nv-v">`+nav.vs.map(v=>`<button type="button" class="bp-n${nav.book===br.book&&nav.ch===br.chapter&&v===br.verse?' on':''}" data-nv="${v}">${v}</button>`).join('')+'</div>'}
+  body=`<button type="button" class="nv-all" data-all="1">${esc(NV('all'))}${single?'':' '+nav.ch}</button><div class="bp-grid nv-v">`+nav.vs.map(v=>`<button type="button" class="bp-n${nav.book===br.book&&nav.ch===br.chapter&&v===br.verse?' on':''}" data-nv="${v}">${esc(displayRange(br.mode,nav.book,nav.ch,v)||v)}</button>`).join('')+'</div>'}
  const header=nav.step==='book'?'':`<div class="nv-top">${cr}</div>`;
  showNavStep(p,header+`<div class="nv-step">${body}</div>`,dir);
  if(dir)p.querySelector('.nv-step button.on,.nv-step button')?.focus({preventScroll:true});
@@ -1505,8 +1537,18 @@ function markLikes(){qa('#brReader .br-verse').forEach(a=>{ensureLikeBtn(a);cons
 function renderLikes(){const box=document.getElementById('hlist');if(!box)return;
  const empty={ru:'Чтобы добавить стих, нажмите на сердечко рядом с ним.',en:'To add a verse, select the heart next to it.',hy:'Համար ավելացնելու համար սեղմեք դրա կողքի սրտիկը։',de:'Wählen Sie das Herz neben einem Vers, um ihn hinzuzufügen.'};
  box.innerHTML='<h4>'+esc(lt().t)+'</h4>'+(!likes.length?'<p class="br-likes-empty">'+esc(empty[lang()])+'</p>':'')+likes.map((x,i)=>`<div class="note hv"><button type="button" class="hv-go" data-i="${i}"><b>${esc(favoriteLabel(x))}</b><span>${esc(verseText(x))}</span></button><button type="button" class="hv-del" data-i="${i}" aria-label="${esc(lt().rm+" · "+likeRef(x))}" title="${esc(lt().rm)}">×</button></div>`).join('')}
+// Clicking another saved verse, leaving this panel or navigating elsewhere
+// invalidates unfinished favorite navigation, but not a routine list repaint.
+let favoriteGoIntent=0;
+const favoritePanel=q('#hpanel');
+if(favoritePanel)new MutationObserver(changes=>{
+ const open=favoritePanel.classList.contains('open');
+ if(changes.some(m=>(m.oldValue||'').split(/\s+/).includes('open')!==open))favoriteGoIntent++;
+}).observe(favoritePanel,{attributes:true,attributeOldValue:true,attributeFilter:['class']});
 document.addEventListener('click',e=>{const box=e.target.closest&&e.target.closest('#hlist');if(!box)return;
  const del=e.target.closest('.hv-del'),go=e.target.closest('.hv-go');
+ if(!del&&!go)return;
+ const intent=++favoriteGoIntent;
  if(del){
   const index=+del.dataset.i,owned=document.activeElement===del;
   const ref=likes[index];if(!ref||!writeLike(ref,false))return;
@@ -1517,7 +1559,20 @@ document.addEventListener('click',e=>{const box=e.target.closest&&e.target.close
   }
   return;
  }
- if(go){const x=likes[+go.dataset.i];if(!x)return;const refs=favoriteRows(x),mode=br.mode;if(!refs.length){go.querySelector('span').textContent=noRef();return}loadBook(mode,x.b).then(async()=>{if(br.mode!==mode||refs.some(r=>!readLocalRef(mode,r))||!await window.__readerNav(refs[0].b,refs[0].c,refs[0].v)){go.querySelector('span').textContent=noRef();return}q('#hpanel')?.classList.remove('open')})}});
+ if(go){
+  const x=likes[+go.dataset.i];if(!x)return;
+  const refs=favoriteRows(x),mode=br.mode,request=renderId;
+  if(!refs.length){go.querySelector('span').textContent=noRef();return}
+  loadBook(mode,x.b).then(async()=>{
+   if(intent!==favoriteGoIntent||!favoritePanel?.classList.contains('open')||request!==renderId||
+      mode!==br.mode||!likes.some(y=>sameLike(x,y)))return;
+   if(refs.some(r=>!readLocalRef(mode,r))||!await window.__readerNav(refs[0].b,refs[0].c,refs[0].v)){
+    if(intent===favoriteGoIntent)go.querySelector('span').textContent=noRef();return
+   }
+   if(intent===favoriteGoIntent)favoritePanel.classList.remove('open');
+  });
+ }
+});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#bHeart'))setTimeout(renderLikes,0)});
 addEventListener('storage',e=>{
  if(e.key!==LKEY||e.storageArea!==localStorage)return;

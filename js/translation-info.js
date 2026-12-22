@@ -188,7 +188,18 @@ function body(sections){
 
 let ov=null,lastFocus=null;
 function close(){if(!ov)return;ov.remove();ov=null;document.documentElement.classList.remove('tri-lock');document.removeEventListener('keydown',onKey,true);if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
-function onKey(e){if(e.key==='Escape'){e.stopPropagation();close()}}
+function onKey(e){
+ if(!ov||e.isComposing)return;
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}
+ // The close button is the current guide's only focusable control.
+ if(e.key==='Tab'){e.preventDefault();e.stopPropagation();ov.querySelector('.tri-x')?.focus({preventScroll:true});return}
+ // Keep browser Find available for the guide without opening the reader search.
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='f'){e.stopPropagation();return}
+ // The reader's adjacent-chapter shortcuts must never move the underlying book.
+ if((e.altKey||e.metaKey)&&!e.ctrlKey&&!e.shiftKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+  e.preventDefault();e.stopPropagation()
+ }
+}
 function open(k){
  const l=lang(),t=TR[k];if(!t)return;
  const sec=t[l]||t[Object.keys(t)[0]];if(!sec)return;
