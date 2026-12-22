@@ -175,7 +175,8 @@ function updateHero(){
  const title=localizedTitle(),h=q('.hero h1'),s=q('.hero p');if(h)h.textContent=title;if(s)s.textContent=T('subtitle');document.title=title;document.body.classList.add('br-mode');
  const manifest=q('link[rel="manifest"]'),locale=lang();
  const manifestPath=locale==='ru'?'manifest.webmanifest':`manifest-${locale}.webmanifest`;
- if(manifest&&manifest.getAttribute('href')!==manifestPath)manifest.setAttribute('href',manifestPath);
+ const selectedManifest=window.VAHEPhone?.manifest(manifestPath)||manifestPath;
+ if(manifest&&manifest.getAttribute('href')!==selectedManifest)manifest.setAttribute('href',selectedManifest);
 }
 const REFLECTIONS={
  ru:{theosis:"Обо́жение",union:"Путь человека к единению с Богом. Освободившись от власти греха, человек по благодати Божией становится подобным Христу в любви, святости и милосердии.",dttw:"Смерть миру",freedom:"Умереть для греха и страстей: любви к деньгам, развлечениям, славе и власти. Это не отказ от жизни, а свобода от всего, что отдаляет от Бога."},

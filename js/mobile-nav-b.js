@@ -44,6 +44,6 @@
    e.preventDefault();options[e.shiftKey?options.length-1:0].focus();
   }
  });
- compact.addEventListener('change',()=>close());
+ compact.addEventListener('change',()=>{if(!compact.matches&&!window.VAHEPhone?.landscape())close()});
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();

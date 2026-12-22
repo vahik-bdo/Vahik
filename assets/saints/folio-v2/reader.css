@@ -49,3 +49,5 @@
 #vaheSaintsFolio .vp-carousel{position:relative}
 #vaheSaintsFolio li{white-space:pre-line}
 @media(max-width:560px){#vaheSaintsFolio .vp-carousel{overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity}#vaheSaintsFolio .vp-carousel button{flex:0 0 45%;scroll-snap-align:center}}
+#vaheSaintsFolio .vf-carousel-guide{display:none}
+@media(max-width:560px){#vaheSaintsFolio .vf-carousel-guide{display:block;margin:.35rem .2rem .15rem;color:var(--vp-accent);font:500 .78rem/1.35 system-ui,sans-serif}#vaheSaintsFolio .vf-carousel-guide+.vp-carousel{margin-top:.15rem}}

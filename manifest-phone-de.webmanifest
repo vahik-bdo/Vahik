@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Bibel",
+  "short_name": "Bibel",
+  "description": "Lesen Sie die Bibel in vier Sprachen, mit Notizen und Gebeten. Speichern Sie Übersetzungen zum Offline-Lesen.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "icons/bible-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/bible-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/bible-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "books",
+    "education"
+  ]
+}

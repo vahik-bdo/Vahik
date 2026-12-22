@@ -93,7 +93,7 @@
       }
     }
     if(modal)for(const e of document.body.children){
-      if(e===modal||e===companion(modal)||e.contains(modal)||e.matches('script,style,#brScrim')||modal.id==='brRail'&&e.id==='brRailVeil'||modal.id==='pvSheet'&&e.id==='pvScrim'||e.inert)continue;
+      if(e===modal||e===companion(modal)||e.contains(modal)||e.matches('script,style,#brScrim,#vahePortraitGuard')||modal.id==='brRail'&&e.id==='brRailVeil'||modal.id==='pvSheet'&&e.id==='pvScrim'||e.inert)continue;
       e.inert=true;owned.add(e);
     }
     // The book/translation panel is a sibling; opening it must release only the inertness we own.
