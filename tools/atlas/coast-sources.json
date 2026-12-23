@@ -1,0 +1,102 @@
+{
+  "9-304-204.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/304/204.png",
+    "bytes": 104928,
+    "sha256": "66c55f1e652f106f1103e5bec4cd14e9410d3c1ce9f33aa197ae7c156ad1ba20"
+  },
+  "9-304-205.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/304/205.png",
+    "bytes": 108679,
+    "sha256": "afae232997a84bbb8a1fa805f381c6e4807bc8174386727af7c95c1f922ca1ad"
+  },
+  "9-304-206.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/304/206.png",
+    "bytes": 111909,
+    "sha256": "ace13ffd8e7bbb6f98e586b4c37a76dd1d31f31f46d620c3c8380db1984c7868"
+  },
+  "9-305-204.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/305/204.png",
+    "bytes": 106242,
+    "sha256": "fae5d56d773688b279a005398e1fd3c970a67744fb9156522e05009646ec7bc3"
+  },
+  "9-305-205.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/305/205.png",
+    "bytes": 121763,
+    "sha256": "0ba1217e5cf6386caecff45c8e5823c936f8986d8d13295e2544aefa30114b55"
+  },
+  "9-305-206.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/305/206.png",
+    "bytes": 116478,
+    "sha256": "edb1837a78ec2dd7b86dc4faec32d49ec63451210a58b800a1364a17e27c4648"
+  },
+  "9-306-204.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/306/204.png",
+    "bytes": 116101,
+    "sha256": "cca13ac5d7c6b7376dc94db2699d24ce3beb705a76ea88d420a921d11382307c"
+  },
+  "9-306-205.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/306/205.png",
+    "bytes": 93787,
+    "sha256": "6859363803827d39e239328fa8f7256bac9bad9617589ba8511461ed793f9c37"
+  },
+  "9-306-206.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/306/206.png",
+    "bytes": 76466,
+    "sha256": "f241984bc914661a3cd81bb715e5dd37bf570b73fb6668194a34f4242a1ba894"
+  },
+  "9-307-204.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/307/204.png",
+    "bytes": 79437,
+    "sha256": "dfac090511f44092007a6716c41e8bae169fd5767d2d5c665f4903949c955d56"
+  },
+  "9-307-205.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/307/205.png",
+    "bytes": 63304,
+    "sha256": "c83399b34a144025d546fabb29add4777351fce08559503cf39aceaaa38c371c"
+  },
+  "9-307-206.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/307/206.png",
+    "bytes": 47326,
+    "sha256": "9ebf2baf5e349b60f8f5779807a7bfd8c5b014ee5d4fc16db673aae21cdc500e"
+  },
+  "9-308-204.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/308/204.png",
+    "bytes": 64335,
+    "sha256": "8769a794d727fdf542641ccb73f0859aeef0e0a6fd3fe8cea171b41e71b05deb"
+  },
+  "9-308-205.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/308/205.png",
+    "bytes": 47118,
+    "sha256": "15a2931a52cfbfa6110279ee05fec77a58746a474358477a245d6c9bea11165f"
+  },
+  "9-308-206.png": {
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/308/206.png",
+    "bytes": 52814,
+    "sha256": "3614c02b9fd8a0de7c6681119c197b827cad8a66e80e805431ecaf5cadacb489"
+  },
+  "land.zip": {
+    "url": "https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_land.zip",
+    "bytes": 3269070,
+    "sha256": "e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc"
+  },
+  "lakes.zip": {
+    "url": "https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_lakes.zip",
+    "bytes": 2349685,
+    "sha256": "0803a06f9c3cb4671d89b68c48b142aad9366ba40f665245e12a913fbc61722a"
+  },
+  "geography_regions_polys.zip": {
+    "url": "https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_geography_regions_polys.zip",
+    "bytes": 2038519,
+    "sha256": "cb7b9db200284ed1551f20eacc7f3333e9b5f311c19f7cb2670694529f688682"
+  },
+  "ESA_WorldCover_10m_2021_v200_N33E033_Map.tif": {
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N33E033_Map.tif",
+    "bytes": 31235439,
+    "sha256": "61c0d2597683862ceb9ecd472c37d74d02a5563e37a696a3f32156d86efd6ecd"
+  },
+  "ESA_WorldCover_10m_2021_v200_N33E036_Map.tif": {
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N33E036_Map.tif",
+    "bytes": 83997158,
+    "sha256": "d32692b1cae17f5f5a97186c2c33fa80196bd3672b8e53cacb4338d43bae40d7"
+  }
+}
