@@ -1240,16 +1240,16 @@ function saintPaint(){
   const bar=document.createElement('header');bar.className='vp-bar';
   saintTitle=document.createElement('h2');saintTitle.id='saintFolioTitle';
   saintBack=document.createElement('button');saintBack.type='button';saintBack.className='vp-close';saintBack.onclick=()=>history.back();bar.append(saintTitle,saintBack);
-  saintBody=document.createElement('div');saintBody.className='vp-scroll';saintBody.setAttribute('role','region');saintBody.setAttribute('aria-label','Содержимое святцев');saintBody.tabIndex=0;
+  saintBody=document.createElement('div');saintBody.className='vp-scroll';saintBody.setAttribute('role','region');saintBody.setAttribute('aria-label','Содержимое раздела «Святые»');saintBody.tabIndex=0;
   saintShell.addEventListener('cancel',e=>{e.preventDefault();history.back()});saintShell.append(bar,saintBody);document.body.append(saintShell);
   new MutationObserver(()=>{if(saintRoute()&&lang()!=='ru'){const n=saintRoute().view==='life'?2:1;saintPaint();history.go(-n)}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  }
  const style=document.getElementById('saintFolioStyle');if(!style){const l=document.createElement('link');l.rel='stylesheet';l.id='saintFolioStyle';l.href='assets/saints/folio-v2/reader.css';l.onerror=()=>l.remove();document.head.append(l)}
  saintShell.dataset.theme=['ice','warm-parchment'].includes(document.documentElement.dataset.theme)?'day':'night';
  saintShell.dataset.saint=r.id;
- saintTitle.textContent=r.view==='life'?(({mary:'Мария Египетская',george:'Георгий Победоносец',mark:'Марк Евангелист'}[r.id]||'Житие')):'Лик и слово';saintBack.textContent=r.view==='life'?'К святцам':'Закрыть';
+ saintTitle.textContent=r.view==='life'?(({mary:'Мария Египетская',george:'Георгий Победоносец',mark:'Марк Евангелист'}[r.id]||'Житие')):'Лик и слово';saintBack.textContent=r.view==='life'?'К святым':'Закрыть';
  if(!saintShell.open)saintShell.showModal();saintBack.focus({preventScroll:true});
- const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent='Открываются святцы…';saintBody.replaceChildren(msg);
+ const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent='Открывается раздел «Святые»…';saintBody.replaceChildren(msg);
  const live=()=>ticket===saintTicket&&saintShell.open&&lang()==='ru';
  const failure=()=>{if(!live())return;++saintTicket;msg.textContent=navigator.onLine?'Не удалось открыть раздел. Чтение Библии сохранено.':'Без сети этот раздел ещё недоступен. Чтение Библии сохранено.';const retry=document.createElement('button');retry.type='button';retry.textContent='Повторить';retry.onclick=saintPaint;saintBody.replaceChildren(msg,retry);retry.focus({preventScroll:true})};
  let timer;
@@ -1260,7 +1260,7 @@ addEventListener('popstate',()=>{if(saintRoute()||saintShell?.open)saintPaint()}
 if(saintRoute())addEventListener('load',saintPaint,{once:true});
 function buildRail(){const b=q('#brRb');if(!b)return;{const t=q('#brRt');if(t)t.setAttribute('aria-label',tr('a_menu'))}const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['nav',svg(IC.book),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en],...(lang()==='ru'?[['atlas',svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/>'),'Атлас главы']]:[])];
-if(lang()==='ru')it.push(['saints',svg(IC.book),'Святцы']);
+if(lang()==='ru')it.push(['saints',svg(IC.book),'Святые']);
 b.innerHTML='<div id="brRpos"></div>'+it.map(([a,i,l])=>`<button type="button" class="br-rb" data-a="${a}">${i}<span>${esc(l)}</span></button>`).join('');
 b.querySelector('[data-a="saints"]')?.setAttribute('aria-haspopup','dialog');
 b.onclick=e=>{const x=e.target.closest('[data-a]');if(!x)return;e.stopPropagation();rail(x.dataset.a)};railSync();cmpRail();actSync();syncChapterControls();const pp=q('#brPop');if(pp&&!pp._ao){pp._ao=1;new MutationObserver(actSync).observe(pp,{attributes:true,attributeFilter:['class','data-k']})}}
