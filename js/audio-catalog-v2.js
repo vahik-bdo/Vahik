@@ -17,8 +17,11 @@ const audioCatalogV2=(()=>{
  }
   function index(){return indexPromise||(indexPromise=fetchJSON('index').then(i=>{if(i.schemaVersion!==2||!i.revisionId||!Array.isArray(i.works))throw Error('schema');return i}).catch(e=>{indexPromise=null;throw e}))}
  const mediaOrigin='https://audio.vahe.app';
- function mediaURL(key){
-  if(typeof key!=='string'||!/[.](opus|mp3)$/i.test(key))throw Error('media key');
+ function mediaURL(key,revision){
+  if(typeof key!=='string'||!/[.](opus|mp3|webm)$/i.test(key))throw Error('media key');
+  // WebM is opt-in per published object. Never infer it from an Ogg key.
+  if(/[.]webm$/i.test(key)&&(revision?.container!=='webm'||revision.codec!=='opus'||
+     !/^audio\/webm\s*;\s*codecs=(?:opus|"opus")$/i.test(revision.mimeType)))throw Error('media revision');
   const parts=key.split('/');
   if(parts.some(part=>!part||part==='.'||part==='..'||part.includes(String.fromCharCode(92))))throw Error('media key');
   return new URL('/'+parts.map(encodeURIComponent).join('/'),mediaOrigin).href;
@@ -33,7 +36,7 @@ const audioCatalogV2=(()=>{
     if(f.id!==id||f.url!==null)throw Error('media URL');
     f.available=f.available===true&&f.publicationApproved===true;
     if(f.available){
-     const url=new URL(mediaURL(f.objectKey));
+     const url=new URL(mediaURL(f.objectKey,f.revision));
      if(f.cacheVersion)url.searchParams.set('rev',f.cacheVersion);
      f.url=url.href;
     }

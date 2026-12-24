@@ -23,7 +23,7 @@ test('Production uses v2 and uses confirmed R2 keys', () => {
     for (const [id, f] of Object.entries(d.files)) {
       assert.equal(f.id, id);
       assert.equal(f.available, true);
-      assert.match(f.objectKey, /^[^/]+\/.+[.](opus|mp3)$/i);
+      assert.match(f.objectKey, /^[^/]+\/.+[.](opus|mp3|webm)$/i);
       assert.equal(f.url, null);
       assert.equal(f.publicationApproved, true);
       ids.add(id);
