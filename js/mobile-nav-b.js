@@ -46,4 +46,18 @@
  });
  compact.addEventListener('change',()=>{if(!compact.matches&&!window.VAHEPhone?.landscape())close()});
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ const scriptUrl=document.currentScript.src;
+ let glassRequested=false;
+ function loadMobileGlass(){
+  if(!compact.matches||glassRequested)return;
+  glassRequested=true;
+  const url=new URL('mobile-glass.js',scriptUrl);
+  url.search=new URL(scriptUrl).search;
+  const script=document.createElement('script');
+  script.src=url.href;
+  script.onerror=()=>{glassRequested=false;script.remove()};
+  document.head.append(script);
+ }
+ loadMobileGlass();
+ compact.addEventListener('change',loadMobileGlass);
 })();
