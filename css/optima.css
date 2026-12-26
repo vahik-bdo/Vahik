@@ -134,3 +134,14 @@ html body #panel #bHelp + h4{margin-block-start:12px}
 @media (hover:hover){
   html body #panel #bHelp:hover{border-color:var(--head)}
 }
+
+/* Русская шапка главы */
+html:lang(ru) .br-head #brChapterTitle{
+  font-family:Georgia,"Literata Local",serif;
+  font-weight:700;
+  font-style:italic;
+}
+html:lang(ru) #brMeta .br-src-l{
+  font-family:Georgia,"Literata Local",serif;
+  font-weight:400;
+}
