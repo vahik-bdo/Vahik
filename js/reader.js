@@ -1203,8 +1203,10 @@ function zenOn(){document.body.classList.remove('zen-return');document.body.clas
 let returnTimer;
 function zenOff(){
   const body=document.body;
+  body.classList.remove('zen');
+  if(!body.isConnected||zenReducedMotion?.matches)return;
   clearTimeout(returnTimer);
-  body.classList.replace('zen','zen-return');
+  body.classList.add('zen-return');
   returnTimer=setTimeout(()=>body.classList.remove('zen-return'),650);
 }
 const ZEN_TAP_GAP = 900;
