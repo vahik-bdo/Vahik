@@ -49,23 +49,23 @@ body.br-mode:has(#vaheMobileMore:not([hidden])) #mbSurface{
 @media (max-width:560px),(max-width:880px) and (pointer:coarse){
  html:has(#vaheMobileNav.mobile-glass){--mb-nav:72px}
  #vaheMobileNav.mobile-glass{
-  max-width:374px;border:0;border-radius:36px;gap:0;padding:5px;isolation:isolate;
-  background:linear-gradient(150deg,#ffffff20,transparent 52%,#ffffff0c),color-mix(in srgb,var(--bg) 74%,transparent);
-  box-shadow:inset 0 1px 1px #ffffff70,inset 1px 0 1px #ffffff28,inset -1px -1px 1px #ffffff28,0 8px 28px #0003;
-  -webkit-backdrop-filter:blur(10px) saturate(130%);backdrop-filter:blur(10px) saturate(130%);
+  max-width:374px;border:0;border-radius:36px;gap:0;padding:0;isolation:isolate;
+  background:color-mix(in srgb,var(--bg) 94%,var(--fg));
+  box-shadow:inset 0 0 0 1px var(--line),0 5px 20px #0002;
   touch-action:pan-y;
  }
- #vaheMobileNav.mobile-glass[data-rendered]{
-  background:transparent;
-  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+ #vaheMobileNav .lens:not([data-moving]) .glass-loupe{opacity:0}
+ #vaheMobileNav.mobile-glass:not(:has(.lens[data-moving])) button[data-active]{
+  background:color-mix(in srgb,var(--head) 10%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--head) 16%,transparent);
  }
  #vaheMobileNav .surface-content{
-  grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;height:100%;isolation:isolate;
+  grid-column:1/-1;box-sizing:border-box;width:100%;padding:5px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;height:100%;isolation:isolate;
  }
- #vaheMobileNav .stage{position:absolute;inset:0;pointer-events:none;z-index:-1}
+ #vaheMobileNav .stage{opacity:0;position:absolute;inset:0;pointer-events:none;z-index:-1}
  #vaheMobileNav .stage canvas{position:absolute;left:0;top:0;pointer-events:none;max-width:none}
  #vaheMobileNav.mobile-glass button{
-  position:relative;gap:4px;font-size:11px;font-weight:600;background:transparent;touch-action:pan-y;
+  position:relative;border-radius:31px;gap:4px;font-size:11px;font-weight:600;background:transparent;touch-action:pan-y;
   user-select:none;-webkit-user-select:none;
  }
  #vaheMobileNav.mobile-glass button svg{width:23px;height:23px;stroke-width:1.85}
@@ -80,11 +80,4 @@ body.br-mode:has(#vaheMobileMore:not([hidden])) #mbSurface{
 @media (forced-colors:active){
  #vaheMobileNav.mobile-glass .stage{display:none}
  #vaheMobileNav.mobile-glass button:focus-visible{outline:2px solid Highlight;outline-offset:-2px}
-}
-@media (max-width:560px),(max-width:880px) and (pointer:coarse){
- #vaheMobileNav.mobile-glass[data-scrolling][data-rendered]{
-  background:color-mix(in srgb,var(--bg) 74%,transparent);
-  -webkit-backdrop-filter:blur(10px) saturate(130%);backdrop-filter:blur(10px) saturate(130%);
- }
- #vaheMobileNav[data-scrolling] .stage{visibility:hidden}
 }

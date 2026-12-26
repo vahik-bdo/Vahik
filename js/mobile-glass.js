@@ -765,7 +765,8 @@ vec3 whole(vec2 q, vec3 rest) {
     color = behind(b, max(uShell.z, clamp(0.5 + roundBox(b, uHalf, uHalf.y).x * uFine, 0.0, 1.0)));
     if (uRest.y > 0.5) color = mix(color, pillOf(color), uRest.x);
     color = mix(color, rest, uRest.x * mix(uPill.a, 1.0, uRest.y));
-    color = mix(color, vec3(1.0), uShell.y);
+    // Keep the reader palette under the refracted icons.
+    color = mix(uPill.rgb, color, 0.06);
   }
   float solid = max(within, uRest.x * uPill.a * (1.0 - uRest.y));
   if (solid < 1.0) color = mix(behind(q, 1.0), color, solid);
@@ -5822,6 +5823,7 @@ const moveLens = (piece, lens, dt) => {
   runLens(piece, lens, { x: (piece.w / 2) * (1 - scale) + piece.pull.x, y: scale }, Math.max(dt - m.ahead, 0));
   m.ahead = Math.max(m.ahead - dt, 0);
   const still = !m.held && isRested(m);
+  lens.box.toggleAttribute('data-moving', !still);
   if (still) {
     partsOf(m).forEach(part => place(part, part.target));
     Object.assign(m, { clock: 0, beatAt: FRAME, ahead: 0, liftedAt: -Infinity, leftAt: -Infinity });
@@ -5921,20 +5923,26 @@ const loupe=make('canvas','glass-loupe',box);
 const copy=make('div','glass-copy',box);
 const face=make('div','glass-face',copy);
 let selected=0, pendingTap=null;
+function setSelected(index){
+  selected=index;
+  buttons.forEach((button,i)=>button.toggleAttribute('data-active',i===index));
+}
+setSelected(0);
+let panelTint=getComputedStyle(nav).backgroundColor;
 const lens=createLens({
   box,face,canvas:loupe,
   settings:()=>({
-    control:'tabs',value:selected,inset:0,tint:'auto',vibrant:false,filled:false,
+    control:'tabs',value:selected,inset:0,tint:panelTint,vibrant:false,filled:false,
     onChange(index){
       if(index===selected||!buttons[index])return;
-      selected=index;
+      setSelected(index);
       // The original drag suppresses its synthetic click after advancing.
       // Ordinary taps still use the existing navigation click handler.
       if(pendingTap?.dragged)buttons[index].click();
     }
   })
 },content);
-const look={refraction:1,depth:20,zoom:1,dispersion:0,frost:10,saturation:1,brightness:1,shine:1,lightAngle:0,shadow:.5,followPointer:false,merge:0,cutout:false};
+const look={refraction:1,depth:20,zoom:1,dispersion:0,frost:0,saturation:1,brightness:1,shine:1,lightAngle:0,shadow:.5,followPointer:false,merge:0,cutout:false};
 const settings=()=>({borderRadius:36,tint:'auto',tintOpacity:.7,elasticity:1,interactive:true,bare:false,adaptive:false});
 const piece=createPiece({host:nav,content,settings,lenses:new Set([lens]),delay:null,onInk:()=>{}});
 nav.dataset.glass='';
@@ -5944,6 +5952,7 @@ nav.addEventListener('pointerdown',event=>{
   if(event.button||!event.isPrimary)return;
   const target=event.target.closest('button');
   if(!target)return;
+  panelTint=getComputedStyle(nav).backgroundColor;
   pendingTap={id:event.pointerId,x:event.clientX,dragged:false};
   holdPiece(piece,event);
   holdLens(piece,event);
@@ -5956,7 +5965,7 @@ window.addEventListener('pointerup',event=>{
 },true);
 nav.addEventListener('click',event=>{
   const index=buttons.indexOf(event.target.closest('button'));
-  if(index>=0){selected=index;wake()}
+  if(index>=0){setSelected(index);wake()}
 },true);
 
 function syncGlass(){
@@ -5965,7 +5974,7 @@ function syncGlass(){
 new ResizeObserver(syncGlass).observe(canvas);
 setTimeout(syncGlass,1500);
 window.addEventListener('scroll',()=>{
-  // Keep the native backdrop scrolling while the texture capture is paused.
+  // Pause texture capture during scrolling.
   if(lens.motion?.held)return;
   if(!scrollTimer)nav.setAttribute('data-scrolling','');
   clearTimeout(scrollTimer);
