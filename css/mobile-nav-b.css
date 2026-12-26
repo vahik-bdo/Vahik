@@ -21,12 +21,19 @@ body.br-mode:not(.msel-on) #vaheMobileNav{display:grid}
 #vaheMobileNav button[aria-expanded=true],#vaheMobileMore button[aria-pressed=true],#vaheMobileNav button:active,#vaheMobileMore button:active{background:color-mix(in srgb,var(--head) 18%,transparent)}
 #vaheMobileNav button:focus-visible,#vaheMobileMore button:focus-visible{outline:2px solid var(--head);outline-offset:-2px}
 #vaheMobileMore:not([hidden]){display:block;bottom:var(--mb-edge);padding:13px;max-height:calc(100dvh - var(--mb-edge) - max(12px,env(safe-area-inset-top)));overflow:auto;overscroll-behavior:contain;z-index:47}
-#vaheMobileMore header{display:flex;justify-content:space-between;align-items:center;padding-bottom:7px;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}
-#vaheMobileMore header button{width:44px;height:36px;font-size:22px}
-#vaheMobileMore .mb-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0}
-#vaheMobileMore .mb-tabs button{min-height:44px;font-size:11px;padding:4px}
-#vaheMobileMore .mb-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-#vaheMobileMore .mb-actions button{display:flex;align-items:center;text-align:left;gap:8px;background:color-mix(in srgb,var(--fg) 4%,transparent);border:1px solid var(--line);min-height:44px;padding:7px 10px;font-size:11px;line-height:1.3}
+#vaheMobileMore header{display:flex;justify-content:space-between;align-items:center;padding:0 2px 6px 10px;font-weight:700;font-size:15px}
+#vaheMobileMore header button{width:44px;height:44px;border-radius:50%;font-size:22px}
+#vaheMobileMore .mb-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:28px;background:color-mix(in srgb,var(--bg) 68%,transparent)}
+#vaheMobileMore .mb-tabs button{min-height:44px;border-radius:24px;font-size:11px;font-weight:600;padding:4px}
+#vaheMobileMore .mb-tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--head) 13%,transparent)}
+#vaheMobileMore .mb-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:10px}
+#vaheMobileMore .mb-actions button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border-radius:28px;min-height:72px;padding:7px 2px;font-size:11px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+#vaheMobileMore .mb-actions svg{width:23px;height:23px;stroke-width:1.85}
+#vaheMobileMore button:active{background:color-mix(in srgb,var(--head) 12%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ #vaheMobileMore:not([hidden]){transform-origin:87.5% bottom;animation:mbReveal .24s cubic-bezier(.22,.8,.25,1)}
+ @keyframes mbReveal{from{opacity:0;transform:translateY(8px) scale(.965)}}
+}
 #vaheMobileMore .mb-actions button[hidden]{display:none}
 html body.br-mode #brPop{position:fixed!important;inset:auto max(12px,env(safe-area-inset-right)) var(--mb-edge) max(12px,env(safe-area-inset-left))!important;top:auto!important;max-width:490px!important;width:auto!important;margin-inline:auto!important;max-height:min(64dvh,calc(100dvh - var(--mb-edge) - 12px))!important;transform:none!important;translate:none!important;z-index:47!important}
 html body.br-mode #brPop button{transform:none!important;scale:none!important}
@@ -45,7 +52,7 @@ body.br-mode:has(#vaheMobileMore:not([hidden])) #mbSurface{
 
 @media (max-width:560px),(max-width:880px) and (pointer:coarse){
  html:has(#vaheMobileNav.mobile-glass){--mb-nav:72px}
- #vaheMobileNav.mobile-glass{
+ #vaheMobileMore, #vaheMobileNav.mobile-glass{
   max-width:374px;border:0;border-radius:36px;gap:0;padding:0;isolation:isolate;
   background:color-mix(in srgb,var(--bg) 94%,var(--fg));
   box-shadow:inset 0 0 0 1px var(--line),0 5px 20px #0002;

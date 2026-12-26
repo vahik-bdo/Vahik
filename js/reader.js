@@ -1199,8 +1199,14 @@ window.__planAPI={
  }
 };
 let zenAt=0;
-function zenOn(){document.body.classList.add('zen');zenAt=Date.now();try{const s=getSelection();s&&s.removeAllRanges()}catch(e){}}
-function zenOff(){document.body.classList.remove('zen')}
+function zenOn(){document.body.classList.remove('zen-return');document.body.classList.add('zen');zenAt=Date.now();try{const s=getSelection();s&&s.removeAllRanges()}catch(e){}}
+let returnTimer;
+function zenOff(){
+  const body=document.body;
+  clearTimeout(returnTimer);
+  body.classList.replace('zen','zen-return');
+  returnTimer=setTimeout(()=>body.classList.remove('zen-return'),650);
+}
 const ZEN_TAP_GAP = 900;
 const zenReducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 
@@ -1426,7 +1432,10 @@ function playZenGlass(){
       const entry=zenAt;
       setTimeout(()=>{
         breaking=false;
-        if(inZen()&&entry===zenAt)zenOff();
+        if(inZen()&&entry===zenAt){
+          document.querySelector('canvas[data-zen-glass="shattered"]')?.remove();
+          zenOff();
+        }
       },710);
     }else zenOff();
     if(typeof Audio==='function')playZenGlass();

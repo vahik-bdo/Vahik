@@ -314,6 +314,14 @@ html body.br-mode .br-meta .br-src-l{min-width:0;max-width:100%;overflow:hidden;
 html body.br-mode .br-meta .br-info{flex:none;margin-left:0}
 
 /* reader (zen) mode */
+@media(prefers-reduced-motion:no-preference){
+ html body.br-mode.zen-return :is(#lang,#lamp,#fold,#dock,#vaheMobileNav,#brRail,.br-nav,.br-share,.br-like,#audioReturn,#vahePremiumHost){
+   transition:opacity .6s ease!important;
+ }
+ @starting-style{
+   html body.br-mode.zen-return :is(#audioReturn,#vahePremiumHost){opacity:0}
+ }
+}
 /* Match the globe, lamp and mobile bar on entry, even after idle dimming. */
 html body.br-mode.zen :is(#lang,#lamp,#fold,#vaheMobileNav){
   opacity:0!important;
