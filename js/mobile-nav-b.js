@@ -1,5 +1,13 @@
 /* Existing handlers remain authoritative; new mobile controls are entry points only. */
 (()=>{
+ // Returned focus after closing a reader overlay should follow the input method.
+ const root=document.documentElement;
+ document.addEventListener('pointerdown',e=>{
+  root.toggleAttribute('data-touch-input',e.pointerType==='touch'||e.pointerType==='pen');
+ },{capture:true,passive:true});
+ document.addEventListener('keydown',e=>{
+  if(!e.metaKey&&!e.altKey&&!e.ctrlKey)root.removeAttribute('data-touch-input');
+ },true);
  const compact=matchMedia('(max-width:560px),(max-width:880px) and (pointer:coarse)');
  const q=s=>document.querySelector(s), by=id=>document.getElementById(id);
  const icons={atlas:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/>',books:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M8 7h9M8 11h7M8 17h9"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',audio:'<path d="M4 14v-3a8 8 0 0 1 16 0v3M4 13h3v7H5a1 1 0 0 1-1-1zm16 0h-3v7h2a1 1 0 0 0 1-1z"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',mode:'<path d="M3 5h12M7 3v2m6 0c-1 5-5 8-9 10m3-5 5 5m2 5 4-9 4 9m-6-3h4"/>',cmp:'<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/>',hist:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',zen:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',heart:'<path d="M12 20 4 12C-1 6 7 1 12 7c5-6 13-1 8 5z"/>',notes:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',prayers:'<path d="M12 3v18M6 8h12"/>',settings:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="17" r="2" fill="currentColor"/>',full:'<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>',install:'<path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/>',contact:'<path d="m3 11 18-7-4 17-5-6-3 3v-6zM9 12l8-5"/>'};

@@ -653,14 +653,8 @@ vec4 inkAt(vec2 b, float row) {
 }
 
 vec3 behind(vec2 q, float bare) {
-  vec2 h = uHome + turn(uTurn, q);
-  vec4 glass = printAt(h);
-  vec3 page = vec3(0.0);
-  if (glass.a < 0.999 && uLive > 0.5) {
-    vec2 uv = (uPage * h + uPageOrigin - uPlateRect.xy) / uPlateRect.zw;
-    page = textureLod(uPlate, uv, 0.0).rgb;
-  }
-  vec3 color = glass.rgb + page * (1.0 - glass.a);
+  // The bar is opaque. Refract only its own full-resolution icons and labels.
+  vec3 color = uPill.rgb;
   if (bare <= 0.0) return color;
   vec4 ink = inkAt(uGrid.xy + uGrid.zw * q, uReach.w) * bare;
   return ink.rgb + color * (1.0 - ink.a);
@@ -765,8 +759,6 @@ vec3 whole(vec2 q, vec3 rest) {
     color = behind(b, max(uShell.z, clamp(0.5 + roundBox(b, uHalf, uHalf.y).x * uFine, 0.0, 1.0)));
     if (uRest.y > 0.5) color = mix(color, pillOf(color), uRest.x);
     color = mix(color, rest, uRest.x * mix(uPill.a, 1.0, uRest.y));
-    // Keep the reader palette under the refracted icons.
-    color = mix(uPill.rgb, color, 0.06);
   }
   float solid = max(within, uRest.x * uPill.a * (1.0 - uRest.y));
   if (solid < 1.0) color = mix(behind(q, 1.0), color, solid);
@@ -3197,7 +3189,7 @@ const createStage = () => {
     gl.uniformMatrix2fv(loupe.slots.get('uPage') || null, false, m);
     gl.uniform1i(loupe.slots.get('uCount') || null, copy.items.length);
     bind(loupe, 'uPlate', 0, plate.sharp);
-    bind(loupe, 'uPrint', 1, sheet.print.texture);
+    bind(loupe, 'uPrint', 1, sheet.print?.texture);
     bind(loupe, 'uInk', 2, copy.texture);
     paint(null, x, canvas.height - y - tall, wide, tall);
   };
@@ -4571,21 +4563,29 @@ const update = (stage, now) => {
   let busy = false;
   if (engine.steady) tunePace(now, now - engine.time);
   engine.time = now;
-  engine.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  engine.dpr = window.devicePixelRatio || 1;
   engine.turns.clear();
   engine.resting = performance.now() < engine.due;
   engine.spent = 0;
-  catchFrames(stage);
+  // The hidden glass base never needs a screenshot of the reader.
+  // Keep GlassLens physics and dispersion, rendering only the moving lens.
   for (const sheet of engine.sheets.values()) {
     sheet.watch();
-    if (sheet.visible) busy = measureSheet(sheet, dt) || busy;
+    if (!sheet.visible) continue;
+    busy = measureSheet(sheet, dt) || busy;
+    if (!isDrawn(sheet)) continue;
+    sheet.printed = sheet.view;
+    const scale = scaleOf(sheet);
+    for (const piece of sheet.bodies) {
+      for (const lens of piece.lenses) {
+        if (!lens.box.hasAttribute('data-moving')) continue;
+        placeLens(piece, lens);
+        stage.plan([[Math.round(lens.view.w * scale), Math.round(lens.view.h * scale)]]);
+        drawLens(sheet, piece, lens, stage, scale, false);
+        stage.flush();
+      }
+    }
   }
-  const pages = [...engine.pages.values()];
-  pages.forEach(page => scan(page, now));
-  const sheets = pages.flatMap(({ order }) => order);
-  stage.plan(sheets.flatMap(sizesOf));
-  for (const sheet of sheets) busy = drawSheet(sheet, stage, now) || busy;
-  stage.flush();
   if (engine.spent > 12) engine.due = performance.now() + Math.min(250, (engine.spent - 12) * 2);
   engine.steady = busy || performance.now() < engine.awake;
   if (engine.steady && !engine.frame) engine.frame = requestAnimationFrame(tick);
@@ -5946,12 +5946,17 @@ const look={refraction:1,depth:20,zoom:1,dispersion:0,frost:0,saturation:1,brigh
 const settings=()=>({borderRadius:36,tint:'auto',tintOpacity:.7,elasticity:1,interactive:true,bare:false,adaptive:false});
 const piece=createPiece({host:nav,content,settings,lenses:new Set([lens]),delay:null,onInk:()=>{}});
 nav.dataset.glass='';
-createSheet({host:nav,canvas,pieces:new Set([piece]),root:document.documentElement,shaped:false,material:()=>look,onPlain:()=>nav.removeAttribute('data-rendered')});
+createSheet({host:nav,canvas,pieces:new Set([piece]),root:nav,shaped:false,material:()=>look,onPlain:()=>nav.removeAttribute('data-rendered')});
 
 nav.addEventListener('pointerdown',event=>{
   if(event.button||!event.isPrimary)return;
   const target=event.target.closest('button');
   if(!target)return;
+  if(scrollTimer){
+    clearTimeout(scrollTimer);
+    scrollTimer=0;
+    nav.removeAttribute('data-scrolling');
+  }
   panelTint=getComputedStyle(nav).backgroundColor;
   pendingTap={id:event.pointerId,x:event.clientX,dragged:false};
   holdPiece(piece,event);
@@ -5969,7 +5974,7 @@ nav.addEventListener('click',event=>{
 },true);
 
 function syncGlass(){
-  nav.toggleAttribute('data-rendered',!engine.failed&&engine.running&&canvas.width>1);
+  nav.toggleAttribute('data-rendered',!engine.failed&&engine.running);
 }
 new ResizeObserver(syncGlass).observe(canvas);
 setTimeout(syncGlass,1500);
