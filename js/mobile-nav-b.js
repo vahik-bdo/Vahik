@@ -3,10 +3,10 @@
  // Returned focus after closing a reader overlay should follow the input method.
  const root=document.documentElement;
  document.addEventListener('pointerdown',e=>{
-  root.toggleAttribute('data-touch-input',e.pointerType==='touch'||e.pointerType==='pen');
+  root.setAttribute('data-pointer-input','');
  },{capture:true,passive:true});
  document.addEventListener('keydown',e=>{
-  if(!e.metaKey&&!e.altKey&&!e.ctrlKey)root.removeAttribute('data-touch-input');
+  if(e.key==='Tab'||e.key.startsWith('Arrow'))root.removeAttribute('data-pointer-input');
  },true);
  const compact=matchMedia('(max-width:560px),(max-width:880px) and (pointer:coarse)');
  const q=s=>document.querySelector(s), by=id=>document.getElementById(id);

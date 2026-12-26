@@ -59,9 +59,7 @@ body.br-mode:has(#vaheMobileMore:not([hidden])) #mbSurface{
   touch-action:pan-y;
  }
  #vaheMobileNav .lens:not([data-moving]) .glass-loupe{opacity:0}
- #vaheMobileNav.mobile-glass:not(:has(.lens[data-moving])) button[data-active]{
-  background:color-mix(in srgb,var(--head) 10%,transparent);
- }
+ #vaheMobileNav.mobile-glass button[data-active]{background:transparent;box-shadow:none}
  #vaheMobileNav .surface-content{
   grid-column:1/-1;box-sizing:border-box;width:100%;padding:5px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;height:100%;isolation:isolate;
  }
@@ -85,13 +83,12 @@ body.br-mode:has(#vaheMobileMore:not([hidden])) #mbSurface{
  #vaheMobileNav.mobile-glass button:focus-visible{outline:2px solid Highlight;outline-offset:-2px}
 }
 
-/* Touch only. Keyboard focus and system high contrast remain visible. */
-@media (any-pointer:coarse){
- html,html *{-webkit-tap-highlight-color:transparent}
-}
+/* Site-wide: no residual tap/click ring. Keep keyboard focus and semantic selection. */
+html,html *{-webkit-tap-highlight-color:transparent}
 @media (forced-colors:none){
- html[data-touch-input] :is(button,a[href],summary,select,input,textarea,[role="button"],[tabindex]):focus{
+ html[data-pointer-input] :is(button,a[href],summary,select,input,textarea,[role="button"],[tabindex]):focus{
   outline:none!important;
+  box-shadow:none!important;
  }
 }
 #brSearch[tabindex="-1"]:focus{outline:none}
