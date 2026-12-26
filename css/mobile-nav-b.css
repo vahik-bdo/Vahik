@@ -4,7 +4,7 @@
 html{--mb-safe:max(12px,env(safe-area-inset-bottom,0px));--mb-nav:56px;--mb-edge:calc(var(--mb-safe) + var(--mb-nav) + 8px);scroll-padding-bottom:var(--mb-edge)}
 html body.br-mode #brRail,html body.br-mode #dock,html body.br-mode #brRailVeil{display:none!important}
 html body.br-mode #brRoot{padding-bottom:max(var(--mb-edge),var(--listen-gap,0px))}
-body.br-mode:not(.zen):not(.msel-on) #vaheMobileNav{display:grid}
+body.br-mode:not(.msel-on) #vaheMobileNav{display:grid}
 
 #vaheMobileNav,#vaheMobileMore{
  position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));margin-inline:auto;width:auto;max-width:490px;box-sizing:border-box;

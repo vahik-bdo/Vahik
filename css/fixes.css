@@ -314,6 +314,16 @@ html body.br-mode .br-meta .br-src-l{min-width:0;max-width:100%;overflow:hidden;
 html body.br-mode .br-meta .br-info{flex:none;margin-left:0}
 
 /* reader (zen) mode */
+/* Match the globe, lamp and mobile bar on entry, even after idle dimming. */
+html body.br-mode.zen :is(#lang,#lamp,#fold,#vaheMobileNav){
+  opacity:0!important;
+  pointer-events:none!important;
+  visibility:hidden;
+  transition:opacity .6s ease,visibility 0s .6s!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html body.br-mode.zen :is(#lang,#lamp,#fold,#vaheMobileNav){transition:none!important}
+}
 body.zen .ui,body.zen .br-share,body.zen .br-like,body.zen #brRail{opacity:0!important;pointer-events:none!important;transition:opacity .6s ease}
 /* в режиме чтения кнопки смены глав остаются доступны (приглушённо) */
 body.zen .br-nav{opacity:.55!important;pointer-events:auto!important;transition:opacity .6s ease}
