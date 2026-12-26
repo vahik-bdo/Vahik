@@ -919,9 +919,10 @@ searchViewport?.addEventListener('resize',queueSearchViewport);
 searchViewport?.addEventListener('scroll',queueSearchViewport);
 let searchCleanupTimer=0;
 function openSearch(){
+ const autoFocus=!matchMedia('(any-pointer:coarse)').matches;
  clearTimeout(searchCleanupTimer);searchCleanupTimer=0;
  ensureOverlays();
- if(q('#brSearch.open')){q('#brSearchInput').focus({preventScroll:true});return}
+ if(q('#brSearch.open')){if(autoFocus)q('#brSearchInput').focus({preventScroll:true});return}
  closeCommentary();
  const search=q('#brSearch'),input=q('#brSearchInput');
  search.inert=false;
@@ -935,7 +936,7 @@ function openSearch(){
  input.value='';
  syncSearchViewport();
  search.setAttribute('aria-label',T('search'));
- input.focus({preventScroll:true});
+ if(autoFocus)input.focus({preventScroll:true});
 }
 function closeSearch(){
  searchGeneration++;
@@ -1245,13 +1246,6 @@ function makeZenGlass(x,y){
   }
   const point=p=>p.map(v=>v.toFixed(2)).join(' ');
   const tint='var(--head, #c4deee)';
-  const gradient=svg('linearGradient',{id:'zenEdge',x1:'0%',y1:'0%',x2:'82%',y2:'100%'});
-  for(const [offset,opacity] of [[0,.3],[.26,.05],[.73,.02],[1,.23]]){
-    gradient.append(svg('stop',{offset,'stop-color':tint,'stop-opacity':opacity}));
-  }
-  const defs=svg('defs',{});
-  defs.append(gradient);
-  pane.append(defs);
   let timer;
   function remove(){
     clearTimeout(timer);
@@ -1299,37 +1293,37 @@ function makeZenGlass(x,y){
     }
     timer=setTimeout(remove,920);
   }
+  const pieces=[];
   function shard(vertices,edge,small){
-    const group=svg('g',{});
-    group.append(svg('polygon',{
-      points:vertices.map(point).join(' '),fill:'url(#zenEdge)',
-      'fill-opacity':.4+Math.random()*.6,stroke:tint,'stroke-opacity':.57,'stroke-width':.62,
-    }));
-    group.append(svg('path',{
-      d:'M'+point(vertices[0])+' L'+point(along(vertices[0],vertices[1],.72)),
-      stroke:'#fff','stroke-opacity':.25+Math.random()*.55,'stroke-width':.9,
-    }));
-    group.style.transformBox='fill-box';
-    group.style.transformOrigin='center';
-    pane.append(group);
+    const cx=vertices.reduce((sum,p)=>sum+p[0],0)/vertices.length;
+    const cy=vertices.reduce((sum,p)=>sum+p[1],0)/vertices.length;
+    const path=new Path2D();
+    for(const [px,py] of vertices)path.lineTo(px-cx,py-cy);
+    path.closePath();
     const speed=(small?125:62)+Math.random()*74;
     const factor=speed/Math.max(1,Math.hypot(...edge));
     const dx=edge[0]*factor;
     const dy=edge[1]*factor-36;
     const spin=(Math.random()-.5)*(small?155:58);
     const tilt=35+Math.random()*46;
-    const frames=[0,.08,.24,.46,.7,1].map(offset=>{
-      const t=Math.max(0,(offset-.08)/.92);
-      const transform='translate('+dx*t+'px,'+(dy*t+185*t*t)+'px) rotate('+spin*t+'deg) rotateY('+tilt*t+'deg)';
-      return {offset,transform,opacity:1-t*t};
-    });
-    group.animate(frames,{duration:570+Math.random()*130,fill:'forwards'});
+    pieces.push({cx,cy,path,dx,dy,spin:spin*Math.PI/180,tilt:tilt*Math.PI/180,
+      duration:570+Math.random()*130,alpha:.4+Math.random()*.6});
   }
   function breakGlass(){
     clearTimeout(timer);
-    if(zenReducedMotion?.matches){remove();return}
-    pane.dataset.zenGlass='shattered';
-    pane.replaceChildren(defs);
+    if(zenReducedMotion?.matches||typeof Path2D==='undefined'){remove();return}
+    const layer=document.createElement('canvas');
+    const scale=Math.min(devicePixelRatio||1,2,Math.sqrt(1500000/(width*height)));
+    layer.width=Math.round(width*scale);
+    layer.height=Math.round(height*scale);
+    layer.style.cssText=pane.style.cssText;
+    layer.dataset.zenGlass='shattered';
+    layer.setAttribute('aria-hidden','true');
+    // Rasterize the small polygons together before compositing the overlay.
+    const ctx=layer.getContext('2d',{willReadFrequently:true});
+    if(!ctx){remove();return}
+    const edgeColor=getComputedStyle(pane).getPropertyValue('--head').trim()||'#c4deee';
+    pane.replaceWith(layer);
     for(const [i,edge] of perimeter.entries()){
       const next=(i+1)%perimeter.length;
       shard([origin,rings[0][i],rings[0][next]],edge,true);
@@ -1344,7 +1338,31 @@ function makeZenGlass(x,y){
         }
       }
     }
-    timer=setTimeout(remove,720);
+    // One time-based pass for all fragments, with no per-frame DOM updates.
+    const start=performance.now();
+    function paint(now){
+      const elapsed=Math.max(0,now-start);
+      if(elapsed>=700){layer.remove();return}
+      ctx.resetTransform();
+      ctx.clearRect(0,0,layer.width,layer.height);
+      ctx.strokeStyle=edgeColor;
+      ctx.fillStyle='#e6f6ff';
+      ctx.lineWidth=.72;
+      for(const p of pieces){
+        if(elapsed>=p.duration)continue;
+        const t=Math.max(0,(elapsed/p.duration-.08)/.92);
+        const a=Math.cos(p.spin*t)*scale,b=Math.sin(p.spin*t)*scale;
+        const tilt=Math.cos(p.tilt*t);
+        ctx.setTransform(a*tilt,b*tilt,-b,a,(x+p.cx+p.dx*t)*scale,(y+p.cy+p.dy*t+185*t*t)*scale);
+        ctx.globalAlpha=(1-t*t)*p.alpha*(.08+.16*Math.sin(p.tilt*t*3)**2);
+        ctx.fill(p.path);
+        ctx.globalAlpha=(1-t*t)*.57;
+        ctx.stroke(p.path);
+      }
+      requestAnimationFrame(paint);
+    }
+    paint(start);
+    return true;
   }
   return {crack,heal,breakGlass,remove};
 }
@@ -1360,6 +1378,7 @@ function playZenGlass(){
 (function(){
   let hits=0,lastTap=0,lastX=0,lastY=0,down=null,swallow=0,glass=null;
   const skip='button,a,input,select,textarea,label,[role="button"],[contenteditable]';
+  let breaking=false;
   const inZen=()=>document.body.classList.contains('zen');
   const passiveCapture={capture:true,passive:true};
 
@@ -1371,7 +1390,7 @@ function playZenGlass(){
   }
 
   document.addEventListener('pointerdown',e=>{
-    if(!inZen())return;
+    if(breaking||!inZen())return;
     if(e.isPrimary===false||e.button>0){cancelTaps();return}
     down={x:e.clientX,y:e.clientY,time:Date.now(),id:e.pointerId,target:e.target};
   },passiveCapture);
@@ -1398,11 +1417,18 @@ function playZenGlass(){
     lastY=e.clientY;
     if(hits<3){glass?.crack(hits);return}
 
-    glass?.breakGlass();
+    breaking=!!glass?.breakGlass();
     glass=null;
     hits=0;
     swallow=now;
-    zenOff();
+    // Let the last fragment clear before restoring the full reader UI.
+    if(breaking){
+      const entry=zenAt;
+      setTimeout(()=>{
+        breaking=false;
+        if(inZen()&&entry===zenAt)zenOff();
+      },710);
+    }else zenOff();
     if(typeof Audio==='function')playZenGlass();
     try{navigator.vibrate?.(10)}catch(e){}
   },passiveCapture);

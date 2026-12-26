@@ -47,7 +47,9 @@
   const inModal=e=>modal?.contains(e)||companion(modal)?.contains(e);
   const active=()=>document.activeElement?.shadowRoot?.activeElement||document.activeElement;
   const pick=(root,sel)=>sel?.split(',').map(s=>[...root.querySelectorAll(s)].find(shown)).find(Boolean);
-  const initial=(e,d)=>focusEl(pick(e,e.id==='prayer'&&!e.classList.contains('ready')?null:d.initial)||list(e)[0]||e);
+  const initial=(e,d)=>e.id==='brSearch'&&matchMedia('(any-pointer:coarse)').matches
+    ? focusEl(e)
+    : focusEl(pick(e,e.id==='prayer'&&!e.classList.contains('ready')?null:d.initial)||list(e)[0]||e);
   function rememberTrigger(trigger){
     if(!trigger)return;
     lastTrigger=trigger;

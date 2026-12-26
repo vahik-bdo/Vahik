@@ -20,7 +20,6 @@
  function render(){
   if(!nav())return;
   nav().querySelectorAll('[data-label]').forEach(e=>e.querySelector('span').textContent=t(+e.dataset.label));
-  by('mbZenExit').ariaLabel=by('mbZenExit').title=t(20);
   menu().querySelector('header strong').textContent=t(4);menu().querySelector('#mbClose').ariaLabel=t(19);
   menu().querySelectorAll('[data-tab]').forEach(e=>{e.textContent=t(5+Number(e.dataset.tab));e.setAttribute('aria-pressed',String(Number(e.dataset.tab)===tab))});
   menu().querySelector('.mb-actions').innerHTML=act.filter((a,i)=>tab?i>=5:i<5).filter(a=>a[1]==='audio'||(a[1].startsWith('b')?!!by(a[1]):!!q('#brRb [data-a="'+a[1]+'"]'))).map(([icon,id,n])=>'<button data-action="'+id+'">'+svg(icon)+'<span>'+(id==='atlas'?'Атлас главы':t(n))+'</span></button>').join('');
@@ -31,12 +30,11 @@
   const button=id.startsWith('b')?by(id):q('#brRb [data-a="'+id+'"]');
   button?.click();
  }
- document.body.insertAdjacentHTML('beforeend','<div id="mbSurface" aria-hidden="true"></div><nav id="vaheMobileNav" aria-label="Navigation">'+['books','search','zen','more'].map((id,i)=>'<button type="button" id="mb'+id[0].toUpperCase()+id.slice(1)+'" data-label="'+i+'" '+(id==='more'?'aria-controls="vaheMobileMore" aria-expanded="false"':'')+'>'+svg(id)+'<span></span></button>').join('')+'</nav><button type="button" id="mbZenExit">'+svg('zen')+'</button><section id="vaheMobileMore" hidden aria-label="More"><header><strong></strong><button type="button" id="mbClose">×</button></header><div class="mb-tabs"><button data-tab="0"></button><button data-tab="1"></button></div><div class="mb-actions"></div></section>');
+ document.body.insertAdjacentHTML('beforeend','<div id="mbSurface" aria-hidden="true"></div><nav id="vaheMobileNav" aria-label="Navigation">'+['books','search','zen','more'].map((id,i)=>'<button type="button" id="mb'+id[0].toUpperCase()+id.slice(1)+'" data-label="'+i+'" '+(id==='more'?'aria-controls="vaheMobileMore" aria-expanded="false"':'')+'>'+svg(id)+'<span></span></button>').join('')+'</nav><section id="vaheMobileMore" hidden aria-label="More"><header><strong></strong><button type="button" id="mbClose">×</button></header><div class="mb-tabs"><button data-tab="0"></button><button data-tab="1"></button></div><div class="mb-actions"></div></section>');
  render();
- by('mbZenExit').addEventListener('click',()=>{document.body.classList.remove('zen');by('mbZen').focus({preventScroll:true})});
  nav().addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
   if(b.id==='mbMore'){if(!menu().hidden){close(true);return}by('brPop')?.classList.remove('open');tab=0;render();menu().hidden=false;b.setAttribute('aria-expanded','true');menu().querySelector('[data-tab="0"]').focus({preventScroll:true});return}
-  close();if(b.id==='mbBooks')activate('nav');if(b.id==='mbSearch')activate('find');if(b.id==='mbZen'){activate('zen');by('mbZenExit').focus({preventScroll:true})}
+  close();if(b.id==='mbBooks')activate('nav');if(b.id==='mbSearch')activate('find');if(b.id==='mbZen')activate('zen')
  });
  menu().addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.id==='mbClose'){close(true);return}if(b.dataset.tab!=null){tab=Number(b.dataset.tab);render();return}if(b.dataset.action){close();activate(b.dataset.action)}});
  document.addEventListener('click',e=>{if(!e.target.closest('#vaheMobileMore,#vaheMobileNav'))close(e.target.id==='mbSurface')});

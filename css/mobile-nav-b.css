@@ -1,13 +1,10 @@
 /* Mobile B: transparent bottom region with the existing reader/player actions. */
-#vaheMobileNav,#vaheMobileMore,#mbSurface,#mbZenExit{display:none}
+#vaheMobileNav,#vaheMobileMore,#mbSurface{display:none}
 @media (max-width:560px),(max-width:880px) and (pointer:coarse){
 html{--mb-safe:max(12px,env(safe-area-inset-bottom,0px));--mb-nav:56px;--mb-edge:calc(var(--mb-safe) + var(--mb-nav) + 8px);scroll-padding-bottom:var(--mb-edge)}
 html body.br-mode #brRail,html body.br-mode #dock,html body.br-mode #brRailVeil{display:none!important}
 html body.br-mode #brRoot{padding-bottom:max(var(--mb-edge),var(--listen-gap,0px))}
 body.br-mode:not(.zen):not(.msel-on) #vaheMobileNav{display:grid}
-body.br-mode.zen #mbZenExit{display:grid;place-items:center;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:var(--mb-safe);width:44px;height:44px;border-radius:50%;z-index:44;color:var(--fg);background:color-mix(in srgb,var(--bg) 86%,transparent);border:1px solid var(--line);touch-action:manipulation;cursor:pointer}
-#mbZenExit svg{width:19px;height:19px;opacity:.75}
-html.cross-reading #mbZenExit,body:has(#hnt,#brCommentary.open,dialog[open]) #mbZenExit{display:none!important}
 
 #vaheMobileNav,#vaheMobileMore{
  position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));margin-inline:auto;width:auto;max-width:490px;box-sizing:border-box;
@@ -86,7 +83,8 @@ body.br-mode:has(#vaheMobileMore:not([hidden])) #mbSurface{
  html,html *{-webkit-tap-highlight-color:transparent}
 }
 @media (forced-colors:none){
- html[data-touch-input] :is(button,a[href],summary,select,[role="button"],[tabindex]):focus{
+ html[data-touch-input] :is(button,a[href],summary,select,input,textarea,[role="button"],[tabindex]):focus{
   outline:none!important;
  }
 }
+#brSearch[tabindex="-1"]:focus{outline:none}
