@@ -4570,7 +4570,7 @@ const update = (stage, now) => {
   let busy = false;
   if (engine.steady) tunePace(now, now - engine.time);
   engine.time = now;
-  engine.dpr = Math.min(window.devicePixelRatio || 1, 3);
+  engine.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   engine.turns.clear();
   engine.resting = performance.now() < engine.due;
   engine.spent = 0;
@@ -4646,8 +4646,10 @@ const updatePlain = now => {
   if (busy && engine.failed) engine.frame = requestAnimationFrame(tick);
 };
 
+let scrollTimer=0;
 const tick = now => {
   engine.frame = 0;
+  if(scrollTimer)return;
   const lensed = [...engine.sheets.values()].some(({ pieces }) => [...pieces].some(({ lenses }) => lenses.size));
   const state = engine.failed ? 'failed' : engine.stage?.ready(lensed);
   if (state === 'failed') {
@@ -5054,7 +5056,7 @@ const copyLens = (sheet, piece, lens, stage) => {
   const { w, h, spot, content } = piece;
   const roots = filled ? [face, content] : [content];
   const [root] = roots;
-  const scale = Math.max(engine.dpr, 2);
+  const scale = engine.dpr;
   const flat = turnOf(root) === UNIT;
   const [left, top] = [spot.x - w / 2, spot.y - h / 2];
   const part = value => (flat ? value * scale - Math.floor(value * scale) : 0);
@@ -5891,94 +5893,87 @@ const holdLens = (piece, event) => {
   );
 };
 
-(()=>{
-// Adapted from the supplied React Bits GlassSurface engine.
+
+// GlassSurface and GlassLens retain their original renderer and drag physics.
 const nav=document.getElementById('vaheMobileNav');
-if(!nav||!matchMedia("(max-width:560px),(max-width:880px) and (pointer:coarse)").matches)return;
-nav.classList.add("mobile-glass");
-const buttons=Array.from(nav.querySelectorAll('button'));
-const content=document.createElement('div');
-content.className='surface-content';
-const lens=document.createElement('div');
-lens.className='lens';
-lens.setAttribute('aria-hidden','true');
-content.append(lens,...buttons);
-nav.append(content);
-const position=spring(0);
-let frame=0, previous=0, press=null, selected=0, moved=false;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-function update(time){
-  const dt=Math.min(.032,(time-previous)/1000);
-  previous=time;
-  const busy=settle(position,440,33,dt);
-  const stretch=press&&!reduced.matches?1.045:1;
-  lens.style.transform='translateX('+position.value*100+'%) scale('+stretch+')';
-  frame=busy?requestAnimationFrame(update):0;
+if(!nav||!matchMedia('(max-width:560px),(max-width:880px) and (pointer:coarse)').matches)return;
+nav.classList.add('mobile-glass');
+
+const buttons=[...nav.querySelectorAll('button')];
+function make(tag,className,parent){
+  const node=document.createElement(tag);
+  node.className=className;
+  parent.append(node);
+  return node;
 }
-function select(index){
-  selected=index;
-  position.target=index;
-  if(reduced.matches)position.value=index;
-  buttons.forEach((button,i)=>button.toggleAttribute('data-active',i===index));
-  if(!frame){previous=performance.now();frame=requestAnimationFrame(update)}
-}
-function findTab(e){
-  const area=content.getBoundingClientRect();
-  return Math.max(0,Math.min(3,Math.floor(4*(e.clientX-area.left)/area.width)));
-}
-select(0);
-content.addEventListener('pointerdown',e=>{
-  if(e.button||!e.isPrimary)return;
-  moved=false;
-  press={x:e.clientX,id:e.pointerId,initial:selected};
-  select(findTab(e));
-});
-content.addEventListener('pointermove',e=>{
-  if(press?.id!==e.pointerId)return;
-  if(e.pointerType!=='mouse'&&Math.abs(e.clientX-press.x)>6){
-    moved=true;
-    content.setPointerCapture(e.pointerId);
-    select(findTab(e));
-  }
-});
-content.addEventListener('pointercancel',()=>{
-  if(press)select(press.initial);
-  press=null;
-  moved=false;
-});
-window.addEventListener('pointerup',e=>{
-  if(press?.id!==e.pointerId)return;
-  press=null;
-  select(selected);
-  if(moved){
-    buttons[selected].click();
-    setTimeout(()=>{moved=false},0);
-  }
-},true);
-content.addEventListener('click',e=>{
-  if(moved&&e.isTrusted){e.preventDefault();e.stopPropagation();moved=false;return}
-  const button=e.target.closest('button');
-  if(button)select(buttons.indexOf(button));
-},true);
-const stage=document.createElement('div');
-stage.className='stage';
+const stage=make('div','stage',nav);
 stage.dataset.glassStage='';
 stage.setAttribute('aria-hidden','true');
-const canvas=document.createElement('canvas');
-stage.append(canvas);
-nav.prepend(stage);
-nav.dataset.glass='';
-const look={refraction:1,depth:20,zoom:1,dispersion:0,frost:10,saturation:1,brightness:1,shine:1,lightAngle:0,shadow:.5,followPointer:false,merge:0,cutout:false};
-const settings=()=>({borderRadius:36,tint:'auto',tintOpacity:.7,elasticity:1,interactive:false,bare:false,adaptive:false});
-const piece=createPiece({host:nav,content,settings,lenses:new Set(),delay:null,onInk:()=>{}});
+const canvas=make('canvas','',stage);
+const content=make('div','surface-content',nav);
+content.append(...buttons);
 
-createSheet({host:nav,canvas,pieces:new Set([piece]),root:document.documentElement,shaped:false,material:()=>look,onPlain:()=>{nav.removeAttribute('data-rendered')}});
-wake();
+const box=make('div','lens',content);
+box.dataset.glassStage='';
+box.setAttribute('aria-hidden','true');
+box.inert=true;
+const loupe=make('canvas','glass-loupe',box);
+const copy=make('div','glass-copy',box);
+const face=make('div','glass-face',copy);
+let selected=0, pendingTap=null;
+const lens=createLens({
+  box,face,canvas:loupe,
+  settings:()=>({
+    control:'tabs',value:selected,inset:0,tint:'auto',vibrant:false,filled:false,
+    onChange(index){
+      if(index===selected||!buttons[index])return;
+      selected=index;
+      // The original drag suppresses its synthetic click after advancing.
+      // Ordinary taps still use the existing navigation click handler.
+      if(pendingTap?.dragged)buttons[index].click();
+    }
+  })
+},content);
+const look={refraction:1,depth:20,zoom:1,dispersion:0,frost:10,saturation:1,brightness:1,shine:1,lightAngle:0,shadow:.5,followPointer:false,merge:0,cutout:false};
+const settings=()=>({borderRadius:36,tint:'auto',tintOpacity:.7,elasticity:1,interactive:true,bare:false,adaptive:false});
+const piece=createPiece({host:nav,content,settings,lenses:new Set([lens]),delay:null,onInk:()=>{}});
+nav.dataset.glass='';
+createSheet({host:nav,canvas,pieces:new Set([piece]),root:document.documentElement,shaped:false,material:()=>look,onPlain:()=>nav.removeAttribute('data-rendered')});
+
+nav.addEventListener('pointerdown',event=>{
+  if(event.button||!event.isPrimary)return;
+  const target=event.target.closest('button');
+  if(!target)return;
+  pendingTap={id:event.pointerId,x:event.clientX,dragged:false};
+  holdPiece(piece,event);
+  holdLens(piece,event);
+});
+window.addEventListener('pointermove',event=>{
+  if(pendingTap?.id===event.pointerId&&Math.abs(event.clientX-pendingTap.x)>SLOP)pendingTap.dragged=true;
+},{passive:true,capture:true});
+window.addEventListener('pointerup',event=>{
+  if(pendingTap?.id===event.pointerId)setTimeout(()=>{pendingTap=null},0);
+},true);
+nav.addEventListener('click',event=>{
+  const index=buttons.indexOf(event.target.closest('button'));
+  if(index>=0){selected=index;wake()}
+},true);
+
 function syncGlass(){
   nav.toggleAttribute('data-rendered',!engine.failed&&engine.running&&canvas.width>1);
 }
 new ResizeObserver(syncGlass).observe(canvas);
 setTimeout(syncGlass,1500);
-
-})();
+window.addEventListener('scroll',()=>{
+  // Keep the native backdrop scrolling while the texture capture is paused.
+  if(lens.motion?.held)return;
+  if(!scrollTimer)nav.setAttribute('data-scrolling','');
+  clearTimeout(scrollTimer);
+  scrollTimer=setTimeout(()=>{
+    scrollTimer=0;
+    nav.removeAttribute('data-scrolling');
+    wake();
+  },120);
+},{passive:true});
+wake();
 })();
