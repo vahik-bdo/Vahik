@@ -7,7 +7,7 @@ const audioVirtualFades=(()=>{
  async function fetchFor(workId){
   if(typeof audioFadeCoverage==='undefined'||!audioFadeCoverage.has(workId))return null;
   try{
-   const r=await fetch(new URL('audio-v2/fades/'+workId+'.json',document.baseURI),{credentials:'omit',cache:'no-cache',redirect:'error',signal:AbortSignal.timeout(1500)});
+   const r=await fetch(new URL('audio-v2/fades/'+workId+'.json',document.baseURI),{credentials:'same-origin',cache:'no-cache',redirect:'error',signal:AbortSignal.timeout(1500)});
    return r.ok?await r.json():null;
   }catch{return null}
  }

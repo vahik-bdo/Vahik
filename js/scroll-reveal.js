@@ -1,5 +1,5 @@
 (()=>{
-const SEL='.br-preface,.br-guide,.br-head,.br-verse,.br-empty,.br-nav,.br-sources';
+const SEL='.br-preface,.br-guide,.br-head,.br-empty,.br-nav,.br-sources';
 /* края экрана: N слоёв блюра (каждый сильнее предыдущего в RATIO раз), маски перекрываются на две полосы и спадают по smoothstep;
    сверху — слой b: текст плавно растворяется в цвет фона (var(--bg)), поэтому нет ни «каши», ни резкой границы */
 const COARSE=matchMedia('(hover:none) and (pointer:coarse)').matches,N=COARSE?3:4,RATIO=COARSE?2.2:2;

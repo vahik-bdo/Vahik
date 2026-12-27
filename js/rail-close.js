@@ -81,8 +81,9 @@
     D.addEventListener(type,origin,{capture:true,passive:true});
   }
   D.addEventListener('scroll',function(e){
+    if(!touchScreen.matches)return;
     var y=window.scrollY||0,dy=Math.abs(y-Y);Y=y;
-    if(!fromMenu&&touchScreen.matches&&dy>3&&anyOpen()&&!inUI(e.target&&e.target.nodeType===1?e.target:null))closeAll()
+    if(!fromMenu&&dy>3&&anyOpen()&&!inUI(e.target&&e.target.nodeType===1?e.target:null))closeAll()
   },{capture:true,passive:true});
   var sx=0,sy=0;
   D.addEventListener('touchstart',function(e){var p=e.touches[0];if(p){sx=p.clientX;sy=p.clientY}},{capture:true,passive:true});

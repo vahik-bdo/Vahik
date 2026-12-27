@@ -63,6 +63,28 @@ function themes(b,c,vs){
    draw every star/edge, then let the reader filter by canonical book and
    inspect individual verses. Zoom is a view, not a result limit. */
 const canonical='gen ex lev num deut josh judg ruth 1sam 2sam 1kgs 2kgs 1chr 2chr ezra neh esth job ps prov eccl song isa jer lam ezek dan hos joel amos obad jonah mic nah hab zeph hag zech mal 2ezra tob jdt wis sir epjer bar 1macc 2macc 3macc 3ezra mt mk lk jn acts rom 1cor 2cor gal eph phil col 1th 2th 1tim 2tim tit phlm heb jas 1pet 2pet 1jn 2jn 3jn jude rev'.split(' ');
+// Static SVG. A chapter keeps the same sky as the selected reference changes.
+function atlasSky(label){
+ let seed=17;
+ for(const ch of label) seed=(Math.imul(seed,31)+ch.codePointAt(0))>>>0;
+ const next=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)/16777216;
+ let lines='',sky='';
+ for(let side=0;side<2;side++){
+  const lift=next()*25;
+  for(let n=0;n<16;n++){
+   const y=Math.round(lift+7.4*n);
+   const d='M-12 '+(y+48)+' C46 '+(y+38)+' 8 '+(y-11)+' '+(70+n)+' '+(y-17)+' S'+(112+2*n)+' '+(y-58)+' '+(156+n*2)+' '+(y-67)+' S228 '+(y-45)+' 252 '+(y-135);
+   lines+='<path transform="rotate('+(180*side)+' 150 110)" d="'+d+'" opacity="'+(n%5===0?.34:.17)+'"/>';
+  }
+ }
+ for(let i=0;i<86;i++){
+  let x=Math.floor(next()*300),y=Math.floor(next()*220);
+  sky+=i%13===0?'<path transform="translate('+x+' '+y+')" d="M0 -3 Q.4 0 2.5 0 Q.4 .2 0 3 Q-.4 0 -2.5 0 Q-.4 0 0 -3" opacity=".8"/>':
+   '<circle cx="'+x+'" cy="'+y+'" r="'+(i%3?.46:.74)+'" opacity="'+(i%4?.38:.7)+'"/>';
+ }
+ return '<g pointer-events="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".48">'+lines+'</g><g fill="currentColor">'+sky+'</g></g>';
+}
+function nodeAngle(i,n){return 2*Math.PI*i/n-Math.PI/2+(n===2?.68:0)}
 function constellation(stage,pages,card,credit,g,source,open){
  let book='',selected=0,zoom=1,cx=150,cy=110,drag=null,pinch=null,ignoreClickUntil=0;
  const indexed=g.items.map((r,i)=>({r,i})),ordered=indexed.slice().sort((a,b)=>(canonical.indexOf(a.r.b)-canonical.indexOf(b.r.b))||a.r.c1-b.r.c1||a.r.v1-b.r.v1||a.i-b.i);
@@ -149,7 +171,7 @@ function constellation(stage,pages,card,credit,g,source,open){
   const paths=points.map(p=>'<path class="at-thread'+(p.i===selected?' at-thread-active':'')+' at-thread-'+p.status+(!matching.has(p.i)&&p.i!==selected?' at-filter-muted':'')+'" d="M150 110 Q'+((150+p.x)/2+9)+' '+((110+p.y)/2-7)+' '+p.x.toFixed(2)+' '+p.y.toFixed(2)+'" '+(p.r.maybe?'stroke-dasharray="3 3"':'')+'/>').join('');
   const stars=points.map(p=>'<g data-star="'+p.i+'"><circle cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="'+(p.i===selected?5:n>30?2.5:3.5)+'" class="at-star'+(p.i===selected?' at-star-active':'')+' at-star-'+p.status+(!matching.has(p.i)&&p.i!==selected?' at-filter-muted':'')+'"/><title>'+esc(fmt(p.r)+' · '+statusText[p.status])+'</title></g>').join('');
   let active=points.find(p=>p.i===selected);
-  stage.classList.add('at-full-constellation');stage.innerHTML='<svg viewBox="0 0 300 220" role="img" aria-label="'+esc('Созвездие: '+n+' связей')+'"><defs><pattern id="atFullDust" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".5" fill="currentColor" opacity=".18"/></pattern><radialGradient id="atFullGlow"><stop stop-color="currentColor" stop-opacity=".17"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><rect width="300" height="220" fill="url(#atFullDust)"/><ellipse cx="150" cy="110" rx="105" ry="72" fill="url(#atFullGlow)"/><ellipse cx="150" cy="110" rx="122" ry="88" class="at-orbit"/><ellipse cx="150" cy="110" rx="91" ry="64" class="at-orbit at-orbit-inner"/>'+paths+stars+'<circle cx="150" cy="110" r="16" class="at-star-hub"/><text x="150" y="114" text-anchor="middle" class="at-hub-symbol">✧</text>'+(active?'<text x="'+Math.max(50,Math.min(250,active.x))+'" y="'+Math.max(15,Math.min(210,active.y-9))+'" text-anchor="middle" class="at-star-label">'+esc(short(active.r))+'</text>':'')+'</svg>';
+  stage.classList.add('at-full-constellation');stage.innerHTML='<svg viewBox="0 0 300 220" role="img" aria-label="'+esc('Созвездие: '+n+' связей')+'">'+atlasSky(source)+'<ellipse cx="150" cy="110" rx="122" ry="88" class="at-orbit"/><ellipse cx="150" cy="110" rx="91" ry="64" class="at-orbit at-orbit-inner"/>'+paths+stars+'<circle cx="150" cy="110" r="16" class="at-star-hub"/><text x="150" y="114" text-anchor="middle" class="at-hub-symbol">✧</text>'+(active?'<text x="'+Math.max(50,Math.min(250,active.x))+'" y="'+Math.max(15,Math.min(210,active.y-9))+'" text-anchor="middle" class="at-star-label">'+esc(short(active.r))+'</text>':'')+'</svg>';
   const svg=stage.querySelector('svg');liveSVG=svg;applyView();
   // A single stationary finger may land next to a painted star. Leave all
   // visible geometry and the direct mouse/painted-star interaction intact.
@@ -211,8 +233,8 @@ function graph(box,groups,sourceLabel,open){
  const choose=box.querySelector('select'),stage=box.querySelector('.at-graph'),pages=box.querySelector('.at-pages'),card=box.querySelector('.at-detail'),credit=box.querySelector('.at-credit');
  groups.forEach((g,i)=>choose.add(new Option(g.thematic?(supplementalSource(g)?.label||'Тема')+' · '+g.src:g.t,i)));choose.onchange=()=>{gi=+choose.value;pg=0;sel=0;draw()};
  function draw(){box.querySelector('.at-network-toolbar')?.remove();box.querySelector('.at-network-find')?.remove();let g=groups[gi],items=g.items.slice(pg*6,pg*6+6),root=g.src||sourceLabel;stage.classList.remove('at-full-constellation');stage.removeAttribute('tabindex');stage.removeAttribute('role');stage.removeAttribute('aria-label');stage.onkeydown=null;pages.classList.remove('at-network-controls');if(g.thematic||g.items.length>6){constellation(stage,pages,card,credit,g,root,open);return}
- stage.innerHTML='<svg viewBox="0 0 300 220" aria-hidden="true"><defs><pattern id="atDust" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="currentColor" opacity=".17"/></pattern></defs><rect width="300" height="220" fill="url(#atDust)"/><ellipse cx="150" cy="110" rx="110" ry="68" fill="none" stroke="currentColor" opacity=".15"/><ellipse cx="150" cy="110" rx="70" ry="44" fill="none" stroke="currentColor" opacity=".3" stroke-dasharray="2 5"/>'+items.map((s,i)=>{let a=2*Math.PI*i/items.length-Math.PI/2,x=150+106*Math.cos(a),y=110+82*Math.sin(a);return '<path d="M150 110 Q'+((150+x)/2+12)+' '+((110+y)/2-9)+' '+x+' '+y+'" stroke="currentColor" stroke-width="'+(sel===i?'1.8':'1')+'" opacity="'+(sel===i?'.9':'.35')+'" fill="none" '+(s.maybe?'stroke-dasharray="4 4"':'')+'/>'}).join('')+'</svg><div class="at-hub"><span>✧</span><b>'+esc(root)+'</b></div>';
- items.forEach((s,i)=>{let a=2*Math.PI*i/items.length-Math.PI/2,btn=document.createElement('button');btn.type='button';btn.className='at-node';btn.style.left=(50+35*Math.cos(a))+'%';btn.style.top=(50+37*Math.sin(a))+'%';btn.textContent=fmt(s);btn.setAttribute('aria-pressed',String(i===sel));btn.title=s.maybe?'Возможная параллель':supplementalSource(g)?.title||(g.thematic?'Тематическая подсказка':'Параллель VAHE');btn.onclick=()=>{sel=i;draw();stage.querySelectorAll('button')[i]?.focus({preventScroll:true})};stage.appendChild(btn)});
+ stage.innerHTML='<svg viewBox="0 0 300 220" aria-hidden="true">'+atlasSky(root+gi)+items.map((s,i)=>{let a=nodeAngle(i,items.length),x=150+106*Math.cos(a),y=110+82*Math.sin(a);return '<path '+(sel===i?'class="at-link-active" ':'')+'d="M150 110 Q'+((150+x)/2+(y<110?-20:20))+' '+((110+y)/2-5)+' '+x+' '+y+'" stroke="currentColor" stroke-width="'+(sel===i?'1.35':'.9')+'" opacity="'+(sel===i?'.9':'.35')+'" fill="none" '+(s.maybe?'stroke-dasharray="4 4"':'')+'/>'}).join('')+'</svg><div class="at-hub"><span>✧</span><b>'+esc(root)+'</b></div>';
+ items.forEach((s,i)=>{let a=nodeAngle(i,items.length),btn=document.createElement('button');btn.type='button';btn.className='at-node';btn.style.left=(50+35*Math.cos(a))+'%';btn.style.top=(50+37*Math.sin(a))+'%';btn.textContent=fmt(s);btn.setAttribute('aria-pressed',String(i===sel));btn.title=s.maybe?'Возможная параллель':supplementalSource(g)?.title||(g.thematic?'Тематическая подсказка':'Параллель VAHE');btn.onclick=()=>{sel=i;draw();stage.querySelectorAll('button')[i]?.focus({preventScroll:true})};stage.appendChild(btn)});
  pages.innerHTML='';if(g.items.length>6){for(const [name,d] of [['←',-1],['→',1]]){const btn=document.createElement('button');btn.className='pv-go';btn.textContent=name;btn.disabled=pg+d<0||(pg+d)*6>=g.items.length;btn.onclick=()=>{pg+=d;sel=0;draw()};pages.appendChild(btn)}}
  if(items[sel])detail(card,items[sel],g.thematic?'Тематическая подсказка':items[sel].maybe?'Возможная параллель':'Параллель VAHE',items[sel].note,'',open);
  credit.innerHTML=g.thematic?(supplementalSource(g)?.footer||thematicSources):'<p class="at-note">Евангельская таблица VAHE. Пунктир — возможная параллель.</p>';

@@ -16,7 +16,7 @@ function loadBible(k,bk){if(bk)return loadBook(k,bk);if(NTLOADED[k])return Promi
  return NTPEND[id]=Promise.all(ntBooks(k).map(b=>loadBook(k,b))).then(()=>{NTLOADED[k]=ntBooks(k).every(b=>NTBK[k+'/'+b]===true);delete NTPEND[id]})}
 const BOOKS=[{"k":"gen","id":1,"group":"law","chapters":50,"chrys":false,"ot":true},{"k":"ex","id":2,"group":"law","chapters":40,"chrys":false,"ot":true},{"k":"lev","id":3,"group":"law","chapters":27,"chrys":false,"ot":true},{"k":"num","id":4,"group":"law","chapters":36,"chrys":false,"ot":true},{"k":"deut","id":5,"group":"law","chapters":34,"chrys":false,"ot":true},{"k":"josh","id":6,"group":"history","chapters":24,"chrys":false,"ot":true},{"k":"judg","id":7,"group":"history","chapters":21,"chrys":false,"ot":true},{"k":"ruth","id":8,"group":"history","chapters":4,"chrys":false,"ot":true},{"k":"1sam","id":9,"group":"history","chapters":31,"chrys":false,"ot":true},{"k":"2sam","id":10,"group":"history","chapters":24,"chrys":false,"ot":true},{"k":"1kgs","id":11,"group":"history","chapters":22,"chrys":false,"ot":true},{"k":"2kgs","id":12,"group":"history","chapters":25,"chrys":false,"ot":true},{"k":"1chr","id":13,"group":"history","chapters":29,"chrys":false,"ot":true},{"k":"2chr","id":14,"group":"history","chapters":36,"chrys":false,"ot":true},{"k":"ezra","id":15,"group":"history","chapters":10,"chrys":false,"ot":true},{"k":"neh","id":16,"group":"history","chapters":13,"chrys":false,"ot":true},{"k":"esth","id":17,"group":"history","chapters":10,"chrys":false,"ot":true},{"k":"job","id":18,"group":"wisdom","chapters":42,"chrys":false,"ot":true},{"k":"ps","id":19,"group":"wisdom","chapters":150,"chrys":false,"ot":true,"synChapters":151},{"k":"prov","id":20,"group":"wisdom","chapters":31,"chrys":false,"ot":true},{"k":"eccl","id":21,"group":"wisdom","chapters":12,"chrys":false,"ot":true},{"k":"song","id":22,"group":"wisdom","chapters":8,"chrys":false,"ot":true},{"k":"isa","id":23,"group":"prophets","chapters":66,"chrys":false,"ot":true},{"k":"jer","id":24,"group":"prophets","chapters":52,"chrys":false,"ot":true},{"k":"lam","id":25,"group":"prophets","chapters":5,"chrys":false,"ot":true},{"k":"ezek","id":26,"group":"prophets","chapters":48,"chrys":false,"ot":true},{"k":"dan","id":27,"group":"prophets","chapters":12,"chrys":false,"ot":true,"synChapters":14},{"k":"hos","id":28,"group":"prophets","chapters":14,"chrys":false,"ot":true},{"k":"joel","id":29,"group":"prophets","chapters":3,"chrys":false,"ot":true},{"k":"amos","id":30,"group":"prophets","chapters":9,"chrys":false,"ot":true},{"k":"obad","id":31,"group":"prophets","chapters":1,"chrys":false,"ot":true},{"k":"jonah","id":32,"group":"prophets","chapters":4,"chrys":false,"ot":true},{"k":"mic","id":33,"group":"prophets","chapters":7,"chrys":false,"ot":true},{"k":"nah","id":34,"group":"prophets","chapters":3,"chrys":false,"ot":true},{"k":"hab","id":35,"group":"prophets","chapters":3,"chrys":false,"ot":true},{"k":"zeph","id":36,"group":"prophets","chapters":3,"chrys":false,"ot":true},{"k":"hag","id":37,"group":"prophets","chapters":2,"chrys":false,"ot":true},{"k":"zech","id":38,"group":"prophets","chapters":14,"chrys":false,"ot":true},{"k":"mal","id":39,"group":"prophets","chapters":4,"chrys":false,"ot":true},{"k":"2ezra","ot":true,"synOnly":true,"group":"synBooks","chapters":9},{"k":"tob","ot":true,"synOnly":true,"group":"synBooks","chapters":14},{"k":"jdt","ot":true,"synOnly":true,"group":"synBooks","chapters":16},{"k":"wis","ot":true,"synOnly":true,"group":"synBooks","chapters":19},{"k":"sir","ot":true,"synOnly":true,"group":"synBooks","chapters":51},{"k":"epjer","ot":true,"synOnly":true,"group":"synBooks","chapters":1},{"k":"bar","ot":true,"synOnly":true,"group":"synBooks","chapters":5},{"k":"1macc","ot":true,"synOnly":true,"group":"synBooks","chapters":16},{"k":"2macc","ot":true,"synOnly":true,"group":"synBooks","chapters":15},{"k":"3macc","ot":true,"synOnly":true,"group":"synBooks","chapters":7},{"k":"3ezra","ot":true,"synOnly":true,"group":"synBooks","chapters":16},{"k":"mt","id":40,"group":"gospels","chapters":28,"chrys":true},{"k":"mk","id":41,"group":"gospels","chapters":16,"chrys":false},{"k":"lk","id":42,"group":"gospels","chapters":24,"chrys":false},{"k":"jn","id":43,"group":"gospels","chapters":21,"chrys":true},{"k":"acts","id":44,"group":"acts","chapters":28,"chrys":true},{"k":"jas","id":45,"group":"catholic","chapters":5,"chrys":false},{"k":"1pet","id":46,"group":"catholic","chapters":5,"chrys":false},{"k":"2pet","id":47,"group":"catholic","chapters":3,"chrys":false},{"k":"1jn","id":48,"group":"catholic","chapters":5,"chrys":false},{"k":"2jn","id":49,"group":"catholic","chapters":1,"chrys":false},{"k":"3jn","id":50,"group":"catholic","chapters":1,"chrys":false},{"k":"jude","id":51,"group":"catholic","chapters":1,"chrys":false},{"k":"rom","id":52,"group":"paul","chapters":16,"chrys":true},{"k":"1cor","id":53,"group":"paul","chapters":16,"chrys":true},{"k":"2cor","id":54,"group":"paul","chapters":13,"chrys":true},{"k":"gal","id":55,"group":"paul","chapters":6,"chrys":true},{"k":"eph","id":56,"group":"paul","chapters":6,"chrys":true},{"k":"phil","id":57,"group":"paul","chapters":4,"chrys":true},{"k":"col","id":58,"group":"paul","chapters":4,"chrys":true},{"k":"1th","id":59,"group":"paul","chapters":5,"chrys":true},{"k":"2th","id":60,"group":"paul","chapters":3,"chrys":true},{"k":"1tim","id":61,"group":"paul","chapters":6,"chrys":true},{"k":"2tim","id":62,"group":"paul","chapters":4,"chrys":true},{"k":"tit","id":63,"group":"paul","chapters":3,"chrys":true},{"k":"phlm","id":64,"group":"paul","chapters":1,"chrys":true},{"k":"heb","id":65,"group":"paul","chapters":13,"chrys":true},{"k":"rev","id":66,"group":"rev","chapters":22,"chrys":false}];
 const BN={"ru":{"gen":"Бытие","ex":"Исход","lev":"Левит","num":"Числа","deut":"Второзаконие","josh":"Иисус Навин","judg":"Судей","ruth":"Руфь","1sam":"1 Царств","2sam":"2 Царств","1kgs":"3 Царств","2kgs":"4 Царств","1chr":"1 Паралипоменон","2chr":"2 Паралипоменон","ezra":"Ездра","neh":"Неемия","esth":"Есфирь","job":"Иов","ps":"Псалмы","prov":"Притчи","eccl":"Екклесиаст","song":"Песнь Песней","isa":"Исайя","jer":"Иеремия","lam":"Плач Иеремии","ezek":"Иезекииль","dan":"Даниил","hos":"Осия","joel":"Иоиль","amos":"Амос","obad":"Авдий","jonah":"Иона","mic":"Михей","nah":"Наум","hab":"Аввакум","zeph":"Софония","hag":"Аггей","zech":"Захария","mal":"Малахия","mt":"Матфей","mk":"Марк","lk":"Лука","jn":"Иоанн","acts":"Деяния","jas":"Иакова","1pet":"1 Петра","2pet":"2 Петра","1jn":"1 Иоанна","2jn":"2 Иоанна","3jn":"3 Иоанна","jude":"Иуды","rom":"Римлянам","1cor":"1 Коринфянам","2cor":"2 Коринфянам","gal":"Галатам","eph":"Ефесянам","phil":"Филиппийцам","col":"Колоссянам","1th":"1 Фессалоникийцам","2th":"2 Фессалоникийцам","1tim":"1 Тимофею","2tim":"2 Тимофею","tit":"Титу","phlm":"Филимону","heb":"Евреям","rev":"Откровение","2ezra":"Вторая книга Ездры","tob":"Товит","jdt":"Иудифь","wis":"Премудрость Соломона","sir":"Премудрость Иисуса, сына Сирахова","epjer":"Послание Иеремии","bar":"Варух","1macc":"Первая книга Маккавейская","2macc":"Вторая книга Маккавейская","3macc":"Третья книга Маккавейская","3ezra":"Третья книга Ездры"},"en":{"mt":"Matthew","mk":"Mark","lk":"Luke","jn":"John","acts":"Acts","jas":"James","1pet":"1 Peter","2pet":"2 Peter","1jn":"1 John","2jn":"2 John","3jn":"3 John","jude":"Jude","rom":"Romans","1cor":"1 Corinthians","2cor":"2 Corinthians","gal":"Galatians","eph":"Ephesians","phil":"Philippians","col":"Colossians","1th":"1 Thessalonians","2th":"2 Thessalonians","1tim":"1 Timothy","2tim":"2 Timothy","tit":"Titus","phlm":"Philemon","heb":"Hebrews","rev":"Revelation","2ezra":"2 Esdras (Greek)","tob":"Tobit","jdt":"Judith","wis":"Wisdom of Solomon","sir":"Sirach","epjer":"Letter of Jeremiah","bar":"Baruch","1macc":"1 Maccabees","2macc":"2 Maccabees","3macc":"3 Maccabees","3ezra":"3 Esdras (Latin)"},"hy":{"mt":"Մատթեոս","mk":"Մարկոս","lk":"Ղուկաս","jn":"Հովհաննես","acts":"Գործք Առաքելոց","jas":"Հակոբոս","1pet":"Ա Պետրոս","2pet":"Բ Պետրոս","1jn":"Ա Հովհաննես","2jn":"Բ Հովհաննես","3jn":"Գ Հովհաննես","jude":"Հուդա","rom":"Հռոմեացիներին","1cor":"Ա Կորնթացիներին","2cor":"Բ Կորնթացիներին","gal":"Գաղատացիներին","eph":"Եփեսացիներին","phil":"Փիլիպպեցիներին","col":"Կողոսացիներին","1th":"Ա Թեսաղոնիկեցիներին","2th":"Բ Թեսաղոնիկեցիներին","1tim":"Ա Տիմոթեոս","2tim":"Բ Տիմոթեոս","tit":"Տիտոս","phlm":"Փիլիմոն","heb":"Եբրայեցիներին","rev":"Հայտնություն","2ezra":"Եզրաս Բ","tob":"Տոբիթ","jdt":"Հուդիթ","wis":"Սողոմոնի Իմաստություն","sir":"Սիրաք","epjer":"Երեմիայի նամակը","bar":"Բարուք","1macc":"Ա Մակաբայեցիներ","2macc":"Բ Մակաբայեցիներ","3macc":"Գ Մակաբայեցիներ","3ezra":"Եզրաս Գ"},"pl":{"mt":"Mateusza","mk":"Marka","lk":"Łukasza","jn":"Jana","acts":"Dzieje Apostolskie","jas":"Jakuba","1pet":"1 Piotra","2pet":"2 Piotra","1jn":"1 Jana","2jn":"2 Jana","3jn":"3 Jana","jude":"Judy","rom":"Rzymian","1cor":"1 Koryntian","2cor":"2 Koryntian","gal":"Galatów","eph":"Efezjan","phil":"Filipian","col":"Kolosan","1th":"1 Tesaloniczan","2th":"2 Tesaloniczan","1tim":"1 Tymoteusza","2tim":"2 Tymoteusza","tit":"Tytusa","phlm":"Filemona","heb":"Hebrajczyków","rev":"Objawienie"},"de":{"mt":"Matthäus","mk":"Markus","lk":"Lukas","jn":"Johannes","acts":"Apostelgeschichte","jas":"Jakobus","1pet":"1. Petrus","2pet":"2. Petrus","1jn":"1. Johannes","2jn":"2. Johannes","3jn":"3. Johannes","jude":"Judas","rom":"Römer","1cor":"1. Korinther","2cor":"2. Korinther","gal":"Galater","eph":"Epheser","phil":"Philipper","col":"Kolosser","1th":"1. Thessalonicher","2th":"2. Thessalonicher","1tim":"1. Timotheus","2tim":"2. Timotheus","tit":"Titus","phlm":"Philemon","heb":"Hebräer","rev":"Offenbarung","2ezra":"2. Esra","tob":"Tobit","jdt":"Judit","wis":"Weisheit Salomos","sir":"Jesus Sirach","epjer":"Brief des Jeremia","bar":"Baruch","1macc":"1. Makkabäer","2macc":"2. Makkabäer","3macc":"3. Makkabäer","3ezra":"3. Esra"},"hu":{"mt":"Máté","mk":"Márk","lk":"Lukács","jn":"János","acts":"Apostolok cselekedetei","jas":"Jakab","1pet":"1 Péter","2pet":"2 Péter","1jn":"1 János","2jn":"2 János","3jn":"3 János","jude":"Júdás","rom":"Rómaiakhoz","1cor":"1 Korinthusiakhoz","2cor":"2 Korinthusiakhoz","gal":"Galatákhoz","eph":"Efezusiakhoz","phil":"Filippiekhez","col":"Kolosséiakhoz","1th":"1 Thesszalonikaiakhoz","2th":"2 Thesszalonikaiakhoz","1tim":"1 Timóteushoz","2tim":"2 Timóteushoz","tit":"Tituszhoz","phlm":"Filemonhoz","heb":"Zsidókhoz","rev":"Jelenések"}};
-const I18N={"ru":{"title":"Библия","book":"Книга","chapter":"Глава","translation":"Перевод","cass":"Епископ Кассиан (Безобразов)","search":"Поиск","searchPh":"Слово или фраза…","settings":"Вид","theme":"Тема","font":"Размер текста","frameHelp":"Если встроенная страница не отображается из-за настроек браузера, откройте источник в новой вкладке.","openSource":"Открыть источник","close":"Закрыть","prev":"Предыдущая глава","next":"Следующая глава","sources":"Источники","law":"Пятикнижие","history":"Исторические книги","wisdom":"Книги мудрости","prophets":"Пророки","gospels":"Евангелия","acts":"Труды Апостолов","catholic":"Соборные послания","paul":"Послания Павла","rev":"Апокалипсис","results":"Результаты","nothing":"Ничего не найдено","verse":"стих","verses":"стихи","backToTop":"Наверх","loading":"Загрузка…","bookmark":"Закладка","copied":"Ссылка на место скопирована"},"en":{"title":"Bible","book":"Book","chapter":"Chapter","translation":"Translation","cass":"Cassian","search":"Search","searchPh":"Word or phrase…","settings":"View","theme":"Theme","font":"Text size","frameHelp":"If your browser settings prevent the embedded page from appearing, open the source in a new tab.","openSource":"Open source","close":"Close","prev":"Previous chapter","next":"Next chapter","sources":"Sources","law":"Pentateuch","history":"Historical Books","wisdom":"Wisdom Books","prophets":"Prophets","gospels":"Gospels","acts":"Acts","catholic":"Catholic Epistles","paul":"Pauline Epistles","rev":"Revelation","results":"Results","nothing":"Nothing found","verse":"verse","verses":"verses","backToTop":"Back to top","loading":"Loading…","bookmark":"Bookmark","copied":"Link to this passage copied"},"hy":{"title":"Աստվածաշունչ","book":"Գիրք","chapter":"Գլուխ","translation":"Թարգմանություն","cass":"Կասիան","search":"Որոնում","searchPh":"Բառ կամ արտահայտություն…","settings":"Տեսք","theme":"Թեմա","font":"Տեքստի չափ","frameHelp":"Եթե զննարկչի կարգավորումների պատճառով ներկառուցված էջը չի երևում, բացեք աղբյուրը նոր ներդիրում։","openSource":"Բացել աղբյուրը","close":"Փակել","prev":"Նախորդ գլուխ","next":"Հաջորդ գլուխ","sources":"Աղբյուրներ","law":"Հնգամատյան","history":"Պատմական գրքեր","wisdom":"Իմաստության գրքեր","prophets":"Մարգարեներ","gospels":"Ավետարաններ","acts":"Գործք առաքելոց","catholic":"Ընդհանրական թղթեր","paul":"Պողոսի թղթեր","rev":"Հայտնություն","results":"Արդյունքներ","nothing":"Ոչինչ չի գտնվել","verse":"համար","verses":"համարներ","backToTop":"Վերև","loading":"Բեռնվում է…","bookmark":"Էջանիշ","copied":"Հատվածի հղումը պատճենված է"},"de":{"title":"Bibel","book":"Buch","chapter":"Kapitel","translation":"Übersetzung","cass":"Kassian","search":"Suche","searchPh":"Wort oder Wendung…","settings":"Ansicht","theme":"Thema","font":"Textgröße","frameHelp":"Falls die eingebettete Seite wegen Ihrer Browsereinstellungen nicht angezeigt wird, öffnen Sie die Quelle in einem neuen Tab.","openSource":"Quelle öffnen","close":"Schließen","prev":"Vorheriges Kapitel","next":"Nächstes Kapitel","sources":"Quellen","law":"Pentateuch","history":"Geschichtsbücher","wisdom":"Weisheitsbücher","prophets":"Propheten","gospels":"Evangelien","acts":"Apostelgeschichte","catholic":"Katholische Briefe","paul":"Paulusbriefe","rev":"Offenbarung","results":"Ergebnisse","nothing":"Nichts gefunden","verse":"Vers","verses":"Verse","backToTop":"Nach oben","loading":"Laden…","bookmark":"Lesezeichen","copied":"Link zur Textstelle kopiert"}};
+const I18N={"ru":{"title":"Библия","book":"Книга","chapter":"Глава","translation":"Перевод","cass":"Епископ Кассиан (Безобразов)","search":"Поиск","searchPh":"Текст или Матфей 1:3","settings":"Вид","theme":"Тема","font":"Размер текста","frameHelp":"Если встроенная страница не отображается из-за настроек браузера, откройте источник в новой вкладке.","openSource":"Открыть источник","close":"Закрыть","prev":"Предыдущая глава","next":"Следующая глава","sources":"Источники","law":"Пятикнижие","history":"Исторические книги","wisdom":"Книги мудрости","prophets":"Пророки","gospels":"Евангелия","acts":"Труды Апостолов","catholic":"Соборные послания","paul":"Послания Павла","rev":"Апокалипсис","results":"Результаты","nothing":"Ничего не найдено","verse":"стих","verses":"стихи","backToTop":"Наверх","loading":"Загрузка…","bookmark":"Закладка","copied":"Ссылка на место скопирована"},"en":{"title":"Bible","book":"Book","chapter":"Chapter","translation":"Translation","cass":"Cassian","search":"Search","searchPh":"Text or Matthew 1:3","settings":"View","theme":"Theme","font":"Text size","frameHelp":"If your browser settings prevent the embedded page from appearing, open the source in a new tab.","openSource":"Open source","close":"Close","prev":"Previous chapter","next":"Next chapter","sources":"Sources","law":"Pentateuch","history":"Historical Books","wisdom":"Wisdom Books","prophets":"Prophets","gospels":"Gospels","acts":"Acts","catholic":"Catholic Epistles","paul":"Pauline Epistles","rev":"Revelation","results":"Results","nothing":"Nothing found","verse":"verse","verses":"verses","backToTop":"Back to top","loading":"Loading…","bookmark":"Bookmark","copied":"Link to this passage copied"},"hy":{"title":"Աստվածաշունչ","book":"Գիրք","chapter":"Գլուխ","translation":"Թարգմանություն","cass":"Կասիան","search":"Որոնում","searchPh":"Տեքստ կամ Մատթեոս 1:3","settings":"Տեսք","theme":"Թեմա","font":"Տեքստի չափ","frameHelp":"Եթե զննարկչի կարգավորումների պատճառով ներկառուցված էջը չի երևում, բացեք աղբյուրը նոր ներդիրում։","openSource":"Բացել աղբյուրը","close":"Փակել","prev":"Նախորդ գլուխ","next":"Հաջորդ գլուխ","sources":"Աղբյուրներ","law":"Հնգամատյան","history":"Պատմական գրքեր","wisdom":"Իմաստության գրքեր","prophets":"Մարգարեներ","gospels":"Ավետարաններ","acts":"Գործք առաքելոց","catholic":"Ընդհանրական թղթեր","paul":"Պողոսի թղթեր","rev":"Հայտնություն","results":"Արդյունքներ","nothing":"Ոչինչ չի գտնվել","verse":"համար","verses":"համարներ","backToTop":"Վերև","loading":"Բեռնվում է…","bookmark":"Էջանիշ","copied":"Հատվածի հղումը պատճենված է"},"de":{"title":"Bibel","book":"Buch","chapter":"Kapitel","translation":"Übersetzung","cass":"Kassian","search":"Suche","searchPh":"Text oder Mt 1:3","settings":"Ansicht","theme":"Thema","font":"Textgröße","frameHelp":"Falls die eingebettete Seite wegen Ihrer Browsereinstellungen nicht angezeigt wird, öffnen Sie die Quelle in einem neuen Tab.","openSource":"Quelle öffnen","close":"Schließen","prev":"Vorheriges Kapitel","next":"Nächstes Kapitel","sources":"Quellen","law":"Pentateuch","history":"Geschichtsbücher","wisdom":"Weisheitsbücher","prophets":"Propheten","gospels":"Evangelien","acts":"Apostelgeschichte","catholic":"Katholische Briefe","paul":"Paulusbriefe","rev":"Offenbarung","results":"Ergebnisse","nothing":"Nichts gefunden","verse":"Vers","verses":"Verse","backToTop":"Nach oben","loading":"Laden…","bookmark":"Lesezeichen","copied":"Link zur Textstelle kopiert"}};
 const GROUPS=['law','history','wisdom','prophets','synBooks','gospels','acts','catholic','paul','rev'];
 const BRI18N=I18N, BRBN=BN;
 const REVELATION_FULL_RU='Откровение Иоанна Богослова';
@@ -388,8 +388,8 @@ function mountPlace(request){const first=q('#brReader .br-verse');if(!first)retu
 const go=root.querySelector('.br-place-go'),dismiss=root.querySelector('.br-place-dismiss');go.querySelector('span').textContent=lang()==='ru'?label[0]+' '+saved+'-го '+label[1]:lang()==='hy'?label[0]+' '+saved+'-րդ '+label[1]:label[0]+' '+label[1]+' '+saved;dismiss.setAttribute('aria-label',label[2]);dismiss.title=label[2];go.onclick=()=>{if(placeContext?.request!==request)return;const target=q('#brv-'+saved);if(target){root.hidden=true;target.setAttribute('tabindex','-1');target.focus({preventScroll:true});focusVerse(saved,true)}};dismiss.onclick=()=>{if(placeContext?.request!==request)return;savePlace(placeContext.key,0);root.hidden=true;q('#brChapterTitle')?.setAttribute('tabindex','-1');q('#brChapterTitle')?.focus({preventScroll:true})};q('.br-head').append(root)}
 function canTrackPlace(){return placeContext&&placeContext.request===renderId&&placeContext.key===placeKey()&&!q('dialog[open],#brSearch.open,#brCommentary.open,#brHist.open,#brPop.open,#panel.open,#npanel.open,#ppanel.open,#hpanel.open,#rpanel.open,#prayer:not(.off),#vaheMobileMore:not([hidden]),#pvSheet.open')}
 function rememberSettledPlace(){placeTimer=0;if(!canTrackPlace())return;const line=Math.min(innerHeight*.36,300);const verses=qa('#brReader .br-verse');if(!verses.length)return;if(verses.at(-1).getBoundingClientRect().bottom<line)return;const firstRect=verses[0].getBoundingClientRect();if(firstRect.top>line)return;const verse=verses.find(x=>x.getBoundingClientRect().bottom>line);const v=Number(verse?.id.slice(4));if(Number.isInteger(v))savePlace(placeContext.key,v)}
-function placeIntent(e){if(!e.isTrusted||!canTrackPlace())return;if(e.target?.closest?.('button,input,textarea,select,[contenteditable],#brRail,#brPop,#dock,#panel,#npanel,#hpanel,#ppanel,#rpanel,#vaheMobileNav,#vaheMobileMore'))return;placeIntentUntil=performance.now()+2500}
-addEventListener('wheel',placeIntent,{passive:true});addEventListener('touchmove',placeIntent,{passive:true});addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))placeIntent(e)});addEventListener('scroll',()=>{if(!canTrackPlace()||performance.now()>placeIntentUntil)return;placeTouched=true;clearTimeout(placeTimer);placeTimer=setTimeout(rememberSettledPlace,240)},{passive:true});addEventListener('pagehide',()=>{if(placeTouched&&placeTimer){clearTimeout(placeTimer);rememberSettledPlace()}});
+function placeIntent(e){if(!e.isTrusted||!placeContext)return;if(e.target?.closest?.('button,input,textarea,select,[contenteditable],#brRail,#brPop,#dock,#panel,#npanel,#hpanel,#ppanel,#rpanel,#vaheMobileNav,#vaheMobileMore'))return;placeIntentUntil=performance.now()+2500}
+addEventListener('wheel',placeIntent,{passive:true});addEventListener('touchmove',placeIntent,{passive:true});addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))placeIntent(e)});addEventListener('scroll',()=>{if(performance.now()>placeIntentUntil||!placeContext)return;placeTouched=true;clearTimeout(placeTimer);placeTimer=setTimeout(rememberSettledPlace,240)},{passive:true});addEventListener('pagehide',()=>{if(placeTouched&&placeTimer){clearTimeout(placeTimer);rememberSettledPlace()}});
 
 addEventListener('online',()=>{
  if(NTBK[br.mode+'/'+br.book]?.err){
@@ -398,6 +398,7 @@ addEventListener('online',()=>{
  }
 });
 function render(){
+ window.closeVerseActions?.();
  resetPlace();
  const request=++renderId;
  normalizeMode();
@@ -1004,17 +1005,19 @@ function withinEdits(a,b,max,rows){
 }
 let searchGeneration=0;
 const SIDX={};
-const indexJobs=new Map();
 const yieldSearch=()=>window.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
 function searchIndex(kind,data,L,HL){
- const key=kind+(HL?'/L':'');
- if(SIDX[key])return SIDX[key];
- if(!indexJobs.has(key)){
-  indexJobs.set(key,buildIndex(kind,data,L,HL).finally(()=>indexJobs.delete(key)));
- }
- return indexJobs.get(key);
+ // A recovered book changes the snapshot. Keep only the latest job for each edition.
+ const key=kind+'/'+L+(HL?'/L':''),scope=Object.keys(data).sort().join(',');
+ if(SIDX[key]?.scope===scope)return SIDX[key].job;
+ const job=buildIndex(kind,data,L,HL).catch(error=>{
+  if(SIDX[key]?.job===job)delete SIDX[key];
+  throw error;
+ });
+ SIDX[key]={scope,job};
+ return job;
 }
-async function buildIndex(kind,data,L,HL){const key=kind+(HL?'/L':''),old=SIDX[key];if(old)return old;const verses=[],df=new Map(),stems=new Map();
+async function buildIndex(kind,data,L,HL){const verses=[],df=new Map(),stems=new Map();
  const notes=new Set(REF_AUDIT.noteOnlyLocal[kind]||[]),prefixes=REF_AUDIT.optionalEditorialPrefix[kind]||{};
  let deadline=performance.now()+9;
  for(const b of BOOKS){const bd=data[b.k];if(!bd)continue;for(const ch of Object.keys(bd)){
@@ -1027,7 +1030,7 @@ async function buildIndex(kind,data,L,HL){const key=kind+(HL?'/L':''),old=SIDX[k
   if(stems.size%128===0&&performance.now()>deadline){await yieldSearch();deadline=performance.now()+9}
   stems.set(w,stemW(w,L,HL));
  }
- return SIDX[key]={verses,df,stems,N:verses.length,L,HL,vocab:[...df.keys()]}}
+ return {verses,df,stems,N:verses.length,L,HL,vocab:[...df.keys()]}}
 /* расширение слова запроса до слов словаря с весами */
 function expand(tok,ix){const m=new Map(),st=stemW(tok,ix.L,ix.HL);let strong=false;
  for(const w of ix.vocab){let wt=0;if(w===tok)wt=3;else{const s2=ix.stems.get(w);if(st.length>=3&&s2===st)wt=2.3;else if(tok.length>=3&&w.length>tok.length&&w.startsWith(tok))wt=1.9;else if(st.length>=4&&s2.length>=4&&(s2.startsWith(st)||st.startsWith(s2)))wt=1.5}if(wt){m.set(w,wt);strong=true}}
@@ -1109,6 +1112,19 @@ function referenceItems(data,kind,ref,names,SI){
  if(chapterOnly&&vs.length>6)items.push({bk:ref.bk,ch:ref.ch,a:vs[0].a,kind,html:`<b>${esc(SI.ref)}: ${esc(nm)} ${ref.ch}</b><span>${vs.length} …</span>`});
  return items;
 }
+function showSearchCoverage(out,n,m,Lg,retry){
+ const [message,label]=({
+  ru:['Поиск только по доступным книгам ('+n+' из '+m+').','Повторить загрузку'],
+  en:['Searching available books only ('+n+' of '+m+').','Retry download'],
+  hy:['Որոնում միայն հասանելի գրքերում ('+n+'՝ '+m+'-ից)։','Կրկին բեռնել'],
+  de:['Suche nur in verfügbaren Büchern ('+n+' von '+m+').','Erneut laden']
+ })[Lg]||[];
+ const banner=document.createElement('div'),button=document.createElement('button');
+ banner.id='brSearchCoverage';banner.className='br-sect-sub';banner.setAttribute('role','status');
+ banner.textContent=(message||n+' / '+m)+' ';
+ button.type='button';button.className='btn';button.textContent=label||'Retry';button.onclick=retry;
+ banner.append(button);out.prepend(banner);out.scrollTop=0;
+}
 async function doSearch(){
  const generation=++searchGeneration;
  if(!q('#brSearch.open'))return;
@@ -1126,30 +1142,33 @@ async function doSearch(){
  }
  // A reference is an address in one book, not a text query for the book name and numbers.
  const key=ref?kind+'/'+ref.bk:'',ready=()=>ref?NTBK[key]===true:NTLOADED[kind];
+ const books=ref?[ref.bk]:ntBooks(kind);
+ const retry=()=>{
+  if(!current())return;
+  for(const book of books)if(NTBK[kind+'/'+book]?.err)delete NTBK[kind+'/'+book];
+  return doSearch();
+ };
  if(!ready()){
   out.innerHTML='<div class="br-empty">'+esc(NTWAIT[Lg]||NTWAIT.ru)+'</div>';
   await loadBible(kind,ref?.bk);
   if(!current())return;
-  if(!ready()){
-   showRetry(out,()=>{
-    for(const book of ref?[ref.bk]:ntBooks(kind))if(NTBK[kind+'/'+book]?.err)delete NTBK[kind+'/'+book];
-    doSearch();
-   });
-   return;
-  }
  }
+ const available=books.filter(b=>NTBK[kind+'/'+b]===true&&data[b]);
+ if(!available.length){showRetry(out,retry);return}
  if(ref){showSearchItems(out,referenceItems(data,kind,ref,names,SI));return}
- const ix=await searchIndex(kind,data,Lg,!!HL);
+ const snapshot=Object.fromEntries(available.map(b=>[b,data[b]]));
+ const ix=await searchIndex(kind,snapshot,Lg,!!HL);
  if(!current())return;
  const items=[];
  const bk=resolveBook(raw0);
- if(bk&&nz(raw0).replace(/[\s.]/g,'').length>=3){const bo=BOOKS.find(b=>b.k===bk),nm=names[bk]||BRBN.ru[bk];if(bo&&data[bk])items.push({bk,ch:1,v:'1',a:1,kind,html:`<b>${esc(SI.book)}: ${esc(nm)}</b><span>${chapterCount(bo)} · ${esc(SI.ref)} 1</span>`})}
+ if(bk&&nz(raw0).replace(/[\s.]/g,'').length>=3){const bo=BOOKS.find(b=>b.k===bk),nm=names[bk]||BRBN.ru[bk];if(bo&&snapshot[bk])items.push({bk,ch:1,v:'1',a:1,kind,html:`<b>${esc(SI.book)}: ${esc(nm)}</b><span>${chapterCount(bo)} · ${esc(SI.ref)} 1</span>`})}
  const R=runSearch(raw,ix);const cmp=(x,y)=>y.score-x.score;R.full.sort(cmp);R.part.sort(cmp);
  const total=R.full.length;const mk=(x,part)=>{const sn=snippetOf(x.vs,x.pos),nm=names[x.vs.bk]||BRBN.ru[x.vs.bk];const chip=part&&x.n?`<i class="br-chip">${x.hit} ${esc(SI.of)} ${x.n} ${esc(SI.words)}</i>`:'';return {bk:x.vs.bk,ch:x.vs.ch,v:x.vs.v,a:+(String(x.vs.v).match(/\d+/)||[1])[0],kind,part:!!part,html:`<b>${esc(nm)} ${x.vs.ch}:${esc(x.vs.v)} · ${esc(sourceLabel(kind))}${chip}</b><span>${hl2(sn,R.hl)}</span>`}};
  const sect=(cls,label,cnt,sub)=>({head:true,html:`<div class="br-sect ${cls}"><span class="br-sect-i" aria-hidden="true"></span><span class="br-sect-t">${esc(label)}</span><span class="br-sect-n">${cnt}</span></div>${sub?`<div class="br-sect-sub">${esc(sub)}</div>`:''}`});
  if(total){items.push(sect('full',SI.full,total));R.full.slice(0,150).forEach(x=>items.push(mk(x,false)))}
  if(R.part.length&&total<12){const shown=Math.min(R.part.length,40);items.push(sect('part',SI.partial,R.part.length,total?'':SI.none));R.part.slice(0,40).forEach(x=>items.push(mk(x,true)));if(R.part.length>shown)items.push({head:true,html:`<div class="br-sect-sub br-sect-more">${esc(SI.more)} ${shown} ${esc(SI.of)} ${R.part.length}</div>`})}
  showSearchItems(out,items);
+ if(available.length<books.length)showSearchCoverage(out,available.length,books.length,Lg,retry);
 }
 function hookDockSearch(){const f=q('#bFind');if(f){f.onclick=e=>{e.stopPropagation();openSearch()};f.title=f.ariaLabel=T('search')}}
 function mount(scroll=false){ensureOverlays();updateHero();const body=q('#bookBody');if(!body)return;body.innerHTML=shell();
@@ -1497,14 +1516,25 @@ function saintPaint(){
 addEventListener('popstate',()=>{if(saintRoute()||saintShell?.open)saintPaint()});
 if(saintRoute())addEventListener('load',saintPaint,{once:true});
 function buildRail(){const b=q('#brRb');if(!b)return;{const t=q('#brRt');if(t)t.setAttribute('aria-label',tr('a_menu'))}const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['nav',svg(IC.book),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en],...(lang()==='ru'?[['atlas',svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/>'),'Атлас главы']]:[])];
+const ZL={ru:'Чтение',en:'Reading',hy:'Ընթերցում',de:'Lesen'};const it=[['nav',svg('<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>'),NV('go')],...(modeOptions().length>1?[['mode',svg(IC.tr),T('translation')]]:[]),['cmp',svg('<rect x="3" y="4" width="8" height="16" rx="1.6"/><rect x="13" y="4" width="8" height="16" rx="1.6"/>'),CL('btn')],['find',svg(IC.find),T('search')],['hist',svg(IC.hist),hl('history')],['zen',svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),ZL[lang()]||ZL.en],...(lang()==='ru'?[['atlas',svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/>'),'Атлас главы']]:[])];
 if(lang()==='ru')it.push(['saints',svg(IC.book),'Святые']);
-b.innerHTML='<div id="brRpos"></div>'+it.map(([a,i,l])=>`<button type="button" class="br-rb" data-a="${a}">${i}<span>${esc(l)}</span></button>`).join('');
+const more={ru:'Ещё',en:'More',hy:'Ավելին',de:'Mehr'}[lang()]||'More';
+const main=['nav','find','zen'],extras=it.filter(([a])=>!main.includes(a));
+const button=([a,i,l],hidden=false)=>`<button type="button" class="br-rb" title="${esc(l)}" aria-label="${esc(l)}" data-a="${a}"${hidden?' hidden':''}>${i}<span>${esc(l)}</span></button>`;
+b.innerHTML='<div id="brRpos"></div>'+main.map(a=>button(it.find(item=>item[0]===a))).join('')+
+ button(['more',svg('<path d="M3 6h18M3 12h18M3 18h12" stroke-width="1.6" stroke-linecap="round"/>'),more])+
+ extras.map(item=>button(item,true)).join('');
+const trigger=b.querySelector('[data-a="more"]');
+trigger.setAttribute('aria-controls','brPop');trigger.setAttribute('aria-expanded','false');
 b.querySelector('[data-a="saints"]')?.setAttribute('aria-haspopup','dialog');
 b.onclick=e=>{const x=e.target.closest('[data-a]');if(!x)return;e.stopPropagation();rail(x.dataset.a)};railSync();cmpRail();actSync();syncChapterControls();const pp=q('#brPop');if(pp&&!pp._ao){pp._ao=1;new MutationObserver(actSync).observe(pp,{attributes:true,attributeFilter:['class','data-k']})}}
-function actSync(){const p=q('#brPop'),k=p&&p.classList.contains('open')?p.dataset.k:'';document.querySelectorAll('#brRb .br-rb').forEach(b=>b.classList.toggle('act',!!k&&b.dataset.a===k))}
+function actSync(){const p=q('#brPop'),k=p&&p.classList.contains('open')?p.dataset.k:'';document.querySelectorAll('#brRb .br-rb').forEach(b=>{
+ const more=b.dataset.a==='more';
+ b.classList.toggle('act',!!k&&(b.dataset.a===k||more&&!['nav','find','zen'].includes(k)));
+ if(more)b.setAttribute('aria-expanded',String(k==='more'));
+})}
 function rail(a){const R=q('#brRail');
-if(a==='saints'){closePop();R.classList.remove('open');saintLaunch([q('#mbMore'),q('#brRt')].find(n=>n?.getClientRects().length));return}
+if(a==='saints'){closePop();R.classList.remove('open');saintLaunch([q('#mbMore'),q('#brRb [data-a=more]'),q('#brRt')].find(n=>n?.getClientRects().length));return}
 if(a==='atlas'){closePop();R.classList.remove('open');window.__showParallels?.(br.book,br.chapter,Array.from(q('#brReader').querySelectorAll('.br-vnum[data-v]'),e=>+e.dataset.v),(BRBN[lang()]||BRBN.ru)[br.book]+' '+br.chapter,2);return}
 if(a==='zen'){closePop();R.classList.remove('open');zenOn();return}
 if(a==='notes'){closePop();R.classList.remove('open');const d=document.getElementById('dock');if(d&&!d.classList.contains('open'))document.getElementById('dt').click();document.getElementById('bNotes').click();return}
@@ -1609,10 +1639,18 @@ navResize?.cancel();
 p.removeAttribute('aria-busy');p.dataset.k=k;if(k==='nav'){navOpen();return}const names=BRBN[lang()]||BRBN.ru;let h='';
 if(k==='book'){for(const g of GROUPS)if(BOOKS.some(b=>b.group===g&&bookOk(b)))h+=`<h5>${esc(T(g))}</h5><div class="bp-list">`+BOOKS.filter(b=>b.group===g&&bookOk(b)).map(b=>`<button type="button" class="bp-i${b.k===br.book?' on':''}" data-b="${b.k}">${esc(names[b.k]||BRBN.ru[b.k])}</button>`).join('')+'</div>'}
 else if(k==='chap'){h=`<h5>${esc(names[br.book]||BRBN.ru[br.book])}</h5><div class="bp-grid">`+Array.from({length:chapterCount(B())},(_,i)=>`<button type="button" class="bp-n${i+1===br.chapter?' on':''}" data-c="${i+1}">${i+1}</button>`).join('')+'</div>'}
+else if(k==='more'){
+ h='<div class="rail-options">'+qa('#brRb .br-rb[hidden]').map(el=>
+  '<button type="button" class="bp-i" data-option="'+el.dataset.a+'">'+el.innerHTML+'</button>').join('')+'</div>';
+}
 else if(k==='cmp')h=cmpPop();
 else h=`<h5>${esc(T('translation'))}</h5><div class="bp-list">`+modeOptions().map(([m])=>`<button type="button" class="bp-i${br.mode===m?' on':''}" data-m="${m}">${esc(modeLabel(m))}</button>`).join('')+`</div>`;
 p.innerHTML=h;p.classList.add('open');
-p.onclick=e=>{const x=e.target.closest('button');if(!x)return;e.stopPropagation();if(x.dataset.x){cmpAct(x.dataset.x,x.dataset.v);p.innerHTML=cmpPop();
+p.onclick=e=>{const x=e.target.closest('button');if(!x)return;e.stopPropagation();if(x.dataset.option){
+  const key=x.dataset.option;rail(key);
+  if(p.classList.contains('open'))p.querySelector('button.on,button')?.focus({preventScroll:true});
+  return
+ }if(x.dataset.x){cmpAct(x.dataset.x,x.dataset.v);p.innerHTML=cmpPop();
  const replacement=[...p.querySelectorAll('[data-x]')].find(y=>y.dataset.x===x.dataset.x&&y.dataset.v===x.dataset.v);
  (replacement||p.querySelector('button'))?.focus({preventScroll:true});return}
 if(x.dataset.b)fire('#brBook',x.dataset.b);else if(x.dataset.c)fire('#brChapter',x.dataset.c);else if(x.dataset.m)q('#brModes [data-mode="'+x.dataset.m+'"]').click();
@@ -1624,7 +1662,7 @@ qa('#brReader .br-verse').forEach(a=>{const n=a.querySelector('.br-vnum'),t=a.qu
 qa('#brReader .br-cassv').forEach(p=>{const b=p.querySelector('b');if(b)addShare(p,b.textContent.trim(),p.textContent.slice(b.textContent.length),null,sl)});try{window.__markNotes&&window.__markNotes()}catch(e){}}
 function addShare(el,ref,text,src,label){if(el.querySelector('.br-share'))return;const b=document.createElement('button');b.type='button';b.className='br-share';b.title=label;b.setAttribute('aria-label',label);
 b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>';
-b.onclick=e=>{e.stopPropagation();shareVerse(ref,text.trim(),src?src.textContent.trim():T('cass'))};el.append(b)}
+b.onclick=e=>{e.stopPropagation();offerVerse(ref,text.trim(),src?src.textContent.trim():sourceLabel(br.mode),b.offsetWidth?b:el,[+el.id.slice(4)])};el.append(b)}
 async function shareVerse(ref,text,src){try{await document.fonts.load('400 48px "Optima Local"')}catch(e){}const cs=getComputedStyle(document.documentElement),g=k=>cs.getPropertyValue(k).trim(),bg=g('--bg')||'#4a4c50',fg=g('--fg')||'#eee',ac=g('--head')||g('--accent')||'#969aa0',dim=g('--dim')||'#aaa';
 const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
 x.fillStyle=bg;x.fillRect(0,0,W,H);const gr=x.createRadialGradient(W/2,H*.38,40,W/2,H*.38,H*.75);gr.addColorStop(0,ac);gr.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=.16;x.fillStyle=gr;x.fillRect(0,0,W,H);x.globalAlpha=1;
@@ -1638,7 +1676,14 @@ x.fillStyle=dim;x.font="500 28px Manrope,'Segoe UI',sans-serif";x.fillText(src,W
 const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;const fn=`verse-${br.book}-${br.chapter}-${String(ref).replace(/\D+/g,'_')}.png`,file=new File([blob],fn,{type:'image/png'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:`${nm} ${br.chapter}:${ref}`});return}catch(e){if(e&&e.name==='AbortError')return}}
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function offerVerse(ref,text,src,origin,verses){
+ const title=((BRBN[lang()]||BRBN.ru)[br.book]||br.book)+' '+br.chapter+':'+ref;
+ const numbers=verses.filter(n=>Number.isInteger(n)&&n>0);
+ const link=numbers.length?location.origin+location.pathname+'#verse='+[br.mode,br.book,br.chapter,numbers.join('-')].join('.'):'';
+ window.verseTools.share({title,text,src,origin,link,image:()=>shareVerse(ref,text,src)});
+}
 window.__shareVerse=shareVerse;
+window.__offerVerses=(ref,text,src,verses)=>offerVerse(ref,text,src||sourceLabel(br.mode),q('#msShare'),verses);
 window.__verseInfo=a=>{if(!q('#brReader')?.contains(a))return null;const v=a.id.slice(4),n=a.querySelector('.br-vnum'),t=a.querySelector('.br-vtext'),nm=(BRBN[lang()]||BRBN.ru)[br.book]||'';return{mode:br.mode,k:br.book+'.'+br.chapter+'.'+v,ref:`${nm} ${br.chapter}:${n?n.textContent.trim():v}`,text:displayedVerse(t||a).trim()}};
 window.__bookNames=()=>BRBN[lang()]||BRBN.ru;
 /* Active translation bridge. Atlas/parallel keys remain Synodal; explicit
@@ -1741,25 +1786,42 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||q('dialog[open]')||
 // Closing settings consumes Escape; an installed Android CloseWatcher would
 // otherwise receive the same key after the panel has closed and reset reading.
 if(q('#panel.open'))e.preventDefault();
+const popup=q('#brPop.open');
+if(popup&&['mode','cmp'].includes(popup.dataset.k)&&q('#brRb [data-a=more]')?.getClientRects().length){
+ e.preventDefault();const option=popup.dataset.k;popToggle('more');
+ popup.querySelector('[data-option="'+option+'"]')?.focus({preventScroll:true});return;
+}
 if(!q('#brPop.open'))q('#brRail')?.classList.remove('open');
 const f=q('#fold');if(f&&f.classList.contains('open')){f.classList.remove('open');q('#fb').setAttribute('aria-expanded',false)}['panel','npanel','ppanel','hpanel','rpanel','xp'].forEach(k=>{const n=q('#'+k);n&&n.classList.remove('open')});const lm=q('#lm');lm&&lm.classList.remove('open');const m=q('#modal');m&&m.classList.remove('open');closeHist();closePop()});
 /* ===== избранные стихи: двойное касание = сердце ===== */
 const LKEY='theo-likes-v1';
 function readLikes(){
  let raw;try{raw=localStorage.getItem(LKEY)}catch(e){return null}
- try{const list=JSON.parse(raw||'[]');return Array.isArray(list)?list.filter(x=>x&&typeof x==='object'):[]}
- catch(e){return []}
+ try{const list=JSON.parse(raw??'[]');return Array.isArray(list)?list.filter(x=>x&&typeof x==='object'):null}
+ catch(e){return null}
 }
 let likes=readLikes()||[];
 const sameLike=(a,b)=>{if(a.mode&&a.mode===b.mode)return a.b===b.b&&+a.c===+b.c&&+a.v===+b.v;if(!a.mode&&!b.mode&&a.b===b.b&&+a.c===+b.c&&+a.v===+b.v)return true;const aa=favoriteCanon(a),bb=favoriteCanon(b);return !!aa.length&&!!bb.length&&aa.map(r=>refKey(r.b,r.c,r.v)).join()===bb.map(r=>refKey(r.b,r.c,r.v)).join()};
 const isL=(b,c,v)=>likes.some(x=>sameLike(x,{b,c,v,mode:br.mode}));
+let likeErrorTimer;
+function likeStorageError(){
+ let el=q('#brLikeError');
+ if(!el){
+  el=document.createElement('div');el.id='brLikeError';el.setAttribute('role','alert');
+  el.style.cssText='position:fixed;z-index:2147483646;top:calc(1rem + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:85vw;box-sizing:border-box;padding:.8rem 1rem;border-radius:1rem;background:var(--fg);color:var(--bg);font:500 .88rem/1.4 Manrope,sans-serif;pointer-events:none';
+  document.body.append(el);
+ }
+ el.textContent=({ru:'Не удалось обновить избранное. Проверьте доступ к хранилищу браузера и свободное место.',en:'Could not update favorites. Check browser storage permissions and free space.',de:'Favoriten konnten nicht aktualisiert werden. Speicherzugriff und freien Platz prüfen.',hy:'Չհաջողվեց թարմացնել ընտրյալները։ Ստուգեք դիտարկիչի պահեստի հասանելիությունն ու ազատ տարածքը։'})[lang()]||'Could not update favorites.';
+ clearTimeout(likeErrorTimer);likeErrorTimer=setTimeout(()=>el.remove(),6000);
+ return false;
+}
 function writeLike(ref,on){
  // Apply just this verse's change to the newest stored list, not a tab's stale copy.
- const stored=readLikes();if(!stored)return false;
+ const stored=readLikes();if(!stored)return likeStorageError();
  const exists=stored.some(x=>sameLike(x,ref));
  const next=on===exists?stored:on?[ref,...stored]:stored.filter(x=>!sameLike(x,ref));
- try{if(next!==stored)localStorage.setItem(LKEY,JSON.stringify(next));likes=next;return true}
- catch(e){return false}
+ try{if(next!==stored)localStorage.setItem(LKEY,JSON.stringify(next));likes=next;if(!on&&exists)window.verseTools?.removed(stored.find(x=>sameLike(x,ref)));q('#brLikeError')?.remove();return true}
+ catch(e){return likeStorageError()}
 }
 const LT={ru:{t:'Избранные стихи',rm:'Убрать',save:'Сохранить стих в избранном'},en:{t:'Favorite verses',rm:'Remove',save:'Save verse to favorites'},hy:{t:'Ընտրյալ համարներ',rm:'Հեռացնել',save:'Պահել համարն ընտրյալներում'},de:{t:'Lieblingsverse',rm:'Entfernen',save:'Vers als Favoriten speichern'}};
 const lt=()=>LT[lang()]||LT.en;
@@ -1770,12 +1832,22 @@ function displayedRefText(raw){const e=document.createElement('div');e.innerHTML
 function verseText(x){const mode=br.mode,book=BOOKS.find(b=>b.k===x.b),refs=favoriteRows(x);if(!refs.length||!bookAvailable(book,mode))return noRef();if(!bookReady(mode,x.b)){loadBible(mode,x.b).then(()=>{if(br.mode===mode&&bookReady(mode,x.b))renderLikes()});return NTWAIT[lang()]||NTWAIT.ru}const rows=refs.map(r=>readLocalRef(mode,r));if(rows.some(r=>!r))return noRef();return rows.map(r=>(r.label!==String(r.v)||rows.length>1?'['+r.c+':'+r.label+'] ':'')+displayedRefText(refText(mode,r))).join(' ')}
 function favoriteLabel(x){const refs=favoriteRows(x);if(!refs.length)return likeRef(x);const a=refs[0],z=refs.at(-1),name=(BRBN[lang()]||BRBN.ru)[a.b]||BRBN.ru[a.b]||a.b;return name+' '+a.c+':'+a.label+(a.c!==z.c?'–'+z.c+':'+z.label:a.v!==z.v?'–'+z.label:'')}
 function likeRef(x){const names=BRBN[lang()]||BRBN.ru;return (names[x.b]||BRBN.ru[x.b]||x.b)+' '+x.c+':'+x.v}
-function ensureLikeBtn(a){if(a.querySelector('.br-like'))return;const b=document.createElement('button');b.type='button';b.className='br-like';b.innerHTML='<svg viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5.1 1.4-6.6 3.6C15.5 1.4 13.1 0 10.4 0 4.7 0 .5 4.4.5 9.9c0 7.6 8.4 12.4 14.2 18.5.4.4 1.1.4 1.5 0C22 22.3 31.5 17.5 31.5 9.9 31.5 4.4 27.3 0 23.6 0z"/></svg>';b.onclick=e=>{e.stopPropagation();const r=b.getBoundingClientRect();b.classList.remove('pop');void b.offsetWidth;toggleLike(a,r.left+r.width/2,r.top+r.height/2);b.classList.add('pop')};a.append(b)}
+function ensureLikeBtn(a){if(a.querySelector('.br-like'))return;
+ const menu=document.createElement('button');
+ menu.className='verse-options';menu.type='button';
+ menu.title=({ru:'Действия со стихом',en:'Verse actions',hy:'Համարի գործողություններ',de:'Versaktionen'})[lang()]||'Verse actions';
+ menu.ariaLabel=menu.title+' · '+a.querySelector('.br-vnum')?.textContent;
+ menu.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><circle cx="4" cy="10" r="1.45"/><circle cx="10" cy="10" r="1.45"/><circle cx="16" cy="10" r="1.45"/></svg>';
+ menu.onclick=e=>{e.stopPropagation();window.openVerseActions(a,menu,e.detail===0)};
+ a.append(menu);
+ const b=document.createElement('button');b.type='button';b.className='br-like';b.innerHTML='<svg viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5.1 1.4-6.6 3.6C15.5 1.4 13.1 0 10.4 0 4.7 0 .5 4.4.5 9.9c0 7.6 8.4 12.4 14.2 18.5.4.4 1.1.4 1.5 0C22 22.3 31.5 17.5 31.5 9.9 31.5 4.4 27.3 0 23.6 0z"/></svg>';b.onclick=e=>{e.stopPropagation();const r=(b.offsetWidth?b:menu).getBoundingClientRect();b.classList.remove('pop');void b.offsetWidth;toggleLike(a,r.left+r.width/2,r.top+r.height/2);b.classList.add('pop')};a.append(b)}
 function markLikes(){qa('#brReader .br-verse').forEach(a=>{ensureLikeBtn(a);const on=isL(br.book,+br.chapter,+a.id.slice(4));a.classList.toggle('liked',on);const lb=a.querySelector('.br-like');if(lb){lb.ariaLabel=lt().save+' · '+likeRef({b:br.book,c:+br.chapter,v:+a.id.slice(4)});lb.setAttribute('aria-pressed',on)}});
  const n=document.getElementById('hc'),h=document.getElementById('bHeart');if(n){n.textContent=likes.length;n.style.display=likes.length?'':'none'}if(h){h.classList.toggle('has',likes.length>0);h.title=h.ariaLabel=lt().t}}
 function renderLikes(){const box=document.getElementById('hlist');if(!box)return;
- const empty={ru:'Чтобы добавить стих, нажмите на сердечко рядом с ним.',en:'To add a verse, select the heart next to it.',hy:'Համար ավելացնելու համար սեղմեք դրա կողքի սրտիկը։',de:'Wählen Sie das Herz neben einem Vers, um ihn hinzuzufügen.'};
- box.innerHTML='<h4>'+esc(lt().t)+'</h4>'+(!likes.length?'<p class="br-likes-empty">'+esc(empty[lang()])+'</p>':'')+likes.map((x,i)=>`<div class="note hv"><button type="button" class="hv-go" data-i="${i}"><b>${esc(favoriteLabel(x))}</b><span>${esc(verseText(x))}</span></button><button type="button" class="hv-del" data-i="${i}" aria-label="${esc(lt().rm+" · "+likeRef(x))}" title="${esc(lt().rm)}">×</button></div>`).join('')}
+ const empty={ru:'Дважды нажмите на стих, чтобы добавить его в избранное.',en:'Double-tap a verse to save it.',hy:'Պահելու համար երկու անգամ սեղմեք համարի վրա։',de:'Tippen Sie zweimal auf einen Vers, um ihn zu speichern.'};
+ box.innerHTML='<h4>'+esc(lt().t)+'</h4>'+(!likes.length?'<p class="br-likes-empty">'+esc(empty[lang()])+'</p>':'')+likes.map((x,i)=>`<div class="note hv"><button type="button" class="hv-go" data-i="${i}"><b>${esc(favoriteLabel(x))}</b><span>${esc(verseText(x))}</span></button><button type="button" class="hv-del" data-i="${i}" aria-label="${esc(lt().rm+" · "+likeRef(x))}" title="${esc(lt().rm)}">×</button></div>`).join('');
+ window.verseTools?.decorate(box,likes,renderLikes);
+}
 // Clicking another saved verse, leaving this panel or navigating elsewhere
 // invalidates unfinished favorite navigation, but not a routine list repaint.
 let favoriteGoIntent=0;
@@ -1832,7 +1904,9 @@ function toggleLike(a,x,y){const v=+a.id.slice(4),b=br.book,c=+br.chapter,on=!is
  if(!writeLike({b,c,v,mode:br.mode,t:Date.now()},on))return;
  markLikes();if(q('#hpanel.open'))renderLikes();
  if(!on){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
- else{try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}{const lb=a.querySelector('.br-like');if(lb){lb.classList.remove('pop');void lb.offsetWidth;lb.classList.add('pop')}}
+ else{
+  window.verseTools?.saved(likes.find(x=>sameLike(x,{b,c,v,mode:br.mode})));
+  try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}{const lb=a.querySelector('.br-like');if(lb){lb.classList.remove('pop');void lb.offsetWidth;lb.classList.add('pop')}}
   const dt=document.getElementById('dt');if(dt&&!document.getElementById('dock').classList.contains('open')){dt.classList.remove('hpulse');void dt.offsetWidth;dt.classList.add('hpulse')}
  }
  [0,60,160].forEach(d=>setTimeout(()=>{try{getSelection().removeAllRanges()}catch(e){}},d))}
@@ -1925,11 +1999,54 @@ function cmpAct(a,v){
  }
 }
 /* tap on a verse toggles the second translation; delayed so a double-tap (like) does not flicker it */
+// Reserve the second click for favorites and preserve click-to-compare.
+const fineReader=matchMedia('(hover:hover) and (pointer:fine)');
+let pendingVerse=0;
+function cancelVerse(){clearTimeout(pendingVerse);pendingVerse=0}
+// The selection handler toggles on pointerup. Its trailing click must not
+// reopen the action bar after the last selected verse has been removed.
+let selectionPress=null;
+document.addEventListener('pointerdown',e=>{
+ cancelVerse();
+ selectionPress=document.body.classList.contains('msel-on')?e.target.closest?.('#brReader .br-verse'):null;
+},true);
+window.addEventListener('scroll',cancelVerse,{passive:true});
+document.addEventListener('keydown',cancelVerse,true);
+document.addEventListener('click',e=>{
+ if(!fineReader.matches||e.detail!==1||e.button||e.pointerType==='touch'||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ const a=e.target.closest?.('#brReader .br-verse');
+ if(!a||a===selectionPress||e.target.closest('button,a,input,summary,[role=button]')||cmp.on&&!cmp.stat||getSelection()?.type==='Range')return;
+ if(document.body.matches('.zen,.msel-on,.tour-on')||q('#brPop.open,#hna,dialog[open]'))return;
+ pendingVerse=setTimeout(()=>{
+   if(a.isConnected&&getSelection()?.type!=='Range'&&!document.body.matches('.zen,.msel-on'))window.openVerseActions(a,a.querySelector('.verse-options'),false);
+ },280);
+});
 document.addEventListener('click',e=>{if(!cmp.on||cmp.stat||q('#brPop.open[data-k="cmp"]'))return;const t=e.target;if(!t.closest)return;const a=t.closest('#brReader .br-verse');if(!a||t.closest('button,a'))return;
  try{if(String(getSelection()).length)return}catch(x){}
  if(a._ct){clearTimeout(a._ct);a._ct=0;return}
  a._ct=setTimeout(()=>{a._ct=0;toggleAlt(a)},340)});
 markLikes();
+
+// Resolve shared links in the recipient's active edition using the favorites mapping.
+async function followVerse(){
+ const m=/^#verse=([a-z]+)\.([a-z0-9]+)\.(\d{1,3})\.(\d{1,3}(?:-\d{1,3}){0,179})$/.exec(location.hash);
+ if(!m||!q('#prayer.off'))return;
+ const [,mode,b,c,nums]=m;
+ if(!Object.hasOwn(REF_AUDIT.modeBooks,mode)||!REF_AUDIT.modeBooks[mode].includes(b))return;
+ const rows=nums.split('-').flatMap(v=>favoriteRows({mode,b,c:+c,v:+v}));
+ const first=rows[0];
+ if(!first||!await window.__readerNav(first.b,first.c,first.v)){window.verseTools.unavailable();return}
+ for(const r of rows.slice(1)){
+   if(r.b!==br.book||r.c!==+br.chapter)continue;
+   const node=q('#brv-'+r.v);
+   if(node){node.classList.add('target');setTimeout(()=>node.classList.remove('target'),2300)}
+ }
+}
+addEventListener('hashchange',followVerse);
+if(location.hash.startsWith('#verse=')){
+ if(q('#prayer.off'))addEventListener('load',followVerse,{once:true});
+ else q('#pb').addEventListener('click',()=>setTimeout(followVerse,100),{once:true});
+}
 
 window.vaheAudioOpenText=async function(book,chapter,collection,unit){
  if(!BOOKS.some(b=>b.k===book))return false;

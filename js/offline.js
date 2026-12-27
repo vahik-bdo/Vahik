@@ -55,14 +55,19 @@ const L={
   used:'Belegt auf diesem Gerät',persist:'Speicher ist vor automatischer Bereinigung geschützt',nopersist:'Der Browser kann den Speicher bei Platzmangel leeren',offpill:'Offline',mb:'MB',confirm:'Alle gespeicherten Texte, Klänge und zusätzlichen Schriften löschen? Die Oberfläche bleibt erhalten.',nosw:'Der Offline-Speicher konnte nicht geprüft werden. Öffnen Sie die Seite erneut, sobald Sie online sind.'}
 };
 const GROUPS=['cass','rbo','syn','arar','nasb','elb','audio','fonts'];
-/*GEN:sizes*/const SIZES={"arar":1562325,"cass":1468434,"chrysostom":19702758,"comm":18904333,"elb":1150843,"nasb":1015653,"rbo":6324392,"syn":7550074};/*GEN:end*/
+L.ru.removePack=n=>'Удалить офлайн-пакет «'+n+'»?';
+L.en.removePack=n=>'Delete the “'+n+'” offline pack?';
+L.hy.removePack=n=>'Ջնջե՞լ «'+n+'» օֆլայն փաթեթը։';
+L.de.removePack=n=>'Offline-Paket „'+n+'“ löschen?';
+/*GEN:sizes*/const SIZES={"arar":1562325,"cass":1468409,"chrysostom":19702771,"comm":18994613,"elb":1150844,"nasb":1015653,"rbo":6324083,"syn":7550076};/*GEN:end*/
 const lg=()=>L[R.lang]||L.en;
 const nav=panel.querySelector('.tabs'),tab=document.createElement('button');
 tab.type='button';tab.dataset.tab='off';nav.appendChild(tab);
 const sec=document.createElement('section');sec.dataset.s='off';sec.id='offSec';panel.insertBefore(sec,panel.querySelector('div[hidden]')||null);
 sec.innerHTML='<h4></h4><p class="off-note"></p><div class="off-list">'
  +'<div class="off-row"><span class="off-n" id="off-core-name"></span><span class="off-s" id="off-core-status"></span></div>'
- +GROUPS.map(g=>'<label class="off-row"><input type="checkbox" data-g="'+g+'" aria-labelledby="off-name-'+g+'" aria-describedby="off-status-'+g+'"><span class="off-n"><span id="off-name-'+g+'"></span><small></small></span><span class="off-s" id="off-status-'+g+'"></span></label>').join('')
+ +GROUPS.map(g=>'<div class="off-row"><label><input type="checkbox" data-g="'+g+'" aria-labelledby="off-name-'+g+'" aria-describedby="off-status-'+g+'"><span class="off-n"><span id="off-name-'+g+'"></span><small></small></span><span class="off-s" id="off-status-'+g+'"></span></label>'
+  +'<button type="button" class="off-remove" data-remove="'+g+'" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div>').join('')
  +'</div><div class="off-bar" aria-hidden="true" hidden><i id="off-i"></i></div><div class="row"><button type="button" class="btn on" id="off-save"></button><button type="button" class="btn" id="off-del" hidden></button></div>'
  +'<p class="off-msg" id="off-msg" role="status"></p><p class="off-note" id="off-store"></p>';
 const node=sel=>sec.querySelector(sel),rows=[...sec.querySelectorAll('input[data-g]')];
@@ -81,6 +86,9 @@ function render(){
   const g=input.dataset.g,s=st?.groups[g],name=node('#off-name-'+g);
   name.textContent=t.tr[g]||t[g];name.nextElementSibling.textContent=SIZES[g]?fmt(SIZES[g]):'';
   input.disabled=!!busy;
+  const remove=node('[data-remove="'+g+'"]');
+  remove.hidden=!s?.saved;remove.disabled=!!busy;
+  remove.title=t.removePack(name.textContent);remove.setAttribute('aria-label',remove.title);
   node('#off-status-'+g).textContent=!s?(notice==='nosw'?t.unknown:t.checking):s.saved?'✓ '+t.saved+(s.date?', '+new Date(s.date).toLocaleDateString(R.lang||undefined):''):t.notsaved;
  }
  const b=node('#off-save');b.textContent=t.save;b.disabled=!!busy||!st||!navigator.onLine||!selected().length;
@@ -118,10 +126,16 @@ node('#off-save').onclick=()=>{
  navigator.storage?.persist?.().catch(()=>{});
  cmd({cmd:'save',groups:submitted}).catch(unavailable);
 };
-node('#off-del').onclick=()=>{
- if(busy||!confirm(lg().confirm))return;
- busy='removing';notice='';failed=[];render();cmd({cmd:'remove',groups:GROUPS}).catch(unavailable);
-};
+let removing=[];
+function removePacks(groups,question){
+ if(busy||!confirm(question))return;
+ removing=groups;busy='removing';notice='';failed=[];render();cmd({cmd:'remove',groups}).catch(unavailable);
+}
+node('#off-del').onclick=()=>removePacks(GROUPS,lg().confirm);
+for(const button of sec.querySelectorAll('[data-remove]')){
+ const g=button.dataset.remove;
+ button.onclick=()=>{if(st?.groups[g]?.saved)removePacks([g],button.title)};
+}
 navigator.serviceWorker.addEventListener('message',e=>{
  const d=e.data;if(!d||d.nz!=='offline')return;
  if(d.type==='progress'&&busy==='saving'){progress=d.total?Math.round(d.done/d.total*100):0;node('#off-i').style.width=progress+'%'}
@@ -134,8 +148,14 @@ navigator.serviceWorker.addEventListener('message',e=>{
   }
   render();storage();
  }else if(d.type==='status'){
-  st=d.status;if(busy==='removing')busy='';
-  if(notice==='nosw')notice='';render();
+  st=d.status;
+  if(notice==='nosw')notice='';
+  if(busy==='removing'&&removing.every(g=>d.removed?.includes(g)||!st.groups[g]?.saved)){
+   busy='';render();storage();
+   if(sec.classList.contains('on')&&document.activeElement===document.body)
+    node('[data-g="'+removing[0]+'"]').focus({preventScroll:true});
+   removing=[];
+  }else render();
  }else if(d.type==='error')unavailable();
 });
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(sec.classList.contains('on'))refresh()});

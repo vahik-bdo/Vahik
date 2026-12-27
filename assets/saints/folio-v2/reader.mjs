@@ -25,7 +25,21 @@ export async function render({r,body,dialog,live,visit,select}){
  body.onscroll=null;body.scrollTop=0;
  if(r.view!=='life'){
   const tabs=el('div',{class:'vp-carousel',role:'group','aria-label':'Выбор святого'});
-  list.forEach((x,i)=>{const b=btn(x.title,()=>{if(x.id!==d.id){preview.set('focus','tab');select(x.id)}},{'aria-pressed':String(x.id===d.id),'data-saint-id':x.id});b.onkeydown=e=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?list.length-1:(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;preview.set('focus','tab');select(list[j].id)};tabs.append(b)});
+  function choose(id){
+   if(id===d.id)return;
+   preview.set('focus','tab');select(id)
+  }
+  list.forEach((x,i)=>{
+   const active=x.id===d.id;
+   const b=btn(x.title,()=>choose(x.id),{'aria-pressed':String(active),'data-saint-id':x.id,tabindex:active?0:-1});
+   b.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+    e.preventDefault();e.stopPropagation();
+    const j=e.key==='Home'?0:e.key==='End'?list.length-1:(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;
+    choose(list[j].id)
+   };
+   tabs.append(b)
+  });
   const img=el('img',{src:url(d.files?.image||((d.fileRoot||'')+d.id+'.webp')),alt:(d.imageLabel||'Икона')+': '+d.title,class:'vp-icon',width:d.imageWidth||497,height:d.imageHeight||(d.id==='mary'?604:692)});img.onerror=()=>{img.hidden=true};
   const facts=el('dl',{class:'vf-facts'});for(const [key,value] of d.facts)facts.append(el('dt',{text:key}),el('dd',{text:value}));
   const open=btn('Открыть житие',()=>{preview.set('focus','open');visit({view:'life',id:d.id})},{class:'vp-primary'});
@@ -34,7 +48,13 @@ export async function render({r,body,dialog,live,visit,select}){
   for(const node of [lane,tabs]){node.addEventListener('touchstart',start,{passive:true});node.addEventListener('touchend',end,{passive:true});node.addEventListener('touchcancel',()=>{touch=null},{passive:true})}
   const guide=el('p',{class:'vf-carousel-guide',id:'vfCarouselGuide',text:(list.indexOf(d)+1)+' из '+list.length+' · Листайте влево или вправо'});
   if(list.length>2)tabs.setAttribute('aria-describedby',guide.id);
-  body.replaceChildren(...(list.length>2?[guide,tabs,lane]:[tabs,lane]));const chosen=tabs.querySelector('[aria-pressed=true]');if(chosen&&tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=chosen.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-chosen.offsetWidth)/2;const target=preview.get('focus');preview.delete('focus');if(target==='tab')tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true});if(target==='open')open.focus({preventScroll:true});return
+  body.replaceChildren(...(list.length>2?[guide,tabs,lane]:[tabs,lane]));
+  const chosen=tabs.querySelector('[aria-pressed=true]');
+  if(chosen&&tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=chosen.offsetLeft-(tabs.clientWidth-chosen.offsetWidth)/2;
+  const target=preview.get('focus');preview.delete('focus');
+  if(target==='tab')chosen.focus({preventScroll:true});
+  if(target==='open')open.focus({preventScroll:true});
+  return
  }
  const book=await load(d.files?.reading||((d.fileRoot||'')+d.id+'.json'));if(!live())return;
  const pos=saved(d.id);

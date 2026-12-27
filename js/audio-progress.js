@@ -1,20 +1,41 @@
 /* Work positions, standalone extras, recent listening and navigation checkpoints. */
 const audioProgress=(()=>{
  const key='vahe-listening-v2',legacyKey='vahe-listening-v1';
- let storageOK=true,historyVersion=0;
+ let storageOK=true,canWrite=true,lastRaw,data,existing;
  function read(k){try{return JSON.parse(localStorage.getItem(k))||null}catch{return null}}
- const saved=read(key);
- const existing=saved?.version===2&&saved.works&&Array.isArray(saved.history);
- const data=existing?saved:{version:2,works:{},history:[],settings:{rate:1,volume:1},last:null,legacy:null};
- data.extras??={};
- // Seed the new history once from the list earlier previews displayed.
- if(!Array.isArray(data.recent)){
-  data.recent=Object.values(data.works).filter(s=>s?.workId&&Number.isFinite(s.at))
-   .sort((a,b)=>b.at-a.at).slice(0,100);
+ // A storage event can arrive after pagehide. Rebase each synchronous edit
+ // on the latest persisted snapshot, including the shared clear generation.
+ function refresh(){
+  let saved;
+  try{
+   const raw=localStorage.getItem(key)??null;
+   canWrite=true;
+   if(data&&lastRaw===raw)return data;
+   saved=JSON.parse(raw);
+   lastRaw=raw;
+  }catch{
+   storageOK=canWrite=false;
+   if(data)return data;
+  }
+  existing=saved?.version===2&&saved.works&&Array.isArray(saved.history);
+  data=existing?saved:{version:2,works:{},history:[],last:null,legacy:null};
+  data.settings??={rate:1,volume:1};
+  data.extras??={};
+  data.historyVersion??=0;
+  // Seed the new history once from the list earlier previews displayed.
+  if(!Array.isArray(data.recent)){
+   data.recent=Object.values(data.works).filter(s=>s?.workId&&Number.isFinite(s.at))
+    .sort((a,b)=>b.at-a.at).slice(0,100);
+  }
+  return data;
  }
+ refresh();
 
- function write(){try{localStorage.setItem(key,JSON.stringify(data))}catch{storageOK=false}}
- function location(d){return d.extraUnitId?data.extras[d.extraUnitId]:data.works[d.work.id]}
+ function write(){
+  if(!canWrite)return;
+  try{const raw=JSON.stringify(data);localStorage.setItem(key,raw);lastRaw=raw;storageOK=true}catch{storageOK=false}
+ }
+ function location(d){refresh();return d.extraUnitId?data.extras[d.extraUnitId]:data.works[d.work.id]}
  function entry(d,p,extra={}){
   const f=d?.files[p?.fileId];
   if(!f||!Number.isFinite(p.localSec))return null;
@@ -26,6 +47,7 @@ const audioProgress=(()=>{
  function record(d,p,extra={}){
   const savedEntry=entry(d,p,extra);
   if(!savedEntry)return;
+  refresh();
   if(d.extraUnitId)data.extras[d.extraUnitId]=savedEntry;
   else{data.works[d.work.id]=savedEntry;data.last=d.work.id}
   const recent=data.recent.findIndex(x=>sameListening(x,savedEntry));
@@ -34,13 +56,14 @@ const audioProgress=(()=>{
  }
  function remember(d,p,version,extra){
   const savedEntry=entry(d,p,extra);
-  if(!savedEntry||version!==historyVersion)return;
+  if(!savedEntry||version!==refresh().historyVersion)return;
   data.recent=[savedEntry,...data.recent.filter(x=>!sameListening(x,savedEntry))].slice(0,100);
   write();
  }
  function checkpoint(d,p,extra){
   const savedEntry=entry(d,p,extra);
   if(!savedEntry)return;
+  refresh();
   data.history.unshift(savedEntry);data.history=data.history.slice(0,100);write();
  }
  function resolve(d,s=location(d)){
@@ -86,7 +109,7 @@ const audioProgress=(()=>{
   return d.tl.global(s.fileId,result.position);
  }
  async function migrateLegacy(){
-  if(data.legacy)return data.legacy;
+  if(refresh().legacy)return data.legacy;
   const s=read(legacyKey);
   if(!s?.id)return null;
   const ids=await audioCatalogV2.legacy(s.id);
@@ -95,16 +118,18 @@ const audioProgress=(()=>{
   const detail=ids.unitId?audioCatalogV2.extraDetail(work,ids.unitId):work;
   const input={...s,fileId:ids.fileId};
   const p=detail&&(ids.unitId?legacyExtraPosition(detail,input):resolve(detail,input));
+  if(refresh().legacy)return data.legacy;
   data.legacy={...ids,unknown:!p||!!p.unknown};
-  if(p&&!p.unknown&&!location(detail))record(detail,p);
   if(!existing){
    if([.75,1,1.25,1.5,1.75,2].includes(s.rate))data.settings.rate=s.rate;
    if(Number.isFinite(s.volume))data.settings.volume=Math.max(0,Math.min(1,s.volume));
   }
-  write();return data.legacy;
+  write();
+  if(p&&!p.unknown&&!location(detail))record(detail,p);
+  return data.legacy;
  }
- function clearHistory(){historyVersion++;data.history=[];data.recent=[];write()}
- return {record,remember,checkpoint,resolve,migrateLegacy,get:()=>data,
-  historyVersion:()=>historyVersion,settings:s=>{Object.assign(data.settings,s);write()},
-  popHistory:()=>{data.history.shift();write()},clearHistory,storageOK:()=>storageOK};
+ function clearHistory(){refresh();data.historyVersion++;data.history=[];data.recent=[];write()}
+ return {record,remember,checkpoint,resolve,migrateLegacy,get:refresh,
+  historyVersion:()=>refresh().historyVersion,settings:s=>{Object.assign(refresh().settings,s);write()},
+  popHistory:()=>{refresh().history.shift();write()},clearHistory,storageOK:()=>storageOK};
 })();

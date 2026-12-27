@@ -264,23 +264,19 @@ h2:not(.in){opacity:0;transform:translateY(24px);filter:blur(10px)}h2{transition
 }
 @media(forced-colors:active){#cord{forced-color-adjust:none;background:CanvasText}#cord::after{display:none}}
 
-#fold.open~#lamp #cord{height:calc(50vh - 62px)}
 #bulb{width:34px;height:44px;margin-top:-2px;padding:0;border:0;background:none;color:var(--lamp);cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--lamp) 40%,transparent));transition:filter .6s,transform .4s}
 #bulb svg{width:100%;height:100%;overflow:visible}
 #bulb .gl{fill:color-mix(in srgb,var(--lamp) 18%,transparent);stroke:currentColor;stroke-width:1.6;transition:fill .6s}
 @media (hover:hover){#bulb:hover{transform:scale(1.08)}}
-#fold.open~#lamp #bulb,#fold.atmo-active~#lamp #bulb{filter:drop-shadow(0 0 14px var(--lamp)) drop-shadow(0 0 30px color-mix(in srgb,var(--lamp) 55%,transparent))}
-#fold.open~#lamp .gl,#fold.atmo-active~#lamp .gl{fill:color-mix(in srgb,var(--lamp) 70%,#fff)}
 /* Same lamp transform/easing as before; the typed angle is inherited only
    by the little seal rig, so the plate can cancel rotation without reads. */
 @property --lamp-angle{syntax:"<angle>";inherits:true;initial-value:0deg}
-@property --lamp-return-angle{syntax:"<angle>";inherits:true;initial-value:0deg}
-#lampRig{rotate:var(--lamp-return-angle)}
+#lampRig{rotate:0deg}
 @property --seal-offset{syntax:"<angle>";inherits:false;initial-value:0deg}
 @property --seal-counter{syntax:"<number>";inherits:false;initial-value:.65}
 @keyframes sway{
  0%,100%{transform:rotate(0deg)}
- 50%{transform:rotate(2.2deg)}
+ 50%{transform:rotate(var(--lamp-sway,2.2deg))}
 }
 /* Keep the idle oscillator phase continuous, even when the seal opens. */
 @media(prefers-reduced-motion:reduce){#lampRig{animation:none}}
@@ -302,7 +298,6 @@ h2:not(.in){filter:none;transform:translateY(14px)}h2{transition:opacity 1s ease
 
 #fm{display:grid;grid-template-columns:repeat(2,40px);gap:.5rem}#fm .btn:nth-child(n){--dy:0px}#fm .btn{font-size:17px;line-height:1}
 #dm{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 4.6rem)}
-#fold.xon~#lamp #bulb{filter:drop-shadow(0 0 14px var(--lamp)) drop-shadow(0 0 30px color-mix(in srgb,var(--lamp) 55%,transparent))}#fold.xon~#lamp .gl{fill:color-mix(in srgb,var(--lamp) 70%,#fff)}
 h2::before{content:"\2756";display:block;font-size:.65em;opacity:.55;margin-bottom:.5em;letter-spacing:.3em}
 .st{animation:tw 3s ease-in-out infinite alternate}.sunr{animation:sr 9s ease-out both}@keyframes sr{from{transform:translateY(46px);opacity:0}}
 .wv{animation:wv 6s ease-in-out infinite alternate}.w2{animation-duration:8s}@keyframes wv{to{transform:translateX(14px)}}.wn{animation:tw 2.4s ease-in-out infinite alternate}
@@ -463,55 +458,54 @@ body.idle #panel.open,body.idle #npanel.open,body.idle #ppanel.open,body.idle #x
    midpoint; it inherits the rig transform with no independent pendulum. */
 #lampRig #fold{
  --wrap-hi:#484c4e;--wrap-lo:#383b3e;--wrap-button:#32383b;--wrap-ink:#e4e9eb;--wrap-edge:#727a80;
- --wrap-hi:color-mix(in srgb,var(--bg) 72%,var(--fg) 28%);
- --wrap-lo:color-mix(in srgb,var(--bg) 81%,var(--fg) 19%);
+ --wrap-hi:color-mix(in srgb,var(--bg) 84%,var(--fg) 16%);
+ --wrap-lo:color-mix(in srgb,var(--bg) 91%,var(--fg) 9%);
  --wrap-button:color-mix(in srgb,var(--bg) 88%,var(--fg) 12%);
- --wrap-ink:var(--fg);--wrap-edge:color-mix(in srgb,var(--bg) 58%,var(--fg) 42%);
- --wrap-back:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2062%20298%22%3E%3Cpath%20d%3D%22M31%200C24%200%204%201%202%204Q0%206%202%208M60%207Q63%208%2060%2010C45%2013%2018%204%202%208M60%2011Q61%2014%2058%2015%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M31%200C24%200%204%201%202%204Q0%206%202%208M60%207Q63%208%2060%2010C45%2013%2018%204%202%208M60%2011Q61%2014%2058%2015%22%20fill%3D%22none%22%20stroke%3D%22%239c845a%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M31%200C24%200%204%201%202%204Q0%206%202%208M60%207Q63%208%2060%2010C45%2013%2018%204%202%208M60%2011Q61%2014%2058%2015%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3Cpath%20d%3D%22M2%20287Q0%20289%202%20291M60%20290Q63%20292%2060%20294C45%20297%2018%20286%202%20291M60%20294C47%20297%2034%20297%2031%20298%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20287Q0%20289%202%20291M60%20290Q63%20292%2060%20294C45%20297%2018%20286%202%20291M60%20294C47%20297%2034%20297%2031%20298%22%20fill%3D%22none%22%20stroke%3D%22%239c845a%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20287Q0%20289%202%20291M60%20290Q63%20292%2060%20294C45%20297%2018%20286%202%20291M60%20294C47%20297%2034%20297%2031%20298%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3C%2Fsvg%3E");--wrap-front:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2062%20298%22%3E%3Cpath%20d%3D%22M2%204C16%202%2045%205%2060%207%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%204C16%202%2045%205%2060%207%22%20fill%3D%22none%22%20stroke%3D%22%23c5a677%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%204C16%202%2045%205%2060%207%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3Cpath%20d%3D%22M2%208C16%207%2045%209%2060%2011%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%208C16%207%2045%209%2060%2011%22%20fill%3D%22none%22%20stroke%3D%22%23c5a677%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%208C16%207%2045%209%2060%2011%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3Cpath%20d%3D%22M2%20287C17%20288%2046%20289%2060%20296%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20287C17%20288%2046%20289%2060%20296%22%20fill%3D%22none%22%20stroke%3D%22%23c5a677%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20287C17%20288%2046%20289%2060%20296%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3Cpath%20d%3D%22M2%20295C17%20293%2044%20286%2060%20288%22%20fill%3D%22none%22%20stroke%3D%22%2327221b%22%20stroke-width%3D%222.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20295C17%20293%2044%20286%2060%20288%22%20fill%3D%22none%22%20stroke%3D%22%23c5a677%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%20295C17%20293%2044%20286%2060%20288%22%20fill%3D%22none%22%20stroke%3D%22%23e9d1a2%22%20stroke-width%3D%22.38%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.85%22%20transform%3D%22translate%280%20-.22%29%22%2F%3E%3C%2Fsvg%3E");
+ --wrap-ink:var(--fg);--wrap-edge:color-mix(in srgb,var(--bg) 82%,var(--fg) 18%);
  left:-4px;top:min(calc(50% - (var(--wrap-controls) + var(--wrap-bulb-box))/2),calc(100% - var(--wrap-bulb-box) - var(--wrap-controls) - 24px));z-index:42;
 }
 /* The rigid plate emerges through the ceiling with the rope. Its lower
    edge clears the bulb by 12px until the complete plate fits at midpoint. */
-#lampRig:has(>#fold){
+#lampRig{
  left:calc(max(18px,calc(env(safe-area-inset-left,0px) + 12px)) + 22px);
  --wrap-controls:274px;--wrap-bulb-box:42px;
  --wrap-cord-room:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 78px);
  --wrap-cord-room:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 78px);
 }
-@media(pointer:coarse){#lampRig:has(>#fold){--wrap-bulb-box:54px}}
-#fold.open~#lamp #cord{height:max(calc(50vh - 62px),min(374px,var(--wrap-cord-room)))}
+@media(pointer:coarse){#lampRig{--wrap-bulb-box:54px}}
 #lampRig #fm{
  top:0;grid-template-columns:44px;gap:2px;z-index:1;transform:none;
  opacity:0;visibility:hidden;transition:opacity .32s ease .64s,visibility 0s linear .96s;
 }
 #lampRig #fold.open #fm{opacity:1;visibility:visible;transition:opacity .16s ease,visibility 0s}
 #lampRig #fm::before{
- inset:-12px -6px;z-index:-1;border:1px solid var(--wrap-edge);border-radius:9px;
+ inset:-12px -6px;z-index:-1;border:1px solid var(--wrap-edge);border-radius:22px;
  background:linear-gradient(150deg,var(--wrap-hi),var(--wrap-lo));
  box-shadow:inset 0 1px 0 #ffffff0d;filter:drop-shadow(0 3px 4px rgb(0 0 0 / .22));opacity:1;transition:none;
 }
 #lampRig #fm::after{display:none}
-/* The straight upper turns and crossed lower turns occupy only the blank
-   end caps. Rear turns are hidden by the plate, front turns overlie its face. */
+/* End fittings share the centre of the 44px control column. */
 #lampRig #sealRingBack,#lampRig #sealRingFront{
- position:absolute;left:-9px;top:-12px;width:62px;height:298px;
- pointer-events:none;opacity:0;visibility:hidden;background-size:100% 100%;background-repeat:no-repeat;transition:opacity .32s ease .64s,visibility 0s linear .96s;
+ position:absolute;left:17px;width:10px;height:5px;z-index:3;
+ border-radius:2px;pointer-events:none;
+ background:linear-gradient(90deg,#624933,#d2b17e 28%,#785536 80%,#bc9761);
+ box-shadow:inset 0 1px #fff3,0 1px 2px #0003;
 }
-#lampRig #sealRingBack{z-index:0;background-image:var(--wrap-back)}
-#lampRig #sealRingFront{z-index:2;background-image:var(--wrap-front)}
+#lampRig #sealRingBack{top:-16px}
+#lampRig #sealRingFront{top:calc(var(--wrap-controls) + 11px)}
 #lampRig #fold.open :is(#sealRingBack,#sealRingFront){opacity:1;visibility:visible;transition:opacity .16s ease,visibility 0s}
 #lampRig #fold:not(.tag-ready) #fm,html.cross-lamp-away #lampRig #fm{pointer-events:none!important}
 #lampRig #fm .btn{opacity:1;transform:none!important;transition:none;color:var(--wrap-ink);isolation:isolate}
-#lampRig #fm .btn::before{background:var(--wrap-button);border:1px solid var(--wrap-edge);box-shadow:inset 0 1px 1px #ffffff09,0 1px 1px #0003;transition:none}
+#lampRig #fm .btn::before{background:color-mix(in srgb,var(--bg) 32%,transparent);border:1px solid var(--line);box-shadow:inset 0 1px #ffffff08;transition:none}
 #lampRig #fm .btn.on{color:var(--wrap-ink)}
-#lampRig #fm .btn.on::before{background:color-mix(in srgb,var(--head,var(--warm)) 18%,var(--wrap-button));border-color:color-mix(in srgb,var(--head,var(--warm)) 72%,var(--fg))}
+#lampRig #fm .btn.on::before{background:color-mix(in srgb,var(--head,var(--warm)) 18%,var(--wrap-button));border-color:color-mix(in srgb,var(--head,var(--warm)) 45%,transparent)}
 #lampRig #fm .btn:focus-visible{outline-color:var(--head,var(--fg))}
 #lampRig #fm .btn:is(:hover,:active)::before{border-color:color-mix(in srgb,var(--head,var(--warm)) 58%,var(--fg))}
 /* Keep one vertical plate at every height. Extend the cord sufficiently
    to fit it; exceptionally short viewports scroll the same 44px controls
    inside a shorter vertical aperture, with the original rope end caps. */
 @media(max-height:830px){
- #lampRig:has(>#fold){
+ #lampRig{
   --wrap-controls:min(274px,max(44px,calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 126px)));
   --wrap-controls:min(274px,max(44px,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 126px)));
  }
@@ -524,17 +518,11 @@ body.idle #panel.open,body.idle #npanel.open,body.idle #ppanel.open,body.idle #x
  #lampRig #fold::before{
   content:"";position:absolute;left:-6px;top:-12px;width:56px;height:calc(var(--wrap-controls) + 24px);
   box-sizing:border-box;z-index:1;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .32s ease .64s,visibility 0s linear .96s;
-  border:1px solid var(--wrap-edge);border-radius:9px;
+  border:1px solid var(--wrap-edge);border-radius:22px;
   background:linear-gradient(150deg,var(--wrap-hi),var(--wrap-lo));
   box-shadow:inset 0 1px 0 #ffffff0d;filter:drop-shadow(0 3px 4px rgb(0 0 0 / .22));
  }
  #lampRig #fm{z-index:2}
- #lampRig #sealRingFront{z-index:3}
- #lampRig #sealRingBack,#lampRig #sealRingFront{
-  height:calc(var(--wrap-controls) + 24px);background-size:62px 298px; background-position:center top,center bottom;
- }
- #lampRig #sealRingBack{background-image:var(--wrap-back),var(--wrap-back)}
- #lampRig #sealRingFront{background-image:var(--wrap-front),var(--wrap-front)}
  #lampRig #fold.open::before,
  #lampRig #fold.open :is(#fm,#sealRingBack,#sealRingFront){
   opacity:1;visibility:visible;transition:opacity .16s ease,visibility 0s;

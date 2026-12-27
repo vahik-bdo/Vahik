@@ -45,7 +45,7 @@
 html.android #lpk .lpl button{touch-action:none}
 
 @supports (animation-timeline:scroll(root block)){
-  html.android #bf{
+  html #bf{
     animation:reading-progress linear both;
     animation-timeline:scroll(root block);
   }

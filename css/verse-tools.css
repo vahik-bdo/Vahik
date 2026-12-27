@@ -1,0 +1,184 @@
+.vt-glass,.vt-toast,.vt-filters,#hlist .vt-mark{font:500 15px/1.4 Manrope,'Noto Sans Armenian',system-ui,sans-serif;color:var(--fg);letter-spacing:0}
+.vt-glass,.vt-toast{
+ box-sizing:border-box;position:fixed;background:linear-gradient(138deg,#ffffff19,transparent 56%),color-mix(in srgb,var(--bg) 87%,transparent);
+ border:1px solid color-mix(in srgb,var(--fg) 23%,transparent);border-top-color:color-mix(in srgb,var(--fg) 36%,transparent);
+ box-shadow:inset 0 1px #ffffff19,0 14px 60px #0004,0 2px 10px #0002;
+ -webkit-backdrop-filter:blur(24px) saturate(155%);backdrop-filter:blur(24px) saturate(155%)
+}
+#verseActions{margin:0;inset:auto;padding:9px;width:min(315px,100vw - 24px);border-radius:26px;max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;text-align:left;user-select:none}
+#verseActions::backdrop{background:rgba(0,7,14,.29)}
+html:has(#verseActions[open]){overflow:hidden!important}
+#verseActions :is(input,textarea){user-select:text;-webkit-user-select:text}
+#verseActions button,.vt-toast button,#hlist .vt-mini{font:inherit;background:none;border:none;color:inherit;cursor:pointer;text-align:left;display:flex;align-items:center;gap:12px;min-height:44px;border-radius:16px;padding:10px 14px;line-height:1.45;min-width:0;transition:background .14s,scale .14s}
+#verseActions button:active,#hlist .vt-mini:active{scale:.97}
+.vt-head,.vt-group,.vt-filters{display:flex;align-items:center;gap:6px}
+.vt-head{padding-left:14px;margin:0 0 6px;border-bottom:1px solid var(--line);padding-bottom:5px;justify-content:space-between;color:var(--head);font-size:14px}
+.vt-head strong,.vt-label{overflow-wrap:anywhere}
+.vt-icon,.vt-icon svg{display:block;flex:none;width:20px;height:20px;color:var(--head)}
+.vt-row{width:100%}
+#verseActions .vt-mini,#hlist .vt-mini{width:42px;flex:none;justify-content:center;padding:0}
+.vt-mini .vt-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#verseActions .vt-accent{color:var(--head);background:color-mix(in srgb,var(--head) 11%,transparent);margin-top:6px}
+#verseActions .vt-danger,#verseActions .vt-danger .vt-icon{color:color-mix(in srgb,var(--fg) 35%,#e1575b)}
+#verseActions .vt-done{justify-content:center;font-weight:650}
+#verseActions .vt-group .vt-row .vt-icon:first-child{color:var(--tab-color)}
+#verseActions .vt-group [aria-pressed=true] .vt-icon:first-child svg,.vt-filled svg{fill:currentColor}
+#verseActions .vt-group .vt-row .vt-icon:last-child{margin-left:auto}
+#verseActions .vt-group [aria-pressed=false] .vt-icon:last-child{opacity:0}
+#verseActions .vt-name,.vt-copy,.vt-select{font:inherit;color:var(--fg);box-sizing:border-box;min-height:44px;padding:10px 14px;border-radius:15px;border:1px solid var(--line);background:var(--panel);min-width:0;width:100%;font-size:16px}
+.vt-select option{background:var(--bg);color:var(--fg)}
+.vt-copy{height:130px}
+.vt-hint{color:var(--fg);font-size:14px;line-height:1.55;text-align:center;margin:14px}
+.vt-filters{padding:0 6px 12px}
+#hpanel #hlist .note.hv{grid-template-columns:2.7rem minmax(0,1fr) 2.7rem!important;position:relative}
+#hpanel #hlist .note.hv[hidden],.vt-toast[hidden]{display:none!important}
+#hpanel #hlist .vt-mark{position:absolute;top:.25rem;left:.1rem}
+#hpanel #hlist .vt-mark .vt-icon{color:inherit}
+.vt-toast{z-index:100019;left:50%;translate:-50% 0;bottom:calc(94px + env(safe-area-inset-bottom));padding:9px 16px;border-radius:26px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 22px);min-height:48px}
+.vt-toast button.vt-change{color:var(--head);background:color-mix(in srgb,var(--head) 12%,transparent);padding:8px 12px;margin:-6px -10px -6px 0;min-height:38px;font-weight:650}
+@media(hover:hover){#verseActions button:hover,#hlist .vt-mini:hover,.vt-toast button:hover{background:color-mix(in srgb,var(--head) 16%,transparent)}}
+@media(prefers-reduced-motion:no-preference){body:not(.calm) .vt-toast:not([hidden]){animation:vt-enter .2s cubic-bezier(.23,1,.32,1)}}
+@keyframes vt-enter{from{opacity:0;transform:translateY(9px) scale(.95)}}
+#hpanel #hlist .note.hv .hv-go b{font-size:14px;line-height:1.5}
+#hpanel #hlist .note.hv .hv-go span{font-size:14px;line-height:1.48}
+#verseActions .vt-group .vt-row .vt-icon:first-child svg,#hpanel #hlist .vt-mark svg{color:inherit}
+@media(hover:none),(pointer:coarse){
+ #verseActions,.vt-toast{background:linear-gradient(134deg,color-mix(in srgb,var(--head) 16%,var(--bg)),var(--bg) 92%)}
+}
+
+/* Действия главы и выбранного текста */
+html body #brRb .br-rb[hidden],html body #msBar [hidden]{display:none!important}
+#brPop[data-k=more]{width:min(238px,72vw);padding:9px}
+#brPop .rail-options{display:grid;gap:2px}
+#brPop .rail-options .bp-i{display:flex;align-items:center;gap:13px;min-height:44px;padding:9px 13px;text-align:left}
+#brPop .rail-options svg{width:18px;height:18px;color:var(--head);flex:none}
+html body #brReader .br-vnum,html body .br-src-l[role=button]{
+ background:transparent!important;box-shadow:none!important;cursor:pointer;text-decoration:none!important;border-radius:5px
+}
+html body #brReader .br-vnum:focus-visible,html body .br-src-l[role=button]:focus-visible,
+#brReader .verse-options:focus-visible,#msBar button:focus-visible{outline:1px solid var(--head)!important;outline-offset:3px}
+.verse-options{display:none}
+@media (hover:hover) and (pointer:fine){
+ html body #brReader .br-verse :is(.br-like,.br-share){display:none!important}
+ #brReader .br-verse .verse-options{
+  display:grid;place-items:center;position:absolute;right:5px;top:50%;margin-top:-17px;
+  height:34px;width:34px;padding:0;color:var(--fg);background:none;border:none;
+  border-radius:50%;opacity:0;cursor:pointer;transition:opacity .15s,background .15s
+ }
+ #brReader .br-verse:is(:hover,:focus-within) .verse-options{opacity:.72}
+ #brReader .br-verse .verse-options:is(:hover,:focus-visible){opacity:1;background:color-mix(in srgb,var(--head) 12%,transparent);color:var(--head)}
+ #brReader .br-verse.liked:not(:hover,:focus-within) .verse-options{opacity:.76}
+ #brReader .br-verse.liked:not(:hover,:focus-within) .verse-options svg{display:none}
+ #brReader .br-verse.liked:not(:hover,:focus-within) .verse-options:after{content:'♥';font:14px sans-serif;color:var(--head)}
+ html body:is(.zen,.msel-on) #brReader .verse-options{display:none}
+}
+html body #msBar{
+ left:50%;translate:-50% 0;bottom:max(20px,calc(env(safe-area-inset-bottom) + 10px));
+ gap:2px;padding:5px;border:1px solid var(--line);border-radius:28px;
+ background:color-mix(in srgb,var(--head) 7%,var(--bg));box-shadow:0 6px 28px #0002,0 2px 4px #0001;
+ width:max-content;max-width:calc(100vw - 12px);transition:opacity .16s,transform .22s cubic-bezier(.2,.75,.3,1)
+}
+html body #msBar button[id]{
+ height:42px;min-width:42px;display:flex;align-items:center;justify-content:center;gap:8px;
+ white-space:nowrap;padding:0 14px;font-size:13px;color:var(--fg);background:transparent!important;
+ box-shadow:none!important;border:none!important
+}
+html body #msBar #msDismiss{padding:0;opacity:.8}
+#msBar #msDismiss span{display:none}
+html body #msBar button[id]:is(:hover,:focus-visible){background:color-mix(in srgb,var(--head) 12%,transparent)!important;color:var(--head)}
+#msBar button:disabled{opacity:.38;pointer-events:none}
+#msBar #msHeart[aria-pressed=true] svg{fill:var(--head);color:var(--head)}
+#msTotal{font:700 14px system-ui;color:var(--head);min-width:36px;text-align:center}
+@media(max-width:730px){
+ html body #msBar button[id]{padding:0 6px;min-width:44px;height:44px}
+ #msBar button:not(#msShare) span{display:none}
+}
+@media(max-width:365px){#msBar button span{display:none}}
+@media(prefers-reduced-motion:reduce){html body #msBar,#brReader .br-verse .verse-options{transition:none}}
+
+/* Quiet desktop controls. Keep the keyboard action and favorite indicator. */
+@media (hover:hover) and (pointer:fine){
+ #brReader .br-verse .verse-options:not(:focus-visible){pointer-events:none}
+ #brReader .br-verse .verse-options:not(:focus-visible) svg{display:none}
+ #brReader .br-verse.liked .verse-options:not(:focus-visible)::after{content:'♥';font:14px sans-serif;color:var(--head)}
+ body:not(.zen) #brReader .br-verse .br-vtext{cursor:pointer}
+ body:not(.zen,.msel-on) #brReader .br-verse:not(.target):hover{background:color-mix(in srgb,var(--head) 5%,transparent)}
+}
+html body #dt svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:561px) and (pointer:fine) and (hover:hover){
+ html body #brRail #brRt,html body #brRb #brRpos,html body #brRb .br-rb span{display:none!important}
+ html body.br-mode #brRail{left:calc(var(--reader-inset) + 4px + env(safe-area-inset-left,0px))}
+ html body.br-mode #brRail:not(.open) #brRb,html body.br-mode #brRail.open #brRb{
+  position:relative!important;display:flex!important;align-items:center;pointer-events:inherit!important;
+  opacity:1!important;visibility:inherit!important;transform:none;gap:2px;width:48px;padding:10px 3px;
+  border-radius:32px;border:1px solid var(--line);box-shadow:none;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--fg) 8%,var(--bg)),color-mix(in srgb,var(--head) 3%,var(--bg)))
+ }
+ html body #brRail #brRb .br-rb{height:40px;min-height:40px;width:40px;border-radius:50%;padding:0;color:var(--fg)}
+ html body #brRail #brRb .br-rb svg{stroke-width:1.55}
+ html body #brRail #brRb .br-rb:is(.act,:hover,:focus-visible){background:color-mix(in srgb,var(--head) 12%,transparent);color:var(--head)}
+ html body #brRb [data-a=more]{margin-top:10px;position:relative}
+ html body #brRb [data-a=more]::before{content:"";position:absolute;top:-7px;left:9px;width:22px;height:1px;background:var(--line)}
+ html body #brRail #brRb .br-rb:focus-visible{outline-offset:-3px}
+ html body.br-mode #brPop{left:calc(var(--reader-inset) + 64px + env(safe-area-inset-left,0px))!important}
+ html body.zen #brRail #brRb{pointer-events:none}
+}
+@media (min-width:561px) and (pointer:fine) and (hover:hover){
+ html body.br-mode #brRail #brRb{overflow:visible}
+ html body #brRail #brRb .br-rb{position:relative;overflow:visible}
+ html body:not(:has(#brPop.open)) #brRail #brRb .br-rb:is(:hover,:focus-visible) span{
+  display:block!important;position:absolute;left:calc(100% + 14px);top:50%;translate:0 -50%;
+  width:max-content;max-width:220px;white-space:nowrap;pointer-events:none;opacity:1;
+  color:var(--fg);font:500 13px/1.4 var(--ui);letter-spacing:0;padding:7px 12px;
+  background:var(--bg);border:1px solid var(--line);border-radius:14px
+ }
+ html body.br-mode #brPop[data-k=more]{height:auto!important;max-height:none!important;overflow:visible!important;mask:none!important;-webkit-mask:none!important;padding:8px!important}
+}
+
+@media (min-width:561px) and (max-width:999px) and (pointer:fine) and (hover:hover){
+ body.br-mode #brRoot{padding-inline-start:72px}
+}
+
+#brPop[data-k=more]::before,
+#brPop[data-k=more]::after{display:none}
+@media (min-width:561px) and (pointer:fine) and (hover:hover){
+ html body #brPop[data-k=more]{width:min(340px,calc(100vw - 116px))}
+ #brPop[data-k=more] .rail-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #brPop[data-k=more] .rail-options .bp-i{min-height:42px;gap:9px;padding:6px 10px;overflow-wrap:anywhere}
+ #brPop[data-k=more] .rail-options svg{color:inherit}
+}
+
+body{--reader-inset:clamp(8px,calc(1vw + 1px),14px)}
+
+@media (min-width:561px) and (pointer:fine) and (hover:hover){
+ html body #lang #lm{transform-origin:calc(100% - 22px) 0}
+ html body #lang #lm:not(.open){transform:translateY(-6px) scale(.95)}
+ html body #dock.open #dt svg{transform:none}
+ html body #dock #dm{transform-origin:right center;box-sizing:border-box;max-width:calc(100vw - 92px);flex-wrap:wrap;justify-content:end}
+ html body #dock:not(.open) #dm{transform:translateX(10px) scale(.96)}
+}
+@media (min-width:561px) and (pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference){
+ body:not(.calm) #lang #lm,body:not(.calm) #dock #dm{transition:opacity .16s ease-out,transform .24s cubic-bezier(.16,1,.3,1)}
+ body:not(.calm) #dock.open #dm>.btn{animation:reader-key-in .2s ease-out backwards}
+ @supports (animation-delay:calc(sibling-index() * 1ms)){
+  body:not(.calm) #dock.open #dm>.btn{animation-delay:calc((sibling-count() - sibling-index()) * 22ms)}
+ }
+ @supports not (animation-delay:calc(sibling-index() * 1ms)){
+  body:not(.calm) #dock.open #dm>.btn:nth-last-child(2){animation-delay:24ms}
+  body:not(.calm) #dock.open #dm>.btn:nth-last-child(3){animation-delay:48ms}
+  body:not(.calm) #dock.open #dm>.btn:nth-last-child(4){animation-delay:72ms}
+  body:not(.calm) #dock.open #dm>.btn:nth-last-child(5){animation-delay:96ms}
+  body:not(.calm) #dock.open #dm>.btn:nth-last-child(6){animation-delay:120ms}
+  body:not(.calm) #dock.open #dm>.btn:nth-last-child(n+7){animation-delay:144ms}
+ }
+}
+@keyframes reader-key-in{from{opacity:0;translate:10px 0}to{opacity:1;translate:0 0}}
+
+html body.br-mode #brMeta .br-src-l[role=button]{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;
+ margin-block:-11.5px;touch-action:manipulation
+}
+
+@media(max-width:560px),(max-width:880px) and (pointer:coarse){
+ body:has(#brPop.open,#vaheMobileMore:not([hidden])) .vt-toast{display:none!important}
+}

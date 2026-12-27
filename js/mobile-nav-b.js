@@ -19,6 +19,8 @@
  function close(restore=false){if(!menu()||menu().hidden)return;menu().hidden=true;q('#mbMore').setAttribute('aria-expanded','false');if(restore)q('#mbMore').focus({preventScroll:true})}
  function render(){
   if(!nav())return;
+  nav().setAttribute('aria-label',({ru:'Навигация',hy:'Նավարկում',de:'Navigation',en:'Navigation'})[document.documentElement.lang]||'Навигация');
+  menu().setAttribute('aria-label',t(3));
   nav().querySelectorAll('[data-label]').forEach(e=>e.querySelector('span').textContent=t(+e.dataset.label));
   menu().querySelector('header strong').textContent=t(4);menu().querySelector('#mbClose').ariaLabel=t(19);
   menu().querySelectorAll('[data-tab]').forEach(e=>{e.textContent=t(5+Number(e.dataset.tab));e.setAttribute('aria-pressed',String(Number(e.dataset.tab)===tab))});

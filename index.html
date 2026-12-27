@@ -50,18 +50,70 @@ document.addEventListener('click',function(e){if(Date.now()-swallow<500&&e.isTru
 })()</script><script>try{if(matchMedia('(pointer:coarse)').matches){var k3='theo-reader-v1',d3=JSON.parse(localStorage.getItem(k3)||'null');if(d3&&d3.candle){d3.candle=false;localStorage.setItem(k3,JSON.stringify(d3))}}}catch(e){}</script><script>(function(){function so(){var s=document.getElementById('brSearch');return s&&s.classList.contains('open')}
 if(!document.documentElement.classList.contains('android')){
  document.addEventListener('touchmove',function(e){if(so()&&!e.target.closest('.br-search-results'))e.preventDefault()},{passive:false});
-}})()</script><script>(function(){var HOLD=1500,skip=0,tm=0,st=null,on=false,sel={},bar=null,L={ru:['Поделиться','Размышления над стихом','Параллельные места'],en:['Share','Reflections on the verse','Parallel passages'],hy:['Կիսվել','Մտորումներ համարի շուրջ','Զուգահեռ հատվածներ'],de:['Teilen','Gedanken zum Vers','Parallelstellen']};
+}})()</script><script>(function(){var HOLD=725,skip=0,tm=0,st=null,on=false,sel={},bar=null,L={ru:['Поделиться','Размышления над стихом','Параллельные места'],en:['Share','Reflections on the verse','Parallel passages'],hy:['Կիսվել','Մտորումներ համարի շուրջ','Զուգահեռ հատվածներ'],de:['Teilen','Gedanken zum Vers','Parallelstellen']};
 function lg(){return L[document.documentElement.lang]||L.en}
 function vOf(t){return t&&t.closest?t.closest('#brReader .br-verse'):null}
 function num(a){var m=(a.id||'').match(/(\d+)$/);return m?+m[1]:0}
-function mk(){if(bar)return;bar=document.createElement('div');bar.id='msBar';bar.innerHTML='<button type="button" id="msShare"><span class="ms-share-label"></span><span class="ms-share-count" aria-hidden="true" hidden></span></button>'+
-'<button type="button" id="msNote" class="ms-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 6l4 4"/></svg></button>'+
-'<button type="button" id="msPar" class="ms-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H6a4 4 0 0 0 0 8h3"/><path d="M15 7h3a4 4 0 0 1 0 8h-3"/><path d="M8.5 11h7"/></svg></button>';document.body.appendChild(bar);
-bar.querySelector('#msShare').onclick=go;bar.querySelector('#msNote').onclick=note;bar.querySelector('#msPar').onclick=par}
-function upd(){mk();var n=Object.keys(sel).length;var share=bar.querySelector('#msShare'),count=share.querySelector('.ms-share-count');share.querySelector('.ms-share-label').textContent=lg()[0];count.textContent=n;count.hidden=!n;var picture={ru:'Поделиться картинкой',en:'Share as an image',hy:'Կիսվել որպես պատկեր',de:'Als Bild teilen'}[document.documentElement.lang]||'Share as an image';share.title=picture;share.ariaLabel=n?picture+', '+n:picture;share.disabled=!n;var t=bar.querySelector('#msNote'),q=bar.querySelector('#msPar');t.title=t.ariaLabel=lg()[1];q.title=q.ariaLabel=document.documentElement.lang==='ru'?'Параллели и карта':lg()[2];var has=false;try{var i0=window.__verseInfo&&n&&window.__verseInfo(sel[Object.keys(sel)[0]]);if(i0){var kk=i0.k.split('.');has=!!window.__parallelsFor&&window.__parallelsFor(kk[0],+kk[1],Object.keys(sel).map(Number))}}catch(x){}q.disabled=!has&&document.documentElement.lang!=='ru';if(!n)exit()}
-function enter(a){on=true;skip=1;setTimeout(function(){skip=0},1500);document.body.classList.add('msel-on');tog(a,true);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}requestAnimationFrame(function(){bar&&bar.classList.add('on')})}
+const words={
+ ru:['В избранное','Убрать','Заметка','Связи стиха','Закрыть','Выбрано'],
+ en:['Save','Remove','Note','Verse links','Close','Selected'],
+ hy:['Պահել','Հեռացնել','Նշում','Կապեր','Փակել','Ընտրված'],
+ de:['Merken','Entfernen','Notiz','Verweise','Schließen','Auswahl']
+};
+const vocab=()=>words[document.documentElement.lang]||words.en;
+let origin=null;
+function mk(){
+ if(bar)return;
+ bar=document.createElement('div');bar.id='msBar';bar.setAttribute('role','group');
+ const action=(id,path,fn)=>{
+   const b=document.createElement('button');b.type='button';b.id=id;
+   b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span></span>';
+   b.onclick=fn;bar.append(b);return b;
+ };
+ const count=document.createElement('span');count.id='msTotal';count.setAttribute('aria-live','polite');bar.append(count);
+ action('msHeart','M12 20.5 4 13C-2 6 7 0 12 6c5-6 14 0 8 7Z',()=>{
+   const like=Object.values(sel)[0]?.querySelector('.br-like');exit();like?.click()
+ });
+ action('msNote','M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4',note);
+ action('msPar','M10 7H7a5 5 0 1 0 0 10h3M14 7h3a5 5 0 1 1 0 10h-3M8 12h8',par);
+ action('msShare','M5 12v8h14v-8M8 7l4-4 4 4M12 3v12',go);
+ action('msDismiss','m6 6 12 12M18 6 6 18',()=>exit(true));
+ document.body.appendChild(bar)
+}
+function upd(){
+ mk();
+ const keys=Object.keys(sel),n=keys.length;
+ if(!n){exit(true);return}
+ const labels=vocab(),a=sel[keys[0]],liked=a.classList.contains('liked');
+ function label(id,text,title=text){
+   const btn=bar.querySelector('#'+id);btn.title=btn.ariaLabel=title;
+   btn.querySelector('span').textContent=text;return btn;
+ }
+ const info=window.__verseInfo?.(a);
+ bar.setAttribute('aria-label',n===1?info?.ref||labels[5]:labels[5]+' '+n);
+ const count=bar.querySelector('#msTotal');count.textContent=n;count.title=labels[5];count.hidden=n===1;
+ const like=label('msHeart',labels[liked?1:0]);like.hidden=n!==1;like.setAttribute('aria-pressed',String(liked));
+ label('msNote',labels[2],lg()[1]);label('msShare',lg()[0]);label('msDismiss',labels[4]);
+ const link=label('msPar',labels[3],document.documentElement.lang==='ru'?'Параллели и карта выбранных стихов':lg()[2]);
+ const k=info?.k.split('.');
+ link.disabled=document.documentElement.lang!=='ru'&&!(k&&window.__parallelsFor?.(k[0],+k[1],keys.map(Number)));
+}
+function enter(a,fromButton=false){
+ if(on||!a.isConnected)return;
+ on=true;skip=fromButton?0:1;document.body.classList.add('msel-on');tog(a,true);
+ if(!fromButton)try{navigator.vibrate?.(15)}catch{}
+ requestAnimationFrame(()=>{if(on)bar.classList.add('on')});
+}
+window.openVerseActions=(verse,button,keyboard)=>{
+ origin=button;enter(verse,true);
+ if(keyboard)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(on)bar.querySelector('#msHeart').focus({preventScroll:true})}));
+};
+window.closeVerseActions=()=>{if(on)exit()};
 function tog(a,force){var k=num(a),v=force!==undefined?force:!sel[k];if(v){sel[k]=a;a.classList.add('msel')}else{delete sel[k];a.classList.remove('msel')}upd()}
-function exit(){on=false;sel={};document.body.classList.remove('msel-on');document.querySelectorAll('.br-verse.msel').forEach(function(a){a.classList.remove('msel')});if(bar){bar.classList.remove('on')}}
+function exit(restore=false){on=false;skip=0;sel={};
+ document.body.classList.remove('msel-on');
+ if(restore&&origin?.isConnected)origin.focus({preventScroll:true});origin=null;
+ document.querySelectorAll('.br-verse.msel').forEach(function(a){a.classList.remove('msel')});if(bar){bar.classList.remove('on')}}
 function pack(){var ks=Object.keys(sel).map(Number).sort(function(a,b){return a-b});if(!ks.length)return null;
 var parts=[],i=0;while(i<ks.length){var j=i;while(j+1<ks.length&&ks[j+1]===ks[j]+1)j++;parts.push(j>i?ks[i]+'\u2013'+ks[j]:''+ks[i]);i=j+1}
 var txt=ks.map(function(k){var a=sel[k],v=window.__verseInfo&&window.__verseInfo(a),t=a.querySelector('.br-vtext');return v?v.text:(t?t.textContent:a.textContent).trim()}).join(' ');
@@ -74,12 +126,14 @@ function par(){var p=pack();if(!p||!window.__showParallels||!window.__verseInfo)
 var labels=p.ks.map(v=>window.__verseInfo(sel[v]).ref.split(':').pop()),parts=labels.some((s,n)=>s!==String(p.ks[n]))?labels:p.parts;
 var ref=i.ref.replace(/:[^:]*$/,'')+':'+parts.join(', ');exit();window.__showParallels(k[0],+k[1],p.ks,ref)}
 function go(){var p=pack();if(!p||!window.__shareVerse)return;var ks=p.ks,parts=p.parts,txt=p.txt;
-var srcEl=sel[ks[0]].querySelector('.br-src');var p=window.__shareVerse(parts.join(', '),txt,srcEl?srcEl.textContent.trim():'');exit();return p}
-document.addEventListener('pointerdown',function(e){if(on)return;var a=vOf(e.target);if(!a||e.target.closest('button,a'))return;st={x:e.clientX,y:e.clientY,a:a};clearTimeout(tm);tm=setTimeout(function(){if(st){var v=st.a;st=null;enter(v)}},HOLD)},{capture:true,passive:true});
+var srcEl=sel[ks[0]].querySelector('.br-src');var labels=ks.map(k=>window.__verseInfo(sel[k]).ref.split(':').pop());if(labels.some((v,i)=>v!==String(ks[i])))parts=labels;var p=window.__offerVerses(parts.join(', '),txt,srcEl?srcEl.textContent.trim():'',ks);exit();return p}
+document.addEventListener('pointerdown',function(e){if(on){if(!vOf(e.target)&&!e.target.closest('#msBar'))exit();return}
+ if(e.button!==0||!e.isPrimary||document.body.classList.contains('zen'))return;
+ var a=vOf(e.target);if(!a||e.target.closest('button,a'))return;st={x:e.clientX,y:e.clientY,a:a};clearTimeout(tm);tm=setTimeout(function(){if(st){var v=st.a;st=null;enter(v)}},HOLD)},{capture:true,passive:true});
 document.addEventListener('pointermove',function(e){if(st&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>10){clearTimeout(tm);st=null}},{passive:true});
-['pointerup','pointercancel'].forEach(function(t){document.addEventListener(t,function(){clearTimeout(tm);st=null},{capture:true,passive:true})});
+['pointerup','pointercancel'].forEach(function(t){document.addEventListener(t,function(){clearTimeout(tm);st=null;if(t==='pointercancel')skip=0},{capture:true,passive:true})});
 addEventListener('scroll',function(){clearTimeout(tm);st=null},{passive:true});
-document.addEventListener('keydown',function(e){if(on&&e.key==='Escape')exit()});
+document.addEventListener('keydown',function(e){if(on&&e.key==='Escape'){e.preventDefault();exit(true)}});
 var last=0;
 document.addEventListener('pointerup',function(e){if(!on)return;if(skip){skip=0;e.stopImmediatePropagation();return}var a=vOf(e.target);if(!a||e.target.closest('#msBar'))return;e.stopImmediatePropagation();if(Date.now()-last<60)return;last=Date.now();tog(a)},true);
 ['click','dblclick','touchend'].forEach(function(t){document.addEventListener(t,function(e){if(!on)return;var a=vOf(e.target);if(a&&!e.target.closest('#msBar')){e.stopImmediatePropagation();e.preventDefault()}},true)})})()</script><script>(function(){if(!matchMedia('(max-width:880px),(pointer:coarse)').matches)return;var G=['panel','npanel','ppanel','hpanel','rpanel','xp','lm','brPop','brHist','brSearch','brCommentary','brRail'];
@@ -128,31 +182,34 @@ window.revealReader=()=>{
  },350);
 };
 window.readerFallback=setTimeout(window.revealReader,4000);
-</script><script>try{if(!localStorage.getItem('fontMig2')){var k='theo-reader-v1',d=JSON.parse(localStorage.getItem(k)||'null');if(d){d.font='Literata';localStorage.setItem(k,JSON.stringify(d))}localStorage.setItem('fontMig2','1')}}catch(e){}</script><script>try{if(!localStorage.getItem('defMig3')){var k3='theo-reader-v1',d3=JSON.parse(localStorage.getItem(k3)||'null');if(d3){d3.font='Montserrat';d3.particles='off';localStorage.setItem(k3,JSON.stringify(d3))}localStorage.setItem('defMig3','1')}}catch(e){}</script><script src="js/theme-policy.js?v=0e91745b2c"></script><script>try{var k2='theo-reader-v1',raw=localStorage.getItem(k2),d2=JSON.parse(raw||'null')||{},R2=document.documentElement,S2=R2.style;if(!localStorage.getItem('lightMig1')){if(raw){d2.light=false;d2.candle=false;localStorage.setItem(k2,JSON.stringify(d2))}localStorage.setItem('lightMig1','1')}if(window.VAHETheme)VAHETheme.paint(document,VAHETheme.resolve(d2));else{if(d2.theme)R2.setAttribute('data-theme',d2.theme);if(d2.head===undefined||d2.head)S2.setProperty('--head',d2.head||'#8fd3c8');if(d2.color)S2.setProperty('--fg',d2.color)}if(d2.bg)R2.setAttribute('data-bg',d2.bg);if(d2.lcolor)S2.setProperty('--lc',d2.lcolor);if(d2.lsize)S2.setProperty('--ls',d2.lsize+'px');if(d2.size)S2.setProperty('--base-font-size',d2.size+'px')}catch(e){document.documentElement.style.setProperty('--head','#8fd3c8')}</script><link rel="preload" as="font" type="font/woff2" href="./css/fonts/literata-cyrillic.woff2" media="(width > 880px) and (not (pointer:coarse))" crossorigin><link rel="preload" as="font" type="font/woff2" href="./css/fonts/literata-cyrillic.woff2" media="(max-width:880px),(pointer:coarse)" crossorigin><link rel="preload" as="font" type="font/woff2" href="./css/fonts/manrope-cyrillic.woff2" media="(width > 880px) and (not (pointer:coarse))" crossorigin><link rel="preload" as="font" type="font/woff2" href="./css/fonts/manrope-cyrillic.woff2" media="(max-width:880px),(pointer:coarse)" crossorigin><link rel="preload" as="font" type="font/woff2" href="css/fonts/optima-regular.woff2" crossorigin><link rel="stylesheet" href="css/fonts.css?v=0e91745b2c"><link rel="icon" type="image/png" sizes="48x48" href="icons/bible-tab.png"><link rel="icon" type="image/svg+xml" sizes="any" href="icons/bible-tab.svg">
+</script><script>try{if(!localStorage.getItem('fontMig2')){var k='theo-reader-v1',d=JSON.parse(localStorage.getItem(k)||'null');if(d){d.font='Literata';localStorage.setItem(k,JSON.stringify(d))}localStorage.setItem('fontMig2','1')}}catch(e){}</script><script>try{if(!localStorage.getItem('defMig3')){var k3='theo-reader-v1',d3=JSON.parse(localStorage.getItem(k3)||'null');if(d3){d3.font='Montserrat';d3.particles='off';localStorage.setItem(k3,JSON.stringify(d3))}localStorage.setItem('defMig3','1')}}catch(e){}</script><script src="js/theme-policy.js?v=f3a6a17947"></script><script>try{var k2='theo-reader-v1',raw=localStorage.getItem(k2),d2=JSON.parse(raw||'null')||{},R2=document.documentElement,S2=R2.style;if(!localStorage.getItem('lightMig1')){if(raw){d2.light=false;d2.candle=false;localStorage.setItem(k2,JSON.stringify(d2))}localStorage.setItem('lightMig1','1')}if(window.VAHETheme)VAHETheme.paint(document,VAHETheme.resolve(d2));else{if(d2.theme)R2.setAttribute('data-theme',d2.theme);if(d2.head===undefined||d2.head)S2.setProperty('--head',d2.head||'#8fd3c8');if(d2.color)S2.setProperty('--fg',d2.color)}if(d2.bg)R2.setAttribute('data-bg',d2.bg);if(d2.lcolor)S2.setProperty('--lc',d2.lcolor);if(d2.lsize)S2.setProperty('--ls',d2.lsize+'px');if(d2.size)S2.setProperty('--base-font-size',d2.size+'px')}catch(e){document.documentElement.style.setProperty('--head','#8fd3c8')}</script><link rel="preload" as="font" type="font/woff2" href="./css/fonts/literata-cyrillic.woff2" media="(width > 880px) and (not (pointer:coarse))" crossorigin><link rel="preload" as="font" type="font/woff2" href="./css/fonts/literata-cyrillic.woff2" media="(max-width:880px),(pointer:coarse)" crossorigin><link rel="preload" as="font" type="font/woff2" href="./css/fonts/manrope-cyrillic.woff2" media="(width > 880px) and (not (pointer:coarse))" crossorigin><link rel="preload" as="font" type="font/woff2" href="./css/fonts/manrope-cyrillic.woff2" media="(max-width:880px),(pointer:coarse)" crossorigin><link rel="preload" as="font" type="font/woff2" href="css/fonts/optima-regular.woff2?v=f3a6a17947" crossorigin><link rel="stylesheet" href="css/fonts.css?v=f3a6a17947"><link rel="icon" type="image/png" sizes="48x48" href="icons/bible-tab.png"><link rel="icon" type="image/svg+xml" sizes="any" href="icons/bible-tab.svg">
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap"></noscript><link rel="preload" as="image" href="icons/cross.webp" crossorigin><script>(function(){var d=document.documentElement,f=function(){d.classList.add("xm")},i=new Image();i.crossOrigin="anonymous";i.onload=i.onerror=f;i.src="icons/cross.webp";setTimeout(f,3000)})()</script><link rel="stylesheet" href="css/cross.css?v=0e91745b2c"><link rel="stylesheet" href="css/base.css?v=0e91745b2c">
-<link rel="stylesheet" href="css/reader.css?v=0e91745b2c">
-<link rel="stylesheet" href="css/fixes.css?v=0e91745b2c">
-<link rel="stylesheet" href="css/armenian.css?v=0e91745b2c">
-<link rel="stylesheet" href="css/translation-guide.css?v=0e91745b2c">
-<link rel="stylesheet" href="css/likes.css?v=0e91745b2c"><link rel="stylesheet" href="css/compare.css?v=0e91745b2c">
-<link rel="stylesheet" href="css/torch.css?v=0e91745b2c"><link rel="stylesheet" href="css/effects.css?v=0e91745b2c"><link rel="stylesheet" href="css/layout.css?v=0e91745b2c"><link rel="stylesheet" href="css/tour.css?v=0e91745b2c"><link rel="stylesheet" href="css/contact.css?v=0e91745b2c"><link rel="stylesheet" href="css/hy-latin.css?v=0e91745b2c"><link rel="stylesheet" href="css/plan.css?v=0e91745b2c"><link rel="stylesheet" href="css/perf.css?v=0e91745b2c">
-<link rel="stylesheet" href="css/polish.css?v=0e91745b2c">
-<link rel="stylesheet" href="css/apple.css?v=0e91745b2c"><link rel="stylesheet" href="css/final.css?v=0e91745b2c"><link rel="stylesheet" href="css/premium.css?v=0e91745b2c"><link rel="stylesheet" href="css/cross-perf.css?v=0e91745b2c"><link rel="stylesheet" href="css/refine.css?v=0e91745b2c"><link rel="stylesheet" href="css/smooth-edges.css?v=0e91745b2c">
-<link rel="stylesheet" href="css/offline.css">
-<link rel="stylesheet" href="css/mobile-stability.css?v=0e91745b2c">
-<link rel="stylesheet" href="css/optima.css?v=0e91745b2c">
-<link rel="stylesheet" href="css/audio-library.css">
-<link rel="stylesheet" href="css/audit-fixes.css">
-<link rel="stylesheet" href="css/interaction.css">
-<link rel="stylesheet" href="css/vahe-finish.css">
-<link rel="stylesheet" href="css/mobile-nav-b.css">
-<link rel="stylesheet" href="css/atlas.css"></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap"></noscript><link rel="preload" as="image" href="icons/cross.webp" crossorigin><script>(function(){var d=document.documentElement,f=function(){d.classList.add("xm")},i=new Image();i.crossOrigin="anonymous";i.onload=i.onerror=f;i.src="icons/cross.webp";setTimeout(f,3000)})()</script><link rel="stylesheet" href="css/cross.css?v=f3a6a17947"><link rel="stylesheet" href="css/base.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/reader.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/fixes.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/armenian.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/translation-guide.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/likes.css?v=f3a6a17947"><link rel="stylesheet" href="css/compare.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/torch.css?v=f3a6a17947"><link rel="stylesheet" href="css/effects.css?v=f3a6a17947"><link rel="stylesheet" href="css/layout.css?v=f3a6a17947"><link rel="stylesheet" href="css/tour.css?v=f3a6a17947"><link rel="stylesheet" href="css/contact.css?v=f3a6a17947"><link rel="stylesheet" href="css/hy-latin.css?v=f3a6a17947"><link rel="stylesheet" href="css/plan.css?v=f3a6a17947"><link rel="stylesheet" href="css/perf.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/polish.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/apple.css?v=f3a6a17947"><link rel="stylesheet" href="css/final.css?v=f3a6a17947"><link rel="stylesheet" href="css/premium.css?v=f3a6a17947"><link rel="stylesheet" href="css/cross-perf.css?v=f3a6a17947"><link rel="stylesheet" href="css/refine.css?v=f3a6a17947"><link rel="stylesheet" href="css/smooth-edges.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/offline.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/mobile-stability.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/optima.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/audio-library.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/audit-fixes.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/interaction.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/vahe-finish.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/mobile-nav-b.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/atlas.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/lamplight.css?v=f3a6a17947">
+<link rel="stylesheet" href="css/verse-tools.css?v=f3a6a17947">
+</head>
 <body>
 <div id="bg"></div><canvas id="fx"></canvas><canvas id="fx2"></canvas>
 <div id="bar"><div id="bf"></div></div>
 <main id="text">
-<header class="hero"><div class="crossw"><div class="cross" role="img" data-ta="a_cross"></div></div>
+<header class="hero"><img class="vh-light" src="css/dawn.png" alt="" decoding="async" aria-hidden="true"><div class="crossw"><div class="cross" role="img" data-ta="a_cross"></div></div>
 <h1 data-t="title"></h1><p data-t="sub"></p></header>
 <div id="bookBody"></div>
 <section class="br-reflections" id="reflections">
@@ -209,9 +266,38 @@ window.readerFallback=setTimeout(window.revealReader,4000);
 </section>
 </main>
 <footer class="site-foot"><p class="ct-foot"><a id="ctFoot" href="https://t.me/vahe100" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3.5 2.8 10.7l5.4 2 2 6.2 3-3.6 4.6 3.4z"/><path d="m8.2 12.7 8.6-5.4"/></svg><span data-ct="foot">Связаться: @vahe100</span></a></p></footer>
-<div id="lampRig"><div id="fold" class="ui"><button id="fb" data-ta="a_camp" aria-expanded="false"><svg class="nature-sigil" viewBox="0 0 48 48" aria-hidden="true"><circle class="ns-orbit" cx="24" cy="24" r="18"/><path class="ns-petal ns-p1" d="M24 22C18 18 18.4 10.7 24 6.3C29.6 10.7 30 18 24 22Z"/><path class="ns-petal ns-p2" d="M21.8 25.3C14.7 24.8 9.8 29.7 10.4 37.2C17.7 38 22.4 33 21.8 25.3Z"/><path class="ns-petal ns-p3" d="M26.2 25.3C33.3 24.8 38.2 29.7 37.6 37.2C30.3 38 25.6 33 26.2 25.3Z"/><circle class="ns-seed" cx="24" cy="24" r="2.5"/></svg></button><span id="sealRingBack" aria-hidden="true"></span><span id="sealRingFront" aria-hidden="true"></span><div id="fm" inert><button class="btn rnd" id="wind" style="--i:0" data-ta="a_wind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/></svg></button><button class="btn rnd" id="birds" style="--i:1" data-ta="a_birds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3 0 4-2 5-4 1 2 3 3 5 3 4 0 7-3 8-8-3 1-5 2-6 4-1-3-4-4-7-3 0 3 1 5-5 8z"/></svg></button><button class="btn rnd" id="bolt" style="--i:2" data-ta="a_bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-2 8 10-13h-6z"/></svg></button></div></div>
-<div id="lamp" class="ui"><div id="cord"></div><button id="bulb" data-ta="a_camp" aria-label="Sounds of nature"><svg viewBox="0 0 34 44"><g transform="rotate(180 17 21)"><path class="gl" d="M17 3C9 3 5 9 5 15c0 5 3 8 5 11v4h14v-4c2-3 5-6 5-11 0-6-4-12-12-12z"/><rect x="11" y="32" width="12" height="3" rx="1.5" fill="currentColor"/><rect x="13" y="37" width="8" height="3" rx="1.5" fill="currentColor"/></g></svg></button></div></div>
-<div id="dock" class="ui"><div id="dm" inert><button class="btn rnd" id="bHeart" aria-label="Favorites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C5 15 3 12 3 8.8 3 6.2 5 4.3 7.4 4.3c1.9 0 3.6 1 4.6 2.7 1-1.7 2.7-2.7 4.6-2.7C19 4.3 21 6.2 21 8.8c0 3.2-2 6.2-9 11.7z"/></svg><span id="hc"></span></button><button class="btn rnd" id="bNew" data-ta="a_note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/></svg></button><button class="btn" id="bNotes"><span data-t="notes"></span> <span id="nc">0</span></button><button class="btn" id="bPr" data-t="prayers"></button><button class="btn" id="bSet" data-t="settings"></button></div><button class="btn rnd" id="dt" aria-label="Дополнительно"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+<div id="lampRig"><div id="vhSwing"><div id="vhLift"><div id="fold" class="ui"><button id="fb" data-ta="a_camp" aria-expanded="false"><svg class="nature-sigil" viewBox="0 0 48 48" aria-hidden="true"><circle class="ns-orbit" cx="24" cy="24" r="18"/><path class="ns-petal ns-p1" d="M24 22C18 18 18.4 10.7 24 6.3C29.6 10.7 30 18 24 22Z"/><path class="ns-petal ns-p2" d="M21.8 25.3C14.7 24.8 9.8 29.7 10.4 37.2C17.7 38 22.4 33 21.8 25.3Z"/><path class="ns-petal ns-p3" d="M26.2 25.3C33.3 24.8 38.2 29.7 37.6 37.2C30.3 38 25.6 33 26.2 25.3Z"/><circle class="ns-seed" cx="24" cy="24" r="2.5"/></svg></button><span id="sealRingBack" aria-hidden="true"></span><span id="sealRingFront" aria-hidden="true"></span><div id="fm" inert><button class="btn rnd" id="wind" style="--i:0" data-ta="a_wind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/></svg></button><button class="btn rnd" id="birds" style="--i:1" data-ta="a_birds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3 0 4-2 5-4 1 2 3 3 5 3 4 0 7-3 8-8-3 1-5 2-6 4-1-3-4-4-7-3 0 3 1 5-5 8z"/></svg></button><button class="btn rnd" id="bolt" style="--i:2" data-ta="a_bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-2 8 10-13h-6z"/></svg></button></div></div>
+<div id="lamp" class="ui"><div id="cord"></div><button id="bulb" data-ta="a_camp" aria-label="Sounds of nature"><svg viewBox="0 0 34 44" aria-hidden="true">
+ <defs>
+  <linearGradient id="socketBrass">
+   <stop stop-color="#58412b"/><stop offset=".24" stop-color="#ddbf88"/>
+   <stop offset=".43" stop-color="#ae8b55"/><stop offset=".8" stop-color="#62472e"/><stop offset="1" stop-color="#c09d69"/>
+  </linearGradient>
+  <radialGradient id="bulbGlass" cx=".5" cy=".59" r=".54">
+   <stop stop-color="#fff5c2" stop-opacity=".93"/>
+   <stop offset=".32" stop-color="currentColor" stop-opacity=".52"/>
+   <stop offset=".78" stop-color="currentColor" stop-opacity=".12"/>
+   <stop offset="1" stop-color="#ffedcc" stop-opacity=".32"/>
+  </radialGradient>
+  <linearGradient id="glassEdge" x2=".8" y2="1">
+   <stop stop-color="#f9d696"/><stop offset=".38" stop-color="#fff9df"/>
+   <stop offset=".73" stop-color="#ba853f"/><stop offset="1" stop-color="#ffebbb"/>
+  </linearGradient>
+ </defs>
+ <path class="gl" d="M11.7 12c0 6-7 8.4-7 16.7a12.3 12.3 0 0 0 24.6 0c0-8.3-7-10.7-7-16.7Z"/>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15 13v6l-2.8 7M19 13v6l2.8 7" stroke="#95622e" stroke-width=".8"/>
+  <path class="filament" d="M12.2 26 14 31Q15.5 33 17 29.5 18.5 33 20 31L21.8 26"/>
+  <path class="glass-reflection" d="M12 17C7 24 4 33 12 38M24 20Q27 24 27 27" stroke="#fff9ed" stroke-opacity=".36" stroke-width=".68"/>
+  <path d="M8 28c.2-2.9 1.6-5.1 3.3-7.4" stroke="#fff9ea" stroke-width="1.55" opacity=".8"/>
+  <path d="M21 37.9q4-1.4 5.2-5.7" stroke="#ffebbe" opacity=".68"/>
+ </g>
+ <rect x="14.6" y="0" width="4.8" height="5" rx="1" fill="#604933"/>
+ <path fill="url(#socketBrass)" d="M14 2h6v2l3 2v7H11V6l3-2Z"/>
+ <path d="M10.5 13h13" stroke="url(#socketBrass)" stroke-width="1.8" stroke-linecap="round"/>
+ <path d="M11 7h12M11 9.5h12M11 12h12" stroke="#382818" opacity=".68"/>
+</svg></button></div></div></div></div>
+<div id="dock" class="ui"><div id="dm" inert><button class="btn rnd" id="bHeart" aria-label="Favorites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C5 15 3 12 3 8.8 3 6.2 5 4.3 7.4 4.3c1.9 0 3.6 1 4.6 2.7 1-1.7 2.7-2.7 4.6-2.7C19 4.3 21 6.2 21 8.8c0 3.2-2 6.2-9 11.7z"/></svg><span id="hc"></span></button><button class="btn rnd" id="bNew" data-ta="a_note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/></svg></button><button class="btn" id="bNotes"><span data-t="notes"></span> <span id="nc">0</span></button><button class="btn" id="bPr" data-t="prayers"></button><button class="btn" id="bSet" data-t="settings"></button></div><button class="btn rnd" id="dt" aria-label="Дополнительно"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="19" cy="12" r="1.65"/></g></svg></button></div>
 <div id="lang" class="ui"><button type="button" class="btn" id="lb" data-ta="a_lang" aria-controls="lm" aria-expanded="false">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
   <path d="M3 12a9 9 0 0 0 18 0H3m5 0c0 5 1.8 9 4 9s4-4 4-9M4.5 16.5h15"/>
@@ -245,50 +331,52 @@ window.readerFallback=setTimeout(window.revealReader,4000);
 <div id="light"></div><div id="veil"></div>
 <button class="btn" id="sel" data-t="addn">Добавить размышление</button>
 <div id="modal" inert><div class="nm-card" role="dialog" aria-modal="true" aria-labelledby="mh"><div class="nm-head"><span class="nm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/></svg></span><h3 id="mh"></h3><button data-ui-dismiss class="nm-x" id="mx" type="button" data-ta="close"><span class="ui-dismiss-fallback" aria-hidden="true">×</span></button></div><q id="mq"></q><textarea id="mt" data-ta="ph" placeholder="Ваше размышление…" maxlength="5000"></textarea><div class="nm-meta"><span id="mcnt"></span></div><div class="nm-btns"><button class="btn" id="mc" type="button" data-t="cancel">Отмена</button><button class="btn on" id="ms" type="button" data-t="save">Сохранить</button></div></div></div>
-<div id="prayer" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="prayer-mark" aria-hidden="true"></div><p id="pt">Господи Иисусе Христе, помилуй меня, грешного.</p><button class="btn" id="pb" inert data-t="amen">Аминь</button></div>
-<script src="js/hy-latin.js?v=0e91745b2c"></script>
-<script src="js/taps.js"></script>
-<script src="js/phone-portrait.js"></script>
-<script src="js/app.js?v=0e91745b2c"></script>
-<script src="js/soundscape.js?v=0e91745b2c"></script>
+<div id="prayer" role="dialog" aria-modal="true" aria-labelledby="pt"><img class="vh-light" src="css/dawn.png" alt="" decoding="async" aria-hidden="true"><div class="prayer-mark" aria-hidden="true"></div><p id="pt">Господи Иисусе Христе, помилуй меня, грешного.</p><button class="btn" id="pb" inert data-t="amen">Аминь</button></div>
+<script src="js/hy-latin.js?v=f3a6a17947"></script>
+<script src="js/taps.js?v=f3a6a17947"></script>
+<script src="js/phone-portrait.js?v=f3a6a17947"></script>
+<script src="js/app.js?v=f3a6a17947"></script>
+<script src="js/soundscape.js?v=f3a6a17947"></script>
 <!-- TORCH MODE (candle) -->
-<script src="js/torch-flame.js?v=0e91745b2c"></script>
-<script src="js/torch.js?v=0e91745b2c"></script>
+<script src="js/torch-flame.js?v=f3a6a17947"></script>
+<script src="js/torch.js?v=f3a6a17947"></script>
 <!-- /TORCH MODE -->
-<script src="js/plan.js?v=0e91745b2c"></script>
-<script src="js/rail-close.js?v=0e91745b2c"></script>
-<script src="js/translation-info.js?v=0e91745b2c"></script>
-<script src="js/audio-v2-core.js"></script>
-<script src="js/audio-catalog-v2.js"></script>
-<script src="js/audio-progress.js"></script>
-<script src="js/audio-fade-coverage.js"></script>
-<script src="js/audio-virtual-fades.js"></script>
-<script src="js/audio-player-v2.js"></script>
-<script src="js/audio-premium-template.js"></script>
-<script src="js/audio-premium-ranges.js"></script>
-<script src="js/audio-library-v2.js"></script>
-<script src="js/reader.js?v=0e91745b2c"></script>
-<script src="js/parallels-verses.js?v=0e91745b2c"></script>
-<script src="js/parallels-i18n.js?v=0e91745b2c"></script>
-<script src="js/atlas-data.js"></script>
-<script src="js/atlas.js"></script>
-<script src="js/parallels.js?v=0e91745b2c"></script>
-<script src="js/scroll-reveal.js?v=0e91745b2c"></script>
-<script src="js/scroll-blur.js?v=0e91745b2c"></script>
-<script src="js/tour.js?v=0e91745b2c"></script>
+<script src="js/plan.js?v=f3a6a17947"></script>
+<script src="js/rail-close.js?v=f3a6a17947"></script>
+<script src="js/translation-info.js?v=f3a6a17947"></script>
+<script src="js/audio-v2-core.js?v=f3a6a17947"></script>
+<script src="js/audio-catalog-v2.js?v=f3a6a17947"></script>
+<script src="js/audio-progress.js?v=f3a6a17947"></script>
+<script src="js/audio-fade-coverage.js?v=f3a6a17947"></script>
+<script src="js/audio-virtual-fades.js?v=f3a6a17947"></script>
+<script src="js/audio-player-v2.js?v=f3a6a17947"></script>
+<script src="js/audio-premium-template.js?v=f3a6a17947"></script>
+<script src="js/audio-premium-ranges.js?v=f3a6a17947"></script>
+<script src="js/audio-library-v2.js?v=f3a6a17947"></script>
+<script src="js/verse-tools.js?v=f3a6a17947"></script>
+<script src="js/reader.js?v=f3a6a17947"></script>
+<script src="js/parallels-verses.js?v=f3a6a17947"></script>
+<script src="js/parallels-i18n.js?v=f3a6a17947"></script>
+<script src="js/atlas-data.js?v=f3a6a17947"></script>
+<script src="js/atlas.js?v=f3a6a17947"></script>
+<script src="js/parallels.js?v=f3a6a17947"></script>
+<script src="js/scroll-reveal.js?v=f3a6a17947"></script>
+<script src="js/scroll-blur.js?v=f3a6a17947"></script>
+<script src="js/tour.js?v=f3a6a17947"></script>
 <!-- SMOOTH INNER SCROLL + KEYS + iPhone fullscreen hint -->
-<script src="js/smooth-scroll.js?v=0e91745b2c"></script>
-<script src="js/android-back.js?v=0e91745b2c" defer></script>
-<script src="js/mobile-nav-b.js" defer></script>
-<script src="js/scroll-lock.js?v=0e91745b2c"></script>
-<script src="js/contact.js?v=0e91745b2c"></script>
+<script src="js/smooth-scroll.js?v=f3a6a17947"></script>
+<script src="js/android-back.js?v=f3a6a17947" defer></script>
+<script src="js/mobile-nav-b.js?v=f3a6a17947" defer></script>
+<script src="js/scroll-lock.js?v=f3a6a17947"></script>
+<script src="js/contact.js?v=f3a6a17947"></script>
 
-<script src="js/install.js?v=0e91745b2c"></script>
-<script src="js/ui-polish.js?v=0e91745b2c"></script>
-<script src="js/apple.js?v=0e91745b2c"></script>
-<script src="js/offline.js"></script>
-<script src="js/ready.js?v=0e91745b2c"></script>
-<script src="js/reader-focus.js"></script>
+<script src="js/install.js?v=f3a6a17947"></script>
+<script src="js/ui-polish.js?v=f3a6a17947"></script>
+<script src="js/apple.js?v=f3a6a17947"></script>
+<script src="js/offline.js?v=f3a6a17947"></script>
+<script src="js/ready.js?v=f3a6a17947"></script>
+<script src="js/lamplight.js?v=f3a6a17947"></script>
+<script src="js/reader-focus.js?v=f3a6a17947"></script>
 <script>
 /* Обновления сайта: проверка при открытии и при возвращении в приложение; тост «Обновить» после смены версии */
 (function(){
@@ -344,7 +432,7 @@ if(!fire)return;a.classList.remove('swfire');void a.offsetWidth;a.classList.add(
 if(o.dir>0){var b=a.querySelector('.br-share');if(b)setTimeout(function(){b.click()},200)}
 else setTimeout(function(){try{var i=window.__verseInfo&&window.__verseInfo(a);if(i&&window.__noteVerse)window.__noteVerse(i.text,i.ref,i.k,i.mode,[i.k])}catch(x){}},240)}
 document.addEventListener('pointerup',end,{capture:true,passive:true});document.addEventListener('pointercancel',end,{capture:true,passive:true})})()</script>
-<script src="js/premium.js?v=0e91745b2c" defer></script>
-<script src="js/hints.js?v=0e91745b2c" defer></script>
+<script src="js/premium.js?v=f3a6a17947" defer></script>
+<script src="js/hints.js?v=f3a6a17947" defer></script>
 </body>
 </html>

@@ -1,52 +1,11 @@
 (()=>{
-/* 1) Короткое сглаживание крупных шагов колеса только на основной странице. */
+/* Keep native, compositor-driven wheel and trackpad scrolling. */
 const nativeMotion=matchMedia('(pointer:coarse), (prefers-reduced-motion: reduce)');
-let active=null,frame=0;
-
-// Let panels retain native wheel momentum without per-event layout reads.
 const panels='#brRail,#brPop,#panel,#npanel,#ppanel,#hpanel,#rpanel,#xp,#modal,#brSearch,#brHist,#brCommentary,#pvSheet,#hna,dialog,[role="dialog"],.br-guide-scroll,textarea';
-function stopWheel(){
- cancelAnimationFrame(frame);
- frame=0;
- active=null;
-}
-
-function animateWheel(now){
- const motion=active;
- if(!motion.el.isConnected||Math.abs(motion.el.scrollTop-motion.last)>1){stopWheel();return}
- /* После задержки одного кадра не перескакиваем сразу через несколько строк. */
- motion.elapsed+=Math.max(0,Math.min(now-motion.tick,motion.elapsed===0?18:34));
- motion.tick=now;
- const progress=Math.min(1,motion.elapsed/180);
- motion.last=motion.from+(motion.to-motion.from)*(1-(1-progress)**2);
- motion.el.scrollTop=motion.last;
- if(progress===1){stopWheel();return}
- frame=requestAnimationFrame(animateWheel);
-}
-
-addEventListener('wheel',e=>{
- if(nativeMotion.matches||document.documentElement.classList.contains('hint-locked')||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||!e.cancelable||
-    e.target.closest?.('select,input[type=number],input[type=range]')){stopWheel();return}
- const mode=e.deltaMode,dy=e.deltaY;
- /* Мелкие и дробные пиксельные дельты остаются у браузера для отклика тачпада. */
- if(Math.abs(dy)<=Math.abs(e.deltaX)||(mode===0&&(Math.abs(dy)<16||!Number.isInteger(dy)))){stopWheel();return}
- const el=document.scrollingElement;
- if(e.target.closest?.(panels)||!el||[el,document.body].some(node=>/^(hidden|clip)$/.test(getComputedStyle(node).overflowY))){stopWheel();return}
- const from=el.scrollTop;
- const continues=active?.el===el&&Math.sign(dy)===active.direction&&Math.abs(from-active.last)<=1;
- const delta=dy*(mode===1?32:mode===2?el.clientHeight:1);
- const to=Math.max(0,Math.min(el.scrollHeight-el.clientHeight,(continues?active.to:from)+delta));
- if(to===from){stopWheel();return}
- e.preventDefault();
- active={el,from,to,last:from,direction:Math.sign(dy),tick:performance.now(),elapsed:0};
- if(!frame)frame=requestAnimationFrame(animateWheel);
-},{passive:false,capture:true});
-addEventListener('pointerdown',stopWheel,{passive:true,capture:true});
-nativeMotion.addEventListener?.('change',stopWheel);
 /* клавиатура: PageUp/PageDown/Space/Home/End/стрелки на главной странице — плавно */
 addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
  if(nativeMotion.matches||document.documentElement.classList.contains('hint-locked'))return;
- stopWheel();
+
  const a=document.activeElement,tg=a&&a.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||tg==='BUTTON'||(a&&a.isContentEditable))return;
  if(e.target.closest?.(panels+',#pfm,#vahePremiumHost')||document.querySelector('dialog[open]'))return;
  const h=innerHeight,k=e.key;let d=null,abs=null;

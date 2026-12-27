@@ -4,6 +4,7 @@
   const open=id=>byId(id)?.classList.contains('open');
   const railOverlay=matchMedia('(max-width:560px), (max-width:880px) and (max-height:560px) and (pointer:coarse)');
   const mobileSheet=matchMedia('(max-width:560px), (max-width:880px) and (pointer:coarse)');
+  const pinned=matchMedia('(min-width:561px) and (pointer:fine) and (hover:hover)');
   const railOpen=()=>open('brRail')&&!byId('brRail')?.classList.contains('rc-closing');
   const targets={
     prayer:{live:e=>!e.classList.contains('off'),modal:true,initial:'#pb',fallback:'#brChapterTitle'},
@@ -12,7 +13,7 @@
     // The atlas/parallels sheet is a mobile modal, mounted outside the reader.
     pvSheet:{live:e=>mobileSheet.matches&&e.classList.contains('open'),modal:true,initial:'#pvTitle',fallback:'#mbMore,#brRt,#brChapterTitle',managedInert:false},
     brSearch:{modal:true,initial:'#brSearchInput',fallback:'#mbSearch,#brRt,#bFind,#brChapterTitle'},
-    brHist:{modal:true,initial:'#brHx',fallback:'#mbBooks,#brRt,#brChapterTitle'},
+    brHist:{modal:true,initial:'#brHx',fallback:'#mbMore,#brRb [data-a=more],#brRt,#brChapterTitle'},
     modal:{modal:true,initial:'#mt',fallback:'#bNew,#dt'},
     panel:{initial:'.tabs .on,.tabs button',fallback:'#mbMore,#bSet,#dt'},
     npanel:{initial:'#bNew',fallback:'#mbMore,#bNotes,#dt'},
@@ -23,11 +24,11 @@
     lm:{fallback:'#lb'},
     ctm:{modal:true,initial:'.ct-x',fallback:'#bContact,#dt'},
     instBox:{live:()=>true,modal:true,initial:'button.on,button',fallback:'#bInst,#dt'},
-    brPop:{initial:'button.on,button',fallback:'#mbBooks,#brRt,#brChapterTitle'},
+    brPop:{initial:'button.on,button',fallback:'#mbBooks,#brRb [data-a=more],#brRt,#brChapterTitle'},
     dm:{live:()=>open('dock'),noFocus:true},
     fm:{live:()=>open('fold')&&byId('fold')?.classList.contains('tag-ready'),noFocus:true},
     brRail:{live:()=>railOverlay.matches&&railOpen(),modal:true,initial:'#brRt',fallback:'#brRt',managedInert:false},
-    brRb:{live:railOpen,noFocus:true,restore:true,fallback:'#brRt'},
+    brRb:{live:()=>pinned.matches||railOpen(),noFocus:true,restore:true,fallback:'#brRt'},
     msBar:{live:e=>e.classList.contains('on'),noFocus:true}
   };
   const focusables='button,input,select,textarea,a[href],[tabindex],[contenteditable=true],summary';
@@ -115,6 +116,7 @@
           const action=['edit','copy','del'].find(k=>trigger.hasAttribute('data-'+k));
           if(action)replacement=[...document.querySelectorAll('#npanel.open #notes [data-'+action+']')].find(b=>b.dataset[action]===trigger.dataset[action]);
         }
+        if(el.id==='brPop'&&mobileSheet.matches&&['mode','cmp'].includes(el.dataset.k)&&focusEl(byId('mbMore')))break;
         if(!focusEl(trigger)&&!focusEl(replacement))focusEl(pick(document,d.fallback));
         if(document.activeElement!==document.body)break;
       }
@@ -189,6 +191,7 @@
       e.preventDefault();focusEl(e.shiftKey?options.at(-1)||modal:options[0]||modal);
     }
   },true);
+  pinned.addEventListener?.("change",sync);
   railOverlay.addEventListener?.('change',sync);
   mobileSheet.addEventListener?.('change',sync);
   attach();

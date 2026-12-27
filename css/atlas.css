@@ -130,3 +130,14 @@ html:is([data-theme="warm-parchment"],[data-theme="ice"]) #pvSheet .at-map.at-te
 #pvSheet .at-terrain-hint{max-width:410px;margin:3px auto;text-align:center;font-size:.68rem}
 #pvSheet .at-terrain-source{max-width:410px;margin:3px auto 8px;font-size:.68rem}
 
+
+#pvSheet .at-graph{
+ background:radial-gradient(ellipse at 50% 56%,color-mix(in srgb,var(--head) 13%,var(--bg)),transparent 63%),
+ radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--head) 9%,transparent),transparent 54%),var(--bg)
+}
+#pvSheet .at-graph .at-node{border-radius:24px;background:color-mix(in srgb,var(--head) 4%,var(--bg))}
+#pvSheet .at-graph .at-node[aria-pressed=true]{
+ background:color-mix(in srgb,var(--head) 16%,var(--bg));box-shadow:0 0 18px color-mix(in srgb,var(--head) 16%,transparent)
+}
+#pvSheet .at-graph .at-hub{border-radius:45px;background:var(--bg);box-shadow:0 0 0 5px color-mix(in srgb,var(--head) 7%,transparent)}
+#pvSheet .at-graph .at-hub span{color:color-mix(in srgb,#e2b774 68%,var(--head))}

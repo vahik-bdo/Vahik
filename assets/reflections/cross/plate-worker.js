@@ -1,8 +1,25 @@
 // Rasterize exactly the same vector operations as the on-thread fallback.
 // One camera tile in flight; transfer just its R8 coverage, never a full 8K plate.
 import {paintPlate} from './plate-art.js';
+import {engravedGradient,rgb} from './materials.js';
 let surface,ctx;
-self.onmessage=({data:{density,tile:{left,top,width,height}}})=>{
+self.onmessage=({data})=>{
+  // Canvas fallback: prepare a finished, tinted surface off the UI thread.
+  if(data.matrix){
+    const {id,matrix,width,height,ink}=data;
+    try{
+      const plate=new OffscreenCanvas(width,height),p=plate.getContext('2d');
+      p.setTransform(...matrix);
+      paintPlate(p);
+      const {x,y,mid}=engravedGradient,grad=p.createLinearGradient(0,0,x,y);
+      ink.forEach((c,i)=>grad.addColorStop([0,mid,1][i],rgb(c)));
+      p.globalCompositeOperation='source-in';p.fillStyle=grad;p.fillRect(-1,-1,382,698);
+      const image=plate.transferToImageBitmap();
+      self.postMessage({image,id},[image]);
+    }catch{self.postMessage({image:null,id});}
+    return;
+  }
+  const {density,tile:{left,top,width,height}}=data;
   try{
     if(!surface){
       surface=new OffscreenCanvas(width,height);

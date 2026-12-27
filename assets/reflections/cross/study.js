@@ -16,6 +16,7 @@ css.href=new URL('./study.css',import.meta.url);
 const loaded=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject});
 const dialog=document.createElement('dialog');
 dialog.innerHTML=`<main id="study">
+  <div id="veil"></div>
   <canvas id="scene" aria-label="Крест Господень"></canvas>
   <section id="panel" aria-labelledby="title" hidden>
     <button class="cross-grabber" id="crossGrab" hidden aria-label="Закрыть толкование"></button>
@@ -34,7 +35,7 @@ dialog.innerHTML=`<main id="study">
 root.append(css,dialog);
 await loaded;
 const $=s=>root.querySelector(s);
-const study=$('#study'),panel=$('#panel'),copy=$('#copy'),parts=$('#parts');
+const study=$('#study'),veil=$('#veil'),panel=$('#panel'),copy=$('#copy'),parts=$('#parts');
 // The ordinary reader uses the same engraving at native display resolution.
 // The tilted study keeps its own renderer, materials, lighting and 8K tiles.
 const face=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -144,6 +145,7 @@ const replayLight=makeReplayLight(study,less);
 function setup(){
   try{renderer=createRenderer($('#scene'))}
   catch(error){console.error(error);renderer=flatRenderer($('#scene'))}
+  renderer.prime?.(material);
 }
 setup();
 const scene=$('#scene');
@@ -222,10 +224,12 @@ function releasePage(){
   for(const el of layers){
     el.classList.remove('cross-layer');
     el.style.removeProperty('--cross-pivot');
-    el.style.removeProperty('--cross-base');
-    el.style.removeProperty('--cross-opacity');
-    el.style.removeProperty('--cross-camera');
-    el.style.removeProperty('--cross-fade');
+
+
+    for(const [name,value,priority] of el._cameraRestore){
+      if(value)el.style.setProperty(name,value,priority);else el.style.removeProperty(name);
+    }
+    delete el._cameraRestore;delete el._cameraBase;delete el._cameraAlpha;
   }
   layers.length=0;
   study.classList.remove('settled');
@@ -243,9 +247,10 @@ function capturePage(){
     return {el,rect,base:transform,opacity};
   });
   for(const {el,rect,base,opacity} of initial){
-    el.style.setProperty('--cross-opacity',opacity);
+    el._cameraRestore=['transform','opacity'].map(k=>[k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)]);
+    el._cameraBase=base==='none'?'':base+' ';el._cameraAlpha=Number(opacity);
     el.style.setProperty('--cross-pivot',(home.cx-rect.left)+'px '+(home.cy-rect.top)+'px');
-    el.style.setProperty('--cross-base',base==='none'?'translate(0)':base);
+
     el.classList.add('cross-layer');
     layers.push(el);
   }
@@ -295,10 +300,10 @@ function render(){
     if(fade>0||!study.classList.contains('settled')){
       const matrix=pageMatrix(view,home).toString();
       for(const el of layers){
-        el.style.setProperty('--cross-camera',matrix);
-        el.style.setProperty('--cross-fade',fade);
+        el.style.setProperty('transform',el._cameraBase+matrix,'important');
+        el.style.setProperty('opacity',el._cameraAlpha*fade,'important');
       }
-      study.style.setProperty('--veil',ramp(.02,.46,view.detail));
+      veil.style.opacity=ramp(.02,.46,view.detail);
       study.classList.toggle('settled',fade===0);
     }
   }
@@ -405,7 +410,7 @@ function prepare(index,target,betweenDetails=false){
   // cancelled on selection change; idle work never changes the reader view.
   renderer.focus(index,(ok=true)=>{
     if(dialog.open&&!motion){if(ok)settleFrame();else{measure();render();}}
-  },target,width,height,resolveDensity(),()=>betweenDetails||!motion,betweenDetails);
+  },target,width,height,resolveDensity(),()=>betweenDetails||!motion,betweenDetails,material);
 }
 function transition(index,enter,exit,opacity){
   replayLight.clear();cancelAnimationFrame(frame);
@@ -450,7 +455,7 @@ function measure(moving=false){
   // displays. 8K describes the engraving, not a compulsory 33 MP framebuffer.
   const maxSide=renderer.maxSide||4096;
   const density=dialog.open
-    ? resolveDensity() /* full native density also while the camera moves: no low-resolution travel surface */
+    ? (moving ? travelDensity(width,height,devicePixelRatio,renderer.software,maxSide,travelFactor) : resolveDensity())
     : 0; // hidden scene; the reader is the native SVG
   const w=Math.max(1,Math.round(width*density)),h=Math.max(1,Math.round(height*density));
   if(scene.width!==w)scene.width=w;
@@ -470,6 +475,7 @@ function size(){
 }
 let readerLift=null,leadIndex=-1;
 function cancelLead(){
+  document.documentElement.classList.remove('cross-preparing');
   readerLift?.cancel();readerLift=null;leadIndex=-1;
 }
 // Paint the response on the reader before any cold WebGL work. Only the
@@ -481,6 +487,9 @@ function requestOpen(index){
   if(readerLift&&leadIndex===index)return;
   const prevOpacity=Number(getComputedStyle(highlight).opacity);
   pressFlight?.cancel();pressFlight=null;cancelLead();takeHover();leadIndex=index;
+  // Build the page layers during the short press response, before camera motion.
+  document.documentElement.classList.add('cross-preparing');
+  renderer.warm(index);
   renderHighlight(index,1,.40);
   // An aligned glass response, never shifting the edge away from its object.
   const jump=highlight.animate([{opacity:prevOpacity},{opacity:1}],{duration:155,easing:'cubic-bezier(.25,.65,.35,1)'});
@@ -578,7 +587,7 @@ size();
 return {
   open:requestOpen,hover,press,
   refresh(settings){
-    localize(settings);
+    localize(settings);renderer.prime?.(material);
     if(selected>=0)fillPanel(selected);
     if(!motion)size();
   }

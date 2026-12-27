@@ -54,6 +54,6 @@ test('published reader module opens the historical route and each independent Ru
     if(next.length){a.equal(next[0].textContent,'Далее: '+parts[i+1].label);next[0].onclick();a.equal(body.querySelector('select').value,String(i+1))}
    }
   }
-  a.deepEqual(requests.filter(p=>p.includes('/george')), [path.resolve(folio,'../folio-v1/george.json')]);
+  a.deepEqual(requests.filter(p=>p.includes(path.sep+'george')), [path.resolve(folio,'../folio-v1/george.json')]);
  }finally{Object.assign(global,old)}
 });

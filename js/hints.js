@@ -23,15 +23,15 @@
     ru: {
       help: 'Подсказки', close: 'Закрыть', exit: 'Выйти', again: 'Запустить обучение', title: 'Что здесь есть',
       com: ['Номер стиха', 'Коснитесь выделенной цифры, чтобы открыть толкование.', 'Нажмите на выделенную цифру, чтобы открыть толкование.'],
-      swipe: ['Текст стиха', 'Проведите пальцем по тексту.'],
-      directions: ['Заметка', 'Поделиться', 'Смахните влево для заметки или вправо, чтобы поделиться стихом.'],
+      swipe: ['Текст стиха', 'Смахните по тексту. Удерживайте стих, чтобы открыть все действия.'],
+      directions: ['Заметка', 'Поделиться', 'Смахните влево для заметки или вправо, чтобы поделиться. Удерживайте стих для всех действий.'],
       like: ['Текст стиха', '', 'Дважды щёлкните по тексту, чтобы сохранить стих в избранном.'],
       rail: ['Левая панель', 'Коснитесь стрелки у края экрана, чтобы открыть панель.', 'Нажмите на стрелку у края экрана, чтобы открыть панель.'],
       cross: ['Крест', 'Коснитесь любой детали креста, чтобы узнать её значение.', 'Нажмите на любую деталь креста, чтобы узнать её значение.'],
       zen: ['Режим чтения', 'Чтобы выйти, трижды быстро коснитесь текста.', 'Чтобы выйти, нажмите Esc.'],
       rows: [
         ['Толкование', 'Коснитесь номера стиха рядом с текстом.', 'Нажмите на номер стиха рядом с текстом.'],
-        ['Поделиться', 'Смахните по стиху вправо.', 'Нажмите на текст стиха и удерживайте кнопку мыши 1,5 секунды. Затем нажмите «Поделиться».'],
+        ['Поделиться', 'Смахните вправо. Для нескольких стихов удерживайте первый, затем коснитесь остальных.', 'Нажмите на текст стиха, затем «Поделиться». Для нескольких стихов выберите их по очереди.'],
         ['Заметка', 'Смахните по стиху влево. Или откройте «Заметки» в меню «Дополнительно» и выберите «Новая заметка».', 'Откройте «Заметки» в меню «Дополнительно» и выберите «Новая заметка».'],
         ['Избранное', 'Дважды коснитесь текста стиха', 'Дважды щёлкните по тексту стиха'],
         ['Режим чтения', 'Чтобы выйти, трижды быстро коснитесь текста.', 'Чтобы выйти, нажмите Esc.'],
@@ -41,7 +41,7 @@
     en: {
       help: 'Hints', close: 'Close', exit: 'Exit', again: 'Start the tour', title: 'What you can do here',
       com: ['Verse number', 'Tap the highlighted number to open the commentary.', 'Click the highlighted number to open the commentary.'],
-      swipe: ['Verse text', 'Swipe across the verse text.'],
+      swipe: ['Verse text', 'Swipe across a verse. Hold it to see all actions.'],
       directions: ['Add a note', 'Share', 'Swipe left to add a note or right to share the verse.'],
       like: ['Verse text', '', 'Double-click the text to save the verse to your favorites.'],
       rail: ['Left panel', 'Tap the arrow at the edge of the screen to open the panel.', 'Click the arrow at the edge of the screen to open the panel.'],
@@ -49,7 +49,7 @@
       zen: ['Reading mode', 'Quickly tap the text three times to exit.', 'Press Esc to exit.'],
       rows: [
         ['Commentary', 'Tap the verse number next to the text.', 'Click the verse number next to the text.'],
-        ['Share', 'Swipe right across a verse.', 'Click and hold the verse text for 1.5 seconds, then click “Share”.'],
+        ['Share', 'Swipe right. For multiple verses, hold the first and tap the others.', 'Click the verse text, then Share. Select other verses to include them.'],
         ['Note', 'Swipe left across a verse. You can also open Notes under More options and choose New note.', 'Open Notes under More options and choose New note.'],
         ['Favorites', 'Double-tap the verse text', 'Double-click the verse text'],
         ['Reading mode', 'Quickly tap the text three times to exit.', 'Press Esc to exit.'],
@@ -59,7 +59,7 @@
     hy: {
       help: 'Հուշումներ', close: 'Փակել', exit: 'Դուրս գալ', again: 'Սկսել ուղեցույցը', title: 'Ինչ կարող եք անել այստեղ',
       com: ['Համարի թիվը', 'Հպեք ընդգծված թվին՝ մեկնությունը բացելու համար։', 'Սեղմեք ընդգծված թվի վրա՝ մեկնությունը բացելու համար։'],
-      swipe: ['Համարի տեքստը', 'Սահեցրեք համարի տեքստի վրայով։'],
+      swipe: ['Համարի տեքստը', 'Սահեցրեք տեքստի վրայով։ Բոլոր գործողությունների համար սեղմած պահեք համարը։'],
       directions: ['Նշում', 'Կիսվել', 'Սահեցրեք ձախ՝ նշում ավելացնելու, կամ աջ՝ համարով կիսվելու համար։'],
       like: ['Համարի տեքստը', '', 'Կրկնակի սեղմեք տեքստի վրա՝ համարը ընտրյալներում պահելու համար։'],
       rail: ['Ձախ վահանակը', 'Հպեք էկրանի եզրի սլաքին՝ վահանակը բացելու համար։', 'Սեղմեք էկրանի եզրի սլաքի վրա՝ վահանակը բացելու համար։'],
@@ -67,7 +67,7 @@
       zen: ['Ընթերցման ռեժիմ', 'Ռեժիմից դուրս գալու համար երեք անգամ արագ հպեք տեքստին։', 'Ռեժիմից դուրս գալու համար սեղմեք Esc։'],
       rows: [
         ['Մեկնություն', 'Հպեք տեքստի կողքի թվին։', 'Սեղմեք տեքստի կողքի թվի վրա։'],
-        ['Կիսվել', 'Սահեցրեք համարի վրայով աջ։', 'Սեղմեք համարի տեքստի վրա և մկնիկի կոճակը սեղմած պահեք 1,5 վայրկյան։ Ապա սեղմեք «Կիսվել»։'],
+        ['Կիսվել', 'Սահեցրեք աջ։ Մի քանի համար ընտրելու համար սեղմած պահեք առաջինը և հպվեք մյուսներին։', 'Սեղմեք համարի տեքստը, ապա՝ «Կիսվել»։'],
         ['Նշում', 'Սահեցրեք համարի վրայով ձախ։ Կամ «Հավելյալ ընտրանքներ» ընտրացանկում բացեք «Նշումներ» բաժինը և ընտրեք «Նոր նշում»։', '«Հավելյալ ընտրանքներ» ընտրացանկում բացեք «Նշումներ» բաժինը և ընտրեք «Նոր նշում»։'],
         ['Ընտրյալներ', 'Երկու անգամ հպեք համարի տեքստին', 'Երկու անգամ սեղմեք համարի տեքստի վրա'],
         ['Ընթերցման ռեժիմ', 'Դուրս գալու համար երեք անգամ արագ հպեք տեքստին։', 'Դուրս գալու համար սեղմեք Esc։'],
@@ -77,7 +77,7 @@
     de: {
       help: 'Hinweise', close: 'Schließen', exit: 'Beenden', again: 'Einführung starten', title: 'Was Sie hier tun können',
       com: ['Versnummer', 'Tippen Sie auf die markierte Zahl, um die Auslegung zu öffnen.', 'Klicken Sie auf die markierte Zahl, um die Auslegung zu öffnen.'],
-      swipe: ['Verszeile', 'Wischen Sie über den Verstext.'],
+      swipe: ['Verszeile', 'Wischen Sie über den Vers. Halten Sie ihn für alle Aktionen gedrückt.'],
       directions: ['Notiz', 'Teilen', 'Wischen Sie nach links für eine Notiz oder nach rechts zum Teilen.'],
       like: ['Verszeile', '', 'Klicken Sie doppelt auf den Text, um den Vers als Favoriten zu speichern.'],
       rail: ['Linke Leiste', 'Tippen Sie auf den Pfeil am Bildschirmrand, um die Leiste zu öffnen.', 'Klicken Sie auf den Pfeil am Bildschirmrand, um die Leiste zu öffnen.'],
@@ -85,7 +85,7 @@
       zen: ['Lesemodus', 'Tippen Sie dreimal schnell auf den Text, um den Lesemodus zu verlassen.', 'Drücken Sie Esc, um den Lesemodus zu verlassen.'],
       rows: [
         ['Auslegung', 'Tippen Sie auf die Versnummer neben dem Text.', 'Klicken Sie auf die Versnummer neben dem Text.'],
-        ['Teilen', 'Wischen Sie nach rechts über den Vers.', 'Klicken Sie auf den Verstext und halten Sie die Maustaste 1,5 Sekunden lang gedrückt. Klicken Sie dann auf „Teilen“.'],
+        ['Teilen', 'Wischen Sie nach rechts. Für mehrere Verse halten Sie den ersten gedrückt und tippen auf weitere.', 'Klicken Sie auf den Verstext, dann auf „Teilen“.'],
         ['Notiz', 'Wischen Sie nach links über den Vers. Oder öffnen Sie die Notizen unter „Weitere Optionen“ und wählen Sie „Neue Notiz“.', 'Öffnen Sie die Notizen unter „Weitere Optionen“ und wählen Sie „Neue Notiz“.'],
         ['Favoriten', 'Tippen Sie zweimal auf den Verstext', 'Klicken Sie doppelt auf den Verstext'],
         ['Lesemodus', 'Tippen Sie zum Verlassen dreimal schnell auf den Text.', 'Drücken Sie zum Verlassen Esc.'],

@@ -259,7 +259,7 @@ class UIManager{
     this.io.observe($('.hero'));
     initTapFeedback(this.st,this.au);
     // Zen
-    const wake=()=>{document.body.classList.remove('idle');clearTimeout(this.idleT);this.idleT=null};
+    const wake=()=>{if(!this.idleT)return;document.body.classList.remove('idle');clearTimeout(this.idleT);this.idleT=null};
     ['mousemove','touchstart','scroll','keydown'].forEach(ev=>addEventListener(ev,wake,{passive:true}));wake();
     // На телефоне книга и глава восстанавливаются в читалке, а экран начинается с креста.
     if(!matchMedia('(max-width:880px), (pointer:coarse)').matches){
@@ -306,7 +306,11 @@ class UIManager{
       if(swatch.hasAttribute('data-auto-palette')){const desc={ru:['Автопалитра дня','Автопалитра ночи'],en:['Automatic day palette','Automatic night palette'],hy:['Ցերեկվա ավտոգունապնակ','Գիշերվա ավտոգունապնակ'],de:['Automatische Tagpalette','Automatische Nachtpalette']}[l];swatch.ariaLabel=desc[swatch.dataset.shade==='night'?1:0];swatch.dataset.autoLabel=tr('auto');swatch.textContent=tr('auto')}else swatch.ariaLabel=preset ? labels[preset.night?3:2]+' '+preset.day : themeNames[key][l];
     }
     if($('#modal').classList.contains('open'))$('#mh').textContent=tr(sh.editId?'n_edit':'a_note');this.calm(this.st.d.calm);this.renderNotes();if(LC)LC.apply();
-    $('#fold').dataset.label=tr('a_camp');document.querySelectorAll('#lm button').forEach(b=>b.classList.toggle('on',b.dataset.l===l))}
+    $('#fold').dataset.label=tr('a_camp');document.querySelectorAll('#lm button').forEach(button=>{
+      const selected=button.dataset.l===l;
+      button.classList.toggle('on',selected);
+      button.setAttribute('aria-pressed',String(selected));
+    })}
   observeBook(){if(!this.io)this.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');this.io.unobserve(e.target);if(e.target.id==='end')setTimeout(()=>$('#bl').classList.add('in'),3200)}}),{threshold:.12});document.querySelectorAll('#bookBody .rv,#bookBody h2').forEach(n=>this.io.observe(n))}
   calm(v){document.body.classList.toggle('calm',v);this.st.set('calm',v);$('#cm').classList.toggle('on',!v);$('#cm').textContent=tr('anim')+': '+tr(v?'off':'on')}
   // One row per local day. Each triplet is background, text, heading and cross accent.
@@ -490,7 +494,7 @@ function loadFont(f){if(!FONT_GF[f]||FONT_LOADED[f])return;FONT_LOADED[f]=1;cons
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 class Flame{constructor(){
-if(document.documentElement.classList.contains('android')&&CSS.supports('animation-timeline','scroll(root block)'))return;
+if(CSS.supports('animation-timeline','scroll(root block)'))return;
 this.b=$('#bf');this.t=0;const u=()=>{const h=document.documentElement.scrollHeight-innerHeight;this.t=h>0?Math.min(1,Math.max(0,scrollY/h)):0;this.kick&&this.kick()};addEventListener('scroll',u,{passive:true});addEventListener('resize',u);u();this.cur=this.t;const f=()=>{this.cur+=(this.t-this.cur)*.12;if(Math.abs(this.t-this.cur)<.0004)this.cur=this.t;this.b.style.transform=`scaleX(${this.cur})`;if(this.cur!==this.t)requestAnimationFrame(f);else this.run=0};this.kick=()=>{if(!this.run){this.run=1;requestAnimationFrame(f)}};this.kick()}}
 const WN='assets/audio/wind.mp3',BD='assets/audio/birds.mp3';
 class Weather{
@@ -640,7 +644,7 @@ function atmosphereIcons(){
 var atmoQuickRoute=0;
 function initLampReturnMotion(){
  const rig=document.getElementById('lampRig');if(!rig)return;
- const fold=document.getElementById('fold'),cord=document.getElementById('cord'),doc=document.documentElement;
+ const fold=document.getElementById('fold'),lift=document.getElementById('vhLift'),doc=document.documentElement;
  // The fold is visible during travel, but partial/offscreen controls are
  // inert until both the cord and the rig have finished their transitions.
  let tagEpoch=0,tagWanted=null;
@@ -650,26 +654,26 @@ function initLampReturnMotion(){
   const epoch=++tagEpoch;fold.classList.remove('tag-ready');if(!wanted)return;
   requestAnimationFrame(()=>{
    if(epoch!==tagEpoch)return;
-   const moves=[...cord.getAnimations(),...rig.getAnimations()].filter(a=>a.transitionProperty==='height'||a.transitionProperty==='translate');
+   const moves=[...lift.getAnimations(),...rig.getAnimations()].filter(a=>a.transitionProperty==='transform'||a.transitionProperty==='translate');
    Promise.allSettled(moves.map(a=>a.finished)).then(()=>{if(epoch===tagEpoch&&tagWanted)fold.classList.add('tag-ready')});
   });
  }
  const accessObserver=new MutationObserver(tagAccess);
  accessObserver.observe(fold,{attributes:true,attributeFilter:['class']});
  accessObserver.observe(doc,{attributes:true,attributeFilter:['class']});tagAccess();
- const reduce=matchMedia('(prefers-reduced-motion: reduce)'),typed=typeof CSS.registerProperty==='function';
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)'),typed=CSS.supports('rotate','1deg');
  let returnMotion=null;const html=document.documentElement;let wasAway=html.classList.contains('cross-lamp-away');
  // The original one-shot return swing remains exactly as before. The bound
  // plate shares the rig and needs no independent animation or pose sampling.
  new MutationObserver(()=>{
   const away=html.classList.contains('cross-lamp-away');
   if(away===wasAway)return;wasAway=away;
-  const angle=getComputedStyle(rig).getPropertyValue('--lamp-return-angle').trim()||'0deg';
+  const angle=getComputedStyle(rig).rotate||'0deg';
   returnMotion?.cancel();returnMotion=null;
   if(reduce.matches||!typed||!rig.animate)return;
   const keys=away?[[angle,0],['0deg',1]]:
    [[angle,0],['-.3deg',.23],['-2.8deg',.43],['1.55deg',.62],['-.65deg',.80],['.22deg',.92],['0deg',1]];
-  returnMotion=rig.animate(keys.map(([a,offset],i)=>({'--lamp-return-angle':a,offset,easing:i?'ease-in-out':'ease-out'})),{duration:away?180:1850});
+  returnMotion=rig.animate(keys.map(([a,offset],i)=>({rotate:a,offset,easing:i?'ease-in-out':'ease-out'})),{duration:away?180:1850});
  }).observe(html,{attributes:true,attributeFilter:['class']});
  reduce.addEventListener?.('change',()=>{if(reduce.matches){returnMotion?.cancel();returnMotion=null;}});
 }
@@ -682,7 +686,7 @@ TR.forEach(([q,i])=>$$(q).onclick=e=>{e.stopPropagation();if(same(i))audio.stop(
 $$('#tracks').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b&&same(+b.dataset.i)){e.stopImmediatePropagation();audio.stop();sy()}},true);
 const row=document.createElement('div');row.className='row';row.id='xsnd';row.style.marginTop='.7rem';
 [['wind','#wind'],['birds','#birds'],['thunder','#bolt'],['sea','#lSea'],['bell','#lBell']].forEach(([k,sel])=>{const b=document.createElement('button');b.className='btn';b.dataset.k=k;b.dataset.src=sel;b.onclick=()=>{try{audio.c}catch(x){}$$(sel).click()};row.append(b)});$$('#tracks').after(row);
-const wake=()=>{try{audio.c}catch(e){}};['pointerup','touchend','keydown','click'].forEach(ev=>addEventListener(ev,wake,{passive:true}));
+const wake=()=>{if(audio.ctx?.state==='suspended')audio.ctx.resume().catch(()=>{})};['pointerup','touchend','keydown','click'].forEach(ev=>addEventListener(ev,wake,{passive:true}));
 new MutationObserver(()=>{const on=document.body.classList.contains('candle');if(on!==XC){XC=on;candleSnd(on)}}).observe(document.body,{attributes:true,attributeFilter:['class']});if(document.body.classList.contains('candle')){XC=true;candleSnd(true)}
 const trackButtons=TR.map(([q,i])=>[$$(q),i]),sea=$$('#lSea'),candle=$$('#lCandle'),fold=$$('#fold');
 const mirrorButtons=[...document.querySelectorAll('#xsnd .btn')].map(b=>[b,$$(b.dataset.src)]);

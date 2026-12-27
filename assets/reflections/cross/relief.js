@@ -553,10 +553,11 @@ function metalGrain(){
 function createRenderer(canvas){
   const gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});
   if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<BASE_EDGE)return flatRenderer(canvas);
-  // A software context has orders of magnitude less fill rate. Keep the
-  // full-quality rest frame, and only limit pixels during travel.
   const info=gl.getExtension('WEBGL_debug_renderer_info');
   const software=info&&/swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+  // Software WebGL has no hardware fragment pipeline. Use the existing
+  // vector renderer with the same camera axes and native engraving at rest.
+  if(software)return flatRenderer(canvas);
   function link(vs,fs){
     const program=gl.createProgram();
     for(const [type,code] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
@@ -766,17 +767,63 @@ function flatRenderer(canvas){
   }
   const baseScale=4; // Keep the existing Canvas2D overview's coverage and downsampling.
   canvas.dataset.render='2d';canvas.dataset.baseEdge=String(baseScale*696);
-  const ctx=canvas.getContext('2d'),sheet=plate(baseScale,{readback:false});
+  const ctx=canvas.getContext('2d');
+  let sheet;
   const shape=new Path2D();
   outline.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
   let painted,focusIndex=-1,nativeLayer=null,failedIndex=-1;
+  let worker=null,timer=0,serial=0,overview=null,detail=null;
+  let threaded=typeof Worker!=='undefined'&&typeof OffscreenCanvas!=='undefined';
   function releaseLayer(){
-    if(nativeLayer){nativeLayer.image.width=0;nativeLayer=null;}
+    if(nativeLayer){
+      if(nativeLayer.image.close)nativeLayer.image.close();
+      else nativeLayer.image.width=0;
+      nativeLayer=null;
+    }
     delete canvas.dataset.detailSource;
   }
-  function focus(index){
-    if(index===focusIndex)return;
-    releaseLayer();focusIndex=index;failedIndex=-1;
+  function retire(){
+    clearTimeout(timer);worker?.terminate();worker=null;
+  }
+  function fail(){
+    retire();threaded=false;overview=null;
+    const old=detail;detail=null;old?.image?.close();old?.done?.(false);
+  }
+  function send(job,matrix){
+    try{
+      clearTimeout(timer);
+      if(!worker){
+        worker=new Worker(new URL('./plate-worker.js',import.meta.url),{type:'module'});
+        worker.onerror=e=>{e.preventDefault();fail()};
+        worker.onmessageerror=fail;
+        worker.onmessage=({data:{id,image}})=>{
+          timer=setTimeout(retire,10000);
+          if(!image){fail();return}
+          if(id===overview?.id){
+            sheet?.close?.();sheet=image;painted=overview.material;overview=null;
+          }else if(id===detail?.id){
+            detail.image=image;detail.done(true);
+          }else image.close();
+        };
+      }
+      worker.postMessage({id:job.id,width:job.W,height:job.H,ink:job.material.metal.ink,matrix});
+    }catch{fail()}
+  }
+  function prime(material){
+    if(!threaded||painted===material||overview?.material===material)return;
+    overview={id:++serial,W:380*baseScale,H:696*baseScale,material};
+    send(overview,[baseScale,0,0,baseScale,0,0]);
+  }
+  function focus(index,done,v,w,h,density,_ready,_between,material){
+    if(index!==focusIndex||(detail&&detail.v!==v)){
+      detail?.image?.close();detail=null;releaseLayer();focusIndex=index;failedIndex=-1;
+    }
+    if(index<0||!threaded||!v||detail||nativeLayer?.view===v)return;
+    const W=Math.round(w*density),H=Math.round(h*density);
+    const {axes:m}=camera(v),sx=W/w,sy=H/h;
+    const a=sx*v.scale*m[0],b=sy*v.scale*m[3],c=sx*v.scale*m[1],d=sy*v.scale*m[4];
+    detail={id:++serial,W,H,material,v,done};
+    send(detail,[a,b,c,d,v.cx*sx-a*v.x-c*v.y,v.cy*sy-b*v.x-d*v.y]);
   }
   function colorInk(ink,material){
     const {x,y,mid}=engravedGradient;
@@ -792,10 +839,17 @@ function flatRenderer(canvas){
   // on the destination pixel grid. No enlarged bitmap, even for adjacent
   // engraving outside the selected contour. Negative cuts need their own
   // transparent layer; its dimensions never exceed the visible frame + gutter.
-  function resolveFront(material,density){
+  function resolveFront(material,density,v){
     const m=ctx.getTransform(),W=canvas.width,H=canvas.height;
     const key=[m.a,m.b,m.c,m.d,m.e,m.f,W,H].join(':');
     if(nativeLayer?.key===key&&nativeLayer.material===material)return;
+    if(detail?.v===v&&detail.W===W&&detail.H===H&&detail.material===material){
+      if(!detail.image)return;
+      releaseLayer();
+      nativeLayer={key,material,view:v,image:detail.image,left:0,top:0,e:m.e,f:m.f};
+      detail=null;canvas.dataset.detailSource='vector-worker';
+      return;
+    }
     releaseLayer();
     if(focusIndex<0||failedIndex===focusIndex)return;
     try{
@@ -838,104 +892,35 @@ function flatRenderer(canvas){
     ctx.restore();
   }
 
-  // Reuse the original lens's signed-distance interpolation during travel.
-  // Only a small moving crop is sampled, never a full-screen software filter.
-  const lensTile=document.createElement('canvas');
-  const lensCtx=lensTile.getContext('2d',{willReadFrequently:true});
-  // Only the transient lens is sampled below native resolution. The contour
-  // and refraction keep the same signed-distance function; the 2D native
-  // vector engraving and the stationary card never pass through this buffer.
-  let lensEdge=176;
+  // In the software path, composite a clipped lens directly from the
+  // moving surface. No synchronous GPU readback or CPU per-pixel filter.
   function travellingGlass(v,w,h,box,material){
-    const {cx,cy,width,height,amount,morph,index}=box;
+    const {cx,cy,width,height,amount,morph}=box;
     if(amount<=0||morph<=0||morph>=.88||width<1||height<1)return;
-    const begin=performance.now();
-    const density=Math.min(1.5,lensEdge/Math.max(width,height));
-    const W=Math.max(2,Math.ceil(width*density)),H=Math.max(2,Math.ceil(height*density));
-    if(lensTile.width!==W)lensTile.width=W;
-    if(lensTile.height!==H)lensTile.height=H;
-    const fx=canvas.width/w,fy=canvas.height/h;
-    lensCtx.clearRect(0,0,W,H);
-    lensCtx.drawImage(canvas,(cx-width/2)*fx,(cy-height/2)*fy,width*fx,height*fy,0,0,W,H);
-    const src=lensCtx.getImageData(0,0,W,H).data,image=lensCtx.createImageData(W,H),out=image.data;
-    const mask=morph<.24?makeMask(zones[index]):null;
-    const sat=n=>Math.max(0,Math.min(1,n));
-    const smooth=n=>{const a=sat(n);return a*a*(3-2*a)};
-    const k=smooth(morph/.24),fade=amount*(1-smooth((morph-.40)/.48));
-    const radius=Math.min(34,width/2,height/2);
-    // A rectangle and its SDF probe the same x for every row. Precompute
-    // all three x samples; y depends only on the row. In the flat part of
-    // the card, rounded() is just a max, without expensive hypot calls.
-    const sx=width/W,sy=height/H,span=Math.min(width,height);
-    const xx=new Float64Array(3*W),mx=mask?new Int32Array(3*W):null;
-    const maxCol=mask?mask.cols-1:0,maxRow=mask?mask.rows-1:0;
-    for(let c=0;c<W;c++){
-      const x=(c+.5)*sx,j=c*3;
-      for(let k=0;k<3;k++){
-        const a=x+(k===1?1:k===2?-1:0);
-        xx[j+k]=Math.abs(a-width*.5)-width*.5+radius;
-        if(mask)mx[j+k]=2*Math.min(maxCol,Math.max(0,Math.round(a/width*maxCol)));
-      }
-    }
-    function rounded(dx,dy){
-      if(dx<=0||dy<=0)return Math.max(dx,dy)-radius;
-      return Math.sqrt(dx*dx+dy*dy)-radius;
-    }
-    function mixContour(d,n){
-      const field=((mask.data[n]*256+mask.data[n+1])/65535-.5)*span;
-      return field+(d-field)*k;
-    }
-    const mul=.84-.36*morph,t0=material.glass[0]*(1-mul),t1=material.glass[1]*(1-mul),t2=material.glass[2]*(1-mul);
-    const [r0,r1,r2]=material.room;
-    for(let row=0;row<H;row++){
-      const y=(row+.5)*sy;
-      const rowAt=a=>2*mask.cols*Math.max(0,Math.min(maxRow,Math.round(a/height*maxRow)));
-      const i0=mask?rowAt(y):0,ip=mask?rowAt(y+1):0,im=mask?rowAt(y-1):0;
-      const dy=Math.abs(y-height*.5)-height*.5+radius;
-      const dyp=Math.abs(y+1-height*.5)-height*.5+radius,dym=Math.abs(y-1-height*.5)-height*.5+radius;
-      for(let col=0;col<W;col++){
-        const j=col*3,dx=xx[j];
-        let sd=rounded(dx,dy);
-        if(mask)sd=mixContour(sd,i0+mx[j]);
-        if(sd>1/density)continue;
-        let u=col,t=row,spec=0;
-        if(sd>=-24){
-          // At this depth the largest refraction is <.16 of a source pixel,
-          // too small to change the nearest sample, and the glint is invisible.
-          let nx,ny;
-          if(!mask){
-            // Exact analytic normal of the rounded rectangle.
-            if(dx>0&&dy>0){
-              const inv=1/Math.sqrt(dx*dx+dy*dy);
-              nx=(col+.5<W*.5?-dx:dx)*inv;ny=(row+.5<H*.5?-dy:dy)*inv;
-            }else if(dx>dy){nx=col+.5<W*.5?-1:1;ny=0;}
-            else{nx=0;ny=row+.5<H*.5?-1:1;}
-          }else{
-            const xp=mixContour(rounded(xx[j+1],dy),i0+mx[j+1]),xm=mixContour(rounded(xx[j+2],dy),i0+mx[j+2]);
-            const yp=mixContour(rounded(dx,dyp),ip+mx[j]),ym=mixContour(rounded(dx,dym),im+mx[j]);
-            const X=xp-xm,Y=yp-ym,inv=1/(Math.sqrt(X*X+Y*Y)||1);
-            nx=X*inv;ny=Y*inv;
-          }
-          const shift=(2+5*morph)*density*Math.exp(Math.min(sd,0)*.17);
-          u=Math.min(W-1,Math.max(0,Math.round(col-nx*shift)));t=Math.min(H-1,Math.max(0,Math.round(row-ny*shift)));
-          const dot=nx*.57+ny*.82,dot2=dot*dot;
-          spec=Math.exp(-Math.abs(sd+.9))*(.11+.32*dot2*dot2);
-        }
-        const a=4*(t*W+u),b=4*(row*W+col),alpha=src[a+3]/255;
-        const on=alpha*mul,off=255*(1-alpha)*mul;
-        out[b]=src[a]*on+r0*off+255*(t0+spec);
-        out[b+1]=src[a+1]*on+r1*off+255*(t1+spec);
-        out[b+2]=src[a+2]*on+r2*off+255*(t2+spec);
-        out[b+3]=255*fade*sat(.5-sd*density);
-      }
-    }
-    lensCtx.putImageData(image,0,0);
-    ctx.save();ctx.setTransform(fx,0,0,fy,0,0);ctx.globalAlpha=1;
-    ctx.drawImage(lensTile,cx-width/2,cy-height/2,width,height);ctx.restore();
-    // A 120 Hz frame has 8.33 ms for *all* work. Adapt only this small
-    // moving glass sample, not the backing store or the final engraving.
-    const cost=performance.now()-begin;
-    if(cost>4&&W*H>1600)lensEdge=Math.max(92,Math.min(lensEdge,Math.round(Math.max(W,H)*Math.sqrt(3/cost))));
+    const x=cx-width/2,y=cy-height/2;
+    const sx=canvas.width/w,sy=canvas.height/h;
+    const strength=amount*Math.min(1,morph*5, (.88-morph)/.42);
+    const plane=ctx.getTransform();
+    ctx.save();ctx.setTransform(sx,0,0,sy,0,0);
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x,y,width,height,Math.min(30,width*.34,height*.34));
+    else ctx.rect(x,y,width,height);
+    ctx.clip();
+    ctx.save();
+    const z=1/.948;
+    ctx.setTransform(plane.a*z,plane.b*z,plane.c*z,plane.d*z,cx*sx+(plane.e-cx*sx)*z,cy*sy+(plane.f-cy*sy)*z);
+    ctx.globalAlpha=strength*.55;
+    ctx.fillStyle=rgb(material.metal.cut);ctx.fill(shape);
+    ctx.drawImage(sheet,0,0,380,696);
+    ctx.restore();
+    ctx.globalAlpha=strength*.55;
+    const edge=ctx.createLinearGradient(x,y,x+width,y+height);
+    edge.addColorStop(0,rgb(material.facet.glint,.38));
+    edge.addColorStop(.38,rgb(material.facet.glint,.04));
+    edge.addColorStop(1,rgb(material.facet.edge,.21));
+    ctx.fillStyle=edge;ctx.fill();
+    ctx.strokeStyle=rgb(material.facet.glint,.8);ctx.lineWidth=2;ctx.stroke();
+    ctx.restore();
   }
   let lastView,lastBox,lastMaterial,lastW,lastH;
   const draw=(v,w,h,lensState,material,settled)=>{
@@ -948,6 +933,8 @@ function flatRenderer(canvas){
       ctx.save();ctx.beginPath();ctx.rect(x-pad,y-pad,width+2*pad,height+2*pad);ctx.clip();
     }
     if(painted!==material){
+      sheet?.close?.();
+      sheet=plate(baseScale,{readback:false});
       tint(sheet,baseScale,material);
       painted=material;
     }
@@ -972,7 +959,7 @@ function flatRenderer(canvas){
     }
     ctx.transform(m[0],m[3],m[1],m[4],0,0);
     ctx.translate(-v.x,-v.y);
-    if(settled&&v.detail===1)resolveFront(material,canvas.width/w);
+    if(settled&&v.detail===1)resolveFront(material,canvas.width/w,v);
     ctx.globalAlpha=v.exposure;ctx.fillStyle=rgb(material.metal.cut);ctx.strokeStyle=rgb(material.metal.rim);ctx.lineWidth=1;
     ctx.stroke(shape);ctx.fill(shape);
     ctx.globalAlpha=v.exposure*(1-.12*v.accent*Number(!outlineFor(lensState.index)));
@@ -1000,6 +987,6 @@ function flatRenderer(canvas){
     if(partial)ctx.restore();
     lastView=settled&&nativeLayer?v:null;lastBox=lensState;lastMaterial=material;lastW=canvas.width;lastH=canvas.height;
   };
-  draw.warm=warmMask;draw.focus=focus;draw.software=true;
+  draw.prime=prime;draw.warm=()=>{};draw.focus=focus;draw.software=true;
   return draw;
 }

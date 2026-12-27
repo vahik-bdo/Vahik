@@ -2,7 +2,7 @@ const audioCatalogV2=(()=>{
 
  const base=new URL('audio-v2/',document.baseURI),cache=new Map();let indexPromise,legacyPromise,groupPromise;
  async function read(file){
-  const r=await fetch(new URL(file,base),{cache:'no-cache',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+  const r=await fetch(new URL(file,base),{cache:'no-cache',credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(15000)});
   if(!r.ok)throw Error('catalog '+r.status);
   return r.json()
  }
