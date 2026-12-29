@@ -1,6 +1,7 @@
 /* UI projections only; never split or mutate the canonical audio queue. */
 const audioPremiumRanges=(()=>{
  const cache=new WeakMap();
+ const groupData=new WeakMap();
  const chapterRoles=new Set(['chapter','chapter_part','commentary_chapter']);
  function get(d){if(cache.has(d))return cache.get(d);const {work:w,tl}=d;
   const chapters=w.chapters.map(c=>{const e=audioV2Core.chapterEntry(w,tl,c.number);const end=audioV2Core.chapterEnd(w,tl,c.number);return {...e,id:c.chapterId,start:e.position?.globalSec??null,end,exact:!!e.position&&!e.fallbackReason&&end!=null&&end>e.position.globalSec}});
@@ -104,6 +105,103 @@ const audioPremiumRanges=(()=>{
   }
   return chapter?chapterContext(chapter):context;
  }
- return {get,view,textTarget,step,follow,seekWithin,chapterProgress};
+ function commentaryScopeLabel(anchors,writtenBlocks){
+  const spans=[...new Set(anchors)].filter(v=>Number.isSafeInteger(v)&&v>0).map(start=>{
+   const row=writtenBlocks?.[start],end=Array.isArray(row)&&Number.isSafeInteger(row[0])&&row[0]>=start?row[0]:start;
+   return [start,end];
+  }).sort((a,b)=>a[0]-b[0]);
+  const merged=[];
+  for(const span of spans){
+   const last=merged.at(-1);
+   if(last&&span[0]<=last[1]+1)last[1]=Math.max(last[1],span[1]);
+   else merged.push(span);
+  }
+  return merged.map(([start,end])=>start===end?String(start):start+'–'+end).join(', ');
+ }
+ // Group rows are verified starts, not measured speech end intervals.
+ function groupState(d){
+  const state=d&&groupData.get(d);
+  return state&&state.workId===d.work.id&&state.catalogRevision===d.revisionId?state:null;
+ }
+ function setGroupCues(d,rows,writtenChapters=null){
+  if(!d||d.extra||d.work?.collectionKey!=='theophylact'||!d.revisionId||
+     !rows||typeof rows!=='object'||Array.isArray(rows))return false;
+  const before=groupState(d),written=writtenChapters??before?.written??null;
+  if(before?.rows===rows&&before.written===written)return true;
+  groupData.set(d,{workId:d.work.id,catalogRevision:d.revisionId,rows,written,chapters:new Map()});
+  return true;
+ }
+ function hasGroupCues(d){return !!groupState(d)}
+ function groupClockIndex(file,sec){
+  const matches=[];
+  for(const [i,q] of (file?.revision?.timeMap||[]).entries()){
+   if(Number.isFinite(q.readyStartSec)&&Number.isFinite(q.readyEndSec)&&
+      q.readyStartSec<=sec&&sec<q.readyEndSec)matches.push(i);
+  }
+  return matches.length===1?matches[0]:-1;
+ }
+ function groupProjection(d,chapter){
+  const state=groupState(d);
+  if(!state||!Number.isSafeInteger(chapter)||chapter<1)return null;
+  if(state.chapters.has(chapter))return state.chapters.get(chapter);
+  const rows=state.rows[chapter],descriptor=d.work.chapters.find(c=>c.number===chapter);
+  const entry=get(d).chapters.find(c=>c.chapter===chapter);
+  if(!rows||typeof rows!=='object'||!descriptor||!entry?.position){
+   state.chapters.set(chapter,null);return null;
+  }
+  const linked=descriptor.links.filter(l=>l.access!=='unavailable')
+   .flatMap(l=>d.work.units[l.unitId]?.spans||[]);
+  const unique=new Map();
+  for(const [key,row] of Object.entries(rows)){
+   const block=Number(key);
+   if(!Number.isSafeInteger(block)||block<1||!Array.isArray(row)||row.length!==3)continue;
+   const [fileId,seconds,revisionId]=row,file=d.files[fileId];
+   if(typeof fileId!=='string'||!Number.isFinite(seconds)||!file?.available||
+      !file.publicationApproved||file.revision?.id!==revisionId)continue;
+   if(!linked.some(s=>s.fileId===fileId&&s.startSec<=seconds&&seconds<(s.endSec??file.revision.durationSec)))continue;
+   // An exact file timestamp is not a unique queue position if its range repeats.
+   const spans=d.tl.spans.map((s,i)=>({s,i})).filter(({s})=>s.fileId===fileId&&s.startSec<=seconds&&seconds<s.endSec);
+   if(spans.length!==1)continue;
+   const position=d.tl.global(fileId,seconds,spans[0].i),clock=groupClockIndex(file,seconds);
+   if(!position||clock<0||Math.abs(position.localSec-seconds)>1e-6||
+      entry.exact&&(position.globalSec<entry.start||position.globalSec>=entry.end))continue;
+   const id=JSON.stringify(row);let cue=unique.get(id);
+   if(!cue){cue={id,chapter,position,at:position.globalSec,fileId,revisionId,clock,workId:state.workId,catalogRevision:state.catalogRevision,blocks:[]};unique.set(id,cue)}
+   cue.blocks.push(block);
+  }
+  const cues=[...unique.values()].sort((a,b)=>a.at-b.at||a.blocks[0]-b.blocks[0]),byBlock=new Map();
+  const written=state.written?.[chapter];
+  for(const cue of cues){
+   cue.label=commentaryScopeLabel(cue.blocks,written);
+   for(const block of cue.blocks)byBlock.set(block,cue);
+  }
+  const projection={cues,byBlock,verseCues:cues.map(c=>({at:c.at,label:c.label}))};
+  state.chapters.set(chapter,projection);return projection;
+ }
+ function validGroupCue(d,cue){
+  if(!cue||cue.workId!==d.work.id||cue.catalogRevision!==d.revisionId)return false;
+  const f=d.files[cue.fileId],s=d.tl.spans[cue.position.queueIndex];
+  return !!(f?.available&&f.publicationApproved&&f.revision?.id===cue.revisionId&&
+    s?.fileId===cue.fileId&&s.startSec<=cue.position.localSec&&cue.position.localSec<s.endSec&&
+    groupClockIndex(f,cue.position.localSec)===cue.clock);
+ }
+ function groupCueAt(d,p,context=null){
+  if(!d||!p||!groupState(d))return null;
+  const s=d.tl.spans[p.queueIndex],f=d.files[p.fileId];
+  if(!s||s.fileId!==p.fileId||!f?.available||!f.publicationApproved||
+     !Number.isFinite(p.localSec)||!Number.isFinite(p.globalSec)||
+     p.localSec<s.startSec||p.localSec>=s.endSec||
+     p.globalSec<s.globalStart||p.globalSec>=s.globalEnd||
+     Math.abs(p.globalSec-(s.globalStart+p.localSec-s.startSec))>1e-5)return null;
+  const c=view(d,p,false,context).chapter;
+  if(!c?.exact||c.fallbackReason||p.globalSec<c.start||p.globalSec>=c.end)return null;
+  const projection=groupProjection(d,c.chapter),clock=groupClockIndex(f,p.localSec);
+  if(!projection||clock<0)return null;
+  // Never look ahead, inherit a previous file/part cue, or bridge an unmapped tail.
+  const cue=projection.cues.findLast(cue=>cue.fileId===p.fileId&&cue.position.queueIndex===p.queueIndex&&
+   cue.clock===clock&&cue.at<=p.globalSec);
+  return validGroupCue(d,cue)?cue:null;
+ }
+ return {get,view,textTarget,step,follow,seekWithin,chapterProgress,setGroupCues,hasGroupCues,groupProjection,validGroupCue,groupCueAt};
 })();
 if(typeof module==='object'&&module.exports)module.exports=audioPremiumRanges;

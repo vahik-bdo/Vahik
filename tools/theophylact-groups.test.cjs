@@ -44,9 +44,10 @@ test('Verse entries identify a revision of a queued chapter part',()=>{
 
 // Test production group-button binding with actual catalogue/text metadata and a deterministic DOM.
 const vm=require('node:vm');
+global.audioV2Core=core;const ranges=require('../js/audio-premium-ranges');
 const sourceRoot=path.resolve(__dirname,'..');
 const librarySource=fs.readFileSync(path.join(sourceRoot,'js/audio-library-v2.js'),'utf8');
-const groupSource=librarySource.slice(librarySource.indexOf(' function commentaryScopeLabel('),librarySource.indexOf(' function commentary(body,'));
+const groupSource=librarySource.slice(librarySource.indexOf(' async function verseGroups('),librarySource.indexOf(' function commentary(body,'));
 const readerSource=fs.readFileSync(path.join(sourceRoot,'js/reader.js'),'utf8');
 const john=read('manifest.json').works.find(w=>w.collectionKey==='theophylact'&&w.bookKey==='jn');
 const johnGroups=read('theophylact-groups.json')[john.id];
@@ -65,7 +66,7 @@ async function bindGroups(sectionSpecs,chapter=20,selected=null,mutate=null){
  });
  const body={querySelectorAll:()=>sections,contains:()=>true,querySelector:()=>({})};
  const env={audioCatalogV2:{find:async()=>john,groups:async()=>({[john.id]:johnGroups}),get:async()=>detail},
-  audioV2Core:core,btn:(_,__,handler)=>({classList:{add(){}},handler}),listenIcon(){},
+  audioV2Core:core,audioPremiumRanges:ranges,btn:(_,__,handler)=>({classList:{add(){}},handler}),listenIcon(){},
   request:0,previewOpen:false,fold(){},labels(){},player:{select:(...args)=>calls.push(args)}};
  const run=vm.runInNewContext(groupSource+'\nverseGroups',env);
  await run(body,'jn',chapter,selected,written);

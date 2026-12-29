@@ -507,6 +507,24 @@ const audioLibrary=(()=>{
  }
  // A retained playback cursor is not an open listening session.
  function hasPlayerView(s){return !!(s?.d&&s.p&&(listeningSession||previewOpen||s.desired))}
+ const groupCueLoads=new WeakMap();
+ function ensureGroupCues(s,v){
+  const d=s?.d;
+  if(!d||d.extra||d.work.collectionKey!=='theophylact'||audioPremiumRanges.hasGroupCues(d))return;
+  const key=[d.revisionId,v?.chapter?.chapter,request].join('|'),previous=groupCueLoads.get(d);
+  if(previous?.pending||previous?.key===key)return;
+  const attempt={key,pending:true};
+  groupCueLoads.set(d,attempt);
+  audioCatalogV2.groups().then(groups=>{
+   if(groupCueLoads.get(d)!==attempt)return;
+   audioPremiumRanges.setGroupCues(d,groups?.[d.work.id]||{});
+   // A pending response must never move or render another playing work.
+   const current=player.snapshot();
+   if(current.d===d&&hasPlayerView(current))renderPlayer(current);
+  }).catch(()=>{}).finally(()=>{
+   if(groupCueLoads.get(d)===attempt)attempt.pending=false;
+  });
+ }
  function renderPlayer(s){
   const previous=currentState;
   currentState=s;
@@ -532,9 +550,10 @@ const audioLibrary=(()=>{
   if(first)fold(false,true);
   $('#rate').value=s.rate;$('#volume').value=s.volume;$('#volumeRow').hidden=!s.volumeSupported;
   const {d,p}=s,v=display(s),q=d.work,chapter=v.chapter?.chapter,unit=v.unit?.u;
+  ensureGroupCues(s,v);
   const tag=chapter?t('chapter')+' '+chapter:unit?name(unit,d):t('bookScale');
-  const cue=s.context?.verseCues?.findLast(c=>c.at<=p.globalSec+.015);
-  const positionTag=cue?t('chapter')+' '+s.context.chapter+' · '+t('fromVerse')+' '+cue.label:tag;
+  const cue=audioPremiumRanges.groupCueAt(d,p,s.context);
+  const positionTag=cue?t('chapter')+' '+cue.chapter+' · '+t('fromVerse')+' '+cue.label:tag;
   const titleKey=[q.id,lang,positionTag,v.duration,window.__planAPI?.mode()].join('|');
   if(titleKey!==lastTitle){
    titles();lastTitle=titleKey;
@@ -708,19 +727,6 @@ const audioLibrary=(()=>{
 
  }
  // group keys are written block starts, not necessarily individual verses.
- function commentaryScopeLabel(anchors,writtenBlocks){
-  const spans=[...new Set(anchors)].filter(v=>Number.isSafeInteger(v)&&v>0).map(start=>{
-   const row=writtenBlocks?.[start],end=Array.isArray(row)&&Number.isSafeInteger(row[0])&&row[0]>=start?row[0]:start;
-   return [start,end];
-  }).sort((a,b)=>a[0]-b[0]);
-  const merged=[];
-  for(const span of spans){
-   const last=merged.at(-1);
-   if(last&&span[0]<=last[1]+1)last[1]=Math.max(last[1],span[1]);
-   else merged.push(span);
-  }
-  return merged.map(([start,end])=>start===end?String(start):start+'–'+end).join(', ');
- }
  async function verseGroups(body,key,chapter,selected=null,writtenChapters=null){
   const single=selected!=null;
   const sections=Array.from(body.querySelectorAll(single?'.com-auth':'.com-v[data-v]'));
@@ -730,37 +736,7 @@ const audioLibrary=(()=>{
    const byChapter=work&&groups[work.id];
    if(!byChapter||!sections.some(section=>section.isConnected&&body.contains(section)))return;
    const detail=await audioCatalogV2.get(work.id);
-   // The displayed verse may merge or renumber canonical commentary blocks.
-   // Build cue projections from the recording's canonical chapter, never data-v.
-   const projections=new Map();
-   function projection(c){
-    if(projections.has(c))return projections.get(c);
-    const entries=byChapter[c],entry=audioV2Core.chapterEntry(detail.work,detail.tl,c);
-    if(!entries||!entry.position){projections.set(c,null);return null}
-    const ranges=new Map();
-    const writtenBlocks=writtenChapters?.[c];
-    for(const [verse,row] of Object.entries(entries)){
-     if(!Array.isArray(row))continue;
-     const id=JSON.stringify(row);
-     const range=ranges.get(id)||[];
-     range.push(Number(verse));
-     ranges.set(id,range);
-    }
-    const verseCues=[];
-    for(const [id,verses] of ranges){
-     const [fileId,seconds,revisionId]=JSON.parse(id);
-     const file=detail.files[fileId];
-     const cue=detail.tl.global(fileId,seconds);
-     if(!cue||!file?.available||file.revision.id!==revisionId||
-        seconds>=detail.tl.spans[cue.queueIndex].endSec)continue;
-     const label=commentaryScopeLabel(verses,writtenBlocks);
-     verseCues.push({at:cue.globalSec,label});
-    }
-    verseCues.sort((a,b)=>a.at-b.at);
-    const value={entries,ranges,verseCues,writtenBlocks};
-    projections.set(c,value);
-    return value;
-   }
+   if(!audioPremiumRanges.setGroupCues(detail,byChapter,writtenChapters))return;
    const rendered=new Set();
    for(const section of sections){
     if(!section.isConnected||!body.contains(section))continue;
@@ -768,24 +744,21 @@ const audioLibrary=(()=>{
     const canonicalBlock=single?Number(selected):Number(section.dataset.audioBlock);
     if(!Number.isSafeInteger(canonicalChapter)||canonicalChapter<1||
        !Number.isSafeInteger(canonicalBlock)||canonicalBlock<1)continue;
-    const projected=projection(canonicalChapter);
-    const row=projected?.entries[canonicalBlock];
-    if(!Array.isArray(row))continue;
-    const [fileId,seconds,revisionId]=row;
-    const file=detail.files[fileId];
-    if(!file?.available||file.revision.id!==revisionId)continue;
-    const position=detail.tl.global(fileId,seconds);
-    if(!position||seconds>=detail.tl.spans[position.queueIndex].endSec)continue;
+    const projected=audioPremiumRanges.groupProjection(detail,canonicalChapter);
+    const cue=projected?.byBlock.get(canonicalBlock);
+    if(!audioPremiumRanges.validGroupCue(detail,cue))continue;
+    const {position,id,label}=cue;
     const verse=single?body.querySelector('.com-q b'):section.querySelector('.com-vn');
-    const id=JSON.stringify(row),renderKey=canonicalChapter+':'+id;
+    const renderKey=canonicalChapter+':'+id;
     if(!verse||rendered.has(renderKey)||section.querySelector('.com-group-listen'))continue;
-    const range=projected.ranges.get(id);
-    const label=commentaryScopeLabel(range,projected.writtenBlocks);
     const button=btn('listen-inline com-group-listen','',()=>{
+     if(!audioPremiumRanges.validGroupCue(detail,cue))return;
      request++;
      previewOpen=true;
      fold(false);
      labels();
+     // Retain the short entry fade for this explicit click. The display label
+     // is derived independently from the current validated media clock.
      player.select(detail,position,{context:{chapter:canonicalChapter,verseCues:projected.verseCues,fallback:false,entryGlobal:position.globalSec}});
     });
     if(single)button.classList.add('single');listenIcon(button);button.ariaLabel='Слушать толкование · '+label;
