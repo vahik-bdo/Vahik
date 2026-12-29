@@ -721,40 +721,55 @@ const audioLibrary=(()=>{
   }
   return merged.map(([start,end])=>start===end?String(start):start+'–'+end).join(', ');
  }
- async function verseGroups(body,key,chapter,selected=null,writtenBlocks=null){
+ async function verseGroups(body,key,chapter,selected=null,writtenChapters=null){
   const single=selected!=null;
   const sections=Array.from(body.querySelectorAll(single?'.com-auth':'.com-v[data-v]'));
   if(!sections.length)return;
   try{
    const [work,groups]=await Promise.all([audioCatalogV2.find('theophylact',key),audioCatalogV2.groups()]);
-   const entries=work&&groups[work.id]?.[chapter];
-   if(!entries||!sections.some(section=>section.isConnected&&body.contains(section)))return;
+   const byChapter=work&&groups[work.id];
+   if(!byChapter||!sections.some(section=>section.isConnected&&body.contains(section)))return;
    const detail=await audioCatalogV2.get(work.id);
-   const entry=audioV2Core.chapterEntry(detail.work,detail.tl,chapter);
-   if(!entry.position)return;
-   const ranges=new Map();
-   for(const [verse,row] of Object.entries(entries)){
-    if(!Array.isArray(row))continue;
-    const id=JSON.stringify(row);
-    const range=ranges.get(id)||[];
-    range.push(Number(verse));
-    ranges.set(id,range);
+   // The displayed verse may merge or renumber canonical commentary blocks.
+   // Build cue projections from the recording's canonical chapter, never data-v.
+   const projections=new Map();
+   function projection(c){
+    if(projections.has(c))return projections.get(c);
+    const entries=byChapter[c],entry=audioV2Core.chapterEntry(detail.work,detail.tl,c);
+    if(!entries||!entry.position){projections.set(c,null);return null}
+    const ranges=new Map();
+    const writtenBlocks=writtenChapters?.[c];
+    for(const [verse,row] of Object.entries(entries)){
+     if(!Array.isArray(row))continue;
+     const id=JSON.stringify(row);
+     const range=ranges.get(id)||[];
+     range.push(Number(verse));
+     ranges.set(id,range);
+    }
+    const verseCues=[];
+    for(const [id,verses] of ranges){
+     const [fileId,seconds,revisionId]=JSON.parse(id);
+     const file=detail.files[fileId];
+     const cue=detail.tl.global(fileId,seconds);
+     if(!cue||!file?.available||file.revision.id!==revisionId||
+        seconds>=detail.tl.spans[cue.queueIndex].endSec)continue;
+     const label=commentaryScopeLabel(verses,writtenBlocks);
+     verseCues.push({at:cue.globalSec,label});
+    }
+    verseCues.sort((a,b)=>a.at-b.at);
+    const value={entries,ranges,verseCues,writtenBlocks};
+    projections.set(c,value);
+    return value;
    }
-   const verseCues=[];
-   for(const [key,verses] of ranges){
-    const [fileId,seconds,revisionId]=JSON.parse(key);
-    const file=detail.files[fileId];
-    const cue=detail.tl.global(fileId,seconds);
-    if(!cue||!file?.available||file.revision.id!==revisionId||
-       seconds>=detail.tl.spans[cue.queueIndex].endSec)continue;
-    const label=commentaryScopeLabel(verses,writtenBlocks);
-    verseCues.push({at:cue.globalSec,label});
-   }
-   verseCues.sort((a,b)=>a.at-b.at);
    const rendered=new Set();
    for(const section of sections){
     if(!section.isConnected||!body.contains(section))continue;
-    const row=entries[single?selected:section.dataset.v];
+    const canonicalChapter=single?Number(chapter):Number(section.dataset.audioChapter);
+    const canonicalBlock=single?Number(selected):Number(section.dataset.audioBlock);
+    if(!Number.isSafeInteger(canonicalChapter)||canonicalChapter<1||
+       !Number.isSafeInteger(canonicalBlock)||canonicalBlock<1)continue;
+    const projected=projection(canonicalChapter);
+    const row=projected?.entries[canonicalBlock];
     if(!Array.isArray(row))continue;
     const [fileId,seconds,revisionId]=row;
     const file=detail.files[fileId];
@@ -762,30 +777,30 @@ const audioLibrary=(()=>{
     const position=detail.tl.global(fileId,seconds);
     if(!position||seconds>=detail.tl.spans[position.queueIndex].endSec)continue;
     const verse=single?body.querySelector('.com-q b'):section.querySelector('.com-vn');
-    const id=JSON.stringify(row);
-    if(!verse||rendered.has(id)||section.querySelector('.com-group-listen'))continue;
-    const range=ranges.get(id);
-    const label=commentaryScopeLabel(range,writtenBlocks);
+    const id=JSON.stringify(row),renderKey=canonicalChapter+':'+id;
+    if(!verse||rendered.has(renderKey)||section.querySelector('.com-group-listen'))continue;
+    const range=projected.ranges.get(id);
+    const label=commentaryScopeLabel(range,projected.writtenBlocks);
     const button=btn('listen-inline com-group-listen','',()=>{
      request++;
      previewOpen=true;
      fold(false);
      labels();
-     player.select(detail,position,{context:{chapter,verseCues,fallback:false,entryGlobal:position.globalSec}});
+     player.select(detail,position,{context:{chapter:canonicalChapter,verseCues:projected.verseCues,fallback:false,entryGlobal:position.globalSec}});
     });
     if(single)button.classList.add('single');listenIcon(button);button.ariaLabel='Слушать толкование · '+label;
     if(single)section.append(button);
     else verse.after(button);
-    rendered.add(id);
+    rendered.add(renderKey);
    }
   }catch{} // Chapter playback remains available if the additional index cannot load.
  }
- function commentary(body,locale,collection,key,n,v,mode,writtenBlocks=null){
+ function commentary(body,locale,collection,key,n,v,mode,writtenChapters=null){
   setLanguage(locale);
   init();
   const grouped=locale==='ru'&&collection==='theophylact'&&!mode;
   if(!grouped||v==null)link(body.querySelector('.com-auth'),collection,key,n,'commentary',mode);
-  if(grouped&&v!==0)verseGroups(body,key,n,v,writtenBlocks);
+  if(grouped&&v!==0)verseGroups(body,key,n,v,writtenChapters);
  }
  async function mobileOpen(){
   init();
