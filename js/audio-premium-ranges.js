@@ -140,6 +140,18 @@ const audioPremiumRanges=(()=>{
   }
   return matches.length===1?matches[0]:-1;
  }
+ function groupLinkedSpans(d,descriptor){
+  return (descriptor?.links||[]).filter(l=>l.access!=='unavailable')
+   .flatMap(l=>d.work.units[l.unitId]?.spans||[]);
+ }
+ function groupLinkedAt(d,descriptor,file,seconds){
+  return groupLinkedSpans(d,descriptor).some(s=>s.fileId===file.id&&s.startSec<=seconds&&
+   seconds<(s.endSec??file.revision.durationSec));
+ }
+ function groupMissingBlock(descriptor,block){
+  return (descriptor?.missingRanges||[]).some(r=>Number.isSafeInteger(r.fromVerse)&&
+   Number.isSafeInteger(r.toVerse)&&r.fromVerse<=block&&block<=r.toVerse);
+ }
  function groupProjection(d,chapter){
   const state=groupState(d);
   if(!state||!Number.isSafeInteger(chapter)||chapter<1)return null;
@@ -149,16 +161,14 @@ const audioPremiumRanges=(()=>{
   if(!rows||typeof rows!=='object'||!descriptor||!entry?.position){
    state.chapters.set(chapter,null);return null;
   }
-  const linked=descriptor.links.filter(l=>l.access!=='unavailable')
-   .flatMap(l=>d.work.units[l.unitId]?.spans||[]);
   const unique=new Map();
   for(const [key,row] of Object.entries(rows)){
    const block=Number(key);
-   if(!Number.isSafeInteger(block)||block<1||!Array.isArray(row)||row.length!==3)continue;
+   if(!Number.isSafeInteger(block)||block<1||groupMissingBlock(descriptor,block)||!Array.isArray(row)||row.length!==3)continue;
    const [fileId,seconds,revisionId]=row,file=d.files[fileId];
    if(typeof fileId!=='string'||!Number.isFinite(seconds)||!file?.available||
       !file.publicationApproved||file.revision?.id!==revisionId)continue;
-   if(!linked.some(s=>s.fileId===fileId&&s.startSec<=seconds&&seconds<(s.endSec??file.revision.durationSec)))continue;
+   if(!groupLinkedAt(d,descriptor,file,seconds))continue;
    // An exact file timestamp is not a unique queue position if its range repeats.
    const spans=d.tl.spans.map((s,i)=>({s,i})).filter(({s})=>s.fileId===fileId&&s.startSec<=seconds&&seconds<s.endSec);
    if(spans.length!==1)continue;
@@ -190,14 +200,40 @@ const audioPremiumRanges=(()=>{
   const s=d.tl.spans[p.queueIndex],f=d.files[p.fileId];
   if(!s||s.fileId!==p.fileId||!f?.available||!f.publicationApproved||
      !Number.isFinite(p.localSec)||!Number.isFinite(p.globalSec)||
-     p.localSec<s.startSec||p.localSec>=s.endSec||
-     p.globalSec<s.globalStart||p.globalSec>=s.globalEnd||
-     Math.abs(p.globalSec-(s.globalStart+p.localSec-s.startSec))>1e-5)return null;
+     p.globalSec<s.globalStart||p.globalSec>=s.globalEnd||p.localSec>=s.endSec)return null;
+  // tl.at reconstructs localSec with two floating additions/subtractions. At
+  // exact starts of long queues this can be 1e-13 below startSec. Reconstruct
+  // from the exact half-open global span, with a tiny consistency guard only.
+  // Never forgive an end overshoot or move a clock across an unverified gap.
+  const local=s.startSec+(p.globalSec-s.globalStart);
+  if(local<s.startSec||local>=s.endSec||Math.abs(p.localSec-local)>1e-7)return null;
+  // A proven global/file position may use the tiny start underflow correction;
+  // actual out-of-span local positions above the strict end remain rejected.
+  if(p.localSec<s.startSec&&s.startSec-p.localSec>1e-7)return null;
+  const clock=groupClockIndex(f,local);
+  if(clock<0)return null;
   const c=view(d,p,false,context).chapter;
-  if(!c?.exact||c.fallbackReason||p.globalSec<c.start||p.globalSec>=c.end)return null;
-  const projection=groupProjection(d,c.chapter),clock=groupClockIndex(f,p.localSec);
-  if(!projection||clock<0)return null;
-  // Never look ahead, inherit a previous file/part cue, or bridge an unmapped tail.
+  let chapter;
+  if(c?.exact&&!c.fallbackReason&&c.start<=p.globalSec&&p.globalSec<c.end){
+   const descriptor=d.work.chapters.find(row=>row.number===c.chapter);
+   if(!groupLinkedAt(d,descriptor,f,local))return null;
+   chapter=c.chapter;
+  }else{
+   // Some commentary chapters lack a verified chapter end but have exact
+   // recorded parts. Permit a verified group START only when exactly one
+   // partial chapter owns this explicit file span. Do not widen chapter view,
+   // derive a chapter duration, or create labels for missing written ranges.
+   if(c?.fallbackReason||context?.fallback)return null;
+   const owners=d.work.chapters.filter(row=>row.status!=='missing_audio'&&groupLinkedAt(d,row,f,local));
+   if(owners.length!==1||owners[0].status!=='partial')return null;
+   const entry=get(d).chapters.find(row=>row.chapter===owners[0].number);
+   if(!entry?.position||entry.fallbackReason)return null;
+   chapter=owners[0].number;
+  }
+  const projection=groupProjection(d,chapter);
+  if(!projection)return null;
+  // Last verified start of this file/queue/clock occurrence; no lookahead,
+  // synthetic speech ending or inferred chapter duration for a partial part.
   const cue=projection.cues.findLast(cue=>cue.fileId===p.fileId&&cue.position.queueIndex===p.queueIndex&&
    cue.clock===clock&&cue.at<=p.globalSec);
   return validGroupCue(d,cue)?cue:null;

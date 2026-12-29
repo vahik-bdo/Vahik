@@ -12,20 +12,33 @@ function detail(book){
 }
 function attach(d){assert(ranges.setGroupCues(d,groups[d.work.id],json('data/comm/'+d.work.bookKey+'.json').c));return d}
 function at(d,chapter,block){return ranges.groupProjection(d,chapter).byBlock.get(block)}
-test('all existing exact published Theophylact group links survive normalized projection',()=>{
- let checked=0;
+test('all existing exact published rows and unique reconstructed cue boundaries retain labels',()=>{
+ let checked=0,distinct=0;
  for(const [id,chapters] of Object.entries(groups)){
   const item=manifest.works.find(w=>w.id===id),d=attach(detail(item.bookKey));
   for(const [chapter,blocks] of Object.entries(chapters)){
+   const unique=new Set();
    for(const [block,[fileId,seconds,revisionId]] of Object.entries(blocks)){
     const cue=at(d,Number(chapter),Number(block));
     assert(cue, item.bookKey+':'+chapter+':'+block);
     assert.equal(cue.fileId,fileId);assert.equal(cue.position.localSec,seconds);assert.equal(cue.revisionId,revisionId);
+    const direct=ranges.groupCueAt(d,cue.position,null);
+    assert.equal(direct?.id,cue.id,item.bookKey+':'+chapter+':'+block+' direct');
+    assert.equal(direct?.chapter,Number(chapter));
+    if(!unique.has(cue.id)){
+     unique.add(cue.id);distinct++;
+     const reconstructed=d.tl.at(cue.at),active=ranges.groupCueAt(d,reconstructed,null);
+     assert.equal(active?.id,cue.id,item.bookKey+':'+chapter+':'+block+' reconstructed');
+     assert.equal(active?.chapter,Number(chapter));
+     assert.equal(active?.fileId,fileId);
+    }
     checked++;
    }
   }
  }
- assert(checked>0);
+ assert.equal(checked,Object.values(groups).flatMap(Object.values).reduce((n,b)=>n+Object.keys(b).length,0));
+ assert.equal(distinct,Object.values(groups).flatMap(Object.values).reduce((n,b)=>n+new Set(Object.values(b).map(r=>JSON.stringify(r))).size,0));
+ console.log('exact direct rows',checked,'distinct reconstructed boundaries',distinct);
 });
 test('real Luke chapter play, chapter crossing, previous and seek derive cues without selection context',()=>{
  const d=attach(detail('lk')),p1=at(d,1,1).position,p2=at(d,2,1).position;
@@ -116,4 +129,38 @@ test('nonblocking optional metadata loader deduplicates, does not render stale a
  ensure({d:c},v);assert.equal(loads.length,3);assert.equal(ranges.hasGroupCues(c),false);
  ensure({d:c},{chapter:{chapter:2}});assert.equal(loads.length,4);loads[3].resolve({});await turn();
  assert(ranges.hasGroupCues(c));assert.equal(ranges.groupCueAt(c,c.tl.at(0)),null);
+});
+test('actual floating queue-start underflow is normalized only from exact global geometry',()=>{
+ const d=attach(detail('mt')),cue=at(d,3,1),p=d.tl.at(cue.at),span=d.tl.spans[p.queueIndex];
+ assert(p.localSec<span.startSec&&span.startSec-p.localSec<=1e-7,'fixture exercises actual start precision underflow');
+ assert.equal(ranges.groupCueAt(d,p)?.id,cue.id);
+ assert.equal(ranges.groupCueAt(d,{...p,localSec:span.startSec-2e-7}),null);
+ assert.equal(ranges.groupCueAt(d,{...p,globalSec:span.globalStart-1e-7}),null);
+ assert.equal(ranges.groupCueAt(d,{...p,globalSec:span.globalEnd}),null);
+ assert.equal(ranges.groupCueAt(d,{...p,localSec:span.endSec+1e-12}),null);
+});
+test('actual partial Mt1 keeps exactly its linked group starts but never makes full chapter clock or fills missing blocks',()=>{
+ const d=attach(detail('mt')),desc=d.work.chapters.find(c=>c.number===1),proj=ranges.groupProjection(d,1);
+ assert.equal(desc.status,'partial');assert(proj.cues.length===13);
+ assert.equal(ranges.get(d).chapters.find(c=>c.chapter===1).exact,false);
+ for(const cue of proj.cues){
+  assert.equal(ranges.groupCueAt(d,cue.position)?.id,cue.id);
+  assert.equal(ranges.groupCueAt(d,d.tl.at(cue.at))?.id,cue.id);
+  assert.equal(ranges.chapterProgress(d,cue.position,null),null);
+ }
+ for(const n of [18,19,20])assert.equal(proj.byBlock.has(n),false);
+ const rows=structuredClone(groups[d.work.id]);for(const n of [18,19,20])rows[1][n]=rows[1][17];
+ ranges.setGroupCues(d,rows);
+ for(const n of [18,19,20])assert.equal(ranges.groupProjection(d,1).byBlock.has(n),false);
+ const start=at(d,1,1).position;assert.equal(ranges.groupCueAt(d,start,{chapter:1,fallback:true}),null);
+ // Duplicated partial ownership makes the otherwise exact file/queue clock ambiguous.
+ const other=detail('mt'),original=other.work.chapters.find(c=>c.number===1);
+ other.work.chapters.push({...original,number:99,chapterId:'ambiguous'});
+ ranges.setGroupCues(other,groups[other.work.id]);
+ assert.equal(ranges.groupCueAt(other,at(other,1,1).position),null);
+ // A changed file revision or wrong physical queue occurrence invalidates partial labels too.
+ const changed=attach(detail('mt')),bad=at(changed,1,17);
+ changed.files[bad.fileId].revision.id='wrong';
+ assert.equal(ranges.groupCueAt(changed,bad.position),null);
+ assert.equal(ranges.groupCueAt(d,{...start,queueIndex:start.queueIndex+1}),null);
 });
