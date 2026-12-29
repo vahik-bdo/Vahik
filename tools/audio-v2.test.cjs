@@ -31,13 +31,19 @@ test('Production uses v2 and uses confirmed R2 keys', () => {
     d.tl = core.timeline(d.work, d.files);
     const r = ranges.get(d);
     if (item.collectionKey === 'synodal') {
-      for (const c of r.chapters) assert.ok(c.exact && c.end > c.start);
+      for (const [i,c] of r.chapters.entries()) {
+        assert.ok(c.exact && c.end > c.start);
+        assert.equal(c.position.access,'unit_start');
+        assert.equal(c.position.localSec,0);
+        assert.equal(c.position.fileId,d.tl.spans[i].fileId);
+        assert.ok(Math.abs(c.end-d.tl.spans[i].globalEnd)<1e-6);
+      }
       chapters += r.chapters.length;
     }
   }
   assert.equal(ids.size, index.totals.files);
   assert.equal(index.playableFiles, ids.size);
-  assert.equal(index.totals.files, 1887);
+  assert.equal(index.totals.files, 3171);
   assert.equal(index.works.length, 136);
   assert.equal(chapters, 1361);
 });

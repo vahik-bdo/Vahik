@@ -66,8 +66,41 @@ const audioProgress=(()=>{
   refresh();
   data.history.unshift(savedEntry);data.history=data.history.slice(0,100);write();
  }
+ // Old Synodal whole-book clocks are immutable and explicitly pinned in the new work.
+ function resolveBookClock(d,s){
+  const old=d.bookClockPredecessors?.[s.fileId];
+  if(!old||d.extra||d.work?.collectionKey!=='synodal')return null;
+  const unknown={unknown:true,fileId:s.fileId},isFinite=Number.isFinite;
+  if(!isFinite(s.position)||s.position<0)return unknown;
+  let source=null;
+  const sameRevision=s.revisionId?s.revisionId===old.revisionId&&(!s.hash||s.hash===old.sha256):s.hash===old.sha256;
+  if(sameRevision){
+   if(!isFinite(old.durationSec)||s.position>old.durationSec)return unknown;
+   const spans=old.timeMap.filter(q=>q.readyStartSec<=s.position&&s.position<q.readyEndSec);
+   if(spans.length!==1)return unknown;source=s.position+spans[0].sourceMinusReadySec;
+  }else if(!s.revisionId&&s.hash&&s.hash===old.sourceSha256){
+   if(!isFinite(old.sourceDurationSec)||s.position>=old.sourceDurationSec)return unknown;
+   source=s.position;
+  }
+  if(!isFinite(source))return unknown;
+  const candidates=[];
+  for(const f of Object.values(d.files)){
+   if(!f.available||!f.publicationApproved||f.revision.sourceSha256!==old.sourceSha256)continue;
+   for(const q of f.revision.timeMap||[]){
+    if(source<q.sourceStartSec||source>=q.sourceEndSec)continue;
+    const local=source-q.sourceMinusReadySec;
+    if(!isFinite(local)||local<q.readyStartSec-1e-7||local>=q.readyEndSec)continue;
+    const x=d.tl.global(f.id,local);
+    if(x&&Math.abs(x.localSec-local)<1e-6)candidates.push(x);
+   }
+  }
+  // Removed music, inserted silence, unmapped or duplicate/mismatched clocks are not guessed.
+  return candidates.length===1?candidates[0]:unknown;
+ }
  function resolve(d,s=location(d)){
   if(!s)return null;
+  const previousBook=resolveBookClock(d,s);
+  if(previousBook)return previousBook;
   const file=d.files[s.fileId];
   if(file){
    const m=audioV2Core.migrate(file,s);

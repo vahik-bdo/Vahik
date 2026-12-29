@@ -43,6 +43,16 @@ function createAudioPlayerV2(view,navigation,visualizer){
  }
  function virtualFade(span=d?.tl.spans[p?.queueIndex]){
   if(!d||!span||!navigation)return null;
+  const f=d.files[span.fileId],m=f?.mastering,r=f?.revision;
+  // Exact accepted master: rendered 5s fade or separately approved measured short fade, +2s pause.
+  // Empty virtual zones reuse the existing unity-gain curve; explicit sleep still soft-stops.
+  if(d.work.collectionKey==='synodal'&&f.available&&f.publicationApproved&&
+     ['synodal-rendered-tail-5s-2s-v1','synodal-rendered-owner-approved-short-tail-v1'].includes(m?.profile)&&
+     Number.isSafeInteger(m.masterSampleRateHz)&&m.masterSampleRateHz>0&&
+     Number.isSafeInteger(m.fadeSamples)&&Number.isSafeInteger(m.digitalSilenceSamples)&&m.digitalSilenceSamples===2*m.masterSampleRateHz&&
+     (m.profile==='synodal-rendered-tail-5s-2s-v1'?m.fadeSamples===5*m.masterSampleRateHz:m.fadeSamples>0&&m.fadeSamples<5*m.masterSampleRateHz)&&m.fileRevision===r?.id&&
+     m.sha256===r.sha256&&f.cacheVersion===r.sha256&&/^[a-f0-9]{64}$/.test(r.sha256)&&
+     Math.abs(span.startSec)<1e-7&&Math.abs(span.endSec-r.durationSec)<1e-7)return [];
   const ranges=navigation.get(d);
   return audioVirtualFades.spanHasVirtual(ranges,span)?audioVirtualFades.windows(d,ranges,span):null;
  }
